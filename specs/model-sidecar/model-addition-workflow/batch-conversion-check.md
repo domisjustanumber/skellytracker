@@ -29,8 +29,9 @@ uv run --project ../freemocap/skellytracker --no-sync python -B ../freemocap/ske
 - `batch` refuses to run in an environment that is not the `.venv` of the checkout. The reason: uv
   runs a command with a wrong `--project` path in another environment, with only a warning.
 - Do not set `UV_PROJECT_ENVIRONMENT`. Do not add `--active`.
-- Do not add skellytracker as a dependency of your repo yet. Your own code cannot import
-  skellytracker yet.
+- Until the 2.0.0 pre-release is published, take skellytracker only as a path source to the local
+  checkout. Then pin that release
+  ([ADR-G682](../../../decisions/entries/G682-exporter-guide-rulings-of-2026-11-23.md) item 3).
 
 ## Inputs
 

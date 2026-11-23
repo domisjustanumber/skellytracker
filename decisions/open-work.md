@@ -80,11 +80,10 @@ The implementation-stage work is in the stages of phase 1 and phase 2 of the
   [ADR-6J8E](entries/6J8E-exporters-run-released-skellytracker.md) item 1).
 - The exporters are re-implemented against the current exporter guide. This file does not track the
   old exporter copies or paths.
-- **Draft exporter guide.** `specs/draft/exporter-guide/` is not complete. A local plan of the user
-  owns its creation. When the guide is complete, or when an end-to-end test proves that its first
-  version works, a new entry moves it to `specs/exporter-guide/`
-  ([x64y](entries/x64y-draft-exporter-guide-folder.md)). Each new part of the guide goes in a new
-  folder beside `sidecars/`.
+- **Draft exporter guide.** `specs/draft/exporter-guide/` has its parts up to the hand-over
+  ([ADR-G682](entries/G682-exporter-guide-rulings-of-2026-11-23.md)). No exporter has used it. Open: the test run by a rebuilt
+  OpenMMLab-Exporter, with the trial of the Python 3.13 route; then the move to `skellyspecs`;
+  the open items of `sidecars/known-open-items.md`; the benchmarking part.
 - **Drift and vector-hash noise.** Two tool changes of `tools/intake_bundle.py` are later work
   ([ADR-FM0B](entries/FM0B-one-response-for-each-commit-group.md)). A section fingerprint for the
   drift finding: the section body without its front matter and without the text under

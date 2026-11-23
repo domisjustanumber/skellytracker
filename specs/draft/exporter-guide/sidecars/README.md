@@ -102,9 +102,29 @@ These rules are in [ADR-JAA4](../../../../decisions/entries/JAA4-one-batch-field
   uv run --project ../freemocap/skellytracker --no-sync python -B ../freemocap/skellytracker/tools/intake_gate.py batch <args>
   ```
 
-- Before the 2.0.0 pre-release, do not add skellytracker as a dependency of the exporter repo.
-- From the 2.0.0 pre-release, each exporter adds the pre-release as a dependency with an exact pin.
-  It runs that release as its ONNX host
+- Each command of `tools/intake_bundle.py` and `fill` of `tools/make_vectors.py` require `--root`,
+  the hand-over folder `intakes/` of the checkout
+  ([ADR-0GHT](../../../../decisions/entries/0GHT-python-3-13-in-each-environment.md) item 3).
+  [Commands](../features/sidecars.md#commands) lists the command lines and their homes.
+- Each environment of the exporter runs Python 3.13.18. This is also true for a container. If a
+  library does not run on Python 3.13, use another library or another route
+  ([ADR-0GHT](../../../../decisions/entries/0GHT-python-3-13-in-each-environment.md) items 1 and 2).
+- Until the 2.0.0 pre-release is published, the exporter takes skellytracker from the local
+  checkout (a user ruling of 2026-11-23). The form is a uv path source with no version:
+
+  ```toml
+  requires-python = "==3.13.18"
+  dependencies = ["skellytracker"]
+
+  [tool.uv.sources]
+  skellytracker = { path = "../freemocap/skellytracker", editable = false }
+  ```
+
+  After each `uv sync`, run `git -C ../freemocap/skellytracker status --porcelain`. It must list
+  no file that the sync wrote. If it lists one, stop and ask the user. When the checkout moves to a
+  new commit, sync the exporter again, and write the new commit in each new intake.
+- From the 2.0.0 pre-release, each exporter adds the pre-release as a dependency with an exact pin,
+  in place of the path source. It runs that release as its ONNX host
   ([ADR-6J8E](../../../../decisions/entries/6J8E-exporters-run-released-skellytracker.md) item 1;
   [ADR-N6E8](../../../../decisions/entries/N6E8-onnxruntime-1-30-on-each-os.md)):
 
@@ -113,9 +133,10 @@ These rules are in [ADR-JAA4](../../../../decisions/entries/JAA4-one-batch-field
   dependencies = ["skellytracker==<pre-release>"]
   ```
 
-  `<pre-release>` is the version of the 2.0.0 pre-release. Each dependency of the exporter has an
-  exact pin (`==`), with no range. Pin each package that the exporter shares with skellytracker to
-  its version in the `uv.lock` of that release. skellytracker brings ONNX Runtime 1.30.0:
+  `<pre-release>` is the version of the 2.0.0 pre-release. The pre-release is not published today.
+  Each dependency of the exporter has an exact pin (`==`), with no range. Pin each package that the
+  exporter shares with skellytracker to its version in the `uv.lock` of the checkout or of the
+  release. skellytracker brings ONNX Runtime 1.30.0:
   `onnxruntime` on Linux and macOS, and `onnxruntime-windowsml` on Windows. Do not add
   `onnxruntime`, `onnxruntime-windowsml`, `onnxruntime-gpu` or `onnxruntime-directml` to the
   exporter. For a GPU,
@@ -144,7 +165,7 @@ Do not change this section here. Copy it again when the source changes.
   `../freemocap/skellytracker/specs/model-sidecar/model-addition-workflow/hand-over.md`.
 - Run the batch check in the checkout environment:
   `uv run --project ../freemocap/skellytracker --no-sync python -B ../freemocap/skellytracker/tools/intake_gate.py batch ...`.
-  Before the 2.0.0 pre-release, do not add skellytracker as a dependency. Then pin the pre-release.
+  Until the 2.0.0 pre-release, take skellytracker from the checkout. Then pin the pre-release.
 - To add a pipeline file or to change a node type, follow
   `../freemocap/skellytracker/specs/pipeline/contributions.md`.
 - Before each sidecar task, read the section "Sidecars" of
@@ -182,5 +203,7 @@ The Sidecars section is split into these files:
   gives the `batch` command. [Reference files](../../../model-sidecar/model-addition-workflow/parity.md#reference-files)
   gives the `parity/` folder of a `model` bundle and the gate on it. They are in the model addition
   workflow.
+- [Sidecars, bundles and reference files](../features/sidecars.md): the ONNX host of an exporter,
+  the safety check before a tool runs on bundle content, the command lines and the reference files.
 
 The [known open items for the exporter overhaul](known-open-items.md) are not a part of the Sidecars section.

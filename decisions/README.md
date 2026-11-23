@@ -40,6 +40,7 @@ These entries are `accepted`.
 | [2DJ8](entries/2DJ8-spec-tools-with-no-package-import.md) | The spec tools import no package code; the specs move to `skellyspecs`; the reference files of a model are tracked in the package test fixtures | accepted |
 | [8N03](entries/8N03-certify-report-rules-of-format-1-10.md) | Certify report in format 1.10.0: rows an EP can have, error numbers, the check list, and the end of each record-only check | accepted |
 | [0GHT](entries/0GHT-python-3-13-in-each-environment.md) | Python 3.13 in each environment; `fill` requires `--root` and refuses the hand-over folder | accepted |
+| [G682](entries/G682-exporter-guide-rulings-of-2026-11-23.md) | Exporter guide: its parts, the path source, the YOLOX and RTMW test run, and the Python 3.13 route of the OpenMMLab conversion | accepted |
 | [Q1NY](entries/Q1NY-two-way-kit-sync-in-skellytracker.md) | The two-way kit sync with `kit_sync.py` and `kit.toml`; the kit is a hub; tool values in `kit.toml`; `commit-files`; supersedes P3NK and 2XW6 | accepted |
 
 ### Proposed
