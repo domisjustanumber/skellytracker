@@ -1,6 +1,11 @@
-# Auto detect text files. Each text file has LF line endings in the index and in the
-# working tree on every machine. The eol attribute overrides core.autocrlf.
+# kit:line-ends
+# LF line ends in the index and in each working tree, on each system, also when core.autocrlf is
+# set (decision 0001). git finds the binary files and does not change them. Put the lines of this
+# repository after this block: a later line wins.
 * text=auto eol=lf
+# /kit
+# "decision 0001" in the kit block above is the kit entry 0001 of freemocap/project. In this
+# repository, the LF rule is in decision Q1NY.
 
 # Sidecars and fragments are hashed byte for byte, so they must have LF line endings
 # on every machine (see decisions/entries/0016-sidecar-catalogs.md).

@@ -1,6 +1,6 @@
 # P3NK — The bootstrap kit moves to freemocap/project; the sync tool stays here
 
-**Status:** absorbed into [`AGENTS.md#5-decision-log`](../../AGENTS.md#5-decision-log), [`tools/sync_bootstrap_kit.py`](../../tools/sync_bootstrap_kit.py), [`tools/tests/test_bootstrap_kit.py`](../../tools/tests/test_bootstrap_kit.py), [`change-decision-log`: Rules](../../.claude/skills/change-decision-log/SKILL.md#rules), 2026-11-10 (user; PR: pending).
+**Status:** absorbed into [`AGENTS.md#5-decision-log`](../../AGENTS.md#5-decision-log), `tools/sync_bootstrap_kit.py`, `tools/tests/test_bootstrap_kit.py`, [`change-decision-log`: Rules](../../.claude/skills/change-decision-log/SKILL.md#rules), 2026-11-10 (user; PR: pending); superseded by [Q1NY](Q1NY-two-way-kit-sync-in-skellytracker.md), 2026-11-23 (user; PR: pending).
 
 ## Decision
 
@@ -8,7 +8,7 @@
    [freemocap/project](https://github.com/freemocap/project) repository. Its `README.md` is the
    guide, `bootstrap/` is the kit for a new repo and `module/` is the module template. The folder
    `specs/agents-and-adr-process/` of this repo is deleted.
-2. **Sync tool.** [`tools/sync_bootstrap_kit.py`](../../tools/sync_bootstrap_kit.py) stays in this
+2. **Sync tool.** `tools/sync_bootstrap_kit.py` stays in this
    repo. It is the reference implementation of the kit sync. It finds the kit in the checkout
    `../project`. When this repo is in the `repos/` folder of that checkout, it finds the kit two
    folders up.
@@ -20,7 +20,7 @@
 5. **Kit tests.** `tests/test_agents_and_adr_kit.py` of freemocap/project holds the three tests that
    read only the kit: the kit decision log, the kit with two module logs, and no placeholders in the
    kit tools. A workflow of that repo runs them on each push and PR.
-   [`tools/tests/test_bootstrap_kit.py`](../../tools/tests/test_bootstrap_kit.py) keeps the tests
+   `tools/tests/test_bootstrap_kit.py` keeps the tests
    of the sync mechanics and of the copies.
 6. **Links.** Each decided entry that links to the old folder gets a link repair to a full-SHA
    permalink in freemocap/project. A plain-text path in an older entry stays.
@@ -55,3 +55,5 @@
 - **Clone freemocap/project in the CI of this repo.** Each PR here that changes a live file would
   then fail until the PR in freemocap/project merges.
 - **`agent-guidance/` of freemocap/project.** The user chose a root folder.
+
+_Edited 2026-11-23 (this PR): link repair._

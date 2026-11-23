@@ -1,6 +1,6 @@
 # 9VN4 — No camera recordings or camera frames in git, except golden reference files
 
-**Status:** absorbed into [`AGENTS.md#8-private-data`](../../AGENTS.md#8-private-data), [`stack-commit/SKILL.md#commit-commands`](../../.claude/skills/stack-commit/SKILL.md#commit-commands), [`tools/check_camera_media.py`](../../tools/check_camera_media.py), [`tools/sync_bootstrap_kit.py`](../../tools/sync_bootstrap_kit.py), 2026-11-17 (user).
+**Status:** absorbed into [`AGENTS.md#8-private-data`](../../AGENTS.md#8-private-data), [`stack-commit/SKILL.md#commit-commands`](../../.claude/skills/stack-commit/SKILL.md#commit-commands), [`tools/check_camera_media.py`](../../tools/check_camera_media.py), `tools/sync_bootstrap_kit.py`, 2026-11-17 (user).
 
 ## Decision
 
@@ -49,3 +49,5 @@
 - A live copy of the kit skill `commit-files`. It repeats the commit commands of `stack-commit`.
 - `GOLDEN_PATHS = ("golden/",)`. No golden reference file needs it, and the narrowest list is
   empty.
+
+_Edited 2026-11-23 (this PR): link repair._

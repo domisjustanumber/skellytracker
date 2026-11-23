@@ -160,7 +160,6 @@ def test_each_test_file_is_moving_or_staying() -> None:
 
 # The tests that stay in skellytracker: a test of a staying tool, or a test that needs the package.
 STAYING_TESTS = {
-    "test_bootstrap_kit.py",
     "test_camera_media.py",
     "test_certify_eps.py",
     "test_certify_hardware.py",
@@ -174,9 +173,13 @@ STAYING_TESTS = {
     "test_ep_catalog.py",
     "test_graphify_hooks.py",
     "test_intake_gate.py",
+    "test_kit_sync.py",
+    "test_kit_values.py",
     "test_landmark_schemas.py",
+    "test_line_ends.py",
     "test_links.py",
     "test_onnx_stack.py",
+    "test_other_systems.py",
     "test_package_examples.py",
     "test_package_sidecar_trace.py",
     "test_package_traceability.py",

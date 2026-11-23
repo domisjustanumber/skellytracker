@@ -171,17 +171,27 @@ recorded_objects.npy
 *.zip
 !skellytracker/core/model_zoo/test_media/quick_frames.zip
 
+# kit:ignores
+# Local working notes (decision 0001)
+plans/
+
+# Claude Code: track only the skills. Local settings and worktrees stay out of git.
 .claude/*
 !.claude/skills/
 
-# Local working notes (see decisions/entries/0001-decision-log-and-agents-md.md)
-plans/
+# Secrets and private data (decision 0001). Never commit them.
+.env*
+*.pem
+*.key
+.private-terms
+# /kit
+# "decision 0001" in the kit block above is the kit entry 0001 of freemocap/project. In this
+# repository, the rule for plans/ is in decision 0001, and the rule for .private-terms and the
+# secrets is in decision 0030. .private-terms holds the local private terms for
+# tools/check_private_data.py.
 
 # Local hand-over folder for exporter bundles. Never commit it.
 intakes/
-
-# Local list of private terms for tools/check_private_data.py (decision 0030). Never commit it.
-.private-terms
 
 # Local graphify code graph of each checkout (decision 87B2). Never commit it.
 graphify-out/

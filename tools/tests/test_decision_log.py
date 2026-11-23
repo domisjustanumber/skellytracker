@@ -1,4 +1,4 @@
-"""The decision log keeps its index and its size limits (decision z934)."""
+"""The decision log keeps its index and its size limits (decision 0001)."""
 
 from __future__ import annotations
 
@@ -159,7 +159,7 @@ def test_an_absorbed_status_links_a_heading_of_each_markdown_file(tmp_path: Path
 
 
 def test_an_absorbed_status_links_pyproject_only_beside_a_test(tmp_path: Path) -> None:
-    """`pyproject.toml` is an absorb document only for a rule that a test checks (decision 99FH)."""
+    """`pyproject.toml` is an absorb document only for a rule that a test checks (decision 0001)."""
     root = make_log(
         tmp_path,
         historical="\n".join(
@@ -167,7 +167,7 @@ def test_an_absorbed_status_links_pyproject_only_beside_a_test(tmp_path: Path) -
                 row(1, "absorbed into [`pyproject.toml`](../pyproject.toml)"),
                 row(2, "absorbed into `pyproject.toml`, `tools/x.py`", "y"),
                 row(3, "absorbed into [`pyproject.toml`](../pyproject.toml), [`t`](../tools/tests/test_pins.py)", "z"),
-                row(4, "absorbed into `pyproject.toml`, `skellytracker/tests/sub/test_a.py`", "w"),
+                row(4, "absorbed into `pyproject.toml`, `package/tests/sub/test_a.py`", "w"),
             ]
         ),
         entries={"0001-x.md": "", "0002-y.md": "", "0003-z.md": "", "0004-w.md": ""},
@@ -226,7 +226,7 @@ def test_used_evidence_is_historical(tmp_path: Path) -> None:
 
 
 def test_evidence_entries_are_in_the_evidence_table_and_not_in_the_read_path(tmp_path: Path) -> None:
-    """An `evidence` entry has its row in `evidence.md`, off the read path (decision J9QT)."""
+    """An `evidence` entry has its row in `evidence.md`, off the read path (decision 0001)."""
     root = make_log(
         tmp_path,
         active=row(1, "accepted"),
@@ -362,7 +362,7 @@ def test_new_entry_over_limit_is_reported_and_old_entry_is_not(tmp_path: Path) -
 
 
 def test_entry_limit_does_not_count_the_status_paragraph(tmp_path: Path) -> None:
-    """A status change can make a full entry longer, but not too long (decision Z05A)."""
+    """A status change can make a full entry longer, but not too long (decision 0001)."""
     new = cdl.LAST_UNLIMITED_ENTRY + 1
     status = "**Status:** accepted, 2026-10-25 (user);\n" + "superseded by B1C2, 2026-10-29 (user). " * 20 + "\n\n"
     body = "x" * (cdl.ENTRY_LIMIT - 2)  # the blank line after the status paragraph still counts

@@ -16,11 +16,11 @@
    This repo has no decision on them yet.
 3. **Copies.** The tools and the configs of the kit are copies of the live files of this repo, with
    exact text edits that remove the parts that belong only to this repo.
-   [`tools/sync_bootstrap_kit.py`](../../tools/sync_bootstrap_kit.py) lists each copy and its edits.
+   `tools/sync_bootstrap_kit.py` lists each copy and its edits.
    `--write` writes the copies again. `--check` fails when a copy differs from its live file.
 4. **The same PR.** A PR that changes a live file of the list also runs `--write` and commits the
    copy.
-5. **Tests.** [`tools/tests/test_bootstrap_kit.py`](../../tools/tests/test_bootstrap_kit.py) runs
+5. **Tests.** `tools/tests/test_bootstrap_kit.py` runs
    `--check`. It also runs the copied decision-log check on the kit, so the decision log of the kit
    must stay valid. The link test and the private-data test of this repo already cover the kit
    files.
@@ -58,3 +58,5 @@ _Edited 2026-10-28 (this PR): link repair._
 _Edited 2026-10-29 (this PR): link repair._
 
 _Edited 2026-11-10 (this PR): link repair._
+
+_Edited 2026-11-23 (this PR): link repair._

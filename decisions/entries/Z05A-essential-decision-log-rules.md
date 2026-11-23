@@ -45,7 +45,7 @@ these entries by links.
 6. **The kit.** The kit templates take the same Rules, the same sections 5, 7 and 8 of `AGENTS.md`,
    and the shared rules of its other sections. A shared rule outside these sections is between the
    lines `<!-- kit:<name> -->` and `<!-- /kit -->` in the live file and in the template.
-   [`tools/sync_bootstrap_kit.py`](../../tools/sync_bootstrap_kit.py) writes these blocks from the live
+   `tools/sync_bootstrap_kit.py` writes these blocks from the live
    files, with the text edits that it lists. It removes each citation of a single live entry.
    `--check` fails when a block differs. The decision-log `template.md` becomes a copy.
    [`AGENTS.md#5-decision-log`](../../AGENTS.md#5-decision-log) also states the module-log rules of
@@ -88,3 +88,5 @@ these entries by links.
 _Edited 2026-10-29 (this PR): link repair._
 
 _Edited 2026-11-10 (this PR): link repair._
+
+_Edited 2026-11-23 (this PR): link repair._

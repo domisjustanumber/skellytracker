@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check the index, the entry IDs and the size limits of the decision log (decisions z934 and gtwq).
+"""Check the index, the entry IDs and the size limits of the decision log (decision 0001).
 
 Usage::
 
@@ -10,10 +10,13 @@ Usage::
 
 The tool reads each decision log in ``LOG_DIRS`` under ROOT (default: the current directory). The
 first log, ``LOG_DIR``, is the root log. A module log is a folder of a module, for example
-``server/decisions``. Each log has the Active and Proposed tables in its ``README.md``,
-the Evidence table in its ``evidence.md``, the Historical table in its ``historical.md`` and its entry files in ``ENTRIES`` (decision QPS7). The
+``server/decisions``. The table ``[check_decision_log]`` of ``kit.toml`` in the repository root
+sets the values of the repository: ``module_logs`` (the module log folders), ``old_log_dirs``,
+``target_branch``, ``index_limit``, ``read_path_limit`` and ``last_unlimited_entry``. With no
+``kit.toml``, the defaults below apply. Each log has the Active and Proposed tables in its ``README.md``,
+the Evidence table in its ``evidence.md``, the Historical table in its ``historical.md`` and its entry files in ``ENTRIES`` (decision 0001). The
 Active table holds the ``accepted`` entries, and the Evidence table holds the ``evidence`` entries
-(decision J9QT).
+(decision 0001).
 The labels of the root log have no prefix. The labels of a module log start with its folder. It reports:
 
 - a log folder with no ``README.md``;
@@ -29,7 +32,7 @@ The labels of the root log have no prefix. The labels of a module log start with
 - an ``absorbed into`` link or code span to a Markdown file with no ``#anchor``: link the heading
   that states the rule, or the title heading of the file;
 - an ``absorbed into`` status that links ``pyproject.toml`` with no link or code span to a test file
-  ``tests/test_*.py``: a test must check each rule that ``pyproject.toml`` holds (decision 99FH);
+  ``tests/test_*.py``: a test must check each rule that ``pyproject.toml`` holds (decision 0001);
 - a ``superseded by XXXX``, ``used by XXXX`` or ``replaced by XXXX`` that names no decided entry, or that the status line of
   the entry does not link to the file of entry XXXX. The entry XXXX can be in a different log. Then
   the link has a relative path before the file name, and the path must resolve to that file;
@@ -44,10 +47,10 @@ reads only the files. It does not run git.
 
 All logs share one ID space. An ID has 4 characters from ``ALPHABET``, Crockford base32 in upper
 case. A new ID has at least one digit and at least one letter, in any position, so that it does not
-read as a word, and it does not read as a number such as ``1E23`` (decision NB91). An older ID in lower case starts with a letter and stays valid, and
+read as a word, and it does not read as a number such as ``1E23`` (decision 0001). An older ID in lower case starts with a letter and stays valid, and
 IDs that differ only in case are one ID. An all-digit ID belongs only to an entry that had that
 number before random IDs (decision
-gtwq).
+0001).
 
 ``--new`` prints ``new: XXXX``, a random ID that is not in a log of this tree, of each other
 worktree or of each local and remote-tracking branch. In the other worktrees and on the branches, it
@@ -82,7 +85,7 @@ characters or fewer. It also does not count its ``_Edited YYYY-MM-DD (<PR>): <ki
 allowed edit line then never makes a full entry too long.
 All-digit entries up to ``LAST_UNLIMITED_ENTRY`` keep their length, because the body of an old entry
 does not change. An entry with ``renumber from XXXX`` or ``re-ID from XXXX`` keeps the exemption of
-XXXX. Standard library and the git CLI only, with no import from another repo (decision gtwq).
+XXXX. Standard library and the git CLI only, with no import from another repo (decision 0001).
 """
 
 from __future__ import annotations
@@ -99,11 +102,27 @@ from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from kit_config import kit_values
+
+
+KIT = kit_values(
+    Path(__file__).resolve().parents[1],
+    "check_decision_log",
+    {
+        "module_logs": "list[str]",
+        "old_log_dirs": "list[str]",
+        "target_branch": "str",
+        "index_limit": "int",
+        "read_path_limit": "int",
+        "last_unlimited_entry": "int",
+    },
+)
+
 LOG_DIR = Path("decisions")
-# The root log first. Add the folder of each module log, relative to ROOT.
-LOG_DIRS = (LOG_DIR, Path("specs") / "model-sidecar" / "decisions", Path("specs") / "pipeline" / "decisions")
+# The root log first, then the folder of each module log, relative to ROOT.
+LOG_DIRS = (LOG_DIR, *(Path(p) for p in KIT.get("module_logs", [])))
 # A folder where a log was before a move. Only --new reads it, in other worktrees and on branches.
-OLD_LOG_DIRS: tuple[Path, ...] = (Path("notes") / "decisions",)
+OLD_LOG_DIRS: tuple[Path, ...] = tuple(Path(p) for p in KIT.get("old_log_dirs", []))
 # The folder of the entry files in each log. A log before the move to it had them in the log folder.
 ENTRIES = "entries"
 OPEN_WORK = "open-work.md"
@@ -112,14 +131,14 @@ EVIDENCE = "evidence.md"
 TEMPLATE = "template.md"
 NOT_ENTRIES = {"README.md", OPEN_WORK, HISTORICAL, EVIDENCE, TEMPLATE}
 SKILL = ".claude/skills/change-decision-log/SKILL.md"
-TARGET_BRANCH = "development"
+TARGET_BRANCH: str = KIT.get("target_branch", "main")  # The branch that PRs target.
 SKIPPED_BRANCHES = "refs/heads/backup/"
 
-INDEX_LIMIT = 18_000
+INDEX_LIMIT: int = KIT.get("index_limit", 14_000)
 OPEN_WORK_LIMIT = 20_000
 ENTRY_LIMIT = 6_000
-READ_PATH_LIMIT = 160_000
-LAST_UNLIMITED_ENTRY = 25
+READ_PATH_LIMIT: int = KIT.get("read_path_limit", 220_000)
+LAST_UNLIMITED_ENTRY: int = KIT.get("last_unlimited_entry", 0)
 WARN_FRACTION = 0.8
 DECISION_CELL_LIMIT = 160
 
@@ -132,7 +151,7 @@ ID = "(?:[" + ALPHABET + "]{4}|[" + LETTERS.lower() + "][" + ALPHABET.lower() + 
 # One link or code span for each heading or file that states a rule of the entry (the Rules).
 ABSORBED_TARGET = r"(?:\[[^\]]+\]\([^)\s]+\)|`[^`]+`)"
 ABSORBED = rf"absorbed into {ABSORBED_TARGET}(?:, {ABSORBED_TARGET})*"
-# A config file is an absorb document only beside the test that checks its rules (decision 99FH).
+# A config file is an absorb document only beside the test that checks its rules (decision 0001).
 CONFIG_ABSORB = "pyproject.toml"
 TEST_FILE = re.compile(r"(?:^|/)tests/(?:[^/]+/)*test_[^/]+\.py$")
 STATUS_FORMS = {
@@ -206,7 +225,7 @@ def size(path: Path) -> int:
 
 
 def entry_size(path: Path) -> int:
-    """Characters in an entry without its status paragraph and its `_Edited` lines (decisions Z05A and QPS7).
+    """Characters in an entry without its status paragraph and its `_Edited` lines (decision 0001).
 
     Both grow after the decision, and an allowed edit cannot make them shorter.
     """

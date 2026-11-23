@@ -150,13 +150,12 @@ The implementation-stage work is in the stages of phase 1 and phase 2 of the
   The remedy today: remove the pack or the component, then install it again
   ([ADR-88ZB](entries/88ZB-gpu-jpeg-decoder-component-of-the-ep-catalog.md)).
 - **Kit PR in freemocap/project.** The kit is on the branch `dom/agents-and-adr-kit` of
-  freemocap/project, in a PR for its owner
-  ([ADR-P3NK](entries/P3NK-bootstrap-kit-in-freemocap-project.md)). The link repairs in 0031, NB91,
-  QPS7 and Z05A pin the commit `0d88941` of that branch. When the PR merges with a different SHA,
-  pin the merged commit.
-  The checkout `../project` has the two-way kit sync from 2026-11-23, and the old one-way check
-  `tools/sync_bootstrap_kit.py --check` fails against it. `tools/run_checks.py` does not run that check, and
-  its copy test is skipped, until this repository takes `kit_sync.py` and `kit.toml` (user, 2026-11-23).
+  freemocap/project, in a PR for its owner. This repository takes the kit with the two-way sync
+  `tools/kit_sync.py` and `kit.toml`, at the kit commit that `[kit]` of `kit.toml` names
+  ([ADR-Q1NY](entries/Q1NY-two-way-kit-sync-in-skellytracker.md)). That commit is on the branch,
+  not on the default branch of freemocap/project. The link repairs in 0031, NB91, QPS7 and Z05A pin
+  the commit `0d88941` of that branch. When the PR merges with a different SHA, pin the merged
+  commit, and run `uv run python tools/kit_sync.py pull` to take the merged kit.
 - **Rulings of 2026-11-23**
   ([ADR-4JAW](entries/4JAW-rulings-of-2026-11-23-on-sessions-the-certify-prompt-and-linux.md)):
   - Item 3 is not built: set `enable_cuda_graph` to `1` in the defaults of `trt-rtx` in the EP

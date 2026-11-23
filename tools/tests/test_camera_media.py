@@ -1,4 +1,4 @@
-"""No commit adds a camera recording or a camera frame, except a golden reference file (decision 9VN4)."""
+"""No commit adds a camera recording or a camera frame, except a golden reference file (decision 0001)."""
 
 from __future__ import annotations
 

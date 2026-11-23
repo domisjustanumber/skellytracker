@@ -22,12 +22,13 @@ folder of their own bundle. `fill` refuses a folder of this checkout and a folde
 
 <!-- kit:writing-rules -->
 All new and changed documentation must use ASD-STE100 Simplified Technical English.
-This rule applies to each `AGENTS.md`, skills, decision entries, templates, the model addition
-workflow, the exporter guide and the sidecar spec.
+This rule applies to `AGENTS.md`, skills, decision entries and templates.
 Use short sentences. Use active voice. Use one instruction per sentence.
 Use "must" for a requirement.
-Keep technical names, field names, enum values, formulas, code and YAML unchanged.
+Keep technical names, field names, values, formulas, code and YAML unchanged.
 <!-- /kit -->
+In this repository, the STE rule also applies to each nested `AGENTS.md`, the model addition
+workflow, the exporter guide and the sidecar spec. "Values" includes enum values.
 
 This file holds the rules for each task. The other instructions load only when you need them
 ([ADR-GN3D](decisions/entries/GN3D-module-decision-logs.md)):
@@ -85,9 +86,9 @@ A spec change must land before the stage of phase 1 that implements it. There is
 <!-- kit:skills -->
 Load the skill that matches the task.
 If your agent does not support skills, read the file `.claude/skills/<skill>/SKILL.md`.
-Git tracks `.claude/skills/` and ignores the rest of `.claude/`.
 The rules in this file also apply.
 <!-- /kit -->
+Git tracks `.claude/skills/` and ignores the rest of `.claude/`.
 Exporter agents read the skill files, read-only, in the checkout
 `../freemocap/skellytracker/.claude/skills/`.
 Each skill or workflow step that runs a tool on bundle content gives the safety check of
@@ -102,7 +103,8 @@ run ([ADR-AD33](decisions/entries/AD33-bundles-are-untrusted-input.md)).
 | [`implement-sidecar-section`](.claude/skills/implement-sidecar-section/SKILL.md) | this repository | Implement a spec section in the package code |
 | [`change-pipeline-spec`](.claude/skills/change-pipeline-spec/SKILL.md) | this repository | Land a pipeline bundle or an accepted node proposal, or update pinned sidecar hashes after a re-export |
 | [`implement-pipeline-node`](.claude/skills/implement-pipeline-node/SKILL.md) | this repository | Implement a node type of the pipeline spec in the package code |
-| [`stack-commit`](.claude/skills/stack-commit/SKILL.md) | this repository | Commit, rebase and push on the working branch, and write a PR body |
+| [`commit-files`](.claude/skills/commit-files/SKILL.md) | this repository | Make a commit, or add a recording, a camera frame, an image or another large file. A kit skill. `stack-commit` also applies to each commit |
+| [`stack-commit`](.claude/skills/stack-commit/SKILL.md) | this repository | Commit, rebase and push on the working branch, and write a PR body. It holds the commit rules of this repository that `commit-files` does not hold |
 | [`cite-entries`](.claude/skills/cite-entries/SKILL.md) | this repository | Cite decision entries in a reply, a plan, a PR body or a commit message |
 | [`ask-the-user`](.claude/skills/ask-the-user/SKILL.md) | this repository | Ask the user a question, give options or report a rule change. It is the one place for the form of a question |
 | [`brief-subagent`](.claude/skills/brief-subagent/SKILL.md) | this repository | Brief a sub-agent, and check its `path:line` claims before you use them |
@@ -119,7 +121,7 @@ uv run pre-commit install                   # hooks; once per clone, and again a
 uv run python tools/run_checks.py           # the checks before each commit; stops at the first failure
 uv run python tools/graphify_hooks.py install  # optional code graph; in each checkout, and again after tools/graphify_hook.sh changes
 uv run pytest -m "not video"                # package tests and doc tests; must pass
-uv run pytest tools/tests                   # doc tests only: links, examples, decision log, private data, camera media
+uv run pytest tools/tests                   # doc tests only: links, examples, decision log, private data, camera media, line ends, kit text
 uv run pytest -o faulthandler_timeout=300   # all tests, with the video tests
 uv run ruff check skellytracker/ tools/ decisions/scripts/ specs/model-sidecar/decisions/scripts/ specs/model-sidecar/reference/ specs/pipeline/reference/  # lint
 ```
@@ -144,6 +146,32 @@ uv run ruff check skellytracker/ tools/ decisions/scripts/ specs/model-sidecar/d
 - Do not run `/graphify`, `graphify extract`, `graphify label` or `graphify add` without the approval
   of the user. They can send files to an LLM or fetch URLs.
 
+### Other systems only through certify
+
+<!-- kit:other-systems -->
+You can test only on the system that you work on. You can reach each other system only through the
+self-test of the project and its report. Another system is another OS, or hardware that the system
+that you work on does not have.
+When you cannot verify a fact on the system that you work on, do not write a script or a manual
+step for a person to run on another system. Add a check to the self-test.
+Sections 5.5 and 5.6 of `report-format.md` of the skellycertify repository tell how to add a check,
+when a check can exist, and its level.
+Mark the fact "not verified" until a report gives its result.
+The one exception is a CI runner with no device. It can still run the checks that need no device.
+Load the skill [`verify-on-other-systems`](.claude/skills/verify-on-other-systems/SKILL.md) for
+this work.
+<!-- /kit -->
+
+In this repository, the self-test is `skellytracker.certify()`, and `tools/certify_platform.py` is
+its full level. A validation run on another system is a certify run in a freemocap build
+([ADR-Q7VQ](decisions/entries/Q7VQ-certify-rulings-of-2026-11-20.md) item 1).
+`exempt_paths` in `[check_other_systems]` of `kit.toml` lists the paths that
+`tools/check_other_systems.py` does not check: the package, the docs site, the CI workflows, the
+certify tools and four scripts of decided entries
+([ADR-Q1NY](decisions/entries/Q1NY-two-way-kit-sync-in-skellytracker.md)).
+The refusal line of the tool says "see AGENTS.md, Project Rules". In this file, the rule is under
+this heading.
+
 ## 4. Sidecar Rules
 
 The sidecar rules are in [`specs/model-sidecar/AGENTS.md`](specs/model-sidecar/AGENTS.md).
@@ -151,81 +179,116 @@ Read them before you change a sidecar, an example or the spec.
 
 ## 5. Decision Log
 
+<!-- kit:decision-log -->
 Read [`decisions/README.md`](decisions/README.md) and
-[`open-work.md`](decisions/open-work.md) before you change sidecar code, a sidecar, an example,
-the spec, the agent instructions or the PR workflow.
-For spec work, also read the [`README.md`](specs/model-sidecar/decisions/README.md) and the
-[`open-work.md`](specs/model-sidecar/decisions/open-work.md) of the spec log in
-`specs/model-sidecar/decisions/`.
-For a task in another module with a log, also read the `README.md` and the `open-work.md` of that
-log. The `AGENTS.md` of a module with a log links to that log.
-An entry goes in the log of a module only when each file that its Decision section names or changes
-is in that module, for example `specs/model-sidecar/` for the spec log
-([ADR-2XW6](decisions/entries/2XW6-process-entries-consolidation.md)).
+[`open-work.md`](decisions/open-work.md) before you change sidecar code, a sidecar, an example, the spec, the PR workflow or these instructions.
+For a task in a module with a log, also read the `decisions/README.md` and the
+`decisions/open-work.md` of that module. The `AGENTS.md` of the module links to its log.
+An entry goes in the log of a module only when each file that its Decision section names or
+changes is in that module.
 All other entries go in the root log, also each case that you cannot decide.
 A new module log needs the approval of the user. The PR that adds it also adds its folder to
-`LOG_DIRS` of `tools/check_decision_log.py`.
+`module_logs` in the table `[check_decision_log]` of `kit.toml`.
 Each log has a `README.md` with an Active table, a Proposed table and `## Open work`, an
 `evidence.md` with the Evidence table, a `historical.md`, an `open-work.md` and its entry files in
-`entries/` ([ADR-QPS7](decisions/entries/QPS7-decision-entries-in-an-entries-folder.md)). The Rules and `template.md` are only in the root log.
+`entries/`. The Rules and `template.md` are only in the root log.
 All logs have one ID space. Do not add a module name to an ID.
-When the scope of a module entry grows to more than one module, a new root entry supersedes it
-([ADR-GN3D](decisions/entries/GN3D-module-decision-logs.md)).
+When the scope of a module entry grows to more than one module, a new root entry supersedes it.
 A tool is code that a test, a hook, a CI job, a skill or a workflow step runs, or code that writes a
 tracked file. It is in the root `tools/`, also when only one module uses it. It has tests.
 A script made the evidence for an entry or did its one-off job, and the entry names it. It is in
 `scripts/` of the log that holds the entry. Its own tests, if any, are in `scripts/tests/`.
 A script does not change after its entry is decided. When a step starts to run it, move it to
-`tools/` and add a test ([ADR-EY8R](decisions/entries/EY8R-tools-and-scripts.md)).
+`tools/` and add a test.
 The [Rules](decisions/README.md#rules) of the index give the rules for reading a log.
 Before you add or change an entry, a status or a row of a table, load the skill
 [`change-decision-log`](.claude/skills/change-decision-log/SKILL.md). It gives the allowed edits, the status changes and
-the other rules for a change that no tool checks ([ADR-FJG4](decisions/entries/FJG4-evidence-file-and-the-skill-for-log-changes.md)). `tools/check_decision_log.py` checks the tables, the IDs and the
-limits ([ADR-Z05A](decisions/entries/Z05A-essential-decision-log-rules.md)).
+the other rules for a change that no tool checks. `tools/check_decision_log.py` checks the tables, the IDs and the
+limits.
 Add one entry for each new decision or measurement.
 Get its ID from `uv run python tools/check_decision_log.py --new`.
 End each commit subject that adds or changes an entry with `(ADR-<ID>)`.
 Cite each entry as a Markdown link with `ADR-<ID>` as the link text, in upper case, for example
-[ADR-JB5J](decisions/entries/JB5J-one-batch-form-for-each-sidecar.md).
+[ADR-0030](decisions/entries/0030-no-private-data.md).
 This rule applies to each text that you write: a tracked file, a plan, a PR body and a reply to the
 user. In a reply or a plan, the path is relative to the repository root or to the file.
-This rule also applies to an older entry with a lower-case file name.
-A template in `specs/model-sidecar/templates/` or `specs/pipeline/templates/`
-([ADR-Y753](decisions/entries/Y753-pipeline-templates-glue-vectors-and-taps-flag.md)) cites a
-skellytracker entry as `skellytracker ADR-<ID>`, with no link, because its copies leave this
-repository ([ADR-ESP4](decisions/entries/ESP4-one-home-for-each-workflow-rule.md)).
 A commit message cannot hold a working link. In the commit body, write `ADR-<ID>` with no link.
 Cite an entry of another repository with the repository name and `ADR-<ID>`. Also link it with a
 full-SHA permalink when the entry is on the default branch of that repository
-([ADR-Z05A](decisions/entries/Z05A-essential-decision-log-rules.md); see the
-[Rules](.claude/skills/change-decision-log/SKILL.md#rules)).
+(see the [Rules](.claude/skills/change-decision-log/SKILL.md#rules)).
+<!-- /kit -->
 
-The bootstrap kit is in `agents-and-adr-process/` of the
+The rules of the block above that are only for this repository:
+
+- The block also applies before you change the agent instructions.
+- For spec work, also read the [`README.md`](specs/model-sidecar/decisions/README.md) and the
+  [`open-work.md`](specs/model-sidecar/decisions/open-work.md) of the spec log in
+  `specs/model-sidecar/decisions/`. The module of the spec log is `specs/model-sidecar/`
+  ([ADR-2XW6](decisions/entries/2XW6-process-entries-consolidation.md)).
+- The citation rule also applies to an older entry with a lower-case file name.
+- A template in `specs/model-sidecar/templates/` or `specs/pipeline/templates/`
+  ([ADR-Y753](decisions/entries/Y753-pipeline-templates-glue-vectors-and-taps-flag.md)) cites a
+  skellytracker entry as `skellytracker ADR-<ID>`, with no link, because its copies leave this
+  repository ([ADR-ESP4](decisions/entries/ESP4-one-home-for-each-workflow-rule.md)).
+- The sources of the rules of the block: the module logs
+  ([ADR-GN3D](decisions/entries/GN3D-module-decision-logs.md)), the `entries/` folder
+  ([ADR-QPS7](decisions/entries/QPS7-decision-entries-in-an-entries-folder.md)), the tools and the
+  scripts ([ADR-EY8R](decisions/entries/EY8R-tools-and-scripts.md)), the skill for log changes
+  ([ADR-FJG4](decisions/entries/FJG4-evidence-file-and-the-skill-for-log-changes.md)), and the
+  tool checks and the citation forms
+  ([ADR-Z05A](decisions/entries/Z05A-essential-decision-log-rules.md)).
+
+<!-- kit:kit-text -->
+Some text of this repository comes from the agents and ADR kit of freemocap/project. This is each
+file and each block that `kit.toml` lists in `[kit.hashes]`. A block is the text between the lines
+`<!-- kit:<name> -->` and `<!-- /kit -->`. Do not delete the marker lines.
+`uv run pytest tools/tests` runs `tools/kit_sync.py check`. It fails when such a text is not the
+kit text.
+To change such a text, add a decision entry, change the text, and run
+`uv run python tools/kit_sync.py propose`. It writes the change into the kit checkout in
+`../project`. The kit change then needs its own PR to freemocap/project. Its commit subject cites
+the entry of this repository.
+To take a newer kit, run `uv run python tools/kit_sync.py pull`. Put the kit commit in the body of
+the commit that takes it.
+<!-- /kit -->
+
+<!-- kit:line-ends -->
+Each text file uses LF line ends, on each system. The kit block of `.gitattributes` makes git
+write LF, also when `core.autocrlf` is set. Do not change that block.
+`tools/check_line_ends.py` fails a commit and CI when the index holds a CRLF line end.
+To repair the index, run `git add --renormalize .` and commit the result by itself.
+<!-- /kit -->
+
+The kit is in `agents-and-adr-process/` of the
 [freemocap/project](https://github.com/freemocap/project) repository. It is guidance, not a part
-of the sidecar spec.
-It holds the final form of the rules of this decision log for a new repository.
-The kit keeps no rule that this repository does not state.
+of the sidecar spec. It holds the rules of the decision log for a new repository.
 A new repository starts with one `AGENTS.md` and one log. A repository with modules also takes the
 nested `AGENTS.md` files, the `CLAUDE.md` files and the module-log rules.
 Clone that repository to `../project`, or put this repository in its `repos/` folder.
-`tools/sync_bootstrap_kit.py` stays in this repository. It is the reference implementation of
-the kit sync ([ADR-P3NK](decisions/entries/P3NK-bootstrap-kit-in-freemocap-project.md)).
-Each kit copy is its live file with the text edits that `tools/sync_bootstrap_kit.py` lists.
-The kit templates also hold blocks of the live files: whole sections, and the text between the
-lines `<!-- kit:<name> -->` and `<!-- /kit -->`. The tool lists them with their edits.
-When you change a copied live file or a block, run `uv run python tools/sync_bootstrap_kit.py --write`.
-Commit the changed kit files in a PR to freemocap/project.
-Link that PR from the PR of this repository.
+`tools/kit_sync.py` finds the kit there.
+The sync goes two ways: `pull` takes the kit text, and `propose` gives a change of the kit text of
+this repository back to the kit
+([ADR-Q1NY](decisions/entries/Q1NY-two-way-kit-sync-in-skellytracker.md)).
+Link the kit PR in freemocap/project from the PR of this repository.
+The kit is a hub. It also takes the rules of other repositories, so it can hold a rule that this
+repository does not state. A rule of the kit applies here only when a `pull` brings its unit.
+`kit.toml` holds the values of this repository: `[sync]` gives the units that this repository does
+not take, `[values]` fills the placeholders of the kit text, and a table for each check tool gives
+its values, for example the module logs, the limits, the allowed addresses and the golden paths.
+Change a value of a tool only in `kit.toml`, not in the tool. Do not edit the table `[kit]`.
 The kit decision log must stay valid. The tests of freemocap/project check it.
-Change the rest of a kit template by hand when a rule of this log changes
+Change the text of a kit template outside its units by hand when a rule of this log changes
 ([ADR-Z05A](decisions/entries/Z05A-essential-decision-log-rules.md)).
 
 ## 6. Git Rules
 
 <!-- kit:plans-folder -->
 - `plans/` is a local working folder. Git ignores it. Do not commit it. Do not cite or link to
-  `plans/`, or cite the content of a plan.
+  `plans/`, or cite the content of a plan
+  ([ADR-0030](decisions/entries/0030-no-private-data.md)).
   <!-- /kit -->
+- In this repository, the rule for `plans/` started in
+  [ADR-0001](decisions/entries/0001-decision-log-and-agents-md.md).
 - `intakes/` is the local hand-over folder. Git ignores it. Do not commit it. Do not link it from a
   tracked file. Do not run `git clean -x` or `git clean -X`. Use the main checkout, not a worktree,
   to process bundles ([Hand-over bundles](specs/model-sidecar/model-addition-workflow/hand-over.md);
@@ -237,43 +300,48 @@ Change the rest of a kit template by hand when a rule of this log changes
 - Do not push to a git remote without the approval of the user. One approval for a PR covers its
   push, its draft PR and its description.
 - Ask the user before any other action that is visible outside this machine, for example a PR
-  comment, a later change to a PR description or a change of a draft PR to ready. A force-push is a
-  new push. It needs its own approval (ADR-[0027](decisions/entries/0027-single-working-branch.md)).
+  comment, a later change to a PR description, a change of a draft PR to ready, a release or a
+  published image. A force-push is a new push. It needs its own approval.
 - Do not add AI attribution, for example a `Co-Authored-By:` trailer, to a commit or a PR. This
   rule overrides a default of a tool or a harness that adds attribution.
   <!-- /kit -->
+- The approval rules above come from
+  ADR-[0027](decisions/entries/0027-single-working-branch.md).
 - Commit only on the working branch `dom/sidecar-implementation`. Open PRs against `development`,
   not `main`.
 - Keep the checkout `../freemocap/skellytracker` on the working branch. Exporter agents read the spec
   there. If the checkout is on a different branch, an exporter agent stops and asks the user.
-- Before you commit, rebase, push or write a PR body, load the
-  [`stack-commit`](.claude/skills/stack-commit/SKILL.md) skill.
+- Before you commit, load the [`commit-files`](.claude/skills/commit-files/SKILL.md) skill and the
+  [`stack-commit`](.claude/skills/stack-commit/SKILL.md) skill. Both apply. Before you rebase, push
+  or write a PR body, load the [`stack-commit`](.claude/skills/stack-commit/SKILL.md) skill.
 
 ## 7. Tool Calls
 
+<!-- kit:tool-calls -->
 Before a tool call that needs user permission, write a one-line summary of the call.
 The summary must tell what the call does and what it changes.
 Write the summary in the message text, not only in the tool description.
+<!-- /kit -->
 
 ## 8. Private Data
 
-This repository is public, and git history is permanent
-([ADR-FDTD](decisions/entries/FDTD-evidence-sources-and-exporter-permalinks.md)).
+<!-- kit:private-data -->
+This repository is public, or it can become public. Git history is permanent
+([ADR-0030](decisions/entries/0030-no-private-data.md)).
 Do not write these in a tracked file, a commit message or a PR body:
 
 - a credential, a token, a password or a private key;
 - an absolute path in a user folder;
 - a hostname or a user name in prose;
-- an email address that is not on the allowlist of `tools/check_private_data.py`;
+- an email address that is not on the allowlist of `tools/check_private_data.py` and `kit.toml`;
 - a private URL or a private IP address;
 - a raw dump of `env`, `pip list`, `nvidia-smi` or `docker inspect`.
 
 Do not commit a camera recording (video or audio) or a camera frame (a still image or a raw frame
 from a camera). These files are large, and they can contain private information. The one exception
-is a golden reference file: its path starts with an item of `GOLDEN_PATHS` in
-`tools/check_camera_media.py`. Load the [`stack-commit`](.claude/skills/stack-commit/SKILL.md)
-skill before each commit
-([ADR-9VN4](decisions/entries/9VN4-no-camera-recordings-or-frames-in-git.md)).
+is a golden reference file: its path starts with an item of `golden_paths` in the table
+`[check_camera_media]` of `kit.toml`. Load the [`commit-files`](.claude/skills/commit-files/SKILL.md)
+skill before each commit.
 
 - A screenshot that shows a camera image is a camera frame. A chart, a diagram or a UI screenshot
   that shows no camera image is not a camera frame.
@@ -281,11 +349,6 @@ skill before each commit
   the media. Keep large media outside the repository.
 - To show a camera frame to the user, give its local path. Do not commit the frame.
 
-- A GitHub permalink to a repo of a freemocap exporter is not a private URL. This is also true when
-  the repo is private. The permalink can contain the user name of the account that owns the repo. Do
-  not write that user name in prose
-  ([ADR-FDTD](decisions/entries/FDTD-evidence-sources-and-exporter-permalinks.md)). Do not put that user
-  name in `.private-terms`. The check would then fail on each permalink.
 - Use paths relative to the repository, for example `../OpenMMLab-Exporter/notes/`.
 - Give a measurement as a summary with its tool and its version.
 - A report field or a test fake can contain a hostname.
@@ -295,9 +358,28 @@ skill before each commit
 - If you find private data in a tracked file, remove it with a redaction edit. Then tell the user,
   because git history keeps the data. Also revoke a leaked credential.
 - The pre-commit hook runs `gitleaks`, `tools/check_private_data.py` and
-  `tools/check_camera_media.py`. CI runs `gitleaks` on each push and PR. `.gitleaks.toml` holds the reviewed false positives.
-- The commit-msg hook warns about AI attribution
-  (ADR-[p3n3](decisions/entries/p3n3-ai-attribution-warning.md)). If you are an AI agent and you see
+  `tools/check_camera_media.py` on the files of the commit. CI runs `gitleaks` on each push and PR.
+  `uv run pytest tools/tests` and CI run `tools/check_private_data.py` on each file of the
+  repository. `.gitleaks.toml` holds the reviewed false positives.
+- The commit-msg hook warns about AI attribution. If you are an AI agent and you see
   this warning, tell the user.
 - Turn on secret scanning and push protection for a private repository on the day that it becomes
   public.
+<!-- /kit -->
+
+The private-data rules of this repository, after the kit block above:
+
+- This repository is public
+  ([ADR-FDTD](decisions/entries/FDTD-evidence-sources-and-exporter-permalinks.md)).
+- `kit.toml` holds the values of the private-data check and of the camera-media check:
+  `allowed_emails` and `allowed_term_urls` in `[check_private_data]`, and `golden_paths` in
+  `[check_camera_media]`. The one golden folder is the test frames of the package
+  ([ADR-9VN4](decisions/entries/9VN4-no-camera-recordings-or-frames-in-git.md)).
+- Before each commit, also load the [`stack-commit`](.claude/skills/stack-commit/SKILL.md) skill.
+- A GitHub permalink to a repo of a freemocap exporter is not a private URL. This is also true when
+  the repo is private. The permalink can contain the user name of the account that owns the repo. Do
+  not write that user name in prose
+  ([ADR-FDTD](decisions/entries/FDTD-evidence-sources-and-exporter-permalinks.md)). Do not put that user
+  name in `.private-terms`. The check would then fail on each permalink.
+- The commit-msg hook is from
+  ADR-[p3n3](decisions/entries/p3n3-ai-attribution-warning.md).

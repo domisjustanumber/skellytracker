@@ -1,0 +1,113 @@
+# The values of this repository for the kit tools of the agents and ADR kit of freemocap/project
+# (ADR-Q1NY). This repository owns this file, except the table [kit] at its end.
+# tools/kit_sync.py fills each placeholder of the kit text with a value of [values]. The check tools
+# read their tables. Keep each table, also when it is empty: a tool stops when its table is missing,
+# when a key is unknown, or when a value has the wrong type.
+
+[sync]
+# The user owns .github/workflows/. This repository does not take the kit workflows.
+skip = [
+    ".github/workflows/doc-checks.yml",
+    ".github/workflows/secrets.yml",
+]
+
+[values]
+DEFAULT_BRANCH_TEXT = "`development`"  # The branch that PRs target (AGENTS.md section 6).
+AREAS = "sidecar code, a sidecar, an example, the spec, the PR workflow"  # What an agent must not change before it reads the decision log.
+NORMATIVE_DOCS = "the sidecar spec and the pipeline spec, the model addition workflow, the exporter guide and the templates of `specs/model-sidecar/templates/`"
+SIBLING_PATH = "../OpenMMLab-Exporter/notes/"  # A path relative to the repository, as an example in AGENTS.md.
+SECRET_SCAN_BRANCHES = "[main, development]"  # The branches of the secret scan. The workflow is skipped.
+PYTHON_VERSION = "3.13.18"  # The Python of the doc checks in CI (.python-version). The workflow is skipped.
+SELF_TEST = "skellytracker.certify"  # The self-test of this package (ADR-P0JZ).
+CERTIFY_SPEC = "report-format.md"  # The contract `report-format.md` of the repository `skellycertify`.
+CERTIFY_REPO = "skellycertify"  # The repository of the certify contract (ADR-P0JZ).
+RULES_ENTRY_LINK = "[ADR-0030](decisions/entries/0030-no-private-data.md)"  # The entry of the rules of the log, of plans/ and of private data.
+
+[check_decision_log]
+module_logs = ["specs/model-sidecar/decisions", "specs/pipeline/decisions"]
+old_log_dirs = ["notes/decisions"]  # The log was in notes/decisions before a move (ADR-D9VT).
+target_branch = "development"
+# A PR that raises a limit must add an entry.
+index_limit = 18_000
+read_path_limit = 160_000
+last_unlimited_entry = 25
+
+[check_private_data]
+allowed_emails = ["info@freemocap.org"]  # The public contact address of the project.
+# The user allowed the address of the public model repository of the certify suite, 2026-11-18 (ADR-Y14H item 12).
+allowed_term_urls = ["https://huggingface.co/domscott/skellytracker-certify-models/"]
+
+[check_links]
+doc_paths = ["specs/", "notes/"]
+# A proposal record is a frozen byte copy of a bundle. Its links name the spec as it was then (ADR-1HKJ).
+skipped_folders = ["specs/model-sidecar/proposals/"]
+
+[check_camera_media]
+golden_paths = ["skellytracker/core/model_zoo/test_media/"]  # The test frames of the package (ADR-9VN4).
+
+[check_other_systems]
+# The package, the docs site and the CI workflows can name systems. tools/certify_ is the self-test
+# itself. The four scripts belong to decided entries, and a script does not change after its entry
+# is decided (ADR-EY8R).
+exempt_paths = [
+    ".github/",
+    "skellytracker/",
+    "skellytracker-docs/",
+    "tools/certify_",
+    "decisions/scripts/host_probe_timing.py",
+    "decisions/scripts/xse7_windows_ml_rehearsal.py",
+    "decisions/scripts/n6e8_ort_1_30/linux_ep_gate.sh",
+    "specs/model-sidecar/decisions/scripts/gpu_preprocess_graphs.py",
+]
+certify_spec = "report-format.md"  # The contract of the repository skellycertify. It is not in this repository.
+self_test = "skellytracker.certify()"
+certify_contract = "the certify contract of skellycertify"
+
+# The table [kit] is written by tools/kit_sync.py pull and propose. Do not edit it.
+[kit]
+commit = "f6e8e41438334c77f176c513af262267a4db0bc5"
+values = "1cc473c11b64ab09acfae11e9206a9d7fa6b3f577ea57610b79949226287cac6"
+
+[kit.hashes]
+".claude/skills/change-decision-log/SKILL.md#log-change-rules" = "1bedcf5a613c6b59fa949f842b38aeac5ed43e3c7337328b76429dc6ecc45553"
+".claude/skills/change-decision-log/SKILL.md#log-change-steps" = "434a452001eb0602ba754a6b4a1d2e34ba671938d6c9ba9bc8c590ae6644ea78"
+".claude/skills/commit-files/SKILL.md" = "e30cd83155ed46be265dff34cd26c76ce5b2a53dcb8597c6f0d75bb09c52a920"
+".claude/skills/verify-on-other-systems/SKILL.md" = "1953c770cd859d8b7b46c1e4c3bdb4edc57c85462eae78461019f9b02aef1717"
+".gitattributes#line-ends" = "5ff3ed9bd1a535220169721be60a4fd39e4625386cfc880d8416a465ed5e931e"
+".gitignore#ignores" = "811e062ad60ff16c09ca32a9d316fb8f96e6a8adca8c7253fe6e2dd2346df033"
+".gitleaks.toml#gitleaks-config" = "b68c7b85f94590da2631cc3bf62b667163aa0d943460e0c19010b58b08b6637e"
+".pre-commit-config.yaml#gitleaks-hook" = "66032979eaa023970680af93b12e7e1fafb08aa41e0eda660b56fac9213e789f"
+".pre-commit-config.yaml#local-hooks" = "000d530c2ec851d36e6f00f25f8966b4d6b81fde8a550cef416e1db902e9eebf"
+".pre-commit-config.yaml#other-systems-hook" = "2d94aa51754db9ef383f32e8a274c3aeb1ee3764dd6758e93fde12402b8ef223"
+"AGENTS.md#decision-log" = "eb997f8202d066df4724b75ff8ccc4c67bbfea7adccbf1391b5bd2d0f0a8a584"
+"AGENTS.md#kit-text" = "14778b6220fe852d0ebfacc07030544f2c47c937f96a98f0c7cdaf09cade77ac"
+"AGENTS.md#line-ends" = "efd65fe70060456f6329529f4f48bb8aa9e216fe54e1bf33d07d963918c80a48"
+"AGENTS.md#other-systems" = "82d0ddf73ab54bb5b54df9bc597c92eb188c257cc86d879b32621a269700d519"
+"AGENTS.md#plans-folder" = "dd5aa37e700c635ed454c9a6143d02380ccce3e666da1b7f6615f6808650a717"
+"AGENTS.md#private-data" = "f1b4a1d151ef2a9e5055bb3a2f12e06f4408b64a2804fdcb4f8f7c2f7498de4e"
+"AGENTS.md#push-and-attribution" = "4b558027814228f23ca2e368faaf6f6adee0ca65830559477062c24effe2ecab"
+"AGENTS.md#skills" = "335384096aeb7c85b3ff96277e9f652787fae6db7953b631dc4429f0092adbe1"
+"AGENTS.md#tool-calls" = "9952d10d703cd9e1c93a8ac57809adb428db46e7afd85c3ef486f04ac79186a3"
+"AGENTS.md#writing-rules" = "abbd8c642d92191178e2305ba75a462de3b001a53365e5b5316aa004284cf879"
+"decisions/README.md#reading-rules" = "e3626a0190ff72885a529700b7166dc301f9cc336940c002a02fadc23b790fc4"
+"decisions/evidence.md#evidence-intro" = "b59149330913b70baf3ef90ed1702dfc262f0766bf2850b84d2e608f266c7cdd"
+"decisions/historical.md#historical-intro" = "01d42a29ca311bb750f0bf614b79de414cf96cd039dc1349bab394db7040e2d1"
+"decisions/template.md" = "fc2c1882f20ab407304019056dc2cd042b717897c2fdfcc5e2bc3a380a2dcb3d"
+"tools/check_ai_attribution.py" = "84f333261878045d7060e6bed5d530ba95ec561b0063a1a55cf48d85523b6253"
+"tools/check_camera_media.py" = "56a00c42fcc6edd277bc5cdc67165e170b356eeb5d28d78b9abf0bf37dc4c170"
+"tools/check_decision_log.py" = "5cb78c0698afeadcf724791ea5ee1f151d6cdc7c1ad49cd80049c0b705f42834"
+"tools/check_line_ends.py" = "c8ddfb6cf72133c6f3d6691ff919a0ae4504b6891c308b17e32d6b16a1edddd2"
+"tools/check_links.py" = "cb32fa8513010058711ecee52ac5b0ddd1688878393cddda31eeb44223b53969"
+"tools/check_other_systems.py" = "74ca8ee7ff8598d9483594e67e0b256fcce3f31c44e2681c9af5a836cc10a7cc"
+"tools/check_private_data.py" = "efb2f18b02f6cca2df80ab304e531c9d9dd6760536dbfe0962fbb21baa5a43a5"
+"tools/kit_config.py" = "d030e5614f1ae4209438b7ca8581defa952b7fc9b018638c5e065228455746c7"
+"tools/kit_sync.py" = "9f14084b82b0e8f5b58992d6e6a9b6c832db640e072c94ae95207b5917a2fc1e"
+"tools/tests/conftest.py" = "c75d4f61e97a6b96e3ce9b67641621459e51ff29ddaf0095282ce0d77d2d11ee"
+"tools/tests/test_camera_media.py" = "f5296c9f74bd054eb9799313315d1c2517cf21a836348b8406418df641ef711b"
+"tools/tests/test_check_ai_attribution.py" = "f197963b5b68005e7949d5e553a098e3f23ce7bbf2944a19f7b178bbdece45da"
+"tools/tests/test_decision_log.py" = "b4b485035407d07052b8859d8e7242eab6f4664fbc0576e32ada8e490d381b3a"
+"tools/tests/test_kit_sync.py" = "be8657f108adddc118d5e733120d9998a07f3a733bf4de803d24e1e2f9946e9c"
+"tools/tests/test_line_ends.py" = "da6929899ad275bfb756c37afa39e5c0e8ce7fd82af4ff493bff1ecd6373dbce"
+"tools/tests/test_links.py" = "c8f5871b741e8181aac8e41413453f46a52043093d46bd1c4dfde2bad5635913"
+"tools/tests/test_other_systems.py" = "3e308cf5c50dfbe58dc921c19823bbae13b7ae98ccf8bdc3d192e4924503754d"
+"tools/tests/test_private_data.py" = "af2398df3c637943ba957c07f09ab5c98b322d1f87743b5dd03e9b3bff9f5af7"

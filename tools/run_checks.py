@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# script-purpose: tool (it runs the checks before each commit; it tests no product behaviour)
 """Run the checks that must pass before each commit, and stop at the first check that fails.
 
 Usage::

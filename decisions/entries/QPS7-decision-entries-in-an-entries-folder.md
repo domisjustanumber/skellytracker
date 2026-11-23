@@ -24,7 +24,7 @@
    edit cannot make them shorter.
 5. **The sources.** [`AGENTS.md#5-decision-log`](../../AGENTS.md#5-decision-log) and
    [`template.md`](../template.md) state the layout. The docstring of the checker states items 3 and
-   4. The kit gets them by [`tools/sync_bootstrap_kit.py`](../../tools/sync_bootstrap_kit.py).
+   4. The kit gets them by `tools/sync_bootstrap_kit.py`.
 
 ## Reason
 
@@ -51,3 +51,5 @@
   move. Git keeps the history.
 
 _Edited 2026-11-10 (this PR): link repair._
+
+_Edited 2026-11-23 (this PR): link repair._

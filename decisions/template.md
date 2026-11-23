@@ -30,8 +30,8 @@ the root log or the log of a module.
 ## Open work
 ```
 
-- **Status.** `accepted` is a decision. `evidence` is a measurement. `proposed` is a spec change
-  proposal that waits for a decision. A later status change sets `rejected`,
+- **Status.** `accepted` is a decision. `evidence` is a measurement. `proposed` waits for a
+  decision. A later status change sets `rejected`,
   `superseded by XXXX`, `absorbed into <path>#<anchor>, …`, `evidence; used by XXXX`,
   `evidence; replaced by XXXX` or `done` (see the
   [Rules](../.claude/skills/change-decision-log/SKILL.md#rules)). The source says who decided or where the entry comes from, for example

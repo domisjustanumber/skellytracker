@@ -40,6 +40,7 @@ These entries are `accepted`.
 | [2DJ8](entries/2DJ8-spec-tools-with-no-package-import.md) | The spec tools import no package code; the specs move to `skellyspecs`; the reference files of a model are tracked in the package test fixtures | accepted |
 | [8N03](entries/8N03-certify-report-rules-of-format-1-10.md) | Certify report in format 1.10.0: rows an EP can have, error numbers, the check list, and the end of each record-only check | accepted |
 | [0GHT](entries/0GHT-python-3-13-in-each-environment.md) | Python 3.13 in each environment; `fill` requires `--root` and refuses the hand-over folder | accepted |
+| [Q1NY](entries/Q1NY-two-way-kit-sync-in-skellytracker.md) | The two-way kit sync with `kit_sync.py` and `kit.toml`; the kit is a hub; tool values in `kit.toml`; `commit-files`; supersedes P3NK and 2XW6 | accepted |
 
 ### Proposed
 
@@ -62,16 +63,29 @@ implementation-stage work is in the [implementation plan](../specs/sidecar-imple
 
 ## Rules
 
+<!-- kit:reading-rules -->
 - Read the Active entries that apply to your task. Then you do not repeat a settled question. Before
   you make a measurement, scan the rows of `evidence.md` of each log, and read the entries that
   apply. Then you do not repeat a completed measurement. `evidence.md` and its entries are not in
-  the read path ([ADR-FJG4](entries/FJG4-evidence-file-and-the-skill-for-log-changes.md)). Read a Proposed entry only for spec work in its section, or when a skill
+  the read path. Read a Proposed entry only for work in its section, or when a skill
   tells you to. Read an entry of [historical.md](historical.md) only to find the reason for a
-  decision ([ADR-Z05A](entries/Z05A-essential-decision-log-rules.md)).
+  decision.
 - A decision that a document or code refers to must be in an entry. "This log" in an older entry or
-  in the Rules means all logs ([ADR-2XW6](entries/2XW6-process-entries-consolidation.md)).
+  in the Rules means all logs.
 - Delete an open-work item when the work is done. Put a dated fact in `open-work.md` or in an
   entry, not in `AGENTS.md`.
 - Before you add or change an entry, a status or a row of a table, load the skill
   [`change-decision-log`](../.claude/skills/change-decision-log/SKILL.md). It gives the rules for
-  each change to a log ([ADR-FJG4](entries/FJG4-evidence-file-and-the-skill-for-log-changes.md)).
+  each change to a log.
+<!-- /kit -->
+
+The rules of the block above that are only for this repository:
+
+- A `proposed` entry is a spec change proposal that waits for a decision. The kit
+  [template.md](template.md) says only that it waits for a decision.
+- The section of a Proposed entry is a section of the spec. Read a Proposed entry only for spec
+  work in its section, or when a skill tells you to.
+- The sources of the rules of the block: `evidence.md` off the read path and the skill for each
+  change ([ADR-FJG4](entries/FJG4-evidence-file-and-the-skill-for-log-changes.md)), the Proposed
+  and historical reads ([ADR-Z05A](entries/Z05A-essential-decision-log-rules.md)), and "This log"
+  means all logs ([ADR-2XW6](entries/2XW6-process-entries-consolidation.md)).

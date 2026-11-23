@@ -101,7 +101,8 @@ Rules for each stage:
 - Do not change the MediaPipe tests to close their detectors or to add teardown. These tests show
   the timestamp defect when it comes back
   ([ADR-NHM3](../decisions/entries/NHM3-phases-to-the-exporter-checkpoint.md) item 9).
-- Each commit has one kind of change. Load the skill
+- Each commit has one kind of change. Load the skills
+  [`commit-files`](../.claude/skills/commit-files/SKILL.md) and
   [`stack-commit`](../.claude/skills/stack-commit/SKILL.md) before a commit.
 
 Reason for the order: the old detectors call `load_sidecar` at import (for example

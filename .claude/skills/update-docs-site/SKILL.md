@@ -101,4 +101,5 @@ before you use this map. A fact can be on more than one page.
 ## Commit
 
 1. Put the page changes in the same commit as the API change.
-2. Load [`stack-commit`](../stack-commit/SKILL.md) before you commit.
+2. Load [`commit-files`](../commit-files/SKILL.md) and [`stack-commit`](../stack-commit/SKILL.md)
+   before you commit.
