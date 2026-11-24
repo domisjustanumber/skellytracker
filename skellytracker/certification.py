@@ -95,7 +95,8 @@ FRAME_CHECK = re.compile(r":(?:video|live|pipeline-\d+)$|^mediapipe:smoke$")  # 
 REASON_CODE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_-]{0,79}$")  # section 5.2 of the contract: a string of `numbers` has this form
 # the numbers of a JPEG check that are the same in each row of that check: `details.jpeg` holds them one time (rule 6 of
 # section 5.8 of the contract)
-JPEG_CONSTANTS = ("limit", "limit_mean", "buffers", "items", "frames", "kept_ratio", "repeats", "other_ids", "nodes")
+JPEG_CONSTANTS = ("limit", "limit_mean", "max_difference_limit", "buffers", "items", "frames", "kept_ratio", "repeats", "other_ids",
+                  "nodes")
 MIB = 2**20  # section 3.3 of the contract: `memory_bytes`, `vram_bytes` and `shared_memory_bytes` round down to a whole MiB
 
 
@@ -228,8 +229,8 @@ def certify(level: str, progress: Callable[[dict], object] | None = None, cancel
       only on other people than the CPU EP (`people-differ`), an output that is not finite (`not-finite`) or
       a box IoU under `box_iou_min` (`box-differs`): its keypoint difference is a record only (ADR-R0EB
       item 3). The first frame that fails gives the reason. With no CPU reference, it is `not-run` with
-      `cpu-reference-missing`. Its `numbers` hold the numbers of frame 0, or of the first frame that failed with
-      its index `failed_frame`, `later_keypoint_box_fraction_max` (the worst keypoint difference of the later
+      `cpu-reference-missing`. Its `numbers` hold the numbers of frame 0 with no `people_cpu` (`cpu:video` has it),
+      or of the first frame that failed with its index `failed_frame`, `later_keypoint_box_fraction_max` (the worst keypoint difference of the later
       frames), `ep_ms`, `cpu_nodes` on `partial-placement`, and at the level `quick` `speed_against_cpu` (`faster`,
       `slower` or `similar`, against `cpu_ms` of `cpu:video`): a rough figure, a record only that never
       changes the result. `details.thresholds` gives the thresholds one time.
@@ -316,8 +317,11 @@ def certify(level: str, progress: Callable[[dict], object] | None = None, cancel
       gives no row, and a check of the CPU paths only (`CPU_ONLY`) is only under `cpu:jpeg` (rules 1 and 2 of
       section 5.8 of the contract). A check of `DEDICATED_ONLY` runs only on a GPU that is not integrated: a GPU with
       `GpuInfo.is_integrated` True (DXCore `IsIntegrated` on Windows) has no row of it, and a GPU with None (not known)
-      has the row (rule 8). A number that is the same in each row of a check (`JPEG_CONSTANTS`) is in
-      `details.jpeg` one time. It starts only after a probe that passed.
+      has the row (rule 8). A check `preprocess_graph_amd_ep.*` or `pipeline_amd_ep.*` with a pass rule is
+      judged only when a reviewed pass row of `ep_evidence.yaml` is for the EP, the OS and the GPU model of the
+      pair (`evidence.certified()`). Else it is `record-only`, also for an exception (ADR-8N03 item 8). A number
+      that is the same in each row of a check (`JPEG_CONSTANTS`) is in `details.jpeg` one time. It starts only
+      after a probe that passed.
     - A timing and a JPEG check never change `<ep>`. `<ep>` is the roll-up check of the level `quick`.
       The run stores the same local result as a quick check. For `cuda` and `trt-rtx`, the stored `jpeg`
       holds the results of the two checks of `QUICK_CHECKS` from the JPEG certification.
@@ -332,7 +336,8 @@ def certify(level: str, progress: Callable[[dict], object] | None = None, cancel
     Each check that starts a child has `seconds`. `details.versions` gives `python` (`<major>.<minor>`), the ONNX
     Runtime versions, `mediapipe` when the report has `mediapipe:smoke`, and at the level `full` `numpy` and `opencv`
     of the JPEG child. `details.thresholds` holds the thresholds of `certification` of the EP catalog, and
-    `details.frames` the count of the test frames of each session check. `details.models` gives `key`, `version` and
+    `probe_max_abs_diff`: for each EP key with a probe, the limit of `max_abs_diff` of `<ep>:probe` (`l3_atol` of the
+    EP row, `verification.l3_limit()`). `details.frames` holds the count of the test frames of each session check. `details.models` gives `key`, `version` and
     `size` of each model one time, and `details.eps.<ep>.models` gives, for each model key, only the fields that
     differ, for example `precision`. `details.eps.<ep>.pack_version` holds the
     version of the pack of the EP in the catalog, the package version of its Windows ML record, or `builtin`.
@@ -879,7 +884,7 @@ def _quick(report: dict, selected: list[tuple], catalog, host, sender: _Progress
     With `full`, the CPU timings run after the first `first` pairs of `selected` (`_full_order()`). After a set
     `abandon`, it stores no local result.
     """
-    from skellytracker.core.eps import certification, evidence, gate, store
+    from skellytracker.core.eps import certification, evidence, gate, store, verification
     from skellytracker.core.system.runtime import probe_runtime
 
     rows = {row["name"]: row for row in report["checks"]}
@@ -891,7 +896,8 @@ def _quick(report: dict, selected: list[tuple], catalog, host, sender: _Progress
     except certification.FramesUnavailableError:
         media = "test-media-missing"  # `certify()` downloads nothing (ADR-X7WD item 6)
     image_reason = media or image_reason
-    # the values that are the same in each row: the thresholds of `<ep>:video` and the count of the test frames of a session
+    # the values that are the same in each row: the thresholds of `<ep>:video`, the limit of each probe (below) and the count
+    # of the test frames of a session
     details = {"pipeline": pipeline_key, "thresholds": dict(settings["thresholds"]), "frames": settings["frames"]["count"], "eps": {}}
     jpeg = {"constants": {}, "versions": {}}  # the facts of the JPEG children: `details.jpeg` and two versions of `details.versions`
     reference = _cpu_reference(report, settings, image_reason, sender, cancel) if CPU_CHECKS[0] in rows else None
@@ -921,6 +927,8 @@ def _quick(report: dict, selected: list[tuple], catalog, host, sender: _Progress
         try:
             setup = _setup_reason(store.pack_state(catalog, key, gpu, device_key, host.os_build)) if temporary else None
             if setup is None:
+                # the limit of `max_abs_diff` of `<ep>:probe`, one time for each EP (rules 6 and 7 of section 5.8 of the contract)
+                details["thresholds"].setdefault("probe_max_abs_diff", {})[key] = verification.l3_limit(catalog.ep(key))
                 _probe(report, label, key, device_key, sender, cancel)
                 _video(report, label, key, device_key, settings, image_reason, sender, cancel, details["eps"][label], reference, full)
                 _live(report, label, key, device_key, settings, media, sender, cancel)
@@ -928,9 +936,11 @@ def _quick(report: dict, selected: list[tuple], catalog, host, sender: _Progress
                     _timings(report, label, key, device_key, settings,
                              None if rows[names[1]]["result"] == "pass" else "video-not-passed", sender, cancel)
                     if f"{label}:jpeg" in rows:
+                        # the checks of the GPU frame path of an AMD EP are judged only on a reviewed GPU model (ADR-8N03 item 8)
+                        judged = evidence.certified(key, gpu, gate.OS_LABELS.get(host.os_name, host.os_name))
                         stored = _jpeg_full(report, label, key, device_key,
                                             None if rows[names[0]]["result"] == "pass" else "probe-not-passed", sender, cancel, jpeg,
-                                            _integrated(gpu))
+                                            _integrated(gpu), judged)
                 elif quick_jpeg:
                     _jpeg(report, label, key, device_key, sender, cancel, jpeg)
             else:
@@ -1090,7 +1100,8 @@ def _cpu_reference(report: dict, settings: dict, image_reason: str | None, sende
     """The CPU reference of the run: `cpu:video` and `cpu:live`, in one `spawn` child on the CPU EP.
 
     `cpu:video` passes when each frame has a person, and `cpu:live` passes when its outputs are finite. It gives the
-    frames of `video` and `cpu_ms`, or None when `cpu:video` did not pass.
+    frames of `video` and `cpu_ms`, or None when `cpu:video` did not pass. A pass of `cpu:video` writes `cpu_ms` and
+    `people_cpu`, the people of frame 0: the pairs compare with these values, and do not repeat them.
     """
     from skellytracker.core.eps import certification
 
@@ -1114,7 +1125,7 @@ def _cpu_reference(report: dict, settings: dict, image_reason: str | None, sende
     elif (index := _first(run["frames"], lambda frame: frame["boxes"].present.any())) is not None:
         video.update(result="fail", reason="no-person-on-cpu", numbers={"failed_frame": index})
     else:
-        video.update(result="pass", reason=None, numbers={"cpu_ms": run["ms"]})
+        video.update(result="pass", reason=None, numbers={"cpu_ms": run["ms"], "people_cpu": int(run["frames"][0]["boxes"].present.sum())})
     _took(video, started)  # the one child of the CPU reference: `cpu:live` has no time of its own
     other = found.get("live") or {"error": "no-result"}
     if "error" in other:
@@ -1134,8 +1145,9 @@ def _video(report: dict, label: str, key: str, device_key: str | None, settings:
 
     It compares frame 0 with frame 0 of the CPU reference with each threshold of the catalog. Each later frame has the
     lighter rule of `compare_results()` with `keypoints` false: the people, the finite outputs and the box IoU (ADR-R0EB
-    item 3). The first frame that fails gives the reason. `numbers` holds the numbers of `compare_results()` of frame 0,
-    or of the first frame that failed with its index `failed_frame` (rule 4 of section 5.8 of the contract), and
+    item 3). The first frame that fails gives the reason. `numbers` holds the numbers of `compare_results()` of frame 0
+    with no `people_cpu` (it is in `cpu:video`), or of the first frame that failed with its index `failed_frame` and
+    its `people_cpu` (rule 4 of section 5.8 of the contract), and
     `later_keypoint_box_fraction_max`: the worst keypoint difference of the later frames, a record only. A failure
     `partial-placement` adds `cpu_nodes`: the count of the nodes on the CPU EP. `ep_ms` is the fastest call after the
     first. At the level `quick` only, `speed_against_cpu` compares it with `cpu_ms` of `cpu:video`: the level `full`
@@ -1173,8 +1185,10 @@ def _video(report: dict, label: str, key: str, device_key: str | None, settings:
         row.update(result="fail" if reason else "pass", reason=reason)
         shown = compared[0 if index is None else index]  # the numbers of frame 0, or of the first frame that failed
         later = [item["keypoint_box_fraction_max"] for item in compared[1:] if item["keypoint_box_fraction_max"] is not None]
+        # `people_cpu` of frame 0 is in `cpu:video` one time; a failed frame keeps its own (rules 4 and 6 of section 5.8)
         row["numbers"] = {**({} if index is None else {"failed_frame": index}),
-                          **{name: shown[name] for name in COMPARED_NUMBERS if shown[name] is not None},
+                          **{name: shown[name] for name in COMPARED_NUMBERS
+                             if shown[name] is not None and (index is not None or name != "people_cpu")},
                           "later_keypoint_box_fraction_max": max(later, default=None), "ep_ms": run["ms"],
                           **({"cpu_nodes": run.get("cpu_nodes")} if partial else {}),
                           **({} if full else {"speed_against_cpu": certification.speed_against_cpu(run["ms"], reference["cpu_ms"])})}
@@ -1410,14 +1424,15 @@ def _against_cpu(report: dict) -> None:
             row["numbers"].update(against_cpu=round(median / cpu, 2))
 
 
-def _jpeg_full_child(key: str | None, device_key: str | None, names: tuple, connection) -> None:
+def _jpeg_full_child(key: str | None, device_key: str | None, names: tuple, judged: bool, connection) -> None:
     """The child of `_jpeg_full()`: it sends the checks of `names` of the JPEG certification (`certify_names()`), with the
-    versions of NumPy and OpenCV of its facts, or `failed()` of `core/eps/certification.py`."""
+    versions of NumPy and OpenCV of its facts, or `failed()` of `core/eps/certification.py`. `judged` goes to
+    `run_jpeg_certification()`."""
     try:
         from skellytracker.core.decode import certification
 
         # it switches the check rule off itself
-        found = certification.run_jpeg_certification(key, device_key=device_key, names=names)
+        found = certification.run_jpeg_certification(key, device_key=device_key, names=names, judged=judged)
         versions = (found.get("facts") or {}).get("versions") or {}
         result = {"checks": found["checks"], "quick": certification.QUICK_CHECKS,
                   "versions": {name: versions.get(name) for name in ("numpy", "opencv")}}
@@ -1429,14 +1444,16 @@ def _jpeg_full_child(key: str | None, device_key: str | None, names: tuple, conn
     connection.close()
 
 
-def _jpeg_full_spawn(key: str | None, device_key: str | None, cancel, names: tuple = ()) -> tuple[dict | None, str | None, int | None]:
+def _jpeg_full_spawn(key: str | None, device_key: str | None, cancel, names: tuple = (),
+                     judged: bool = False) -> tuple[dict | None, str | None, int | None]:
     from skellytracker.core.eps import verification
 
-    return verification.spawn_child(_jpeg_full_child, (key, device_key, tuple(names)), timeout=JPEG_FULL_TIMEOUT_SECONDS, cancel=cancel)
+    return verification.spawn_child(_jpeg_full_child, (key, device_key, tuple(names), judged), timeout=JPEG_FULL_TIMEOUT_SECONDS,
+                                    cancel=cancel)
 
 
 def _jpeg_full(report: dict, label: str, key: str | None, device_key: str | None, reason: str | None,
-               sender: _Progress, cancel, shared: dict | None = None, integrated: bool | None = None) -> dict:
+               sender: _Progress, cancel, shared: dict | None = None, integrated: bool | None = None, judged: bool = False) -> dict:
     """The JPEG certification of `core/decode/certification.py` on one EP, or on the CPU paths with no `key`, in a `spawn` child.
 
     The check `<label>:jpeg` is the outcome: `fail` when a check failed, else `pass` when a check passed. Each
@@ -1444,8 +1461,9 @@ def _jpeg_full(report: dict, label: str, key: str | None, device_key: str | None
     `<label>:jpeg:<name>`, with its result, its reason code and its numbers, and with no `detail` text. A check of
     an other group gives no row (rule 1 of section 5.8 of the contract). The checks of `CPU_ONLY` are only under the
     label `cpu` (rule 2). `integrated` is `GpuInfo.is_integrated` of the GPU of the label: with True, the checks of
-    `DEDICATED_ONLY` do not run and give no row (rule 8). They never change the EP check. `reason` is the code of a run
-    that cannot start.
+    `DEDICATED_ONLY` do not run and give no row (rule 8). `judged` is True when a reviewed pass row of `ep_evidence.yaml`
+    is for the EP, the OS and the GPU model of the label: only then can a check of `AMD_ONLY` give `pass` or `fail`
+    (ADR-8N03 item 8). They never change the EP check. `reason` is the code of a run that cannot start.
     `shared` gets the numbers of `JPEG_CONSTANTS` and the versions of the child. It returns the stored result of the
     two checks of the quick level, for `cuda` and `trt-rtx`.
     """
@@ -1465,7 +1483,7 @@ def _jpeg_full(report: dict, label: str, key: str | None, device_key: str | None
         return stored({}, not_run, "not-run")
     sender.send("running", row["name"], report["checks"])
     started = time.monotonic()
-    found, problem, exit_code = _jpeg_full_spawn(key, device_key, cancel, names)
+    found, problem, exit_code = _jpeg_full_spawn(key, device_key, cancel, names, judged)
     if found is None or "error" in found:
         code = found["error"] if found else problem
         if code == "cancelled":

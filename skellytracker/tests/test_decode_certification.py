@@ -20,6 +20,7 @@ import pytest
 
 from skellytracker.core.decode import certification
 from skellytracker.core.decode.certification import REASONS, RESULTS, run_jpeg_certification, run_jpeg_quick_checks
+from skellytracker.core.detectors.processing.pre.resize_interpolation import RESIZE_LIMITS
 
 NAMES = [
     "cpu_decode.baseline_420", "cpu_decode.baseline_422", "cpu_decode.baseline_444", "cpu_decode.progressive", "cpu_decode.grayscale",
@@ -187,6 +188,57 @@ def test_a_device_that_the_ep_cannot_use_gives_not_run_and_each_ep_session_gets_
     assert result["facts"]["device"] is None
 
 
+AMD_GRAPH = "preprocess_graph_amd_ep.yolox_person"
+AMD_PLACEMENT = "preprocess_graph_amd_ep.node_placement"
+
+
+def amd_on_the_cpu(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Build each session of `directml` on the CPU EP: the checks of an AMD EP then run with no GPU."""
+    from skellytracker.core.eps import session
+
+    real = session.build_session
+
+    def on_cpu(model: object, **kwargs: object) -> object:
+        if kwargs.get("execution_provider") == "directml":
+            kwargs = {**kwargs, "execution_provider": "cpu", "device_key": None}
+        return real(model, **kwargs)
+
+    monkeypatch.setattr(session, "build_session", on_cpu)
+
+
+@pytest.mark.parametrize("judged", [True, False])
+def test_a_check_of_an_amd_ep_with_a_pass_rule_is_judged_only_with_judged(monkeypatch: pytest.MonkeyPatch, judged: bool) -> None:
+    """ADR-8N03 item 8: `judged` is True only with a reviewed pass row for the EP, the OS and the GPU model. A check that
+    is `record-only` by its own rule does not change."""
+    amd_on_the_cpu(monkeypatch)
+    by_name = {check["name"]: check for check in run_jpeg_certification("directml", names=[AMD_GRAPH, AMD_PLACEMENT], judged=judged)["checks"]}
+    assert by_name[AMD_GRAPH]["result"] == ("pass" if judged else "record-only"), by_name[AMD_GRAPH]
+    # rule 7 of section 5.8: the limit that the check compares `max_difference` with
+    assert by_name[AMD_GRAPH]["numbers"]["max_difference_limit"] in RESIZE_LIMITS.values()
+    assert (by_name[AMD_PLACEMENT]["result"], by_name[AMD_PLACEMENT]["reason"]) == ("record-only", "recorded")
+
+
+@pytest.mark.parametrize("judged", [True, False])
+@pytest.mark.parametrize("case", ["over_limit", "raised"])
+def test_a_failure_and_an_exception_of_an_amd_ep_give_fail_only_with_judged(monkeypatch: pytest.MonkeyPatch, judged: bool, case: str) -> None:
+    """With `judged` False, a failure and an exception are records, as on each EP of `AMD_EPS` with no reviewed row."""
+    from skellytracker.core.detectors import catalog
+    from skellytracker.core.detectors.processing.pre import resize_interpolation
+
+    def broken(*args: object, **kwargs: object) -> None:
+        raise RuntimeError("the sidecar does not load")
+
+    amd_on_the_cpu(monkeypatch)
+    if case == "over_limit":
+        monkeypatch.setattr(resize_interpolation, "within_resize_limit", lambda *args, **kwargs: (99.0, False))
+    else:
+        monkeypatch.setattr(catalog, "load_detector_sidecar", broken)
+    (check,) = run_jpeg_certification("directml", names=[AMD_GRAPH], judged=judged)["checks"]
+    assert (check["result"], check["reason"]) == ("fail" if judged else "record-only", case), check
+    if case == "raised":
+        assert check["numbers"]["error"] == "RuntimeError"
+
+
 def test_the_import_loads_no_onnxruntime_no_onnx_and_no_nvidia_module() -> None:
     code = ("import sys; import skellytracker.core.decode.certification; "
             "print(sorted(m for m in ('onnxruntime', 'onnx', 'nvidia') if m in sys.modules))")
@@ -226,7 +278,7 @@ def test_on_directml_with_the_opt_in_in_a_private_store_no_check_fails(tmp_path:
     if not usable:
         pytest.skip("no GPU of this host can use directml")
     device_key = usable[0][0]  # the default GPU of the EP, given explicitly
-    result = run_jpeg_certification("directml", device_key=device_key)
+    result = run_jpeg_certification("directml", device_key=device_key, judged=True)  # the pass rules, as with a reviewed row
     by_name = {check["name"]: check for check in result["checks"]}
     if by_name["preprocess_graph_amd_ep.yolox_person"]["reason"] == "ep_not_present":
         pytest.skip("directml is not usable here")

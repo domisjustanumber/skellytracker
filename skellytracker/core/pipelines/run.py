@@ -12,12 +12,14 @@ Implements: pipeline.running
         run.models                                  # node id -> the model and what it runs on
 
 `run.models` has one item for each `onnx_model` node, with `key`, `version`, `sidecar_sha256`,
-`size`, `precision`, `execution_provider`, `device` and `cpu_threads`. `execution_provider` is the
-EP key that the session uses. `device` is the device key of its GPU, or None. For a node with a
-session on each of two or more GPUs, `device` is the list of the device keys in the order of the
-GPUs of the run. `cpu_threads` is the intra-op thread count of a session on the CPU EP `cpu`, else
-None. A node that does not run has `execution_provider`, `device` and `cpu_threads` None. An
-application reads what a model runs on from these items.
+`size`, `precision`, `execution_provider`, `device`, `cpu_threads`, `cpu_nodes` and `cpu_op_types`.
+`execution_provider` is the EP key that the session uses. `device` is the device key of its GPU, or
+None. For a node with a session on each of two or more GPUs, `device` is the list of the device keys
+in the order of the GPUs of the run. `cpu_threads` is the intra-op thread count of a session on the
+CPU EP `cpu`, else None. `cpu_nodes` (int) is the count of the nodes of the session that run on the
+CPU EP, and `cpu_op_types` (a tuple of str) gives their op types. A node that does not run has
+`execution_provider`, `device`, `cpu_threads`, `cpu_nodes` and `cpu_op_types` None. An application
+reads what a model runs on from these items.
 
 The result of a camera holds `image_width` and `image_height`, ints in pixels. It has no
 `image_size`, and no alias for it.
@@ -113,10 +115,16 @@ class PipelineRun:
           in the order of the GPUs of the run.
         - `cpu_threads`: the intra-op thread count of the session on the CPU EP `cpu`, or None for
           an other EP.
+        - `cpu_nodes`, `cpu_op_types`: the count of the nodes of the model session that run on the
+          CPU EP, and their op types, sorted (`SessionReport.cpu_nodes` and `cpu_op_types`). On an
+          EP that is not the CPU EP, a count that is more than 0 is a partial placement (the warning
+          `ep_partial_placement`). On the CPU EP `cpu`, each node runs on the CPU EP.
 
-        A node that does not run, because a `replay` tap gives its ports, has no session: its
-        `execution_provider`, its `device` and its `cpu_threads` are None. The values do not change
-        during the run.
+        For a node with a session on each of two or more GPUs, `cpu_threads`, `cpu_nodes` and
+        `cpu_op_types` are those of the session of the first GPU, as in the timing header. A node that
+        does not run, because a `replay` tap gives its ports, has no session: its
+        `execution_provider`, its `device`, its `cpu_threads`, its `cpu_nodes` and its `cpu_op_types`
+        are None. The values do not change during the run.
         """
         executor, found = self._executor, {}
         for node in executor.resolved.nodes.values():
@@ -130,6 +138,8 @@ class PipelineRun:
                 "execution_provider": reports[0].used_ep if reports else None,
                 "device": devices if len(devices) > 1 else next(iter(devices), None),
                 "cpu_threads": reports[0].cpu_threads if reports else None,
+                "cpu_nodes": reports[0].cpu_nodes if reports else None,
+                "cpu_op_types": tuple(reports[0].cpu_op_types) if reports else None,
             }
         return found
 

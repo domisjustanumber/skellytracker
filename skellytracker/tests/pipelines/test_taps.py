@@ -195,6 +195,7 @@ def test_a_replay_puts_each_line_in_its_row_and_the_replayed_node_does_not_run(r
     recorded = run_frames(start(root, record_config(), image_ids=IMAGE_IDS, tap_dir=tmp_path / "taps"))
     run = start(root, replay_config(), image_ids=IMAGE_IDS, tap_dir=tmp_path / "taps")
     assert "person" not in run._executor.models and len(run._executor.sessions.opened) == 1  # no session for the replayed node
+    assert [run.models["person"][field] for field in ("execution_provider", "device", "cpu_threads", "cpu_nodes", "cpu_op_types")] == [None] * 5
     replayed = run_frames(run)
     for before, after in zip(recorded, replayed, strict=True):
         # `node_ran` is false for the replayed node. `body` runs on the replayed boxes, and not on the image with no row.

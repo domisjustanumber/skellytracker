@@ -90,7 +90,7 @@ The parameters of `start_pipeline`:
 | `set_params(node_id, params)` | Set params of one node. Only a param with the mark `set_during_run` can change. |
 | `close()` | Wait for the call that runs, then free the sessions. A second call does nothing. A `with` statement calls it. |
 | `output_schema` | The schema of each output, known before frame 0. |
-| `models` | One item for each `onnx_model` node: `key`, `version`, `sidecar_sha256`, `size`, `precision`, `execution_provider`, `device` and `cpu_threads`. |
+| `models` | One item for each `onnx_model` node: `key`, `version`, `sidecar_sha256`, `size`, `precision`, `execution_provider`, `device`, `cpu_threads`, `cpu_nodes` and `cpu_op_types`. `cpu_nodes` is the count of the nodes of the session that run on the CPU EP, and `cpu_op_types` gives their op types. A node that does not run has `None` in them. |
 | `warnings` | Each warning of the run: the load warnings, the start warnings and the later warnings. |
 | `camera_ids`, `running_mode` | The values of the start. |
 

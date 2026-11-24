@@ -31,6 +31,14 @@ TIMEOUT_SECONDS = 180.0  # the first TensorRT RTX session compiles the model
 EXIT_GRACE_SECONDS = 20.0  # time a child gets to exit after its result (`hung-at-exit`); tools/certify_platform.py has the same value
 
 
+DEFAULT_L3_ATOL = 1e-4  # the L3 limit of an EP row with no `l3_atol`
+
+
+def l3_limit(row: dict) -> float:
+    """The L3 limit of an EP row of the catalog: the largest `max_abs_diff` of the probe output against the CPU EP."""
+    return float(row.get("l3_atol", DEFAULT_L3_ATOL))
+
+
 def child_failure_reason(exit_code: int | None, timeout: float = TIMEOUT_SECONDS) -> str:
     if exit_code is None:
         return f"the verification process did not end in {timeout:.0f} s"
@@ -181,7 +189,7 @@ def verify(keys: Sequence[str] | None = None, *, level: str = "L3", device_key: 
         record = None if force else store.read_verdicts().get(stored_key)
         if record is None or (level == "L3" and record["level"] == "L2" and record["ok"]):
             record = run_child({"key": key, "pack": pack, "gpu": gpu, "device_key": target, "level": level,
-                                "atol": float(row.get("l3_atol", 1e-4))}, cancel=cancel, timeout=timeout)
+                                "atol": l3_limit(row)}, cancel=cancel, timeout=timeout)
             cut = record.get("reason_code") == "timed-out" and timeout < TIMEOUT_SECONDS
             if record.get("reason_code") != "cancelled" and not cut:
                 store.write_verdict(stored_key, record)

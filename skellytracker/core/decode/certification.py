@@ -43,7 +43,8 @@ REASONS = (
 )
 GPU_FRAME_EPS = ("cuda", "trt-rtx")  # the NVIDIA EPs: the only EPs with the GPU JPEG decode, and the EPs of the GPU preprocess
 AMD_EPS = {"directml": "dml", "amdgpu": "gpu", "migraphx": "gpu"}  # the EPs of an AMD GPU, and the device type of their memory
-SCORED_AMD_EPS = ("directml",)  # a check of the group `*_amd_ep` on each other EP of AMD_EPS gives `record-only`
+# A check of the group `*_amd_ep` is judged only with `judged` True: a reviewed pass row of `ep_evidence.yaml` for the EP,
+# the OS and the GPU model of the run (ADR-8N03 item 8). The caller decides it. Else the check gives `record-only`.
 AMD_HANDOVER_REPEATS = 300
 UPLOAD_REPEATS = 50
 FAR_SOURCE = (3840, 2160)  # the frame of the far-corner ROIs: large sampler positions stress the float precision
@@ -126,7 +127,8 @@ class _Stop(Exception):
 
 
 def run_jpeg_certification(ep_key: str | None = None, *, device_key: str | None = None,
-                           progress: Callable[[str], None] | None = None, names: Collection[str] | None = None) -> dict:
+                           progress: Callable[[str], None] | None = None, names: Collection[str] | None = None,
+                           judged: bool = False) -> dict:
     """Run each check on this system and return `{"schema", "ep_key", "facts", "checks"}`: JSON-able data only.
 
     `names` selects the checks: only the checks of `CHECK_NAMES` that are in `names` run, in the order of
@@ -141,9 +143,12 @@ def run_jpeg_certification(ep_key: str | None = None, *, device_key: str | None 
     `ep_key` is the EP of the GPU checks and of the pipeline checks. Only the NVIDIA EPs `cuda` and
     `trt-rtx` have a GPU JPEG decode. The checks `gpu_decode.*`, `preprocess_graph_ep.*` and
     `pipeline.gpu_auto_vs_cpu` run on these two EPs. The checks `preprocess_graph_amd_ep.*` and
-    `pipeline_amd_ep.*` run on the EPs of an AMD GPU: `directml`, `amdgpu` and `migraphx`. On `amdgpu`
-    and `migraphx`, such a check gives `record-only` in place of `pass` or `fail`, and an exception is
-    a `record-only` result with the reason `raised`. Each GPU check of an other EP, and of None,
+    `pipeline_amd_ep.*` run on the EPs of an AMD GPU: `directml`, `amdgpu` and `migraphx`. Such a check
+    is judged (`pass` or `fail`) only when `judged` is True. The caller gives True only when a reviewed
+    pass row of `ep_evidence.yaml` is for the EP, the OS and the GPU model of the run
+    (`evidence.certified()`). With False, such a check gives `record-only` in place of `pass` or
+    `fail`, and an exception is a `record-only` result with the reason `raised`. The checks that are
+    `record-only` by their own rule do not change. Each GPU check of an other EP, and of None,
     gives `not-run`. The reason is `no_gpu_decode_on_ep` for a `gpu_decode` check on an other EP, and
     `ep_not_present` for each other case. `progress(name)` is called before each check.
 
@@ -163,7 +168,7 @@ def run_jpeg_certification(ep_key: str | None = None, *, device_key: str | None 
     if unknown:
         raise ValueError(f"not a check of the JPEG certification: {', '.join(unknown)}")
     with gate.certification_run():  # the certification runs an EP before the EP has a result (ADR-ER5X)
-        return _certify(ep_key, device_key, progress, names=names)
+        return _certify(ep_key, device_key, progress, names=names, judged=judged)
 
 
 def run_jpeg_quick_checks(ep_key: str, *, device_key: str | None = None, progress: Callable[[str], None] | None = None) -> list[dict]:
@@ -183,9 +188,9 @@ def run_jpeg_quick_checks(ep_key: str, *, device_key: str | None = None, progres
 
 
 def _certify(ep_key: str | None, device_key: str | None, progress: Callable[[str], None] | None, quick: bool = False,
-             names: Collection[str] | None = None) -> dict:
+             names: Collection[str] | None = None, judged: bool = False) -> dict:
     """The checks of both entry points. With `quick`, only the checks of `QUICK_CHECKS`, with their new names, and no facts.
-    With `names`, only the checks of `names`."""
+    With `names`, only the checks of `names`. `judged`: see `run_jpeg_certification()`."""
     import cv2
     import numpy as np
 
@@ -416,7 +421,7 @@ def _certify(ep_key: str | None, device_key: str | None, progress: Callable[[str
 
     def graph_check(name: str, mixed: bool, execution_provider: str | None, far: bool = False) -> dict:
         from skellytracker.core.detectors.processing.pre.preprocess import preprocess_image, resize_image
-        from skellytracker.core.detectors.processing.pre.resize_interpolation import within_resize_limit
+        from skellytracker.core.detectors.processing.pre.resize_interpolation import RESIZE_LIMITS, within_resize_limit
 
         model = sidecar(name)
         if execution_provider is None:
@@ -436,7 +441,9 @@ def _certify(ep_key: str | None, device_key: str | None, progress: Callable[[str
                 return {"result": "fail", "reason": "mismatch", "detail": f"tensor {tensor[k].shape} {tensor[k].dtype}, expected {expected.shape} {expected.dtype}"}
             ok &= within
             worst = max(worst, difference) if np.isfinite(difference) else worst  # a NaN fails `within` and is no JSON number
-        return _passed(ok, {"max_difference": worst, "items": len(index), "cpu_nodes": int(report.cpu_nodes)})
+        # `max_difference_limit`: the resize limit of the compute dtype that `within_resize_limit()` compares with
+        return _passed(ok, {"max_difference": worst, "max_difference_limit": RESIZE_LIMITS[compute], "items": len(index),
+                            "cpu_nodes": int(report.cpu_nodes)})
 
     def node_placement(report_of: Callable[[], Any]) -> dict:
         execution_provider = report_of().requested_ep
@@ -490,15 +497,16 @@ def _certify(ep_key: str | None, device_key: str | None, progress: Callable[[str
     # --- preprocess graph on an EP of an AMD GPU ---
 
     def amd_scored(check: Callable[[], dict]) -> Callable[[], dict]:
-        """On an EP of `AMD_EPS` that is not in `SCORED_AMD_EPS`, the result is `record-only`, also for an exception."""
+        """With `judged` False (no reviewed pass row for the EP, the OS and the GPU model), the result is `record-only`,
+        also for an exception. With `judged` True, the check gives its own result."""
         def run() -> dict:
-            if amd_ep in SCORED_AMD_EPS:
+            if judged:
                 return check()
             try:
                 found = check()
             except _Stop:
                 raise
-            except Exception as error:  # noqa: BLE001 - an EP that is not scored records each exception
+            except Exception as error:  # noqa: BLE001 - a check that is not judged records each exception
                 return {"result": "record-only", "reason": "raised", "numbers": _error_numbers(error), "detail": _error_text(error)}
             return {**found, "result": "record-only"} if found["result"] in ("pass", "fail") else found
         return run

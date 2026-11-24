@@ -215,6 +215,10 @@ Each EP result counts on each GPU, also DirectML on a GPU that is not an AMD GPU
   Then section 4 can print two error lines of DirectML with the words `device-lost` and the code
   `0x887A0005`, because each check tries a form of DirectML memory that does not work on each GPU.
   The checks after them run.
+- The checks `preprocess_graph_amd_ep.*` and `pipeline_amd_ep.*` of `directml`, `amdgpu` and
+  `migraphx` are `record-only` on a GPU model that has no reviewed pass row for the EP and the OS.
+  A pass on one GPU model says nothing about an other GPU model. Thus the report records the
+  numbers of each such check, and the project reviews them.
 - The suite prints progress lines such as `Section 3: EP packs: install and verify ...` and
   `section 4: cuda@10de-2484-0:pipeline-3` to the terminal. Wait for the line `Report written to`.
 

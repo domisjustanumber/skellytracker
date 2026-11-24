@@ -66,9 +66,12 @@ The certify suite writes `bad-output`, `not-selected` and `partial-run`.
 
 A number that is the same in each row of a run is in `details` one time, not in `numbers` (rule 6 of section 5.8 of
 the contract): `details.frames` (the count of the test frames of each session check), `details.thresholds` (the
-thresholds of `<ep>:video`), `details.full` (the camera counts and the calls of the timings) and `details.jpeg` (the
-limits and the constants of the JPEG checks: `limit`, `limit_mean`, `frames`, `kept_ratio` and `other_ids` as one
-value, and `buffers`, `items`, `repeats` and `nodes` by the name of the check when the checks have different values).
+thresholds of `<ep>:video`, and `probe_max_abs_diff`: the limit of `max_abs_diff` of `<ep>:probe` for each EP key),
+`details.full` (the camera counts and the calls of the timings) and `details.jpeg` (the limits and the constants of
+the JPEG checks: `limit`, `limit_mean`, `frames`, `kept_ratio` and `other_ids` as one value, and
+`max_difference_limit` (the resize limit of `max_difference` of a preprocess graph check), `buffers`, `items`,
+`repeats` and `nodes` by the name of the check when the checks have different values). `people_cpu` of frame 0 is in
+`cpu:video` one time.
 A flag is a boolean, and "no value" is null. A failure on one frame or one repeat writes its index from 0, for example
 `failed_frame` or `failed_repeat`, with the numbers of that item.
 
@@ -81,8 +84,8 @@ an EP check has no `:`. `details.eps.<ep>.device` gives the device key.
 | Check | Meaning |
 |---|---|
 | `cpu:video`, `cpu:live` | The CPU reference, one time for the run, in one child process: the pipeline on the CPU EP on the 30 test frames of the package in the running mode `video`, then in the running mode `live`. `cpu:video` passes when each frame has a person. `cpu:live` passes when its outputs are finite. They run first, at the two levels. The CPU EP has no EP check. |
-| `<ep>:probe` | The L3 probe of the EP (`verify()`) on the GPU, in a child process. |
-| `<ep>:video` | The pipeline on the EP on the test frames in the running mode `video`, in a child process. Frame 0 is compared with frame 0 of `cpu:video` with each threshold. A later frame fails only on `people-differ`, `not-finite` or `box-differs`. The first frame that fails gives the reason. `numbers` holds the numbers of frame 0, or of the first frame that failed with its index `failed_frame`, and `later_keypoint_box_fraction_max`: the worst keypoint difference of the later frames, a record only. A failure `partial-placement` adds `cpu_nodes`. |
+| `<ep>:probe` | The L3 probe of the EP (`verify()`) on the GPU, in a child process. It fails when `max_abs_diff` is more than `details.thresholds.probe_max_abs_diff` of the EP. |
+| `<ep>:video` | The pipeline on the EP on the test frames in the running mode `video`, in a child process. Frame 0 is compared with frame 0 of `cpu:video` with each threshold. A later frame fails only on `people-differ`, `not-finite` or `box-differs`. The first frame that fails gives the reason. `numbers` holds the numbers of frame 0 with no `people_cpu`, or of the first frame that failed with its index `failed_frame` and its `people_cpu`, and `later_keypoint_box_fraction_max`: the worst keypoint difference of the later frames, a record only. A failure `partial-placement` adds `cpu_nodes`. |
 | `<ep>:live` | The pipeline on the EP on the test frames in the running mode `live`, in a child process. It passes when each frame has finite outputs and a person. A failure `not-finite` or `no-person` writes `failed_frame`. |
 | `<ep>:jpeg-decode`, `<ep>:jpeg-preprocess` | Only on `cuda` and `trt-rtx`: the two quick checks of the GPU frame path (`run_jpeg_quick_checks()` of `core/decode/certification.py`), in one child process. They never change `<ep>`. |
 | `<ep>` | The roll-up check of the EP on one GPU: it runs no test. It passes only when `<ep>:probe`, `<ep>:video` and `<ep>:live` pass. Else it has the result and the reason of the first of them that failed, or else of the first that did not run. |
@@ -103,6 +106,9 @@ table agrees with the list. The name of a row of the report is `<label>:jpeg:<na
 label `cpu` is the CPU EP. A label has no row of a check that its EP can never have (rule 1 of section 5.8 of the
 contract). A check of the CPU paths only is under the label `cpu` only, one time for the run (rule 2).
 `judged` means a pass rule: `pass` or `fail`. The YAML list gives the rule.
+"Judged only with a reviewed row" means: the check is judged only on a GPU model with a reviewed pass row of
+`ep_evidence.yaml` for the EP and the OS ([ADR-8N03](../decisions/entries/8N03-certify-report-rules-of-format-1-10.md) item 8).
+On a GPU model with no such row, the check is `record-only`, also for an exception.
 `preprocess_graph_amd_ep.frame_upload` and `preprocess_graph_amd_ep.output_binding_forms` run only on a dedicated GPU
 (`DEDICATED_ONLY`, rule 8 of section 5.8 of the contract). A `directml` label whose GPU has `GpuInfo.is_integrated` true (DXCore
 `IsIntegrated` on Windows) has no row of them. With false or null (not known), the label has the rows.
@@ -161,20 +167,20 @@ contract). A check of the CPU paths only is under the label `cpu` only, one time
 | `pipeline.cpu_ep_auto_no_frame_warning` | `cpu` | judged |
 | `pipeline.gpu_auto_vs_cpu` | `cuda`, `trt-rtx` | record-only |
 | `pipeline.repeat_equal` | `cpu`, `cuda`, `trt-rtx`, `directml`, `amdgpu`, `migraphx` | judged |
-| `preprocess_graph_amd_ep.yolox_person` | `directml`, `amdgpu`, `migraphx` | judged on `directml`, record-only on `amdgpu` and `migraphx` |
-| `preprocess_graph_amd_ep.yolox_person_mixed_sizes` | `directml`, `amdgpu`, `migraphx` | judged on `directml`, record-only on `amdgpu` and `migraphx` |
-| `preprocess_graph_amd_ep.rtmw_wholebody133` | `directml`, `amdgpu`, `migraphx` | judged on `directml`, record-only on `amdgpu` and `migraphx` |
-| `preprocess_graph_amd_ep.rtmw_wholebody133_mixed_sizes` | `directml`, `amdgpu`, `migraphx` | judged on `directml`, record-only on `amdgpu` and `migraphx` |
-| `preprocess_graph_amd_ep.rtmw_wholebody133_far_corner_roi` | `directml`, `amdgpu`, `migraphx` | judged on `directml`, record-only on `amdgpu` and `migraphx` |
+| `preprocess_graph_amd_ep.yolox_person` | `directml`, `amdgpu`, `migraphx` | judged only with a reviewed row, else record-only |
+| `preprocess_graph_amd_ep.yolox_person_mixed_sizes` | `directml`, `amdgpu`, `migraphx` | judged only with a reviewed row, else record-only |
+| `preprocess_graph_amd_ep.rtmw_wholebody133` | `directml`, `amdgpu`, `migraphx` | judged only with a reviewed row, else record-only |
+| `preprocess_graph_amd_ep.rtmw_wholebody133_mixed_sizes` | `directml`, `amdgpu`, `migraphx` | judged only with a reviewed row, else record-only |
+| `preprocess_graph_amd_ep.rtmw_wholebody133_far_corner_roi` | `directml`, `amdgpu`, `migraphx` | judged only with a reviewed row, else record-only |
 | `preprocess_graph_amd_ep.node_placement` | `directml`, `amdgpu`, `migraphx` | record-only |
 | `preprocess_graph_amd_ep.frame_upload` | `directml`, `amdgpu`, `migraphx` | record-only |
-| `preprocess_graph_amd_ep.device_handover` | `directml`, `amdgpu`, `migraphx` | judged on `directml`, record-only on `amdgpu` and `migraphx` |
+| `preprocess_graph_amd_ep.device_handover` | `directml`, `amdgpu`, `migraphx` | judged only with a reviewed row, else record-only |
 | `preprocess_graph_amd_ep.output_binding_forms` | `directml`, `amdgpu`, `migraphx` | record-only |
 | `preprocess_graph_amd_ep.device_mapping` | `directml`, `amdgpu`, `migraphx` | record-only |
-| `pipeline_amd_ep.gpu_preprocess_no_frame_warning` | `directml`, `amdgpu`, `migraphx` | judged on `directml`, record-only on `amdgpu` and `migraphx` |
+| `pipeline_amd_ep.gpu_preprocess_no_frame_warning` | `directml`, `amdgpu`, `migraphx` | judged only with a reviewed row, else record-only |
 | `pipeline_amd_ep.gpu_vs_cpu_preprocess` | `directml`, `amdgpu`, `migraphx` | record-only |
-| `pipeline_amd_ep.auto_cpu_preprocess_no_warning` | `directml`, `amdgpu`, `migraphx` | judged on `directml`, record-only on `amdgpu` and `migraphx` |
-| `pipeline_amd_ep.repeat_equal` | `directml`, `amdgpu`, `migraphx` | judged on `directml`, record-only on `amdgpu` and `migraphx` |
+| `pipeline_amd_ep.auto_cpu_preprocess_no_warning` | `directml`, `amdgpu`, `migraphx` | judged only with a reviewed row, else record-only |
+| `pipeline_amd_ep.repeat_equal` | `directml`, `amdgpu`, `migraphx` | judged only with a reviewed row, else record-only |
 
 ## Reason codes of the JPEG certification
 

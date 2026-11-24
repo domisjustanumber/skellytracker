@@ -230,6 +230,9 @@ def test_ep_partial_placement_gives_one_warning_for_each_session_with_nodes_on_t
     received = []
     with start(root, two_detectors(), on_warning=received.append) as run:
         (warning,) = run.warnings
+        # `run.models` gives the same count to the metrics panel of an application, for each node of the session
+        assert {node_id: (item["cpu_nodes"], item["cpu_op_types"]) for node_id, item in run.models.items()} == {
+            "person": (2, ("NonMaxSuppression", "TopK")), "again": (2, ("NonMaxSuppression", "TopK")), "body": (0, ())}
     assert received == [warning] and warning.code == "ep_partial_placement"
     assert warning.node_ids == ("person", "again")  # the nodes that use the session: one warning, not two
     assert warning.details == {"nodes_by_ep": {"CPUExecutionProvider": 2, "CUDAExecutionProvider": 5}, "cpu_op_types": ["NonMaxSuppression", "TopK"]}

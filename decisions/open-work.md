@@ -170,10 +170,16 @@ The implementation-stage work is in the stages of phase 1 and phase 2 of the
 - **Python 3.13 in each exporter** ([ADR-0GHT](entries/0GHT-python-3-13-in-each-environment.md)). Open: the route for the
   conversion of OpenMMLab-Exporter, which runs in a Docker image with an older Python; the two
   exporters that require Python 3.14.
-- **Certify report** ([ADR-8N03](entries/8N03-certify-report-rules-of-format-1-10.md)). Open: the judging of the GPU frame path by GPU
-  model (item 8); a run of the Linux `is_integrated` reader on an AMD APU and an AMD dedicated card; `GpuInfo.is_integrated` in the facts of
-  `PipelineRun.models` with `cpu_nodes`, for the metrics panel of freemocap; a real run of the level
-  `full` with the new rules.
+- **Certify report** ([ADR-8N03](entries/8N03-certify-report-rules-of-format-1-10.md)). The judging of the GPU frame path by GPU
+  model (item 8) is built. Open: the second half of item 8, the default EPs of the GPU preprocess
+  (`GRAPH_DEFAULT_EPS`) by GPU model. A pass row of an EP says that the EP runs the models correctly
+  on that GPU model. It does not say that the frame stays on the GPU. Thus the default needs its own
+  reviewed fact of the frame path in `ep_evidence.yaml`: a format question for the user. Also open:
+  a run of the Linux `is_integrated` reader on an AMD APU and an AMD dedicated card;
+  `GpuInfo.is_integrated` in the facts of `PipelineRun.models`, for the metrics panel of freemocap;
+  a real run of the level `full` with the new rules.
+- **Execution facts in `PipelineRun.models`** ([ADR-T3TB](entries/T3TB-cpu-node-count-in-pipelinerun-models.md)). Open: the four other facts of the timing header
+  that the freemocap plan asks for: `artifact_sha256`, `ep_options`, `gpu_uuid` and `requested_ep`.
 - **Frozen smoke test.** At stage 1.11, the frozen smoke test must load the sidecar files with the
   new loader ([ADR-4RWX](entries/4RWX-sessions-and-errors-consolidation.md) item 16).
 

@@ -35,7 +35,7 @@ checks:
   - name: "cpu:video"
     level: [quick, full]
     rule: "pass when the CPU EP finds a person on each test frame; else fail with no-person-on-cpu"
-    numbers: {cpu_ms: ms, seconds: s, failed_frame: index}
+    numbers: {cpu_ms: ms, people_cpu: "count, the people of frame 0", seconds: s, failed_frame: index}
     details: [frames]
     runs_on: [cpu]
   - name: "cpu:live"
@@ -45,8 +45,9 @@ checks:
     runs_on: [cpu]
   - name: "<label>:probe"
     level: [quick, full]
-    rule: "pass when the L3 probe of verify() passes on the GPU; else fail with probe-l2-failed or probe-l3-failed"
+    rule: "pass when the L3 probe of verify() passes on the GPU: each node on the EP and max_abs_diff at most details.thresholds.probe_max_abs_diff of the EP (l3_atol of the EP catalog); else fail with probe-l2-failed or probe-l3-failed"
     numbers: {seconds: s, max_abs_diff: "absolute difference against the CPU EP"}
+    details: [thresholds.probe_max_abs_diff]
     runs_on: [trt-rtx, cuda, directml, coreml, amdgpu, migraphx]
   - name: "<label>:video"
     level: [quick, full]
@@ -54,7 +55,7 @@ checks:
       pass when frame 0 is within each threshold of details.thresholds against frame 0 of cpu:video, each later frame
       has the same people, finite outputs and a box IoU of at least box_iou_min, and no node of the pipeline runs on
       the CPU EP; else fail with the reason of the first frame that failed, or with partial-placement
-    numbers: {failed_frame: index, people_cpu: count, people_ep: count, box_iou_min: ratio, points_compared: count,
+    numbers: {failed_frame: index, people_cpu: "count, only with failed_frame (else it is in cpu:video)", people_ep: count, box_iou_min: ratio, points_compared: count,
               keypoint_px_max: px, keypoint_box_fraction_max: box fraction, keypoint_box_fraction_median: box fraction,
               keypoint_box_fraction_p99: box fraction, later_keypoint_box_fraction_max: "box fraction, or null",
               ep_ms: ms, cpu_nodes: count, speed_against_cpu: "word (faster, slower or similar), level quick only", seconds: s}
@@ -81,7 +82,7 @@ checks:
     level: [quick]
     rule: "the pass rule of <label>:jpeg:preprocess_graph_ep.yolox_person"
     numbers: {max_difference: pixel value, cpu_nodes: count}
-    details: [jpeg.items]
+    details: [jpeg.items, jpeg.max_difference_limit]
     runs_on: [cuda, trt-rtx]
   - name: "<label>:pipeline-<n>"
     level: [full]
@@ -346,9 +347,9 @@ checks:
     end: "The pipeline spec states what a run must do with a cut JPEG. The check then passes when the decoder does that."
   - name: "<label>:jpeg:preprocess_graph.yolox_person"
     level: [full]
-    rule: &graph_rule "pass when the pixels of the preprocess graph are within the resize limit of the CPU resize and the tensor has the shape and the dtype of the CPU preprocess; else fail with over_limit or mismatch"
+    rule: &graph_rule "pass when the pixels of the preprocess graph are within the resize limit of the CPU resize (details.jpeg.max_difference_limit: 1 for the compute dtype uint8, 0.05 for float32) and the tensor has the shape and the dtype of the CPU preprocess; else fail with over_limit or mismatch"
     numbers: &graph_numbers {max_difference: pixel value, cpu_nodes: count}
-    details: &graph_details [jpeg.items]
+    details: &graph_details [jpeg.items, jpeg.max_difference_limit]
     runs_on: [cpu]
   - name: "<label>:jpeg:preprocess_graph.yolox_person_mixed_sizes"
     level: [full]
@@ -434,12 +435,12 @@ checks:
     runs_on: *each_jpeg_ep
   - name: "<label>:jpeg:preprocess_graph_amd_ep.yolox_person"
     level: [full]
-    rule: &amd_graph "the pass rule of preprocess_graph.* on directml; record-only on amdgpu and migraphx (SCORED_AMD_EPS)"
+    rule: &amd_graph "the pass rule of preprocess_graph.*, only on a GPU model with a reviewed pass row of ep_evidence.yaml for the EP and the OS; else record-only, also for an exception (ADR-8N03 item 8)"
     numbers: *graph_numbers
     details: *graph_details
     runs_on: &amd [directml, amdgpu, migraphx]
-    question: &amd_question "On amdgpu and migraphx: do the rules that hold on directml also hold on this EP?"
-    end: &amd_end "On amdgpu and migraphx: a reviewed pass row of ep_evidence.yaml for this EP and this GPU model on Linux. The check is then judged there."
+    question: &amd_question "With no reviewed row for the EP and the GPU model: does the GPU frame path give the results of the CPU path on this EP and GPU model?"
+    end: &amd_end "A reviewed pass row of ep_evidence.yaml for this EP, this OS and this GPU model. The check is then judged there."
   - name: "<label>:jpeg:preprocess_graph_amd_ep.yolox_person_mixed_sizes"
     level: [full]
     rule: *amd_graph
@@ -466,7 +467,7 @@ checks:
     end: *amd_end
   - name: "<label>:jpeg:preprocess_graph_amd_ep.rtmw_wholebody133_far_corner_roi"
     level: [full]
-    rule: "the pass rule of preprocess_graph.* for ROIs at the far corner of a 3840x2160 frame, on directml; record-only on amdgpu and migraphx"
+    rule: "the pass rule of preprocess_graph.* for ROIs at the far corner of a 3840x2160 frame, only on a GPU model with a reviewed pass row of ep_evidence.yaml for the EP and the OS; else record-only, also for an exception"
     numbers: *graph_numbers
     details: *graph_details
     runs_on: *amd
@@ -494,7 +495,7 @@ checks:
     end: "A reviewed pass row of ep_evidence.yaml for this EP, this OS and this GPU model. Until then, the result on a GPU model with no row is a record. The EP joins the default EPs of the GPU preprocess only on a GPU model with a row."
   - name: "<label>:jpeg:preprocess_graph_amd_ep.device_handover"
     level: [full]
-    rule: "on directml, pass when each repeat of the graph output, bound into a second session, equals the host route bit for bit, else fail with mismatch; record-only on amdgpu and migraphx"
+    rule: "on a GPU model with a reviewed pass row of ep_evidence.yaml for the EP and the OS: pass when each repeat of the graph output, bound into a second session, equals the host route bit for bit, else fail with mismatch; else record-only, also for an exception"
     numbers: {unequal: count, first_unequal: "index, or null"}
     details: [jpeg.repeats]
     runs_on: *amd
@@ -523,7 +524,7 @@ checks:
     end: "A reviewed pass row of ep_evidence.yaml for this EP, this OS and this GPU model. Until then, the result on a GPU model with no row is a record. The EP joins the default EPs of the GPU preprocess only on a GPU model with a row."
   - name: "<label>:jpeg:pipeline_amd_ep.gpu_preprocess_no_frame_warning"
     level: [full]
-    rule: "on directml, pass when the preprocess place gpu runs the graph of each node on the EP and the run gives no frame warning, else fail with warning_given or mismatch; record-only on amdgpu and migraphx"
+    rule: "on a GPU model with a reviewed pass row of ep_evidence.yaml for the EP and the OS: pass when the preprocess place gpu runs the graph of each node on the EP and the run gives no frame warning, else fail with warning_given or mismatch; else record-only, also for an exception"
     numbers: {nodes_on_graph: count}
     details: [jpeg.frames, jpeg.nodes]
     runs_on: *amd
@@ -542,7 +543,7 @@ checks:
     end: "none: a timing has no pass rule (section 5.6 of the format)"
   - name: "<label>:jpeg:pipeline_amd_ep.auto_cpu_preprocess_no_warning"
     level: [full]
-    rule: "on directml, pass when the preprocess place auto uses the CPU preprocess on each node and the run gives no frame warning, else fail with warning_given or mismatch; record-only on amdgpu and migraphx"
+    rule: "on a GPU model with a reviewed pass row of ep_evidence.yaml for the EP and the OS: pass when the preprocess place auto uses the CPU preprocess on each node and the run gives no frame warning, else fail with warning_given or mismatch; else record-only, also for an exception"
     numbers: {nodes_on_graph: count}
     details: [jpeg.frames, jpeg.nodes]
     runs_on: *amd
@@ -550,7 +551,7 @@ checks:
     end: *amd_end
   - name: "<label>:jpeg:pipeline_amd_ep.repeat_equal"
     level: [full]
-    rule: "on directml, pass when two runs with the preprocess place gpu give equal outputs bit for bit, else fail with mismatch; record-only on amdgpu and migraphx"
+    rule: "on a GPU model with a reviewed pass row of ep_evidence.yaml for the EP and the OS: pass when two runs with the preprocess place gpu give equal outputs bit for bit, else fail with mismatch; else record-only, also for an exception"
     numbers: {unequal: count}
     details: [jpeg.frames]
     runs_on: *amd

@@ -253,9 +253,15 @@ def test_a_quick_pass_gives_a_valid_report_and_records_the_local_pass(quick_host
     assert (modules["cpu:live"], modules["trt-rtx@10de-2484-0:jpeg-decode"], modules["directml@10de-2484-0"]) == ("CPU", "TensorRT RTX", "DirectML")
     assert video["numbers"]["box_iou_min"] == 1.0 and video["numbers"]["points_compared"] == 2 and "frames" not in video["numbers"]
     assert (video["numbers"]["ep_ms"], video["numbers"]["speed_against_cpu"]) == (6.0, "faster") and "cpu_ms" not in video["numbers"]
+    assert "people_cpu" not in video["numbers"] and video["numbers"]["people_ep"] == 1  # `people_cpu` of frame 0 is in `cpu:video`
     cpu_video = next(check for check in report["checks"] if check["name"] == "cpu:video")
     assert cpu_video["numbers"]["cpu_ms"] == 19.0 and "frames" not in cpu_video["numbers"]  # `cpu_ms` one time: in `cpu:video`
-    assert report["details"]["frames"] == certification.FRAMES and report["details"]["thresholds"] == load_catalog().data["certification"]["thresholds"]
+    assert cpu_video["numbers"]["people_cpu"] == 1
+    # rule 7 of section 5.8: the limit of `max_abs_diff` of each probe, from `l3_atol` of the EP row, one time for each EP
+    catalog = load_catalog()
+    assert report["details"]["frames"] == certification.FRAMES and report["details"]["thresholds"] == {
+        **catalog.data["certification"]["thresholds"],
+        "probe_max_abs_diff": {key: catalog.ep(key)["l3_atol"] for key in ("trt-rtx", "directml")}}
     assert report["details"]["models"] == [{"key": "rtmw", "version": "1", "size": "m"}]  # one time for the report
     # each pair keeps the fields of each model that differ: the fake model has the device None
     assert report["details"]["eps"]["trt-rtx@10de-2484-0"]["models"] == {"rtmw": {"precision": "fp16", "device": None}}
@@ -318,6 +324,7 @@ def test_frame_0_has_each_threshold_and_a_later_frame_fails_only_on_the_people_t
     fake_sessions(monkeypatch, video={"frames": [frame(), frame(), frame(box=50.0)]})
     numbers = next(check["numbers"] for check in skellytracker.certify("quick", execution_providers=["trt-rtx"])["checks"] if check["name"] == video)
     assert numbers["failed_frame"] == 2 and numbers["box_iou_min"] < 1.0
+    assert (numbers["people_cpu"], numbers["people_ep"]) == (1, 1)  # rule 4: the failed frame keeps its compared numbers
 
 
 def test_the_first_frame_that_differs_fails_the_video_check_and_a_hang_at_exit_adds_the_exit_check(quick_host, monkeypatch):
@@ -710,6 +717,7 @@ def test_the_test_frames_are_a_file_of_the_package_with_the_sha256_and_the_count
 
 
 NAMES_ASKED: list = []  # `(key, names)` of each JPEG child of `fake_full()`: the checks that the child runs
+JUDGED_ASKED: list = []  # `(key, judged)` of each JPEG child of `fake_full()`: True when the AMD checks are judged (ADR-8N03 item 8)
 
 
 def fake_full(monkeypatch, timing=None, jpeg=None):
@@ -717,6 +725,7 @@ def fake_full(monkeypatch, timing=None, jpeg=None):
     calls = []
     names_asked = NAMES_ASKED
     names_asked.clear()
+    JUDGED_ASKED.clear()
 
     def timing_run(key, settings, cameras, device_key=None, cancel=None):
         calls.append(("timing", key, cameras, device_key))
@@ -724,9 +733,10 @@ def fake_full(monkeypatch, timing=None, jpeg=None):
                  "median_ms": 20.0 * cameras if key == "cpu" else 5.0 * cameras}
         return timing(key, cameras, found) if timing else (found, None, 0)
 
-    def jpeg_spawn(key, device_key, cancel, names=()):  # three checks of three groups: `certify()` keeps the groups of the EP
+    def jpeg_spawn(key, device_key, cancel, names=(), judged=False):  # three checks of three groups: `certify()` keeps the groups of the EP
         calls.append(("jpeg", key, device_key))
         names_asked.append((key, tuple(names)))
+        JUDGED_ASKED.append((key, judged))
         checks = [{"name": "cpu_decode.baseline_420", "result": "pass", "reason": "ok", "numbers": {"max_abs_diff": 1, "limit_mean": 3.0},
                    "detail": "C:\\secretdir"},
                   {"name": "gpu_decode.baseline_422", "result": "pass" if key else "not-run", "reason": "ok" if key else "ep_not_present",
@@ -1326,6 +1336,23 @@ def test_the_two_memory_form_checks_run_only_on_a_gpu_that_is_not_integrated(qui
     assert (set(jpeg.DEDICATED_ONLY) <= rows) is (integrated is not True) and set(asked) == rows
     assert set(jpeg.DEDICATED_ONLY).isdisjoint(rows) is (integrated is True)
     assert skellytracker.certify_plan("full", execution_providers=["directml"])["total"] == len(report["checks"])
+
+
+@pytest.mark.parametrize(("rows", "judged"), [
+    ((), False),  # no row: each check of the GPU frame path of the EP is a record
+    (("directml",), True),  # a reviewed pass row for the EP, the OS and the GPU model of the pair
+    (("directml@8086:4680",), False),  # a row of an other GPU model says nothing about this GPU model
+    (("trt-rtx",), False),  # a row of an other EP
+])
+def test_the_gpu_frame_path_of_an_amd_ep_is_judged_only_on_a_gpu_model_with_a_reviewed_pass_row(quick_host, monkeypatch, rows, judged):
+    """ADR-8N03 item 8: the parent decides from `evidence.certified()` for the EP, the OS and the GPU model, and gives the
+    child one boolean. The JPEG child of `cpu` is never judged."""
+    found = tuple(reviewed(*row.split("@")) for row in rows)
+    monkeypatch.setattr(evidence, "load_evidence", lambda: found)
+    fake_probe(monkeypatch)
+    fake_full(monkeypatch, jpeg=all_jpeg_checks)
+    assert problems_of(skellytracker.certify("full", execution_providers=["directml"])) == []
+    assert sorted(JUDGED_ASKED, key=str) == sorted([(None, False), ("directml", judged)], key=str)  # a reviewed pair runs later
 
 
 def test_a_partial_placement_writes_the_count_of_the_cpu_nodes(quick_host, monkeypatch):
