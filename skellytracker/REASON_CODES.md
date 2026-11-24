@@ -189,7 +189,7 @@ The tuple `REASONS` of `core/decode/certification.py` holds these codes. They ar
 
 | Code | Meaning |
 |---|---|
-| `ok` | The check passed. |
+| `ok` | The check passed. On a `record-only` row: the pass rule of the check holds, and the result does not count on this hardware. |
 | `over_limit` | A difference is more than the limit of the check. |
 | `mismatch` | A shape, a dtype or a bitwise comparison is not equal. |
 | `refused` | The GPU decoder refused a buffer that it must decode. |

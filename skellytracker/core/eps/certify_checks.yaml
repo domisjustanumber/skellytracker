@@ -96,7 +96,7 @@ checks:
     end: "none: a timing has no pass rule (section 5.6 of the format)"
   - name: "<label>:jpeg"
     level: [full]
-    rule: "fail when a check <label>:jpeg:<name> failed, else pass when one passed, else not-run with no-check"
+    rule: "fail when a check <label>:jpeg:<name> failed, else pass when one passed, else not-run with no-check; a record-only check <label>:jpeg:<name> does not count: the roll-up requires no check that is not judged"
     numbers: {seconds: s}
     runs_on: [cpu, cuda, trt-rtx, directml, amdgpu, migraphx]
   - name: "mediapipe:smoke"
