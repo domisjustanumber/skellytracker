@@ -78,7 +78,7 @@ def test_load_functions_load_no_mediapipe():
 
 
 @pytest.mark.parametrize(
-    ("variant", "max_instances", "must_find"), [("body", 2, True), ("hand", 2, False), ("face", 1, False), ("holistic", 1, True)],
+    ("variant", "max_instances", "must_find"), [("body", 2, True), ("hand", 2, True), ("face", 1, False), ("holistic", 1, True)],
 )
 def test_image_mode(test_image, variant: str, max_instances: int, must_find: bool):
     params = _params(variant, max_instances=max_instances)
@@ -106,6 +106,12 @@ def test_image_mode(test_image, variant: str, max_instances: int, must_find: boo
         elif variant != "holistic":
             assert np.isfinite(value.xy[row]).all() and np.isfinite(value.z[row]).all()
             assert -w < np.median(value.xy[row, :, 0]) < 2 * w and -h < np.median(value.xy[row, :, 1]) < 2 * h
+    if variant == "hand":  # HandLandmarker gives no visibility: a score of 0 would make each point missing
+        assert (value.score[value.present] == 1.0).all()
+        assert info.sided and set(value.side[value.present].tolist()) <= {0, 1}  # MediaPipe gives a label for each found hand
+    else:
+        assert not info.sided and (value.side == -1).all()
+    assert (value.side[~value.present] == -1).all()
     if must_find:
         assert value.present[0] and np.isfinite(value.xy[0, :33]).all() and np.isfinite(value.z[0, :33]).all()
 

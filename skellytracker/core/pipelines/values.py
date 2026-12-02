@@ -10,8 +10,7 @@ never copies it. A ``flag`` value is ``True`` or ``False``, never empty.
 A ``keypoints`` value holds ``xy`` for each output, and ``z`` only for a ``3d`` output. A ``2d``
 output has no ``z``: ``z is None``. ``xy`` and ``z`` are float64. ``geometry`` is ``"2d"`` or ``"3d"``.
 No value has an ``xyz`` field, and the package has no alias for it. ``instance(i)`` and ``single()``
-give a dict with the keys ``xy`` and ``z``. ``InstanceKeypoints`` has no accessor by track id: the
-``associate`` node type adds one. This version tracks one person:
+give a dict with the keys ``xy`` and ``z``. An ``associate`` node fills ``track_ids``. Without it, each value is -1:
 read row 0, and check ``present[0]`` first.
 """
 from __future__ import annotations
@@ -43,10 +42,17 @@ class InstanceKeypoints:
     present: NDArray[np.bool_]
     """``(I,)``: true for a present row."""
     track_ids: NDArray[np.int64]
-    """``(I,)``: -1 without an ``associate`` node."""
+    """``(I,)``: the track id of each row, from an ``associate`` node. -1 without one, and for a padding row."""
     z: NDArray[np.float64] | None = None
     """``(I, P)``, only for a ``3d`` output: the root-relative depth of each point in ``depth_unit``.
     A missing point is NaN. ``None`` for a ``2d`` output."""
+    side: NDArray[np.int64] | None = None
+    """``(I,)``: the side of each row: 0 for a left hand, 1 for a right hand, -1 for a row that is not
+    one hand, has no side label or is a padding row. A value that is made with no ``side`` gets -1 for each row."""
+
+    def __post_init__(self) -> None:
+        if self.side is None:
+            object.__setattr__(self, "side", np.full(len(self.present), -1, dtype=np.int64))
 
     @property
     def geometry(self) -> str:
@@ -64,11 +70,11 @@ class InstanceKeypoints:
         )
 
     def instance(self, row: int) -> dict[str, Any]:
-        """Return the fields of one row: ``xy`` ``(P, 2)``, ``z`` ``(P,)`` or ``None``, ``score`` ``(P,)``, ``raw_score`` ``(P,)``, ``instance_score``, ``present`` and ``track_id``."""
+        """Return the fields of one row: ``xy`` ``(P, 2)``, ``z`` ``(P,)`` or ``None``, ``score`` ``(P,)``, ``raw_score`` ``(P,)``, ``instance_score``, ``present``, ``track_id`` and ``side``."""
         return {
             "xy": self.xy[row], "z": None if self.z is None else self.z[row], "score": self.score[row],
             "raw_score": self.raw_score[row], "instance_score": float(self.instance_score[row]),
-            "present": bool(self.present[row]), "track_id": int(self.track_ids[row]),
+            "present": bool(self.present[row]), "track_id": int(self.track_ids[row]), "side": int(self.side[row]),  # type: ignore[index]
         }
 
     def single(self) -> dict[str, Any]:
@@ -163,6 +169,8 @@ class PortInfo:
     class_names: tuple[str | None, ...] | None = None
     edges: tuple[tuple[str, str], ...] = ()
     tracked: bool = False
+    sided: bool = False
+    """True for a ``keypoints`` port whose instance source gives a side: a sided port."""
 
     def empty(self) -> Any:
         """Return the empty value of the port."""

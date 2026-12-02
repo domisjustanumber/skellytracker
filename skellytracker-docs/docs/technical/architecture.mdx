@@ -45,7 +45,7 @@ flowchart TB
     subgraph RUN["one call"]
       direction TB
       FS["frame stage: decode JPEG, turn by rotation_deg, upload"] --> NODES["nodes"]
-      NODES --> OUT["outputs block: CanonicalKeypoints, OutputBoxes"]
+      NODES --> OUT["outputs block: CanonicalKeypoints, HandKeypoints, OutputBoxes"]
     end
     RUN --> RES["one result for each camera of the call"]
 ```
@@ -67,7 +67,7 @@ flowchart TB
 
 A node is one ONNX model (`onnx_model`), one MediaPipe Tasks landmarker (`mediapipe_tasks`) or one
 glue node. The glue nodes are a closed set: `boxes_from_points`, `hold_boxes`, `gate`, `first_of`,
-`assign_keypoints`, `merge`, `flag_when`, `smooth_keypoints`, `smooth_boxes` and `redetect_trigger`.
+`assign_keypoints`, `associate`, `merge`, `flag_when`, `smooth_keypoints`, `smooth_boxes` and `redetect_trigger`.
 A pipeline file runs no user code. A new node type is a change of the pipeline spec.
 
 The command `skellytracker nodes` lists the node types with their ports and params:

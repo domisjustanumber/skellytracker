@@ -97,7 +97,10 @@ def row_record(value: Any, row: int, info: PortInfo) -> dict[str, Any]:
             "score": float(value.instance_score[row]), "class": (info.class_names or ())[index] if index >= 0 else None,
         }
     points = [number for (x, y), score in zip(value.xy[row].tolist(), value.score[row].tolist(), strict=True) for number in (_number(x), _number(y), score)]
-    return {"keypoints": points, "raw_score": value.raw_score[row].tolist(), "score": float(value.instance_score[row])}
+    return {
+        "keypoints": points, "raw_score": value.raw_score[row].tolist(), "score": float(value.instance_score[row]),
+        "side": int(value.side[row]), "track_id": int(value.track_ids[row]),
+    }
 
 
 class RecordTap:
@@ -230,6 +233,8 @@ class ReplayTap:
             value.score[row] = points[:, 2]
             value.raw_score[row] = line["raw_score"]
             value.instance_score[row] = line["score"]
+            value.side[row] = line.get("side", -1)  # a line with no key gives -1
+            value.track_ids[row] = line.get("track_id", -1)
         value.present[row] = True
 
     def value(self, frame_index: int, camera_id: int | str) -> Any:

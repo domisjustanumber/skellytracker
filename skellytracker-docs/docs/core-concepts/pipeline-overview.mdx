@@ -24,7 +24,7 @@ the preprocessing, the inference and the postprocessing. See [Detectors](../core
 | `source` | yes | `{name, version}`: who made the file, and the version of the file. |
 | `description` | no | Text for people. |
 | `nodes` | yes | The nodes of the graph, in any order. |
-| `outputs` | yes | The delivered outputs: one or more of the keys `wholebody`, `holistic` and `boxes`. |
+| `outputs` | yes | The delivered outputs: one or more of the keys `wholebody`, `holistic`, `hands` and `boxes`. |
 | `instrumentation` | no | The timing spans and the taps. |
 
 The key of a pipeline is `<pipeline_id>@<source.name>`, for example
@@ -68,7 +68,7 @@ The node types are a closed set. A pipeline file runs no user code.
 | Kind | Node types |
 |---|---|
 | Inference nodes | `onnx_model`, `mediapipe_tasks` |
-| Glue nodes | `boxes_from_points`, `hold_boxes`, `gate`, `first_of`, `assign_keypoints`, `merge`, `flag_when`, `smooth_keypoints`, `smooth_boxes`, `redetect_trigger` |
+| Glue nodes | `boxes_from_points`, `hold_boxes`, `gate`, `first_of`, `assign_keypoints`, `associate`, `merge`, `flag_when`, `smooth_keypoints`, `smooth_boxes`, `redetect_trigger` |
 
 An `onnx_model` node refers to its model by `key` and `sidecar_sha256`. A built-in file must give
 the `sidecar_sha256` of each `onnx_model` node.

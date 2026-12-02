@@ -106,6 +106,7 @@ The parameters of `start_pipeline`:
 | `PipelineConfig` | The Pydantic model of one pipeline file. |
 | `PipelineWarning` | `code`, `message`, `node_ids`, `details`. |
 | `CanonicalKeypoints` | The delivered value of `wholebody` and `holistic`. |
+| `HandKeypoints` | The delivered value of `hands`: the fields of `CanonicalKeypoints`, `side` and `track_ids`. |
 | `OutputBoxes` | The delivered value of `boxes`. |
 | `InstanceKeypoints`, `InstanceBoxes` | The value of a `keypoints` port and of a `boxes` port. The taps hold these values. |
 

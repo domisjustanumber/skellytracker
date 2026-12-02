@@ -92,6 +92,7 @@ A run of a file with a tap must have a tap folder. Each tap writes or reads one 
 ```
 
 - `keypoints.jsonl` holds COCO keypoint records, one line for each present row.
+  A line also has `side` and `track_id`. A replayed line with no such key gives -1.
 - `boxes.jsonl` holds COCO result records, one line for each present row, with
   `box: [cx, cy, w, h, rotation]` and the class name in `class`.
 - `flag.jsonl` holds one line for each frame and each camera.

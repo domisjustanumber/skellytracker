@@ -132,6 +132,7 @@ def output_info(
     out = PortInfo(
         "keypoints", max_instances=body.max_instances, instance_source=body.instance_source, point_names=tuple(names),
         groups=tuple(groups), geometry=body.geometry, depth_unit=body.depth_unit, edges=tuple(edges), tracked=body.tracked,
+        sided=body.sided,
     )
     return {"keypoints": out}, warnings
 
@@ -224,6 +225,7 @@ def run(
     out.instance_score[:] = body.instance_score
     out.present[:] = body.present
     out.track_ids[:] = body.track_ids
+    out.side[:] = body.side  # type: ignore[index]
     # A body row that is not present stays a padding row.
     out.xy[~out.present] = np.nan
     if out.z is not None:

@@ -324,9 +324,9 @@ def test_validate_takes_a_key_of_the_catalog(capsys: pytest.CaptureFixture[str])
     assert capsys.readouterr().out.splitlines()[-1] == "mediapipe-holistic-tasks@skellytracker: valid"
 
 
-def test_nodes_lists_the_12_node_types_as_text_and_as_json(capsys: pytest.CaptureFixture[str]) -> None:
+def test_nodes_lists_the_13_node_types_as_text_and_as_json(capsys: pytest.CaptureFixture[str]) -> None:
     names = [node.type for node in NODE_TYPES]
-    assert len(names) == 12
+    assert len(names) == 13
     assert cli.main(["nodes"]) == 0
     lines = capsys.readouterr().out.splitlines()
     assert [line.split()[0] for line in lines if not line.startswith(" ")] == names

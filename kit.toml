@@ -44,7 +44,7 @@ allowed_term_urls = ["https://huggingface.co/domscott/skellytracker-certify-mode
 # It becomes the address of the freemocap organization when the repository is published there.
 [skellyspecs_pin]
 repository = "https://github.com/domisjustanumber/skellyspecs"
-commit = "bb3590bc02a8390eb49a02e68ebfd10472b01276"
+commit = "93e781bb81f2a4288999b5156aa25b12e86c78ae"
 
 [check_links]
 doc_paths = ["specs/", "notes/"]

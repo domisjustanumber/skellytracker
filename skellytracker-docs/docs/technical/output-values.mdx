@@ -28,7 +28,7 @@ of the call.
 
 | Key | Value |
 |-----|-------|
-| `wholebody`, `holistic`, `boxes` | The delivered value of each key of the `outputs` block. The result has only the keys of the block. |
+| `wholebody`, `holistic`, `hands`, `boxes` | The delivered value of each key of the `outputs` block. The result has only the keys of the block. |
 | `frame_index` | The frame index of the call. |
 | `image_width`, `image_height` | The size of the source image, in pixels, as `int`. |
 | `timestamp_ms` | The time of the frame, in milliseconds, as a float. It is `None` in `image`. In `video`, a camera that gives no time gets `frame_index × 1000 / fps`. |
@@ -52,6 +52,17 @@ The delivered value of `wholebody` and `holistic`.
 Take a point by its name, not by a column index. The canonical names do not depend on the model.
 For example, the port `wholebody.keypoints` of `yolox-rtmw-wholebody` has 133 points, and the
 output `wholebody` has 137 canonical points.
+
+## `HandKeypoints`
+
+The delivered value of `hands`. It has the fields of `CanonicalKeypoints` and these fields:
+
+| Field | Shape | Description |
+|-------|-------|-------------|
+| `side` | `(I,)` | 0 for a left hand, 1 for a right hand, -1 for a padding row or a row with no side label. |
+| `track_ids` | `(I,)` | The track id of each row for this camera. -1 for a padding row, and for each row without an `associate` node. |
+
+The port of `hands` must be a sided port with exactly one group.
 
 ## `OutputBoxes`
 
@@ -83,7 +94,8 @@ The ports and the taps hold these values. A result does not hold them.
 | `raw_score` | `(I, P)` | The decode score of each point, before the score map. A point with `raw_score` greater than 0 is present. |
 | `instance_score` | `(I,)` | The instance score of each row. |
 | `present` | `(I,)` | True for a present row. |
-| `track_ids` | `(I,)` | -1: this version has no `associate` node. |
+| `track_ids` | `(I,)` | The track id of each row for this camera, from an `associate` node. -1 without one, and for a padding row. |
+| `side` | `(I,)` | 0 for a left hand, 1 for a right hand, -1 for a row that is not one hand, has no side label or is a padding row. |
 
 `InstanceBoxes`, the value of a `boxes` port:
 
@@ -93,7 +105,7 @@ The ports and the taps hold these values. A result does not hold them.
 | `instance_score` | `(I,)` | The instance score of each row. For an object detector, it is the detection score. |
 | `class_index` | `(I,)` | The class index of each row. -1 for a padding row and for a box that no detector made. |
 | `present` | `(I,)` | True for a present row. |
-| `track_ids` | `(I,)` | -1: this version has no `associate` node. |
+| `track_ids` | `(I,)` | -1. The node `associate` takes only a `keypoints` value, so no node fills this field. |
 
 `to_canonical(value, groups)` converts an `InstanceKeypoints` value to `CanonicalKeypoints`, with
 the `groups` of its port.
@@ -105,7 +117,7 @@ the `groups` of its port.
 | `xy`, `z`, `boxes`, `xyxy` | NaN |
 | `score`, `raw_score`, `instance_score` | 0 |
 | `present` | false |
-| `track_ids`, `class_index` | -1 |
+| `track_ids`, `side`, `class_index` | -1 |
 
 Check `present[0]` before you read row 0.
 
@@ -124,6 +136,7 @@ before frame 0:
 | `class_names` | The class names of the object detector, in class index order, or null. Only for `boxes`. |
 | `max_instances` | `I`. |
 | `tracked` | True when the track ids come from an `associate` node. |
+| `sided` | True for a sided port: an instance source that gives a side. Only for `keypoints`. |
 | `instance_source` | The node id of the instance source of the port. |
 | `edges` | The pairs of canonical point names to draw. Only for `keypoints`. |
 
