@@ -138,6 +138,8 @@ ignore = ["ISC004"]
 
 [tool.ruff.lint.per-file-ignores]
 "*/tests/*" = ["S101"]
+# The file of upstream, unchanged (CITATIONS.md).
+"tools/check_references.py" = ["PERF401"]
 
 [project.entry-points.pyinstaller40]
 hook-dirs = "skellytracker._pyinstaller:get_hook_dirs"

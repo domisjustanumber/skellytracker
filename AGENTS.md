@@ -226,6 +226,17 @@ The rules of the block above that are only for this repository:
   `specs/model-sidecar/decisions/`. The module of the spec log is `specs/model-sidecar/`
   ([ADR-2XW6](decisions/entries/2XW6-process-entries-consolidation.md)).
 - The citation rule also applies to an older entry with a lower-case file name.
+- Cite an external document (a paper, a vendor page, a docs page, a README, a licence or a model
+  card) with a citation marker and an entry in a bibliography file. [`CITATIONS.md`](CITATIONS.md)
+  gives the form of a marker and of an entry. `references.bib` and a decision entry hold only the
+  source of a published or decided thing. Research-only work goes in `research/`: its note, and its
+  sources in `research/references.bib`. Only a file under `research/` cites an entry of that file.
+  Cite a measurement with its decision entry. Cite code with a full-SHA permalink. Cite a package
+  file with the form of
+  [Sources](../skellyspecs/model-sidecars/model-addition-workflow/rules.md#sources).
+  `uv run pytest tools/tests` checks the markers and the two bibliography files. `CITATIONS.md` and the two
+  files `tools/check_references.py` and `tools/test_references.py` are the files of upstream,
+  unchanged. Do not change them here.
 - A template in `specs/model-sidecar/templates/` or `specs/pipeline/templates/`
   ([ADR-Y753](decisions/entries/Y753-pipeline-templates-glue-vectors-and-taps-flag.md)) cites a
   skellytracker entry as `skellytracker ADR-<ID>`, with no link, because its copies leave this

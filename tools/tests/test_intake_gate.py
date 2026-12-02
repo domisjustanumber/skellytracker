@@ -174,6 +174,7 @@ STAYING_TESTS = {
     "test_graphify_hooks.py",
     "test_intake_gate.py",
     "test_kit_sync.py",
+    "test_references_repo.py",
     "test_skellyspecs_pin.py",
     "test_kit_values.py",
     "test_landmark_schemas.py",

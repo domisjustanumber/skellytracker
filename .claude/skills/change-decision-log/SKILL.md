@@ -149,3 +149,8 @@ These rules apply in addition to the kit rules above.
 - Until a commit is on `development`, cite its PR number and the file path
   ([ADR-0027](../../../decisions/entries/0027-single-working-branch.md)). The `ADR-` prefix:
   [ADR-Z05A](../../../decisions/entries/Z05A-essential-decision-log-rules.md).
+- The Evidence section of a new entry can cite an external document with a citation marker
+  ([Decision Log](../../../AGENTS.md#5-decision-log)). The template text "code facts with their file
+  and function" still applies to code.
+- An entry of `references.bib` that a decided entry cites changes only by the four edits. A changed
+  key also repairs each marker. Do not delete such an entry.
