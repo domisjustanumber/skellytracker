@@ -1754,7 +1754,8 @@ version 2.0.0
 - The freemocap side: freemocap needs a mapping from hand rows to people and sides. The user
   changes freemocap.
 - `associate` has the defaults of the old hand tracker. On the public sample recording, one person
-  got 28 to 39 tracks for each camera in 222 frames: the match cost of a hand that comes back after
+  got 28 to 39 tracks for each camera in 222 frames
+  ([ADR-SP5Q](../decisions/entries/SP5Q-hand-tracks-of-associate-on-the-sample-recording.md)): the match cost of a hand that comes back after
   some missed frames is above `max_match_cost`. `keypoint_distance_px` is a pixel value, so the
   default depends on the image size. A distance relative to the hand box needs a new proposal and a
   recording with known hand identity.
