@@ -277,3 +277,123 @@
   claim = {The companion palm model consumes normalized RGB input and decodes SSD-anchor offsets, logits and seven palm keypoints for subsequent hand alignment.},
   note = {Inspected pinned source and ONNX metadata and executed the graph with zero input on CPU; no detection quality or GPU performance claim.}
 }
+
+@misc{otelSemconvHost,
+  title = {Host},
+  author = {{OpenTelemetry Authors}},
+  url = {https://opentelemetry.io/docs/specs/semconv/resource/host/},
+  urldate = {2026-12-02},
+  review = {excerpt},
+  claim = {host.arch and host.cpu.model.name are Development attributes, host.cpu is an opt-in entity, and the well-known host.arch values include amd64 and arm64.},
+  note = {Read the status, the two attributes and the host.arch values through a fetch tool summary.}
+}
+
+@misc{otelSemconvOs,
+  title = {Operating system},
+  author = {{OpenTelemetry Authors}},
+  url = {https://opentelemetry.io/docs/specs/semconv/resource/os/},
+  urldate = {2026-12-02},
+  review = {excerpt},
+  claim = {os.type is Required and Development with lower-case values such as windows, linux and darwin; os.version is Recommended and Development.},
+  note = {Read the status and the os.type and os.version rows through a fetch tool summary.}
+}
+
+@misc{otelSemconvGpu,
+  title = {Semantic conventions for GPU metrics},
+  author = {{OpenTelemetry Authors}},
+  url = {https://opentelemetry.io/docs/specs/semconv/hardware/gpu/},
+  urldate = {2026-12-02},
+  review = {excerpt},
+  claim = {The hw.gpu metrics (memory.limit, memory.usage, utilization) are Development, hw.id is Required on each metric, and the page has no per-process GPU metric.},
+  note = {Read the status, the metric table and the required attributes through a fetch tool summary.}
+}
+
+@misc{otelSemconvProcessMetrics,
+  title = {Semantic conventions for OS process metrics},
+  author = {{OpenTelemetry Authors}},
+  url = {https://opentelemetry.io/docs/specs/semconv/system/process-metrics/},
+  urldate = {2026-12-02},
+  review = {excerpt},
+  claim = {process.cpu.utilization is a Release Candidate opt-in Gauge with unit 1 and a Required cpu.mode attribute; process.memory.usage is a Release Candidate UpDownCounter in By.},
+  note = {Read only the rows of the two metrics through a fetch tool summary.}
+}
+
+@misc{otelSemconvSystemMetrics,
+  title = {Semantic conventions for system metrics},
+  author = {{OpenTelemetry Authors}},
+  url = {https://opentelemetry.io/docs/specs/semconv/system/system-metrics/},
+  urldate = {2026-12-02},
+  review = {excerpt},
+  claim = {The system.cpu and system.memory metrics are Development; system.memory.state has the value used (Release Candidate) and available (Development); the page has no load average metric.},
+  note = {Read the rows of five metrics, the system.memory.state values and the load average text through a fetch tool summary.}
+}
+
+@misc{otelSemconvNaming,
+  title = {Naming},
+  author = {{OpenTelemetry Authors}},
+  url = {https://opentelemetry.io/docs/specs/semconv/general/naming/},
+  urldate = {2026-12-02},
+  review = {excerpt},
+  claim = {An application-specific name takes the application name as a prefix, and an existing OpenTelemetry namespace is not recommended as a prefix.},
+  note = {Read the status and the recommendations for application developers through a fetch tool summary.}
+}
+
+@misc{otelMetricsApi,
+  title = {Metrics API},
+  author = {{OpenTelemetry Authors}},
+  url = {https://opentelemetry.io/docs/specs/otel/metrics/api/},
+  urldate = {2026-12-02},
+  review = {excerpt},
+  claim = {The observations of one callback are reported with identical timestamps, and a measurement holds a value and attributes.},
+  note = {Read the status, the Measurement section and the callback timestamp rule through a fetch tool summary.}
+}
+
+@misc{otelTraceApi,
+  title = {Tracing API},
+  author = {{OpenTelemetry Authors}},
+  url = {https://opentelemetry.io/docs/specs/otel/trace/api/},
+  urldate = {2026-12-02},
+  review = {excerpt},
+  claim = {A span takes an explicit start time when its creation time has already passed, an explicit end time, and links to other span contexts.},
+  note = {Read the status, the start and end timestamp text and the links text through a fetch tool summary.}
+}
+
+@misc{otelLibraries,
+  title = {Libraries},
+  author = {{OpenTelemetry Authors}},
+  url = {https://opentelemetry.io/docs/concepts/instrumentation/libraries/},
+  urldate = {2026-12-02},
+  review = {excerpt},
+  claim = {A library uses only the OpenTelemetry API, and the API is a no-op when the application has no SDK.},
+  note = {Read the heading on the API and the text on the no-op API through a fetch tool summary.}
+}
+
+@misc{otelSpecStatus,
+  title = {Specification Status Summary},
+  author = {{OpenTelemetry Authors}},
+  url = {https://opentelemetry.io/docs/specs/status/},
+  urldate = {2026-12-02},
+  review = {excerpt},
+  claim = {The tracing API, SDK and protocol are stable; the metrics API and protocol are stable and the metrics SDK is mixed.},
+  note = {Read the status of tracing, metrics and logs through a fetch tool summary.}
+}
+
+@misc{otelPythonApiPypi,
+  title = {opentelemetry-api},
+  author = {{OpenTelemetry Authors}},
+  url = {https://pypi.org/project/opentelemetry-api/},
+  urldate = {2026-12-02},
+  review = {metadata},
+  claim = {Version 1.45.3 of 2026-12-01 is Production/Stable and needs Python 3.10 or later.},
+  note = {Read the version, the release date, Requires-Python and the classifiers. The licence Apache-2.0 is a separate statement of the same page.}
+}
+
+@misc{otelPythonObservation,
+  title = {opentelemetry-api Observation class},
+  author = {{OpenTelemetry Authors}},
+  url = {https://github.com/open-telemetry/opentelemetry-python/blob/0d6a13758d15115f2768f981ee13cd52f1dc12bc/opentelemetry-api/src/opentelemetry/metrics/_internal/observation.py},
+  urldate = {2026-12-02},
+  review = {source-code},
+  claim = {Observation of opentelemetry-api 1.45.3 takes a value, attributes and a context, and holds no timestamp.},
+  note = {Read the class at the commit of the tag v1.45.3. Not run.}
+}
