@@ -23,3 +23,4 @@ accepted entry uses, or that a later measurement replaces, is in [historical.md]
 | [C6A5](entries/C6A5-exit-hang-of-the-cuda-ep-plugin.md) | Exit hang of `cuda-cu13` 0.3.0 on Windows: 9 of 192 long runs; hard end 0 of 60; 1DS telemetry client in the DLL; switch not tested | evidence |
 | [C9ME](entries/C9ME-exit-hang-rate-with-the-telemetry-switch.md) | Exit hang of the minimal reproducer, `cuda-cu13` 0.3.0: 0 of 120 with `ORT_DISABLE_TELEMETRY=1`, 1 of 120 without; not separated (p = 1.0) | evidence |
 | [J9KX](entries/J9KX-exit-hang-of-the-full-run-with-the-telemetry-switch.md) | Exit hang of the full run, `cuda-cu13` 0.3.0: 0 of 240 with `ORT_DISABLE_TELEMETRY=1`, 28 of 120 without | evidence |
+| [C75N](entries/C75N-rescued-scripts-of-the-telemetry-directml-and-jpeg-turn-runs.md) | Scripts of C9ME, J9KX, W4NW and P245 kept; lossless JPEG turn: wrong edges when a side is not an MCU multiple, 1.4 to 2.3 times slower on the CPU | evidence |

@@ -203,3 +203,10 @@ graphify-out/
 # Docs site (Docusaurus)
 node_modules/
 .docusaurus/
+
+# The raw output of a decision script stays outside git (ADR-6TAA).
+decisions/scripts/**/*.log
+decisions/scripts/**/logs/
+decisions/scripts/**/results/
+decisions/scripts/**/runs/
+decisions/scripts/**/rows.jsonl

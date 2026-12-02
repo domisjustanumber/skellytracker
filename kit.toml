@@ -61,7 +61,7 @@ golden_paths = ["skellytracker/core/model_zoo/test_media/"]  # The test frames o
 
 [check_other_systems]
 # The package, the docs site and the CI workflows can name systems. tools/certify_ is the self-test
-# itself. The three scripts belong to decided entries, and a script does not change after its entry
+# itself. The four scripts belong to decided entries, and a script does not change after its entry
 # is decided (ADR-EY8R).
 exempt_paths = [
     ".github/",
@@ -71,6 +71,7 @@ exempt_paths = [
     "decisions/scripts/host_probe_timing.py",
     "decisions/scripts/xse7_windows_ml_rehearsal.py",
     "decisions/scripts/n6e8_ort_1_30/linux_ep_gate.sh",
+    "decisions/scripts/c75n_telemetry_probe/telemetry_probe.py",
 ]
 certify_spec = "report-format.md"  # The contract of the repository skellycertify. It is not in this repository.
 self_test = "skellytracker.certify()"
@@ -78,7 +79,7 @@ certify_contract = "the certify contract of skellycertify"
 
 # The table [kit] is written by tools/kit_sync.py pull and propose. Do not edit it.
 [kit]
-commit = "659d99d7a200d49423ba332726d5555855c34ffb"
+commit = "2caee87fc595d122eaaf0c9d91a1cd2f9bbd36fc"
 values = "c4ab9ef585df3ae17e6aaaa557f47fd98cbe90821bd60df80ae7a3514f300f28"
 
 [kit.hashes]
@@ -100,7 +101,7 @@ values = "c4ab9ef585df3ae17e6aaaa557f47fd98cbe90821bd60df80ae7a3514f300f28"
 "AGENTS.md#private-data" = "f1b4a1d151ef2a9e5055bb3a2f12e06f4408b64a2804fdcb4f8f7c2f7498de4e"
 "AGENTS.md#push-and-attribution" = "4b558027814228f23ca2e368faaf6f6adee0ca65830559477062c24effe2ecab"
 "AGENTS.md#skills" = "335384096aeb7c85b3ff96277e9f652787fae6db7953b631dc4429f0092adbe1"
-"AGENTS.md#sources" = "1961b2bd26fc1e534e7822f185b8744d40970279485a73413ac93a31a618a803"
+"AGENTS.md#sources" = "faf70abbfdbe0d86845c5f417f5d30a9964875a47645ffc0a50462af449be3ea"
 "AGENTS.md#tool-calls" = "9952d10d703cd9e1c93a8ac57809adb428db46e7afd85c3ef486f04ac79186a3"
 "AGENTS.md#writing-rules" = "abbd8c642d92191178e2305ba75a462de3b001a53365e5b5316aa004284cf879"
 "CITATIONS.md" = "f71514e06e91a014838ee969f101dd65cfec0dbeca3c0cd9cfba3b4c226ea457"
