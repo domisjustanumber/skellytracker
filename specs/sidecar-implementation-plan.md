@@ -1732,37 +1732,34 @@ these parts:
 
 #### Later item A — Hands with no body model, for an unknown number of people
 
-The user asked for this item on 2026-11-20. It is not started. It is not a part of 2.0.0.
+The user asked for this item on 2026-11-20. It is in the package from 2026-12-02, in the spec
+version 2.0.0
+([ADR-A562](../../skellyspecs/tracker-pipelines/decisions/entries/A562-hand-side-associate-hands-output.md)).
 
-**Goal.** A pipeline tracks hands that are large in the image. It uses no body model. The number of
-people is not known.
+**What exists.**
 
-**What stops it today.**
+- The built-in pipeline `mediapipe-hands-tasks`: one MediaPipe Hand Landmarker on the full frame of
+  each camera, for up to 4 hands, then the node `associate`. It uses no body model.
+- A `keypoints` row has the field `side`. The `hand` variant of `mediapipe_tasks` sets it
+  ([Node: MediaPipe Tasks](../../skellyspecs/tracker-pipelines/nodes/mediapipe_tasks.md#behaviour)).
+- The node type `associate` gives each row a track id for each camera, and it votes the side
+  ([Node: associate](../../skellyspecs/tracker-pipelines/nodes/associate.md#behaviour)). Its input can
+  have more than one row. `V-pipeline.graph-11` stays for the smoothers, `redetect_trigger` and each
+  `@prev` input.
+- The output key `hands` delivers `HandKeypoints`: the canonical form, with `side` and `track_ids`
+  ([Outputs](../../skellyspecs/tracker-pipelines/outputs.md#fields)).
 
-- v2 tracks one person ([ADR-TH8E](../decisions/entries/TH8E-one-person-in-v2.md)). Each
-  `track_ids` value is -1, and `V-pipeline.graph-11` holds the limit.
-- The `outputs` block of a pipeline has only the keys `wholebody`, `holistic` and `boxes`
-  ([Outputs](../../skellyspecs/tracker-pipelines/outputs.md#fields)). No key delivers hands alone.
-- No port says which side a hand row is.
+**What is open.**
 
-**Steps.**
-
-1. Select the models: a hand detector and a hand keypoint model through the
-   [model addition workflow](../../skellyspecs/model-sidecars/model-addition-workflow/README.md), or the
-   `mediapipe_tasks` node with its `hand` variant. Measure the two on one recording before the
-   decision.
-2. If the keypoint model has its own points, add a hand landmark schema to
-   `skellytracker/core/model_zoo/landmark_schemas/`.
-3. Write a node proposal for the pipeline spec: an output key for hands, and the side of each row.
-4. Write the `associate` node of the list above. It gives each row an identity across frames. A new
-   entry then supersedes [ADR-TH8E](../decisions/entries/TH8E-one-person-in-v2.md), and
-   `V-pipeline.graph-11` goes.
-5. Implement the nodes with the skill
-   [`implement-pipeline-node`](../.claude/skills/implement-pipeline-node/SKILL.md). Add a pipeline
-   example and its vectors.
-6. The freemocap side: freemocap removed `tracker_profiles.py` of `sfn26`, which held the hand
-   detector choices and the sided hand mapping. freemocap needs a mapping from hand rows to people
-   and sides. The user changes freemocap.
+- The freemocap side: freemocap needs a mapping from hand rows to people and sides. The user
+  changes freemocap.
+- `associate` has the defaults of the old hand tracker. On the public sample recording, one person
+  got 28 to 39 tracks for each camera in 222 frames: the match cost of a hand that comes back after
+  some missed frames is above `max_match_cost`. `keypoint_distance_px` is a pixel value, so the
+  default depends on the image size. A distance relative to the hand box needs a new proposal and a
+  recording with known hand identity.
+- An ONNX route for the hand models, for a GPU. The research note
+  [`research/gpu-hands-feasibility.md`](../research/gpu-hands-feasibility.md) gives what is known.
 
 #### Later item B — An RTMW body with MediaPipe hands on crops
 

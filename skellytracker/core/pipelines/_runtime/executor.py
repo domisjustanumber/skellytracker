@@ -35,7 +35,7 @@ from skellytracker.core.pipelines._runtime import mediapipe_tasks, onnx_model, s
 from skellytracker.core.pipelines._runtime.context import FrameContext
 from skellytracker.core.pipelines._runtime.resolve import MODULES, ResolvedNode, ResolvedPipeline, resolve
 from skellytracker.core.pipelines.config import BY_TYPE, FRAME, RESERVED_NODE_ID, PipelineConfig
-from skellytracker.core.pipelines.canonical import to_canonical
+from skellytracker.core.pipelines.canonical import to_canonical, to_hand_keypoints
 from skellytracker.core.pipelines.loading import _union
 from skellytracker.core.pipelines.values import PortInfo, is_empty, to_output_boxes
 from skellytracker.core.pipelines.warnings import PipelineWarning
@@ -121,12 +121,14 @@ def running_nodes(resolved: ResolvedPipeline, replayed: set[Port], recorded: Seq
     return runs
 
 
-def deliver(info: PortInfo, value: Any, node_ran: Mapping[str, bool], user_root: Path) -> Any:
+def deliver(info: PortInfo, value: Any, node_ran: Mapping[str, bool], user_root: Path, name: str | None = None) -> Any:
     """Return the delivered form of the value of an output port (pipeline.outputs, Behaviour item 6).
 
     A `keypoints` value gives its canonical form. A `boxes` value gives `OutputBoxes`, with the
     `node_ran` of its instance source as `detector_ran`.
     """
+    if name == "hands":  # the canonical form, with the side and the track id of each row
+        return to_hand_keypoints(value, info.groups, user_root=user_root)
     if info.port_type == "keypoints":
         return to_canonical(value, info.groups, user_root=user_root)
     return to_output_boxes(value, node_ran[info.instance_source])
@@ -675,7 +677,7 @@ class Executor:
         results: dict[Any, dict[str, Any]] = {}
         for camera_id in cameras:
             frame, context = frames[camera_id], contexts[camera_id]
-            result = {name: deliver(info, values[camera_id][port], node_ran[camera_id], self.resolved.user_root) for name, port, info in self.outputs}
+            result = {name: deliver(info, values[camera_id][port], node_ran[camera_id], self.resolved.user_root, name) for name, port, info in self.outputs}
             result.update(frame_index=frame.frame_index, image_width=context.image_width, image_height=context.image_height, timestamp_ms=timestamps[camera_id], node_ran=node_ran[camera_id])
             results[camera_id] = result
             for record, _ in self.records:

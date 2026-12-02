@@ -45,6 +45,7 @@ from skellytracker.core.pipelines import canonical
 from skellytracker.core.pipelines._runtime import (
     mediapipe_tasks,
     node_assign_keypoints,
+    node_associate,
     node_first_of,
     node_flag_when,
     node_gate,
@@ -73,6 +74,7 @@ MODULES: dict[str, Any] = {
     "smooth_keypoints": node_smooth_keypoints,
     "smooth_boxes": node_smooth_boxes,
     "redetect_trigger": node_redetect_trigger,
+    "associate": node_associate,
 }
 """The module of each node type that is not `onnx_model`."""
 TEMPORAL_TYPES = ("smooth_boxes", "smooth_keypoints", "redetect_trigger")
@@ -155,7 +157,8 @@ class ResolvedPipeline:
                 if item.node != FRAME and item.node not in upstream:
                     upstream.add(item.node)
                     stack.append(item.node)
-        temporal = TEMPORAL_TYPES + (("mediapipe_tasks",) if running_mode in mediapipe_tasks.TEMPORAL_IN else ())
+        # `associate` keeps a state, and its input can have I > 1, so it is not in TEMPORAL_TYPES (V-pipeline.graph-11).
+        temporal = TEMPORAL_TYPES + ("associate",) + (("mediapipe_tasks",) if running_mode in mediapipe_tasks.TEMPORAL_IN else ())
         return tuple(
             node_id for node_id in self.order
             if any(item.prev for item in self.nodes[node_id].inputs) or (self.nodes[node_id].type in temporal and node_id in upstream)
@@ -527,6 +530,11 @@ class _Resolver:
                 if (name == "wholebody" and "body" not in names) or (name == "holistic" and names != list(HOLISTIC_GROUPS)):
                     wanted = "a group body" if name == "wholebody" else f"exactly the groups {list(HOLISTIC_GROUPS)}"
                     raise ValueError(f"V-pipeline.outputs-4: the output {name} ({ref}) must have {wanted}; it has the groups {names}")
+                if name == "hands" and not (info.sided and len(names) == 1):
+                    raise ValueError(
+                        f"V-pipeline.outputs-4: the output hands ({ref}) must be a sided port with exactly one group; "
+                        f"it is {'a sided' if info.sided else 'not a sided'} port with the groups {names}"
+                    )
                 if name == "wholebody":  # `holistic` is the home of the MediaPipe groups, which have no schema yet
                     self.warnings += [
                         PipelineWarning(
@@ -545,6 +553,7 @@ class _Resolver:
                 entry["geometry"] = info.geometry
                 if info.geometry == "3d":
                     entry["depth_unit"] = info.depth_unit
+                entry["sided"] = info.sided
             if info.port_type == "boxes":
                 entry["class_names"] = None if info.class_names is None else list(info.class_names)
             entry.update(max_instances=info.max_instances, tracked=info.tracked, instance_source=info.instance_source)

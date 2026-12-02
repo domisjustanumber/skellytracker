@@ -84,6 +84,7 @@ def test_the_output_schema_of_two_models_comes_from_the_sidecars(root: Path) -> 
             # A schema with one group gives the group the id of the node.
             "groups": [{"name": "body", "start": 0, "count": 3, "landmark_schema": "Demo3"}],
             "geometry": "2d",
+            "sided": False,
             "max_instances": 2,
             "tracked": False,
             "instance_source": "person",

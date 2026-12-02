@@ -37,6 +37,8 @@ _SINGLE = {
     "face": ("FaceLandmarker", "face", "face_landmarks"),
 }
 _TIMESTAMP_RULE = "V-node.smooth_keypoints-3"
+_SIDES = {"Left": 0, "Right": 1}
+"""The handedness label of MediaPipe -> the ``side`` of a hand row."""
 
 
 def missing_extra() -> str | None:
@@ -76,6 +78,7 @@ def output_info(
     info = PortInfo(
         port_type="keypoints", max_instances=params.max_instances, instance_source=node_id,
         point_names=tuple(names), groups=tuple(groups), geometry="3d", depth_unit="pixel", edges=tuple(edges),
+        sided=params.variant == "hand",
     )
     return {"keypoints": info}, []
 
@@ -111,6 +114,7 @@ class MediapipeTasksRunner:
         from skellytracker.core.detectors.keypoint_detectors.mediapipe.landmarker_lifetime import close_on_collect
 
         cls, part, self._field = _SINGLE[params.variant]
+        self._sided = params.variant == "hand"
         if params.variant == "body":
             path = assets.get_pose_model_path(assets.MediapipePoseModelComplexity(params.size))
         else:
@@ -164,6 +168,8 @@ class MediapipeTasksRunner:
                 value.score[row] = value.raw_score[row] = [1.0 if lm.visibility is None else lm.visibility for lm in landmarks]  # no score map
                 value.instance_score[row] = 1.0
                 value.present[row] = True
+                if self._sided:  # the label as MediaPipe gives it: no change for a mirrored image, no score
+                    value.side[row] = _SIDES[result.handedness[row][0].category_name]  # type: ignore[index]
         if self._video:
             self._last_timestamp_ms = timestamp_ms  # type: ignore[assignment]
         return value

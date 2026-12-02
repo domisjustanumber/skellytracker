@@ -5,8 +5,8 @@
         result = run.process(Frame(image, frame_index=0, timestamp_ms=0.0))
 
 The result of a camera has one key for each key of the `outputs` block: `wholebody` and
-`holistic` hold a `CanonicalKeypoints` value, and `boxes` holds an `OutputBoxes` value. This
-version tracks one person, so read row 0:
+`holistic` hold a `CanonicalKeypoints` value, `hands` holds a `HandKeypoints` value, and `boxes`
+holds an `OutputBoxes` value. Without an `associate` node, a row has no identity, so read row 0:
 
     body, boxes = result["wholebody"], result["boxes"]
     if body.present[0]:
@@ -28,7 +28,7 @@ stage 2.4 of the implementation plan deletes it (ADR-C3A4).
 """
 from skellytracker.core.errors import CallRefusedError, MissingDependencyError, RunClosedError, SetParamsRefusedError
 from skellytracker.core.pipelines.annotate import annotate
-from skellytracker.core.pipelines.canonical import CanonicalKeypoints, to_canonical
+from skellytracker.core.pipelines.canonical import CanonicalKeypoints, HandKeypoints, to_canonical
 from skellytracker.core.pipelines.catalog import (
     PipelineEntry,
     PipelineNotFoundError,
@@ -47,6 +47,7 @@ __all__ = [
     "CallRefusedError",
     "CanonicalKeypoints",
     "Frame",
+    "HandKeypoints",
     "InstanceBoxes",
     "InstanceKeypoints",
     "MissingDependencyError",

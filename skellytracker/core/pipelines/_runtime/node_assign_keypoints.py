@@ -78,6 +78,7 @@ def output_info(
     out = PortInfo(
         "keypoints", max_instances=target.max_instances, instance_source=target.instance_source, point_names=tuple(names),
         groups=tuple(groups), geometry=target.geometry, depth_unit=target.depth_unit, edges=tuple(edges), tracked=target.tracked,
+        sided=target.sided,
     )
     filled = _fills(params, target, source, canonical or {})
     unfilled = [
@@ -257,6 +258,7 @@ def run(
     out.instance_score[:] = target.instance_score
     out.present[:] = target.present
     out.track_ids[:] = target.track_ids
+    out.side[:] = target.side  # type: ignore[index]
     # A target row that is not present stays a padding row.
     out.xy[~out.present] = np.nan
     if out.z is not None:

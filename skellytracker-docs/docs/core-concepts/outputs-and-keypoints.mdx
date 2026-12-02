@@ -17,6 +17,7 @@ each key of the `outputs` block of the pipeline file.
 | Key | Value |
 |---|---|
 | `wholebody`, `holistic` | A `CanonicalKeypoints` value. Only when the `outputs` block has the key. |
+| `hands` | A `HandKeypoints` value. Only when the `outputs` block has the key. |
 | `boxes` | An `OutputBoxes` value. Only when the `outputs` block has the key. |
 | `frame_index` | The frame index of the call. |
 | `image_width`, `image_height` | The size of the source image, in pixels. |
@@ -81,6 +82,13 @@ the model:
 - The output `holistic` of `mediapipe-holistic-tasks` has the groups `body`, `right_hand`,
   `left_hand` and `face`, in this order. Its geometry is `3d`, with `depth_unit` `pixel`.
 
+## `HandKeypoints`
+
+The value of `hands`. It has the fields of `CanonicalKeypoints` and two more fields. `side` has the
+shape `(I,)`: 0 for a left hand, 1 for a right hand, -1 for a padding row or a row with no side
+label. `track_ids` has the shape `(I,)`: the track id of each row for this camera, or -1. The ids
+are local to one camera. `hands` can hold more than one row: read each row with `present`.
+
 ## `OutputBoxes`
 
 | Field | Shape | Description |
@@ -98,7 +106,7 @@ on a frame where the box comes from the points of the previous frame.
 
 `run.output_schema` and `check_pipeline(config).output_schema` describe each output before frame
 0. For each key, it gives `port_type`, `point_names`, `groups`, `geometry`, `depth_unit` (only for
-`3d`), `class_names` (only for `boxes`), `max_instances`, `tracked`, `instance_source` and `edges`.
+`3d`), `class_names` (only for `boxes`), `max_instances`, `tracked`, `sided`, `instance_source` and `edges`.
 `edges` are the pairs of point names to draw.
 
 Each output has the same shapes on each frame. The cameras stay separate: no output joins the
@@ -108,8 +116,8 @@ values of two cameras.
 
 Inside the graph, a `keypoints` port holds an `InstanceKeypoints` value, and a `boxes` port holds an
 `InstanceBoxes` value. A port value has the raw point names of the model, `raw_score` and
-`track_ids`. A `record` tap writes these values. `to_canonical(value, groups)` gives the canonical
-form of such a value. See [Timing and Taps](../technical/timing-and-taps).
+`track_ids`. An `InstanceKeypoints` value also has `side`. A `record` tap writes these values.
+`to_canonical(value, groups)` gives the canonical form of such a value. See [Timing and Taps](../technical/timing-and-taps).
 
 ## See also
 

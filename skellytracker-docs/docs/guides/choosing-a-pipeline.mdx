@@ -9,12 +9,13 @@ import { AiGeneratedBanner } from '@freemocap/skellydocs';
 
 # Choosing a Pipeline
 
-skellytracker has two built-in pipelines. Each tracks one person.
+skellytracker has three built-in pipelines. Two track one person. `mediapipe-hands-tasks` tracks up to 4 hands.
 
 | Pipeline key | Models | Output | Points | Runs on |
 |---|---|---|---|---|
 | `yolox-rtmw-wholebody@skellytracker` | YOLOX person detector, then RTMW | `wholebody` (`2d`) and `boxes` | 137 canonical points | An EP of ONNX Runtime: `cpu`, or a GPU EP |
 | `mediapipe-holistic-tasks@skellytracker` | MediaPipe Holistic landmarker | `holistic` (`3d`, `depth_unit` `pixel`) | The groups `body`, `right_hand`, `left_hand` and `face` | MediaPipe. It takes no EP. |
+| `mediapipe-hands-tasks@skellytracker` | MediaPipe Hand Landmarker | `hands` (`3d`, `depth_unit` `pixel`) | One group of hand points, with a side and a track id for each hand | MediaPipe. It takes no EP. |
 
 ## `yolox-rtmw-wholebody`
 
@@ -45,6 +46,32 @@ with start_pipeline(config, camera_ids=[0], running_mode="image") as run:
 
 holistic = result["holistic"]
 print(holistic.geometry, len(holistic.point_names), [group.name for group in holistic.groups])
+```
+
+## `mediapipe-hands-tasks`
+
+- Use it when you want only the hands, for up to 4 hands in a frame.
+- It needs the extra `mediapipe`. See [Installation](../getting-started/installation). It takes no EP.
+- The node `associate` gives each hand a track id for each camera. The ids are local to one camera.
+  In `image`, the track ids stay -1.
+- `side` is 0 for a left hand and 1 for a right hand. The node `associate` votes it over the last
+  5 matches of a track. The label is as MediaPipe gives it: the pipeline does not change it for a
+  mirrored image.
+
+```python
+import cv2
+
+from skellytracker.core.pipelines import Frame, load_pipeline, start_pipeline
+
+config = load_pipeline("mediapipe-hands-tasks@skellytracker")
+with start_pipeline(config, camera_ids=[0], running_mode="video") as run:
+    result = run.process(Frame(cv2.imread("image.jpg"), frame_index=0, timestamp_ms=0.0))
+
+hands = result["hands"]
+print(hands.geometry, len(hands.point_names), [group.name for group in hands.groups])
+for row in range(len(hands.present)):
+    if hands.present[row]:
+        print("row", row, "side", hands.side[row], "track id", hands.track_ids[row])
 ```
 
 ## Check what this system can run

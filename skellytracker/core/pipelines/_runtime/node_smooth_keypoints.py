@@ -45,6 +45,8 @@ class SmoothKeypointsState:
     """``(I,)``: the ``instance_score`` of the last present input row. 0 when the row was never present."""
     last_track: NDArray[np.int64]
     """``(I,)``: the ``track_ids`` value of the last present input row. -1 when the row was never present."""
+    last_side: NDArray[np.int64]
+    """``(I,)``: the ``side`` of the last present input row. -1 when the row was never present."""
 
 
 def output_info(
@@ -129,6 +131,7 @@ def run(
             d=np.zeros((rows, points, 2)), v=np.zeros((rows, points, 2)), cov=_initial_cov(params, (rows, points, 2)),
             t_detected=np.full((rows, points), np.nan), t_valid=np.full(rows, np.nan),
             last_score=np.zeros(rows), last_track=np.full(rows, -1, dtype=np.int64),
+            last_side=np.full(rows, -1, dtype=np.int64),
         )
     dt = (t - state.last_t) / 1000.0
     # A row that is not present has only missing points.
@@ -164,15 +167,17 @@ def run(
     # Step 10: the rows.
     last_score = np.where(keypoints.present, keypoints.instance_score, state.last_score)
     last_track = np.where(keypoints.present, keypoints.track_ids, state.last_track)
+    last_side = np.where(keypoints.present, keypoints.side, state.last_side)
     present = ~np.isnan(xy).any(axis=2).all(axis=1)
     out = InstanceKeypoints(
         keypoints.point_names, np.where(present[:, None, None], xy, np.nan), np.where(present[:, None], keypoints.score, 0.0),
         np.where(present[:, None], keypoints.raw_score, 0.0), np.where(present, last_score, 0.0),
         present, np.where(present, last_track, -1),
         None if keypoints.z is None else np.where(present[:, None], keypoints.z, np.nan),  # z passes through
+        np.where(present, last_side, -1),
     )
     new_state = SmoothKeypointsState(
         last_t=float(t), has_state=~reset, est=est, d=d, v=v, cov=cov, t_detected=t_detected, t_valid=t_valid,
-        last_score=last_score, last_track=last_track,
+        last_score=last_score, last_track=last_track, last_side=last_side,
     )
     return {"keypoints": out}, new_state

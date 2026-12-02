@@ -789,6 +789,37 @@ def smooth_keypoints_runner(function: Any, case: dict[str, Any]) -> dict[str, An
     return node_outcome(run)
 
 
+def associate_runner(function: Any, case: dict[str, Any]) -> dict[str, Any]:
+    import dataclasses
+
+    from skellytracker.core.pipelines.config import AssociateParams
+
+    def run() -> dict[str, Any]:
+        inp = case["input"]
+        params = AssociateParams(**case["params"])
+        frames, mode = inp["frames"], inp["running_mode"]
+        shaped = next(frame for frame in frames if frame is not None)
+        info = keypoints_info([f"hands/p{column}" for column in range(len(shaped["xy"][0]))], len(shaped["present"]), "hands")
+        info = dataclasses.replace(info, sided=inp["sided"])
+        stamps = inp.get("timestamps_ms") or [index * 1000.0 / inp.get("fps", 30.0) for index in range(len(frames))]
+        sibling(function, "output_info")("node", params, {"keypoints": info})
+        state = None
+        out: dict[str, list[Any]] = {"track_ids": [], "side": []}
+        for index, frame in enumerate(frames):
+            if frame is None:
+                value = info.empty()
+            else:
+                value = xy_keypoints(frame["xy"], frame["present"], info, frame["score"])
+                value.side[:] = frame["side"]
+            result, state = function(params, {"keypoints": value}, state, node_frame(index, None if mode == "image" else stamps[index], mode))
+            result = result["keypoints"]
+            out["track_ids"].append(None if frame is None else result.track_ids.tolist())  # the output of an empty input is empty
+            out["side"].append(None if frame is None else result.side.tolist())
+        return out
+
+    return node_outcome(run)
+
+
 def redetect_trigger_runner(function: Any, case: dict[str, Any]) -> dict[str, Any]:
     from skellytracker.core.pipelines.config import RedetectTriggerParams
 
@@ -847,6 +878,7 @@ PACKAGE_RUNNERS: dict[str, Callable[[Any, dict[str, Any]], dict[str, Any] | None
     f"{NODES}/node_gate.py::run": gate_runner,
     f"{NODES}/node_first_of.py::run": first_of_runner,
     f"{NODES}/node_assign_keypoints.py::run": assign_keypoints_runner,
+    f"{NODES}/node_associate.py::run": associate_runner,
     f"{NODES}/node_merge.py::run": merge_runner,
     f"{NODES}/node_flag_when.py::run": flag_when_runner,
     f"{NODES}/node_smooth_keypoints.py::run": smooth_keypoints_runner,

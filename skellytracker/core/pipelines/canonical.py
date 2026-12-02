@@ -51,6 +51,16 @@ class CanonicalKeypoints:
 
 
 @dataclass(frozen=True)
+class HandKeypoints(CanonicalKeypoints):
+    """The delivered value of the output `hands`: the canonical form, with the side and the track id of each row."""
+
+    side: NDArray[np.int64] | None = None
+    """``(I,)``: the side of each row: 0 left, 1 right, -1 for a padding row or no label."""
+    track_ids: NDArray[np.int64] | None = None
+    """``(I,)``: the track id of each row. -1 for a padding row, and for each row without an `associate` node."""
+
+
+@dataclass(frozen=True)
 class _Plan:
     names: tuple[str, ...]
     copies: tuple[tuple[int, int], ...]  # (canonical column, input column) of each point that keeps its values
@@ -182,4 +192,15 @@ def to_canonical(
     return CanonicalKeypoints(
         plan.names, xyz[..., :2], score, tuple(plan.groups), keypoints_value.present, keypoints_value.instance_score,
         None if z is None else xyz[..., 2],
+    )
+
+
+def to_hand_keypoints(
+    keypoints_value: InstanceKeypoints, groups: Sequence[Group | Mapping[str, Any]], *, user_root: Path | None = None
+) -> HandKeypoints:
+    """Return the delivered value of the output `hands`: the canonical form, with `side` and `track_ids` of each row."""
+    base = to_canonical(keypoints_value, groups, user_root=user_root)
+    return HandKeypoints(
+        base.point_names, base.xy, base.score, base.groups, base.present, base.instance_score, base.z,
+        keypoints_value.side, keypoints_value.track_ids,
     )
