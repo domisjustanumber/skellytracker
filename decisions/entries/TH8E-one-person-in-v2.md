@@ -1,6 +1,6 @@
 # TH8E — v2.0.0 tracks one person: a temporal node and an `@prev` input need `I` = 1
 
-**Status:** absorbed into [`graph.md#behaviour`](../../../skellyspecs/tracker-pipelines/graph.md#behaviour), [`graph.md#validation-rules`](../../../skellyspecs/tracker-pipelines/graph.md#validation-rules), 2026-11-16 (user, 2026-11-16; PR: pending).
+**Status:** superseded by [H3PV](H3PV-associate-node-gives-rows-an-identity.md), 2026-12-02 (user).
 
 ## Decision
 
