@@ -1,6 +1,6 @@
 # S3VQ — Citation markers and `references.bib` for external documents; the DLC entries go to `DLC-Exporter`
 
-**Status:** absorbed into [`AGENTS.md#5-decision-log`](../../AGENTS.md#5-decision-log), [`SKILL.md#rules-of-this-repository`](../../.claude/skills/change-decision-log/SKILL.md#rules-of-this-repository), [`research/README.md#research-notes`](../../research/README.md#research-notes), [`test_references_repo.py`](../../tools/tests/test_references_repo.py), 2026-12-02 (user).
+**Status:** absorbed into [`AGENTS.md#5-decision-log`](../../AGENTS.md#5-decision-log), [`SKILL.md#rules-of-this-repository`](../../.claude/skills/change-decision-log/SKILL.md#rules-of-this-repository), [`research/AGENTS.md#research-notes`](../../research/AGENTS.md#research-notes), [`test_references_repo.py`](../../tools/tests/test_references_repo.py), 2026-12-02 (user).
 
 ## Decision
 
@@ -61,3 +61,5 @@
   of `tools/test_references.py` pass (Python 3.13, standard library only).
 - ruff 0.17.5 with the rules of this repository reports one finding in the upstream tool, `PERF401`.
   `pyproject.toml` has a per-file ignore for it.
+
+_Edited 2026-12-02 (this PR): link repair._

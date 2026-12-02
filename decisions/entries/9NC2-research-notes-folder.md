@@ -1,6 +1,6 @@
 # 9NC2 — A tracked folder for research notes
 
-**Status:** absorbed into [Purpose](../../AGENTS.md#1-purpose), [Research notes](../../research/README.md#research-notes), 2026-11-23 (absorb at landing; PR: pending).
+**Status:** absorbed into [Purpose](../../AGENTS.md#1-purpose), [Research notes](../../research/AGENTS.md#research-notes), 2026-11-23 (absorb at landing; PR: pending).
 
 ## Decision
 
@@ -34,3 +34,5 @@
 ## Open work
 
 - None.
+
+_Edited 2026-12-02 (this PR): link repair._

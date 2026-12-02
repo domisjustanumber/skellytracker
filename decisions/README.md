@@ -44,6 +44,7 @@ These entries are `accepted`.
 | [0GHT](entries/0GHT-python-3-13-in-each-environment.md) | Python 3.13 in each environment; `fill` requires `--root` and refuses the hand-over folder | accepted |
 | [G682](entries/G682-exporter-guide-rulings-of-2026-11-23.md) | Exporter guide: its parts, the path source, the YOLOX and RTMW test run, and the Python 3.13 route of the OpenMMLab conversion | accepted |
 | [Q1NY](entries/Q1NY-two-way-kit-sync-in-skellytracker.md) | The two-way kit sync with `kit_sync.py` and `kit.toml`; the kit is a hub; tool values in `kit.toml`; `commit-files`; supersedes P3NK and 2XW6 | accepted |
+| [Z8Q8](entries/Z8Q8-sources-and-research-module-in-the-kit.md) | The sources rules and the research module go into the kit; kit copies of the citation tools from freemocap/project; `research/` is a module here | accepted |
 
 ### Proposed
 

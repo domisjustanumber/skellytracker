@@ -42,7 +42,7 @@ Before you cite an entry, load [`cite-entries`](../cite-entries/SKILL.md).
 - An absorb document is one of these: the root or a nested `AGENTS.md`, the skills, the normative
   documents, the Rules of the index with [template.md](../../../decisions/template.md), and the
   docstring of a tool in `tools/` for the rules that it checks. The normative documents of this
-  repository are these: the sidecar spec and the pipeline spec, the model addition workflow, the exporter guide and the templates of `specs/model-sidecar/templates/`. A test in `tools/tests/` or in the
+  repository are these: the sidecar spec and the pipeline spec, the model addition workflow, the exporter guide and the templates of `../skellyspecs/model-sidecars/templates/`. A test in `tools/tests/` or in the
   tests of the package is a tool here: its docstring states the rules that it checks.
   `pyproject.toml` is an absorb document for a rule that a test checks. Its `absorbed into` link
   stands beside the link of that test. An accepted entry is absorbed when the absorb

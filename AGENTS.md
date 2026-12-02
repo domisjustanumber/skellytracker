@@ -38,6 +38,7 @@ This file holds the rules for each task. The other instructions load only when y
 | Where | When it applies |
 |---|---|
 | [`skellytracker/AGENTS.md`](skellytracker/AGENTS.md) | Package code and tests: layout, detector registries, ONNX Runtime, code conventions, test notes |
+| [`research/AGENTS.md`](research/AGENTS.md) | A research note, its sources and the research decision log |
 | [`model-sidecars/AGENTS.md`](../skellyspecs/model-sidecars/AGENTS.md) of `../skellyspecs` | The sidecar spec, a sidecar or a reference example |
 | [`tracker-pipelines/AGENTS.md`](../skellyspecs/tracker-pipelines/AGENTS.md) of `../skellyspecs` | The pipeline spec: the pipeline config format, its node types and its examples |
 | [Skills](#2-skills) | One step of a task, for example a commit on the working branch |
@@ -88,9 +89,10 @@ A spec change must land before the stage of phase 1 that implements it. There is
   ([ADR-5WKW](decisions/entries/5WKW-implementation-work-in-the-plan.md)). Its heading "Reference
   examples" stays as a "Moved to" stub
   ([ADR-2XW6](decisions/entries/2XW6-process-entries-consolidation.md)).
-- `research/` holds the research notes: what is known about a subject that the project examined and
-  did not build. A note is not a decision and changes no rule. [`research/README.md`](research/README.md)
-  gives its form ([ADR-9NC2](decisions/entries/9NC2-research-notes-folder.md)).
+- `research/` holds the research notes and their sources. It is a module:
+  [`research/AGENTS.md`](research/AGENTS.md) gives the rules of a note
+  ([ADR-9NC2](decisions/entries/9NC2-research-notes-folder.md);
+  [ADR-Z8Q8](decisions/entries/Z8Q8-sources-and-research-module-in-the-kit.md)).
 
 ## 2. Skills
 
@@ -230,27 +232,46 @@ full-SHA permalink when the entry is on the default branch of that repository
 (see the [Rules](.claude/skills/change-decision-log/SKILL.md#rules)).
 <!-- /kit -->
 
-The rules of the block above that are only for this repository:
+<!-- kit:sources -->
+Cite each source in the form of its kind:
+
+- An external document, for example a paper, a vendor page, a docs page, a README, a licence or a
+  model card: a citation marker and an entry in a bibliography file.
+  [`CITATIONS.md`](CITATIONS.md) gives the form of a marker and of an entry.
+- A measurement: the decision entry that holds it. Its script is in `scripts/` of the log of that
+  entry.
+- Code: a permalink that pins a full commit SHA.
+
+`references.bib` in the repository root and each decision log outside `research/` hold only the
+source of a published or decided thing.
+Research-only work goes in `research/`: its note, and its sources in `research/references.bib`.
+Only a file under `research/` cites an entry of `research/references.bib`.
+A key is in one of the two bibliography files only.
+When the work of a research note is decided, move its sources to `references.bib` in the commit of
+the decision entry. Keep each key.
+`research/` is a module. Its `AGENTS.md` gives the rules of a research note. Its decision log is in
+`research/decisions/`.
+`uv run pytest tools/tests` checks the markers and the two bibliography files.
+<!-- /kit -->
+
+The rules of the two blocks above that are only for this repository:
 
 - The block also applies before you change the agent instructions.
 - For spec work, also read the [`README.md`](../skellyspecs/model-sidecars/decisions/README.md) and the
   [`open-work.md`](../skellyspecs/model-sidecars/decisions/open-work.md) of the spec log in
   `model-sidecars/decisions/` of `../skellyspecs`
   ([ADR-2XW6](decisions/entries/2XW6-process-entries-consolidation.md)).
-- This repository has no module log. The two spec logs moved to `skellyspecs`, and `module_logs` of
-  `kit.toml` is empty ([ADR-2DJ8](decisions/entries/2DJ8-spec-tools-with-no-package-import.md)).
+- The one module log of this repository is `research/decisions/`
+  ([ADR-Z8Q8](decisions/entries/Z8Q8-sources-and-research-module-in-the-kit.md)). The two spec logs
+  moved to `skellyspecs` ([ADR-2DJ8](decisions/entries/2DJ8-spec-tools-with-no-package-import.md)).
 - The citation rule also applies to an older entry with a lower-case file name.
-- Cite an external document (a paper, a vendor page, a docs page, a README, a licence or a model
-  card) with a citation marker and an entry in a bibliography file. [`CITATIONS.md`](CITATIONS.md)
-  gives the form of a marker and of an entry. `references.bib` and a decision entry hold only the
-  source of a published or decided thing. Research-only work goes in `research/`: its note, and its
-  sources in `research/references.bib`. Only a file under `research/` cites an entry of that file.
-  Cite a measurement with its decision entry. Cite code with a full-SHA permalink. Cite a package
-  file with the form of
-  [Sources](../skellyspecs/model-sidecars/model-addition-workflow/rules.md#sources).
-  `uv run pytest tools/tests` checks the markers and the two bibliography files. `CITATIONS.md` and the two
-  files `tools/check_references.py` and `tools/test_references.py` are the files of upstream,
-  unchanged. Do not change them here.
+- Cite a package file with the form of
+  [Sources](../skellyspecs/model-sidecars/model-addition-workflow/rules.md#sources)
+  ([ADR-S3VQ](decisions/entries/S3VQ-citation-markers-for-external-documents.md) item 2).
+  `CITATIONS.md`, `tools/check_references.py`, `tools/test_references.py` and
+  `tools/tests/test_references_repo.py` are kit files. `skipped_folders` in `[check_references]` of
+  `kit.toml` lists the folders that the walk of `tools/check_references.py` skips
+  ([ADR-Z8Q8](decisions/entries/Z8Q8-sources-and-research-module-in-the-kit.md)).
 - A template in `model-sidecars/templates/` or `tracker-pipelines/templates/` of `../skellyspecs`
   ([ADR-Y753](decisions/entries/Y753-pipeline-templates-glue-vectors-and-taps-flag.md)) cites a
   skellytracker entry as `skellytracker ADR-<ID>`, with no link, because its copies leave this
