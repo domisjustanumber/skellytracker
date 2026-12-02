@@ -96,7 +96,7 @@ A contributor writes its proposal bundle.
    [Where to read the spec](../../../specs/draft/exporter-guide/sidecars/where-to-read.md#where-to-read-the-spec). Get the
    commit of the checkout
    ([The commit of the spec text](../../../specs/model-sidecar/model-addition-workflow/reading-the-spec.md#the-commit-of-the-spec-text)).
-2. If the checkout does not exist, or it is not on the branch `dom/sidecar-implementation`, stop.
+2. If the checkout does not exist, or it is not on the branch `dom/sidecars-pipelines-jpegs`, stop.
    Ask the user what to do.
 3. Find your model in
    [Scope of this revision](../../../specs/model-sidecar/changelog.md#scope-of-this-revision). If it
@@ -338,7 +338,7 @@ until the record is current.
 
 | Condition | Action |
 |---|---|
-| The checkout does not exist, or it is not on the branch `dom/sidecar-implementation` (exporter repo). | Stop. Ask the user what to do. |
+| The checkout does not exist, or it is not on the branch `dom/sidecars-pipelines-jpegs` (exporter repo). | Stop. Ask the user what to do. |
 | You packed the proposal bundles (exporter repo). | Stop. Report to the user. |
 | A proposal bundle has a missing part or a `verify` finding (skellytracker). | Write the response `needs-contributor`. Do not write the part yourself. |
 | You wrote the `proposed` entry (skellytracker). | Stop. The user accepts or rejects the proposal. A met [conditional acceptance](../../../specs/model-sidecar/model-addition-workflow/hand-over.md#conditional-acceptance) is the acceptance of the user. |

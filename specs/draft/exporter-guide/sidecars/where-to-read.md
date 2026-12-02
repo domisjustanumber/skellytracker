@@ -5,7 +5,7 @@ task.
 
 - Read the sidecar spec, the templates and the skills in the skellytracker checkout
   `../freemocap/skellytracker`. Read it only.
-- That checkout must be on the branch `dom/sidecar-implementation` ("The branch" in
+- That checkout must be on the branch `dom/sidecars-pipelines-jpegs` ("The branch" in
   `../freemocap/skellytracker/specs/model-sidecar/model-addition-workflow/reading-the-spec.md`).
   Examine the branch: `git -C ../freemocap/skellytracker branch --show-current`.
 - If the command gives a different branch, stop. Do not change the branch. Tell the user the name of

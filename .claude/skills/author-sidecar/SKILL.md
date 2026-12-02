@@ -106,7 +106,7 @@ does not implement is a gap: its proposal holds `skellytracker.patch` (step 6).
    [Where to read the spec](../../../specs/draft/exporter-guide/sidecars/where-to-read.md#where-to-read-the-spec). Get the
    commit of the checkout
    ([The commit of the spec text](../../../specs/model-sidecar/model-addition-workflow/reading-the-spec.md#the-commit-of-the-spec-text)).
-3. If the checkout does not exist, or it is not on the branch `dom/sidecar-implementation`, stop.
+3. If the checkout does not exist, or it is not on the branch `dom/sidecars-pipelines-jpegs`, stop.
    Ask the user what to do.
 4. Read the [model addition workflow](../../../specs/model-sidecar/model-addition-workflow/README.md#model-addition-workflow) and
    [Read the spec](../../../specs/model-sidecar/model-addition-workflow/reading-the-spec.md#read-the-spec) before your first intake.
@@ -315,7 +315,7 @@ Do this step for every final verdict, also after step 6. Follow
 
 | Condition | Action |
 |---|---|
-| The checkout does not exist, or it is not on the branch `dom/sidecar-implementation`. | Stop. Ask the user what to do. |
+| The checkout does not exist, or it is not on the branch `dom/sidecars-pipelines-jpegs`. | Stop. Ask the user what to do. |
 | A row is blocking, also when other rows are `unverified`. | Do not write the sidecar. Run `propose-sidecar-change` (step 6). Then do steps 7 and 8, and stop. |
 | No row is blocking, and you cannot get the evidence of an `unverified` row. | Do steps 5, 7 and 8 with provisional results. The final verdict is `pending`. |
 | Parity fails while every row is `exact` or `out of scope`. | Go back to step 3. Do not make the tolerance larger. |

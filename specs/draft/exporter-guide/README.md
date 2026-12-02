@@ -88,7 +88,7 @@ To add a pipeline file, or to change a node type of the pipeline spec, follow
 ## Paths
 
 - The skellytracker checkout must be in `../freemocap/skellytracker` from the root of your repo,
-  on the branch `dom/sidecar-implementation`
+  on the branch `dom/sidecars-pipelines-jpegs`
   ([Where to read the spec](sidecars/where-to-read.md#where-to-read-the-spec)).
 - Read this guide in that checkout:
   `../freemocap/skellytracker/specs/draft/exporter-guide/`. Read its files as normal files. Then

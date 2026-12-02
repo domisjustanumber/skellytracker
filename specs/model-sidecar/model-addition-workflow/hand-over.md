@@ -414,7 +414,7 @@ bundle follow these paths:
   acceptance gate, and the user accepts only a `verified` proposal. A `model` bundle with the verdict
   `describes` gets `verified` before `landed`
   ([ADR-6J8E](../../../decisions/entries/6J8E-exporters-run-released-skellytracker.md) item 6).
-- `landed` means that the commit is on the working branch `dom/sidecar-implementation`. The response
+- `landed` means that the commit is on the working branch `dom/sidecars-pipelines-jpegs`. The response
   gives its commit subject, not its SHA, because a rebase changes SHAs.
 - For a proposal with an entry, the entry is the authority. For a landed model, the entry of
   `specs/model-sidecar/inventory.yaml` is the authority. For a `model` bundle that is not landed,

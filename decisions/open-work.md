@@ -180,6 +180,10 @@ The implementation-stage work is in the stages of phase 1 and phase 2 of the
   a real run of the level `full` with the new rules.
 - **Execution facts in `PipelineRun.models`** ([ADR-T3TB](entries/T3TB-cpu-node-count-in-pipelinerun-models.md)). Open: the four other facts of the timing header
   that the freemocap plan asks for: `artifact_sha256`, `ep_options`, `gpu_uuid` and `requested_ep`.
+- **Branch and upstream merge** ([ADR-6Z51](entries/6Z51-working-branch-upstream-merge-and-old-tracker.md)). Open: the first
+  push of the new branch name; the form of the PRs to `development` above a merge commit; the
+  agreement of the upstream maintainers that such a PR deletes the files of `sfn26` that this branch
+  does not have; the content of 2.0.0 with the old code; the citation files of upstream.
 - **Frozen smoke test.** At stage 1.11, the frozen smoke test must load the sidecar files with the
   new loader ([ADR-4RWX](entries/4RWX-sessions-and-errors-consolidation.md) item 16).
 

@@ -71,6 +71,8 @@ work and hold their items.
 
 Stages 1.3 and 1.8 need only 1.1 and 1.2. They can run in parallel with 1.4 to 1.7.
 
+Stages 2.1, 2.3 and 2.4 are on hold from 2026-12-02 ([ADR-6Z51](../decisions/entries/6Z51-working-branch-upstream-merge-and-old-tracker.md) item 3).
+
 Former names. The decision entries and older text use these names:
 
 | Former name | Stage |
@@ -1494,7 +1496,8 @@ work of this phase, not of 1.11 ([ADR-Q9R6](../decisions/entries/Q9R6-certify-ru
 
 ### 2.1 Delete the old YOLOX and RTMW (was Da)
 
-**Status: NOT STARTED.**
+**Status: ON HOLD (2026-12-02).** The old `Tracker` and its detectors stay for A/B tests against the
+pipeline API. No stage deletes them until the user says so ([ADR-6Z51](../decisions/entries/6Z51-working-branch-upstream-merge-and-old-tracker.md) item 3).
 
 - It comes after the checkpoint ([ADR-NHM3](../decisions/entries/NHM3-phases-to-the-exporter-checkpoint.md) item 7). The pipeline API keeps a working YOLOX and
   YOLOX+RTMW pipeline at each step.
@@ -1547,7 +1550,8 @@ work of this phase, not of 1.11 ([ADR-Q9R6](../decisions/entries/Q9R6-certify-ru
 
 ### 2.3 Delete the old RTMPose, the old loader and the old processing (was Db)
 
-**Status: NOT STARTED.**
+**Status: ON HOLD (2026-12-02).** The old `Tracker` and its detectors stay for A/B tests against the
+pipeline API. No stage deletes them until the user says so ([ADR-6Z51](../decisions/entries/6Z51-working-branch-upstream-merge-and-old-tracker.md) item 3).
 
 - Delete `keypoint_detectors/rtmpose/` (body, face, hand, `rtmpose_keypoint_detector.py`,
   `rtmpose_preprocessing.py` and `run_demo.py`), with its sidecars, demos, tests and golden
@@ -1596,7 +1600,8 @@ work of this phase, not of 1.11 ([ADR-Q9R6](../decisions/entries/Q9R6-certify-ru
 
 ### 2.4 Delete the old run code (was Dc)
 
-**Status: NOT STARTED.**
+**Status: ON HOLD (2026-12-02).** The old `Tracker` and its detectors stay for A/B tests against the
+pipeline API. No stage deletes them until the user says so ([ADR-6Z51](../decisions/entries/6Z51-working-branch-upstream-merge-and-old-tracker.md) item 3).
 
 - It comes after 2.3, when each built-in runs as a pipeline config. Delete `core/tracker/`
   (`Tracker`, `DetectionStage`, `MultiPersonTracker`), the old `core/sessions/` code
@@ -1632,7 +1637,8 @@ work of this phase, not of 1.11 ([ADR-Q9R6](../decisions/entries/Q9R6-certify-ru
 
 ### 2.5 Release 2.0.0
 
-**Status: NOT STARTED.**
+**Status: NOT STARTED.** Stages 2.1, 2.3 and 2.4 are on hold, so the content of this release is open:
+the user decides if 2.0.0 ships with the old code ([ADR-6Z51](../decisions/entries/6Z51-working-branch-upstream-merge-and-old-tracker.md) item 3).
 
 - The 2.0.0 release comes after 2.4. 2.0.0 ships with the old detectors and the old run code
   already deleted. Thus freemocap migrates one time ([ADR-NHM3](../decisions/entries/NHM3-phases-to-the-exporter-checkpoint.md) item 7).

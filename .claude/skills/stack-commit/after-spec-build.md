@@ -29,7 +29,7 @@ Do these steps one time, at the gate of phase 0, after the exporter kit and the 
 
 ## The working branch and the PR branches
 
-- `dom/sidecar-implementation` is the working branch. It is the top of the PR stack. Commit only on
+- `dom/sidecars-pipelines-jpegs` is the working branch. It is the top of the PR stack. Commit only on
   this branch.
 - Each PR has a branch `dom/NN-<topic>`. `NN` has two digits: the order in which the PRs are opened.
   The branch points to the last commit of its PR. Do not commit on a `dom/NN-*` branch. Do not check
@@ -68,14 +68,14 @@ Do these steps one time, at the gate of phase 0, after the exporter kit and the 
 - Push the changed branches and the working branch in one command:
 
   ```sh
-  git push --force-with-lease origin dom/<NN>-<topic> ... dom/sidecar-implementation
+  git push --force-with-lease origin dom/<NN>-<topic> ... dom/sidecars-pipelines-jpegs
   ```
 
   A rebase changes commits, so this push is a force-push. It needs the approval of the user.
 - A rebase changes the commit SHAs. Tell the user which PR bodies give an old SHA in "Review the
   commits after `<sha>`".
 - **A squash merge upstream.** If a PR below is squashed, run `git fetch upstream`. Then run
-  `git rebase --onto upstream/development <old branch of the squashed PR> dom/sidecar-implementation --update-refs`.
+  `git rebase --onto upstream/development <old branch of the squashed PR> dom/sidecars-pipelines-jpegs --update-refs`.
   Push the changed branches after the approval of the user.
 
 ## PRs

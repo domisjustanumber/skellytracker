@@ -6,7 +6,7 @@ an exporter repo, first do the checkout steps of
 
 ## The branch
 
-Read the spec on the skellytracker branch `dom/sidecar-implementation`. That branch has the newest
+Read the spec on the skellytracker branch `dom/sidecars-pipelines-jpegs`. That branch has the newest
 spec work. Do not read the spec from the skellytracker `development` branch. It does not have the
 newest spec work. In a local checkout, examine the branch with
 `git -C <checkout> branch --show-current`. If it gives a different branch, do not use that text.

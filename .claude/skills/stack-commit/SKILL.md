@@ -37,11 +37,14 @@ in [CI read](#ci-read) and [Old PR references](#old-pr-references).
 ## CI read
 
 - Before each push, run
-  `gh run list --repo "$(git remote get-url origin)" --branch dom/sidecar-implementation --limit 3`.
+  `gh run list --repo "$(git remote get-url origin)" --branch dom/sidecars-pipelines-jpegs --limit 3`.
   The CI runs of a push are on the fork, not on the upstream repository. The list shows the runs of
   the last push. A red run or an empty list stops the push, also when the user approved the push
   earlier. Report it to the user. After the fix, ask for the push again
   ([ADR-6G6G](../../../decisions/entries/6G6G-ci-read-before-the-push.md)).
+- The fork has the working branch under its old name `dom/sidecar-implementation` until the first
+  push of the new name. For that one push, read the runs of the old name
+  ([ADR-6Z51](../../../decisions/entries/6Z51-working-branch-upstream-merge-and-old-tracker.md) item 1).
 - After each push, run the same `gh run list` command when the runs of that push finish. Do this
   before the next push. Report a red result to the user
   ([ADR-R39S](../../../decisions/entries/R39S-test-fix-on-the-working-branch.md) item 9).

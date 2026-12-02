@@ -307,8 +307,9 @@ Change the text of a kit template outside its units by hand when a rule of this 
   <!-- /kit -->
 - The approval rules above come from
   ADR-[0027](decisions/entries/0027-single-working-branch.md).
-- Commit only on the working branch `dom/sidecar-implementation`. Open PRs against `development`,
-  not `main`.
+- Commit only on the working branch `dom/sidecars-pipelines-jpegs`
+  ([ADR-6Z51](decisions/entries/6Z51-working-branch-upstream-merge-and-old-tracker.md)). Open PRs
+  against `development`, not `main`.
 - Keep the checkout `../freemocap/skellytracker` on the working branch. Exporter agents read the spec
   there. If the checkout is on a different branch, an exporter agent stops and asks the user.
 - Before you commit, load the [`commit-files`](.claude/skills/commit-files/SKILL.md) skill and the
