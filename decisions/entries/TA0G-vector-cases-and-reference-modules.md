@@ -39,17 +39,17 @@ full. Items 1 to 6 are new or changed. Item 7 restates the rules that stay by li
    - Items 1 to 3, and a33q items 2 to 4 and 6 to 8:
      [4. Vectors](../../../skellyspecs/model-sidecars/templates/change-proposal.md#4-vectors) of the change
      proposal template and
-     [Examples and vectors](../../.claude/skills/change-sidecar-spec/spec-edit-rules.md#examples-and-vectors).
+     [Examples and vectors](../../../skellyspecs/.claude/skills/change-sidecar-spec/spec-edit-rules.md#examples-and-vectors).
    - Items 4 and 5, and a33q item 1: the same headings and step 9 of
-     [Procedure B](../../.claude/skills/change-sidecar-spec/SKILL.md#procedure-b-land-an-accepted-proposal).
+     [Procedure B](../../../skellyspecs/.claude/skills/change-sidecar-spec/SKILL.md#procedure-b-land-an-accepted-proposal).
      Items 4 and 5 replace a33q items 10 and 11.
    - Item 6, and a33q item 9:
      [Reference implementations](../../../skellyspecs/model-sidecars/model-addition-workflow/reference-implementations.md#reference-implementations),
      with its headings from "Full section" to "Run a module that imports another module", and steps
      6 and 13 of Procedure B and steps 2 and 11 of
-     [Procedure C](../../.claude/skills/change-sidecar-spec/SKILL.md#procedure-c-land-a-reference-implementation-of-an-exporter).
+     [Procedure C](../../../skellyspecs/.claude/skills/change-sidecar-spec/SKILL.md#procedure-c-land-a-reference-implementation-of-an-exporter).
    - 0013, each rule:
-     [Rules for each spec edit](../../.claude/skills/change-sidecar-spec/SKILL.md#rules-for-each-spec-edit).
+     [Rules for each spec edit](../../../skellyspecs/.claude/skills/change-sidecar-spec/SKILL.md#rules-for-each-spec-edit).
      Item 6 changes its import rule. Items 1 to 5 change its vector rules.
    - Item 1 replaces a33q item 5 and adds the refusal to a33q item 3. A run-time check with no
      rule ID stays `no-rule` ([open work](../open-work.md#implementation-stage)).

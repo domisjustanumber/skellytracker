@@ -35,7 +35,7 @@ This entry supersedes [ADR-P3NK](P3NK-bootstrap-kit-in-freemocap-project.md) and
    normative. Section 5 states the entry, ID, citation, commit-subject, module-log, spec-log,
    tool, script and kit rules. [Section 6](../../AGENTS.md#6-git-rules) states `plans/` and the
    attribution rule. The proposal rules are in
-   [`propose-sidecar-change`](../../.claude/skills/propose-sidecar-change/SKILL.md#propose-a-sidecar-spec-change)
+   [`propose-sidecar-change`](../../../skellyspecs/.claude/skills/propose-sidecar-change/SKILL.md#propose-a-sidecar-spec-change)
    and [`specs/model-sidecar/AGENTS.md`](../../../skellyspecs/model-sidecars/AGENTS.md#sidecar-rules). The
    docstring of each check tool and of `kit_sync.py` states the rules that it checks. The
    [top](../../AGENTS.md#repository-instructions) of `AGENTS.md`, [Section 2](../../AGENTS.md#2-skills)

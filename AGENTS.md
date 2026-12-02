@@ -102,19 +102,22 @@ If your agent does not support skills, read the file `.claude/skills/<skill>/SKI
 The rules in this file also apply.
 <!-- /kit -->
 Git tracks `.claude/skills/` and ignores the rest of `.claude/`.
-Exporter agents read the skill files, read-only, in the checkout
-`../freemocap/skellytracker/.claude/skills/`.
+Four skills of the spec work are in the sibling checkout `../skellyspecs`, in its `.claude/skills/`:
+`author-sidecar`, `propose-sidecar-change`, `change-sidecar-spec` and `change-pipeline-spec`.
+Exporter agents read them there. Each one names the session of each step. The steps of this
+repository are: each response file, `tools/intake_gate.py`, the copies into the package, the item
+of the implementation plan, the implementation, and `tools/run_checks.py` after a move of the pin.
 Each skill or workflow step that runs a tool on bundle content gives the safety check of
 [Session steps](../skellyspecs/model-sidecars/model-addition-workflow/hand-over.md#session-steps) before the
 run ([ADR-AD33](decisions/entries/AD33-bundles-are-untrusted-input.md)).
 
 | Skill | Runs in | Use it to |
 |---|---|---|
-| [`author-sidecar`](.claude/skills/author-sidecar/SKILL.md) | an exporter repo | Add a model: the intake, the sidecar, parity and the host-side reference implementations |
-| [`propose-sidecar-change`](.claude/skills/propose-sidecar-change/SKILL.md) | an exporter repo, or this repository | Write a spec change proposal for a near-miss or a gap, and record it as a `proposed` entry |
-| [`change-sidecar-spec`](.claude/skills/change-sidecar-spec/SKILL.md) | this repository | Land a model, an accepted proposal or a reference implementation in the spec |
+| [`author-sidecar`](../skellyspecs/.claude/skills/author-sidecar/SKILL.md) | an exporter repo; the skill is in `skellyspecs` | Add a model: the intake, the sidecar, parity and the host-side reference implementations |
+| [`propose-sidecar-change`](../skellyspecs/.claude/skills/propose-sidecar-change/SKILL.md) | an exporter repo, or `skellyspecs`; the skill is in `skellyspecs` | Write a spec change proposal for a near-miss or a gap, and record it as a `proposed` entry |
+| [`change-sidecar-spec`](../skellyspecs/.claude/skills/change-sidecar-spec/SKILL.md) | `skellyspecs`, then this repository; the skill is in `skellyspecs` | Land a model, an accepted proposal or a reference implementation in the spec |
 | [`implement-sidecar-section`](.claude/skills/implement-sidecar-section/SKILL.md) | this repository | Implement a spec section in the package code |
-| [`change-pipeline-spec`](.claude/skills/change-pipeline-spec/SKILL.md) | this repository | Land a pipeline bundle or an accepted node proposal, or update pinned sidecar hashes after a re-export |
+| [`change-pipeline-spec`](../skellyspecs/.claude/skills/change-pipeline-spec/SKILL.md) | `skellyspecs`, then this repository; the skill is in `skellyspecs` | Land a pipeline bundle or an accepted node proposal, or update pinned sidecar hashes after a re-export |
 | [`implement-pipeline-node`](.claude/skills/implement-pipeline-node/SKILL.md) | this repository | Implement a node type of the pipeline spec in the package code |
 | [`commit-files`](.claude/skills/commit-files/SKILL.md) | this repository | Make a commit, or add a recording, a camera frame, an image or another large file. A kit skill. `stack-commit` also applies to each commit |
 | [`stack-commit`](.claude/skills/stack-commit/SKILL.md) | this repository | Commit, rebase and push on the working branch, and write a PR body. It holds the commit rules of this repository that `commit-files` does not hold |

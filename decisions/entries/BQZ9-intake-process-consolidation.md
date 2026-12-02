@@ -1,6 +1,6 @@
 # BQZ9 — Consolidation of the intake-process entries
 
-**Status:** absorbed into [`model-sidecar/AGENTS.md#sidecar-rules`](../../../skellyspecs/model-sidecars/AGENTS.md#sidecar-rules), [`spec-edit-rules.md#one-reading`](../../.claude/skills/change-sidecar-spec/spec-edit-rules.md#one-reading), [`change-proposal.md#7-exporter-impact`](../../../skellyspecs/model-sidecars/templates/change-proposal.md#7-exporter-impact), [`model-addition-workflow/README.md#model-addition-workflow`](../../../skellyspecs/model-sidecars/model-addition-workflow/README.md#model-addition-workflow), [`normalization.md#behaviour`](../../../skellyspecs/model-sidecars/pre/normalization.md#behaviour), [`examples/README.md#reference-examples`](../../../skellyspecs/model-sidecars/examples/README.md#reference-examples), [`inventory.yaml`](../../../skellyspecs/model-sidecars/inventory.yaml), [`change-sidecar-spec/SKILL.md#change-the-sidecar-spec`](../../.claude/skills/change-sidecar-spec/SKILL.md#change-the-sidecar-spec), [`propose-sidecar-change/SKILL.md#step-2-get-the-proposal`](../../.claude/skills/propose-sidecar-change/SKILL.md#step-2-get-the-proposal), [`intake_bundle.py`](../../../skellyspecs/tools/intake_bundle.py), [`change-decision-log`: Rules](../../.claude/skills/change-decision-log/SKILL.md#rules), [`model-sidecar/README.md#section-status`](../../../skellyspecs/model-sidecars/README.md#section-status), [`author-sidecar/SKILL.md#step-8-write-the-final-verdict-and-stop`](../../.claude/skills/author-sidecar/SKILL.md#step-8-write-the-final-verdict-and-stop), [`test_examples.py`](../../../skellyspecs/tools/tests/test_examples.py), 2026-11-10 (user; PR: pending).
+**Status:** absorbed into [`model-sidecar/AGENTS.md#sidecar-rules`](../../../skellyspecs/model-sidecars/AGENTS.md#sidecar-rules), [`spec-edit-rules.md#one-reading`](../../../skellyspecs/.claude/skills/change-sidecar-spec/spec-edit-rules.md#one-reading), [`change-proposal.md#7-exporter-impact`](../../../skellyspecs/model-sidecars/templates/change-proposal.md#7-exporter-impact), [`model-addition-workflow/README.md#model-addition-workflow`](../../../skellyspecs/model-sidecars/model-addition-workflow/README.md#model-addition-workflow), [`normalization.md#behaviour`](../../../skellyspecs/model-sidecars/pre/normalization.md#behaviour), [`examples/README.md#reference-examples`](../../../skellyspecs/model-sidecars/examples/README.md#reference-examples), [`inventory.yaml`](../../../skellyspecs/model-sidecars/inventory.yaml), [`change-sidecar-spec/SKILL.md#change-the-sidecar-spec`](../../../skellyspecs/.claude/skills/change-sidecar-spec/SKILL.md#change-the-sidecar-spec), [`propose-sidecar-change/SKILL.md#step-2-get-the-proposal`](../../../skellyspecs/.claude/skills/propose-sidecar-change/SKILL.md#step-2-get-the-proposal), [`intake_bundle.py`](../../../skellyspecs/tools/intake_bundle.py), [`change-decision-log`: Rules](../../.claude/skills/change-decision-log/SKILL.md#rules), [`model-sidecar/README.md#section-status`](../../../skellyspecs/model-sidecars/README.md#section-status), [`author-sidecar/SKILL.md#step-8-write-the-final-verdict-and-stop`](../../../skellyspecs/.claude/skills/author-sidecar/SKILL.md#step-8-write-the-final-verdict-and-stop), [`test_examples.py`](../../../skellyspecs/tools/tests/test_examples.py), 2026-11-10 (user; PR: pending).
 
 ## Decision
 
@@ -10,11 +10,11 @@ This entry supersedes [ADR-C0YD](C0YD-the-part-7-row-is-the-re-export-request.md
 [ADR-3AM0](3AM0-absorb-at-landing-and-landed-copies.md) and
 [ADR-37CD](37CD-retro-follow-up-session-rules.md) in full. It changes no decision. "The workflow" is
 the [model addition workflow](../../../skellyspecs/model-sidecars/model-addition-workflow/README.md#model-addition-workflow).
-"The skill" is [`change-sidecar-spec`](../../.claude/skills/change-sidecar-spec/SKILL.md).
+"The skill" is [`change-sidecar-spec`](../../../skellyspecs/.claude/skills/change-sidecar-spec/SKILL.md).
 
 1. **C0YD.** A spec change has no class. It applies to each sidecar from the commit that lands it.
    The package sidecars stay outside the spec until they migrate
-   ([One reading](../../.claude/skills/change-sidecar-spec/spec-edit-rules.md#one-reading)). The
+   ([One reading](../../../skellyspecs/.claude/skills/change-sidecar-spec/spec-edit-rules.md#one-reading)). The
    part 7 `needs-export` row of an accepted proposal is the request for a new export. A user ruling
    can name an example with no rebuild: part 7 gives it `removed (user ruling)`, and each content
    commit that makes it invalid removes it. Its models stay in scope until an entry removes them.
@@ -33,7 +33,7 @@ the [model addition workflow](../../../skellyspecs/model-sidecars/model-addition
    states the independence rule. The defaults are in the skill: a landing with no text change is
    non-spec (Procedure B step 2); an `expect` change within `FILE_TOLERANCE` and the `compare`
    tolerance of a listed case is not a stop (steps 9 and 13). A bundle with no finding is recorded
-   with no question ([Step 2](../../.claude/skills/propose-sidecar-change/SKILL.md#step-2-get-the-proposal)).
+   with no question ([Step 2](../../../skellyspecs/.claude/skills/propose-sidecar-change/SKILL.md#step-2-get-the-proposal)).
 3. **FM0B.** [Session steps](../../../skellyspecs/model-sidecars/model-addition-workflow/hand-over.md#session-steps)
    steps 2 and 6, [States](../../../skellyspecs/model-sidecars/model-addition-workflow/hand-over.md#states),
    [Responses](../../../skellyspecs/model-sidecars/model-addition-workflow/hand-over.md#responses) and
@@ -51,7 +51,7 @@ the [model addition workflow](../../../skellyspecs/model-sidecars/model-addition
 5. **37CD.** The workflow states items 1 to 7: Decision questions, Session steps steps 4, 6 and 7,
    Deferral, [Full section](../../../skellyspecs/model-sidecars/model-addition-workflow/reference-implementations.md#full-section)
    and [Sources](../../../skellyspecs/model-sidecars/model-addition-workflow/rules.md#sources).
-   [Step 8](../../.claude/skills/author-sidecar/SKILL.md#step-8-write-the-final-verdict-and-stop)
+   [Step 8](../../../skellyspecs/.claude/skills/author-sidecar/SKILL.md#step-8-write-the-final-verdict-and-stop)
    item 1 of `author-sidecar` states the one parity run.
 
 ## Reason

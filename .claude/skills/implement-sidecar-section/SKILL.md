@@ -12,7 +12,7 @@ skellytracker. It is for the implementation stage and the steady state
 ([Stages](../../../../skellyspecs/model-sidecars/model-addition-workflow/README.md#stages)).
 
 The section file gives the normative text. The
-[Rules for each spec edit](../change-sidecar-spec/SKILL.md#rules-for-each-spec-edit) of the skill
+[Rules for each spec edit](../../../../skellyspecs/.claude/skills/change-sidecar-spec/SKILL.md#rules-for-each-spec-edit) of the skill
 `change-sidecar-spec` ([ADR-8DSW](../../../decisions/entries/8DSW-vector-files-are-the-case-source.md))
 give the front matter, the vectors, the reference implementations and the traceability. This skill
 gives the order of the steps, the inputs, the outputs and the stop points.
@@ -76,7 +76,7 @@ If the section has no vector file, the section has no verified vectors.
 
 An exporter file that waits to land is not a reference implementation yet. It does not end a block.
 A skellytracker session must land it first, with the skill
-[`change-sidecar-spec`](../change-sidecar-spec/SKILL.md).
+[`change-sidecar-spec`](../../../../skellyspecs/.claude/skills/change-sidecar-spec/SKILL.md).
 
 ### Step 3: Find out if the work is blocked
 
@@ -95,7 +95,7 @@ A skellytracker session must land it first, with the skill
    names one. That table can name an exporter for the reference implementation and for the example.
 4. Do not write a reference implementation, an example or vectors to remove the block. Do not mark a
    vector verified. A reading of the text alone does not verify a vector
-   ([Examples and vectors](../change-sidecar-spec/spec-edit-rules.md#examples-and-vectors)).
+   ([Examples and vectors](../../../../skellyspecs/.claude/skills/change-sidecar-spec/spec-edit-rules.md#examples-and-vectors)).
 
 ### Step 4: Plan the work
 
@@ -136,7 +136,7 @@ A skellytracker session must land it first, with the skill
    exporter repo. Compare its results with your code on the vector cases.
 3. If your code does not agree with a reference implementation or with an exporter function, stop.
    You found a spec defect or a bug. Use the skill
-   [`propose-sidecar-change`](../propose-sidecar-change/SKILL.md). Do not change the vectors to match
+   [`propose-sidecar-change`](../../../../skellyspecs/.claude/skills/propose-sidecar-change/SKILL.md). Do not change the vectors to match
    the code.
 4. From the 2.0.0 pre-release, a proposal gives its code change as `skellytracker.patch`, not as a
    reference implementation to port. Apply the patch: follow

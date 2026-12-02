@@ -21,7 +21,7 @@ The workflow, the templates, the skills and `tools/intake_bundle.py` use the ver
    the Inputs of the [workflow](../../../skellyspecs/model-sidecars/model-addition-workflow/README.md#model-addition-workflow),
    step 1b of [phase 1](../../../skellyspecs/model-sidecars/model-addition-workflow/phase-1-intake.md),
    the Inputs table of the [model intake template](../../../skellyspecs/model-sidecars/templates/model-intake.md)
-   and the Inputs of [`author-sidecar`](../../.claude/skills/author-sidecar/SKILL.md).
+   and the Inputs of [`author-sidecar`](../../../skellyspecs/.claude/skills/author-sidecar/SKILL.md).
 3. **Records stay.** The superseded entries JC4T and JB5J, the CRV0 item numbers in
    [ADR-JAA4](JAA4-one-batch-field.md) and the tracked proposal records keep batch 4.
 4. **Order.** This commit lands before the next versions of the two model bundles of

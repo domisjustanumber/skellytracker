@@ -1581,9 +1581,9 @@ pipeline API. No stage deletes them until the user says so ([ADR-6Z51](../decisi
   file defines the top-level key `batching`. First give the top-level keys another source, for
   example a `batching` heading or Field row in `common/batching.md`. Then remove that path from its
   list. Change the citation check in
-  [Checks](../.claude/skills/change-sidecar-spec/SKILL.md#checks) of the `change-sidecar-spec`
+  [Checks](../../skellyspecs/.claude/skills/change-sidecar-spec/SKILL.md#checks) of the `change-sidecar-spec`
   skill, and remove the rule for the frozen file from its
-  [Spec structure](../.claude/skills/change-sidecar-spec/spec-edit-rules.md#spec-structure). Each changed
+  [Spec structure](../../skellyspecs/.claude/skills/change-sidecar-spec/spec-edit-rules.md#spec-structure). Each changed
   rule cites
   [ADR-CN15](../decisions/entries/CN15-spec-readme-is-the-only-entry-point.md).
   The user first changes the two links to the file in
@@ -1833,13 +1833,13 @@ that a run with TF32 failed the confidence tolerance.
 1. The user makes the repository `DLC-Exporter`. The two tool folders move there from `sfn26`. This
    repository gets no copy.
 2. The exporter fills in the model intake with the skill
-   [`author-sidecar`](../.claude/skills/author-sidecar/SKILL.md). Each gap above becomes a
+   [`author-sidecar`](../../skellyspecs/.claude/skills/author-sidecar/SKILL.md). Each gap above becomes a
    `near-miss` or a `gap` of the intake, and then a proposal
-   ([`propose-sidecar-change`](../.claude/skills/propose-sidecar-change/SKILL.md)).
+   ([`propose-sidecar-change`](../../skellyspecs/.claude/skills/propose-sidecar-change/SKILL.md)).
 3. The user decides each proposal. The accepted ones land with the skill
-   [`change-sidecar-spec`](../.claude/skills/change-sidecar-spec/SKILL.md).
+   [`change-sidecar-spec`](../../skellyspecs/.claude/skills/change-sidecar-spec/SKILL.md).
 4. A pipeline bundle for the model follows, with the skill
-   [`change-pipeline-spec`](../.claude/skills/change-pipeline-spec/SKILL.md).
+   [`change-pipeline-spec`](../../skellyspecs/.claude/skills/change-pipeline-spec/SKILL.md).
 5. The freemocap side: a DLC model has its own point names. freemocap needs a mapping file for
    them. The user changes freemocap.
 

@@ -1,11 +1,11 @@
 # 0RNH — One check runner, a dry pack and a record command
 
-**Status:** absorbed into [`.claude/skills/change-sidecar-spec/SKILL.md#checks`](../../.claude/skills/change-sidecar-spec/SKILL.md#checks), 2026-11-10 (user; PR: pending).
+**Status:** absorbed into [`.claude/skills/change-sidecar-spec/SKILL.md#checks`](../../../skellyspecs/.claude/skills/change-sidecar-spec/SKILL.md#checks), 2026-11-10 (user; PR: pending).
 
 ## Decision
 
 1. `tools/run_checks.py` runs the checks before each commit and stops at the first failure. Its
-   docstring is the list. [Checks](../../.claude/skills/change-sidecar-spec/SKILL.md#checks) names it.
+   docstring is the list. [Checks](../../../skellyspecs/.claude/skills/change-sidecar-spec/SKILL.md#checks) names it.
 2. `intake_bundle.py pack --dry-run` packs in a temporary folder with the real external paths, runs
    `verify` and writes nothing.
 3. `intake_bundle.py record <bundle>` replaces the tracked record with a byte copy of the current

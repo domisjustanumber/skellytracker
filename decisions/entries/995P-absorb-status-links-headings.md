@@ -1,6 +1,6 @@
 # 995P — An absorbed status links the headings that state the rules
 
-**Status:** absorbed into [`change-decision-log`: Rules](../../.claude/skills/change-decision-log/SKILL.md#rules), [`check_decision_log.py`](../../tools/check_decision_log.py), [`change-sidecar-spec/SKILL.md#procedure-b-land-an-accepted-proposal`](../../.claude/skills/change-sidecar-spec/SKILL.md#procedure-b-land-an-accepted-proposal), 2026-11-10 (user; PR: pending).
+**Status:** absorbed into [`change-decision-log`: Rules](../../.claude/skills/change-decision-log/SKILL.md#rules), [`check_decision_log.py`](../../tools/check_decision_log.py), [`change-sidecar-spec/SKILL.md#procedure-b-land-an-accepted-proposal`](../../../skellyspecs/.claude/skills/change-sidecar-spec/SKILL.md#procedure-b-land-an-accepted-proposal), 2026-11-10 (user; PR: pending).
 
 ## Decision
 
@@ -22,7 +22,7 @@ This entry supersedes no entry. It makes item 2 of
    `absorbed into` link or code span to a Markdown file with no `#anchor`. A title heading
    satisfies the check, so each status can pass.
 5. **Step 19.** Step 19 of Procedure B of
-   [`change-sidecar-spec`](../../.claude/skills/change-sidecar-spec/SKILL.md) links the Rules. It no
+   [`change-sidecar-spec`](../../../skellyspecs/.claude/skills/change-sidecar-spec/SKILL.md) links the Rules. It no
    longer says "use the heading that states the main rule".
 6. **The statuses of 6927be5.** The 17 statuses of that commit that linked a Markdown file with no
    anchor now link the headings. They were written in this PR, so the change needs no `_Edited`

@@ -5,7 +5,7 @@
 ## Decision
 
 1. **Absorb at landing.** Procedure B step 19 of
-   [`change-sidecar-spec`](../../.claude/skills/change-sidecar-spec/SKILL.md#procedure-b-land-an-accepted-proposal)
+   [`change-sidecar-spec`](../../../skellyspecs/.claude/skills/change-sidecar-spec/SKILL.md#procedure-b-land-an-accepted-proposal)
    is the home. When the spec states each rule of the entry, the non-spec commit of the landing
    group sets `absorbed into <section file>#<anchor>`. The commit body names the other headings.
    The commit copies the open "Notes at acceptance" items to the open work of the spec log. If the

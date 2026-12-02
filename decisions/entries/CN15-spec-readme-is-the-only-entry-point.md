@@ -1,6 +1,6 @@
 # CN15 — The spec README is the only entry point of the spec
 
-**Status:** absorbed into [`spec-edit-rules.md#spec-structure`](../../.claude/skills/change-sidecar-spec/spec-edit-rules.md#spec-structure), [`reading-the-spec.md#section-ids`](../../../skellyspecs/model-sidecars/model-addition-workflow/reading-the-spec.md#section-ids), [`reading-the-spec.md#links-to-the-spec`](../../../skellyspecs/model-sidecars/model-addition-workflow/reading-the-spec.md#links-to-the-spec), [`model-intake.md#how-to-use-this-template`](../../../skellyspecs/model-sidecars/templates/model-intake.md#how-to-use-this-template), 2026-11-12 (absorb sweep, user; PR: pending).
+**Status:** absorbed into [`spec-edit-rules.md#spec-structure`](../../../skellyspecs/.claude/skills/change-sidecar-spec/spec-edit-rules.md#spec-structure), [`reading-the-spec.md#section-ids`](../../../skellyspecs/model-sidecars/model-addition-workflow/reading-the-spec.md#section-ids), [`reading-the-spec.md#links-to-the-spec`](../../../skellyspecs/model-sidecars/model-addition-workflow/reading-the-spec.md#links-to-the-spec), [`model-intake.md#how-to-use-this-template`](../../../skellyspecs/model-sidecars/templates/model-intake.md#how-to-use-this-template), 2026-11-12 (absorb sweep, user; PR: pending).
 
 ## Decision
 
@@ -21,7 +21,7 @@ This entry supersedes no entry. The non-spec workflow commit of
      that each cited ID exists (`section_ids()`). `INDEX_PATH` and the heading comparison go.
    - Another file defines the top-level keys, for example `batching`. Only then does the path of
      the file go from `defined_keys()` of `tools/tests/test_examples.py`.
-   - The [Checks](../../.claude/skills/change-sidecar-spec/SKILL.md#checks) and the Spec structure
+   - The [Checks](../../../skellyspecs/.claude/skills/change-sidecar-spec/SKILL.md#checks) and the Spec structure
      of the `change-sidecar-spec` skill state the new test and drop the frozen-file rule.
    - Each link to the file goes to `specs/model-sidecar/README.md` or to a section file. A decided
      entry gets its link repairs and a link-repair `_Edited` line ([Rules](../README.md#rules)). A
@@ -32,7 +32,7 @@ This entry supersedes no entry. The non-spec workflow commit of
    - A new entry supersedes [ADR-D9VT](D9VT-decision-log-move.md) in full. Its item 4 maps
      `specs/sidecar-spec.md` to `specs/model-sidecar/README.md`.
 4. **The workflow commit.** The commit that accepts this entry makes these edits:
-   - In [Spec structure](../../.claude/skills/change-sidecar-spec/spec-edit-rules.md#spec-structure) of the
+   - In [Spec structure](../../../skellyspecs/.claude/skills/change-sidecar-spec/spec-edit-rules.md#spec-structure) of the
      `change-sidecar-spec` skill, items 1 to 3 replace the rule "`sidecar-spec.md` is the permanent
      entry point". The changed rule cites this entry.
    - `reading-the-spec.md` names `README.md` as the entry point. An exporter cites
@@ -46,7 +46,7 @@ This entry supersedes no entry. The non-spec workflow commit of
 5. **Other entries.** [ADR-0013](0013-spec-structure.md) made the file the permanent entry point.
    [ADR-TA0G](TA0G-vector-cases-and-reference-modules.md) superseded ADR-0013.
    [ADR-8DSW](8DSW-vector-files-are-the-case-source.md) item 7 keeps the rule by a link to
-   [Rules for each spec edit](../../.claude/skills/change-sidecar-spec/SKILL.md#rules-for-each-spec-edit).
+   [Rules for each spec edit](../../../skellyspecs/.claude/skills/change-sidecar-spec/SKILL.md#rules-for-each-spec-edit).
    This entry changes the text under that heading. Thus it does not supersede ADR-8DSW
    ([ADR-Z05A](Z05A-essential-decision-log-rules.md)). After the deletion, the words "and the
    permanent index" of ADR-x64y item 2 have no case. The spec overview still links the workflow.
@@ -65,7 +65,7 @@ This entry supersedes no entry. The non-spec workflow commit of
   path that the working branch does not have.
 - The code citations name headings of the index. Thus the index cannot go while the code cites
   it. A section ID does not change
-  ([Rule IDs and section IDs](../../.claude/skills/change-sidecar-spec/spec-edit-rules.md#rule-ids-and-section-ids)).
+  ([Rule IDs and section IDs](../../../skellyspecs/.claude/skills/change-sidecar-spec/spec-edit-rules.md#rule-ids-and-section-ids)).
 
 ## Consequences
 

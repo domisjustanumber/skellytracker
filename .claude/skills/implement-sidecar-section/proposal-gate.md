@@ -6,7 +6,7 @@ This file uses ASD-STE100 Simplified Technical English.
 
 The gate applies from the 2.0.0 pre-release
 ([ADR-6J8E](../../../decisions/entries/6J8E-exporters-run-released-skellytracker.md) items 6 and 7).
-Until then, the current rules of [`change-sidecar-spec`](../change-sidecar-spec/SKILL.md) apply. No
+Until then, the current rules of [`change-sidecar-spec`](../../../../skellyspecs/.claude/skills/change-sidecar-spec/SKILL.md) apply. No
 workflow file links to this file.
 
 The gate turns a `recorded` proposal into a `verified` proposal. The user accepts only a `verified`

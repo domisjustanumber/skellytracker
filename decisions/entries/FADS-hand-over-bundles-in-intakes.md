@@ -26,7 +26,7 @@ stay by links, as [ADR-JW9N](JW9N-restate-a-kept-rule-by-a-link.md) allows.
    the session go under "Before acceptance" of the entry
    ([Tracked records](../../../skellyspecs/model-sidecars/model-addition-workflow/hand-over.md#tracked-records)).
    A new version of a recorded proposal replaces the record in full and keeps the entry
-   ([Record a new version](../../.claude/skills/propose-sidecar-change/SKILL.md#record-a-new-version)).
+   ([Record a new version](../../../skellyspecs/.claude/skills/propose-sidecar-change/SKILL.md#record-a-new-version)).
 4. **`resolved-otherwise`.** When the user accepts the goal of a proposal but a different change
    lands, the response state is `resolved-otherwise` with a `goals` table. In the log, the entry is
    `rejected` with the reason "Resolved by ADR-<X>". The Rules do not change.
@@ -40,8 +40,8 @@ stay by links, as [ADR-JW9N](JW9N-restate-a-kept-rule-by-a-link.md) allows.
      [Payload](../../../skellyspecs/model-sidecars/model-addition-workflow/hand-over.md#payload). Items 5 and 6
      go: the states and [Retention](../../../skellyspecs/model-sidecars/model-addition-workflow/hand-over.md#retention)
      replace them.
-   - faac items 1, 4, 6, 7, 9 to 11: [Step 3](../../.claude/skills/propose-sidecar-change/SKILL.md#step-3-copy-the-proposal-into-the-spec-folder)
-     and [Step 4](../../.claude/skills/propose-sidecar-change/SKILL.md#step-4-write-the-decision-entry)
+   - faac items 1, 4, 6, 7, 9 to 11: [Step 3](../../../skellyspecs/.claude/skills/propose-sidecar-change/SKILL.md#step-3-copy-the-proposal-into-the-spec-folder)
+     and [Step 4](../../../skellyspecs/.claude/skills/propose-sidecar-change/SKILL.md#step-4-write-the-decision-entry)
      of `propose-sidecar-change`. Items 2 to 5 and 8 go: the record is a byte copy with no front
      matter, no copy rules and no gap records, and item 3 moves "Before acceptance" to the entry.
    - 0014 "Stages" and "No implementation change":
@@ -56,7 +56,7 @@ stay by links, as [ADR-JW9N](JW9N-restate-a-kept-rule-by-a-link.md) allows.
    - 0014 "Independence":
      [Independence](../../../skellyspecs/model-sidecars/model-addition-workflow/sidecar-files.md#independence).
    - 0014 "Who writes what" goes: items 1 and 2 replace it. Its rule "do not change an exporter
-     repo" is in [Stage](../../.claude/skills/change-sidecar-spec/spec-edit-rules.md#stage).
+     repo" is in [Stage](../../../skellyspecs/.claude/skills/change-sidecar-spec/spec-edit-rules.md#stage).
    - 0014 "Not repeated" goes as a list. Its pitfalls stay as rules of the workflow and the skills.
 
 ## Reason
