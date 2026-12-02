@@ -50,7 +50,6 @@ STAYING_TESTS = {
     "test_certify_platform.py",
     "test_check_ai_attribution.py",
     "test_check_dist_onnx.py",
-    "test_check_ste_tokens.py",
     "test_decision_log.py",
     "test_dependency_pins.py",
     "test_docs_site.py",

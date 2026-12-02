@@ -248,7 +248,7 @@ it.
 Do these checks for each reworded section file
 ([ADR-8DSW](../../../decisions/entries/8DSW-vector-files-are-the-case-source.md)):
 
-1. Run `uv run python tools/check_ste_tokens.py --rev <REV> <FILE>`. It lists each change of the
+1. Run `tools/check_ste_tokens.py --rev <REV> <FILE>` of the sibling checkout `../skellyspecs`. The tool moved there with the spec. It lists each change of the
    multiset of inline-code tokens, numbers, code blocks and the field, type and default cells of the
    tables. The reviewing session must approve each difference. Put the approved differences in an
    `--allow` file.
