@@ -168,9 +168,9 @@ The implementation-stage work is in the stages of phase 1 and phase 2 of the
   the scripts of three decided entries add a moved folder to their path and
   do not run as they are; the docs site has 19 links into the moved folders; the gate runner of
   the reference files.
-- **Python 3.13 in each exporter** ([ADR-0GHT](entries/0GHT-python-3-13-in-each-environment.md)). Open: the route for the
-  conversion of OpenMMLab-Exporter, which runs in a Docker image with an older Python; the two
-  exporters that require Python 3.14.
+- **Python 3.13 in each exporter** ([ADR-0GHT](entries/0GHT-python-3-13-in-each-environment.md);
+  [ADR-7F3E](entries/7F3E-older-python-only-in-the-export-environment-of-an-exporter.md)). The export step of OpenMMLab-Exporter runs in its old container.
+  Open: the two exporters that require Python 3.14; the text of the exporter guide in `skellyspecs`.
 - **Certify report** ([ADR-8N03](entries/8N03-certify-report-rules-of-format-1-10.md)). The judging of the GPU frame path by GPU
   model (item 8) is built. Open: the second half of item 8, the default EPs of the GPU preprocess
   (`GRAPH_DEFAULT_EPS`) by GPU model. A pass row of an EP says that the EP runs the models correctly

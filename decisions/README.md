@@ -42,6 +42,7 @@ These entries are `accepted`.
 | [2DJ8](entries/2DJ8-spec-tools-with-no-package-import.md) | The spec tools import no package code; the specs move to `skellyspecs`; the reference files of a model are tracked in the package test fixtures | accepted |
 | [8N03](entries/8N03-certify-report-rules-of-format-1-10.md) | Certify report in format 1.10.0: rows an EP can have, error numbers, the check list, and the end of each record-only check | accepted |
 | [0GHT](entries/0GHT-python-3-13-in-each-environment.md) | Python 3.13 in each environment; `fill` requires `--root` and refuses the hand-over folder | accepted |
+| [7F3E](entries/7F3E-older-python-only-in-the-export-environment-of-an-exporter.md) | An older Python only in the isolated export environment of an exporter; judge an ONNX file by its content, not by its export stack | accepted |
 | [G682](entries/G682-exporter-guide-rulings-of-2026-11-23.md) | Exporter guide: its parts, the path source, the YOLOX and RTMW test run, and the Python 3.13 route of the OpenMMLab conversion | accepted |
 | [Q1NY](entries/Q1NY-two-way-kit-sync-in-skellytracker.md) | The two-way kit sync with `kit_sync.py` and `kit.toml`; the kit is a hub; tool values in `kit.toml`; `commit-files`; supersedes P3NK and 2XW6 | accepted |
 | [Z8Q8](entries/Z8Q8-sources-and-research-module-in-the-kit.md) | The sources rules and the research module go into the kit; kit copies of the citation tools from freemocap/project; `research/` is a module here | accepted |
