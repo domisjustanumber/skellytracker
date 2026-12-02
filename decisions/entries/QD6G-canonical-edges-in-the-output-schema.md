@@ -1,6 +1,6 @@
 # QD6G — The output schema of a `keypoints` output has `canonical_edges`
 
-**Status:** absorbed into [`outputs.md#fields`](../../specs/pipeline/outputs.md#fields), [`outputs.md#behaviour`](../../specs/pipeline/outputs.md#behaviour), 2026-11-16 (user, question R6 of 2026-11-16; PR: pending).
+**Status:** absorbed into [`outputs.md#fields`](../../../skellyspecs/tracker-pipelines/outputs.md#fields), [`outputs.md#behaviour`](../../../skellyspecs/tracker-pipelines/outputs.md#behaviour), 2026-11-16 (user, question R6 of 2026-11-16; PR: pending).
 
 ## Decision
 

@@ -22,7 +22,7 @@ these entries by links.
      [`AGENTS.md#6-git-rules`](../../AGENTS.md#6-git-rules).
    - Proposals, gaps and a new version of a recorded proposal: the skill
      [`propose-sidecar-change`](../../.claude/skills/propose-sidecar-change/SKILL.md) and
-     [`specs/model-sidecar/AGENTS.md`](../../specs/model-sidecar/AGENTS.md).
+     [`specs/model-sidecar/AGENTS.md`](../../../skellyspecs/model-sidecars/AGENTS.md).
    - The tables, the status forms, the Decision and Section cells, the ID alphabet, the collision
      order and the size limits: [`tools/check_decision_log.py`](../../tools/check_decision_log.py). The
      full-SHA permalink: [`tools/check_links.py`](../../tools/check_links.py). A tool is the source of

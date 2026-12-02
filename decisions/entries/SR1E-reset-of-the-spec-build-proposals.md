@@ -25,7 +25,7 @@ answer was "Yes, delete." This PR makes these changes:
    `landmark-extra-outputs`, `model-id-suffix`, `nms-clamp-order` (with `evidence.md`),
    `normalize-arithmetic`, `omitted-upstream-output`, `pose-decode-flip-test`, `roi-refiner-role`,
    `roi-transform-and-source`, `simcc-score-rule` and `size-codes`. The
-   [proposal index](../../specs/model-sidecar/proposals/README.md) stays, with its columns and no
+   [proposal index](../../../skellyspecs/model-sidecars/proposals/README.md) stays, with its columns and no
    row. The constant `LEGACY_PROPOSAL_FOLDERS` of `tools/tests/test_proposal_records.py`
    goes: each record folder must have a `manifest.yaml`.
 3. It removes the `proposed:` list of `specs/model-sidecar/inventory.yaml` with its 4 models:
@@ -34,7 +34,7 @@ answer was "Yes, delete." This PR makes these changes:
    code in `tools/sidecar_trace.py`, its tests and the "Proposed models" part of
    `specs/model-sidecar/TRACEABILITY.md` go too. `model` bundles replace the list.
 4. The facts of 0017, 0018, 0019 and 0023 go to the spec defects of the spec log
-   [open-work.md](../../specs/model-sidecar/decisions/open-work.md). The spec guidance keeps each fact
+   [open-work.md](../../../skellyspecs/model-sidecars/decisions/open-work.md). The spec guidance keeps each fact
    and drops its pointer to a deleted entry.
 
 The history of `dom/sidecar-implementation` keeps the deleted files, at
@@ -44,7 +44,7 @@ ID.
 
 This deletion is the decision of the user on 0041 and 0042 that
 [ADR-B9FM](b9fm-finished-sidecar-plans.md) waits for. The user accepted neither entry.
-[ADR-0011](../../specs/model-sidecar/decisions/entries/0011-rtmdet-host-nms.md) stays Active.
+[ADR-0011](../../../skellyspecs/model-sidecars/decisions/entries/0011-rtmdet-host-nms.md) stays Active.
 
 This entry records a one-off action. It adds no rule.
 

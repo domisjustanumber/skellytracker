@@ -68,9 +68,11 @@ no other skill ([Rules](../change-decision-log/SKILL.md#rules); [ADR-W823](../..
 
 ## One worktree and frozen PRs
 
-- Use one worktree only. Do not add a worktree. A rebase does not move a branch that a different
-  worktree has checked out
-  ([ADR-BH7C](../../../decisions/entries/BH7C-two-spec-build-prs-and-a-pr-for-each-stage.md) item 6).
+- More than one worktree is permitted for work that runs in parallel. Remove a worktree and its
+  branch when its work is on the working branch. Examine `git worktree list` and `git branch` at
+  intervals, and remove each one that is done
+  ([ADR-S008](../../../decisions/entries/S008-specs-pin-and-links-to-skellyspecs.md) item 5). A rebase
+  does not move a branch that a different worktree has checked out.
 - Do not change #81 (`dom/add-sidecar-spec`) or the old branches `dom/01-*` to `dom/51-*`. After the
   rebuild, the old branches are not in the stack
   ([ADR-BH7C](../../../decisions/entries/BH7C-two-spec-build-prs-and-a-pr-for-each-stage.md) item 5).

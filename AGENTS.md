@@ -1,8 +1,8 @@
 # Repository Instructions
 
-Exporter agents: start from [`specs/draft/exporter-guide/README.md`](specs/draft/exporter-guide/README.md).
+Exporter agents: start from [`specs/draft/exporter-guide/README.md`](../skellyspecs/exporter-guide/README.md).
 To add a model or to request a change to the sidecar spec, follow the
-[model addition workflow](specs/model-sidecar/model-addition-workflow/README.md).
+[model addition workflow](../skellyspecs/model-sidecars/model-addition-workflow/README.md).
 It is the same for an exporter agent and for a human contributor.
 Exporter agents must not change files in this repository, except the new version folders of their
 own bundles in `intakes/`. They run `pack` and `list` of `tools/intake_bundle.py` with Python 3.13
@@ -36,8 +36,8 @@ This file holds the rules for each task. The other instructions load only when y
 | Where | When it applies |
 |---|---|
 | [`skellytracker/AGENTS.md`](skellytracker/AGENTS.md) | Package code and tests: layout, detector registries, ONNX Runtime, code conventions, test notes |
-| [`specs/model-sidecar/AGENTS.md`](specs/model-sidecar/AGENTS.md) | The sidecar spec, a sidecar or a reference example |
-| [`specs/pipeline/AGENTS.md`](specs/pipeline/AGENTS.md) | The pipeline spec: the pipeline config format, its node types and its examples |
+| [`specs/model-sidecar/AGENTS.md`](../skellyspecs/model-sidecars/AGENTS.md) | The sidecar spec, a sidecar or a reference example |
+| [`specs/pipeline/AGENTS.md`](../skellyspecs/tracker-pipelines/AGENTS.md) | The pipeline spec: the pipeline config format, its node types and its examples |
 | [Skills](#2-skills) | One step of a task, for example a commit on the working branch |
 
 A rule that applies to one folder goes in the `AGENTS.md` of that folder.
@@ -53,22 +53,22 @@ Do not put instructions in a `CLAUDE.md`.
 skellytracker is the tracking backend for freemocap. [`README.md`](README.md) gives the install
 extras, the quick start and the API overview.
 A detector that runs an ONNX model reads a sidecar: one YAML file that describes the runtime contract
-of one model family. The spec starts at [`specs/model-sidecar/README.md`](specs/model-sidecar/README.md).
+of one model family. The spec starts at [`specs/model-sidecar/README.md`](../skellyspecs/model-sidecars/README.md).
 The exporter repositories make ONNX files and write their sidecars: OpenMMLab-Exporter,
 Roboflow-Exporter, Ultralytics-Exporter and Qualcomm-Exporter.
 
 The project is in its implementation stage from the rebuild at the gate of phase 0
-([Stages](specs/model-sidecar/model-addition-workflow/README.md#stages);
+([Stages](../skellyspecs/model-sidecars/model-addition-workflow/README.md#stages);
 [ADR-V6G2](decisions/entries/V6G2-implementation-stage.md)).
 The stages of phase 1 of the implementation plan implement the spec in the package code.
 The spec can still change through a proposal.
 A spec change must land before the stage of phase 1 that implements it. There is no spec freeze.
 
 - The root [decision log](decisions/README.md) is in `decisions/`. The sidecar spec has its own
-  [log](specs/model-sidecar/decisions/README.md) in `specs/model-sidecar/decisions/`
+  [log](../skellyspecs/model-sidecars/decisions/README.md) in `specs/model-sidecar/decisions/`
   ([section 5](#5-decision-log)).
 - The files under `specs/model-sidecar/proposals/` are informative records. Each record is a byte copy
-  of a hand-over bundle version ([Tracked records](specs/model-sidecar/model-addition-workflow/hand-over.md#tracked-records);
+  of a hand-over bundle version ([Tracked records](../skellyspecs/model-sidecars/model-addition-workflow/hand-over.md#tracked-records);
   [ADR-ZXD7](decisions/entries/ZXD7-bundle-process.md)).
 - `specs/draft/exporter-guide/` is not complete. A local plan of the user owns it
   (ADR-[x64y](decisions/entries/x64y-draft-exporter-guide-folder.md)).
@@ -92,7 +92,7 @@ Git tracks `.claude/skills/` and ignores the rest of `.claude/`.
 Exporter agents read the skill files, read-only, in the checkout
 `../freemocap/skellytracker/.claude/skills/`.
 Each skill or workflow step that runs a tool on bundle content gives the safety check of
-[Session steps](specs/model-sidecar/model-addition-workflow/hand-over.md#session-steps) before the
+[Session steps](../skellyspecs/model-sidecars/model-addition-workflow/hand-over.md#session-steps) before the
 run ([ADR-AD33](decisions/entries/AD33-bundles-are-untrusted-input.md)).
 
 | Skill | Runs in | Use it to |
@@ -174,7 +174,7 @@ this heading.
 
 ## 4. Sidecar Rules
 
-The sidecar rules are in [`specs/model-sidecar/AGENTS.md`](specs/model-sidecar/AGENTS.md).
+The sidecar rules are in [`specs/model-sidecar/AGENTS.md`](../skellyspecs/model-sidecars/AGENTS.md).
 Read them before you change a sidecar, an example or the spec.
 
 ## 5. Decision Log
@@ -221,8 +221,8 @@ full-SHA permalink when the entry is on the default branch of that repository
 The rules of the block above that are only for this repository:
 
 - The block also applies before you change the agent instructions.
-- For spec work, also read the [`README.md`](specs/model-sidecar/decisions/README.md) and the
-  [`open-work.md`](specs/model-sidecar/decisions/open-work.md) of the spec log in
+- For spec work, also read the [`README.md`](../skellyspecs/model-sidecars/decisions/README.md) and the
+  [`open-work.md`](../skellyspecs/model-sidecars/decisions/open-work.md) of the spec log in
   `specs/model-sidecar/decisions/`. The module of the spec log is `specs/model-sidecar/`
   ([ADR-2XW6](decisions/entries/2XW6-process-entries-consolidation.md)).
 - The citation rule also applies to an older entry with a lower-case file name.
@@ -291,10 +291,10 @@ Change the text of a kit template outside its units by hand when a rule of this 
   [ADR-0001](decisions/entries/0001-decision-log-and-agents-md.md).
 - `intakes/` is the local hand-over folder. Git ignores it. Do not commit it. Do not link it from a
   tracked file. Do not run `git clean -x` or `git clean -X`. Use the main checkout, not a worktree,
-  to process bundles ([Hand-over bundles](specs/model-sidecar/model-addition-workflow/hand-over.md);
+  to process bundles ([Hand-over bundles](../skellyspecs/model-sidecars/model-addition-workflow/hand-over.md);
   [ADR-ZXD7](decisions/entries/ZXD7-bundle-process.md)). From the 2.0.0 pre-release, only the run
   of a patch moves to a disposable clone
-  ([Patch review](specs/model-sidecar/model-addition-workflow/hand-over.md#patch-review);
+  ([Patch review](../skellyspecs/model-sidecars/model-addition-workflow/hand-over.md#patch-review);
   [ADR-6J8E](decisions/entries/6J8E-exporters-run-released-skellytracker.md) item 4).
   <!-- kit:push-and-attribution -->
 - Do not push to a git remote without the approval of the user. One approval for a PR covers its

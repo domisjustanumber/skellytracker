@@ -1,10 +1,10 @@
 # 0QKK — No legacy layer in the sidecar spec
 
-**Status:** absorbed into [`versioning.md#schema-versioning`](../../specs/model-sidecar/format/versioning.md#schema-versioning), [`model-sidecar/README.md#core-properties`](../../specs/model-sidecar/README.md#core-properties), [`spec-edit-rules.md#rules-for-each-spec-edit`](../../.claude/skills/change-sidecar-spec/spec-edit-rules.md#rules-for-each-spec-edit), [`normalization.md#fields`](../../specs/model-sidecar/pre/normalization.md#fields), [`normalization.md#behaviour`](../../specs/model-sidecar/pre/normalization.md#behaviour), [`composition.md#file-composition`](../../specs/model-sidecar/format/composition.md#file-composition), [`model-intake.md#yaml`](../../specs/model-sidecar/templates/model-intake.md#yaml), [`resize-fit.md#behaviour`](../../specs/model-sidecar/pre/resize-fit.md#behaviour), [`resize-fit.md#validation-rules`](../../specs/model-sidecar/pre/resize-fit.md#validation-rules), [`resize-fit.md#authoring-guidance`](../../specs/model-sidecar/pre/resize-fit.md#authoring-guidance), [`identity.md#fields`](../../specs/model-sidecar/common/identity.md#fields), [`identity.md#implementer-guidance`](../../specs/model-sidecar/common/identity.md#implementer-guidance), [`input.md#inputresize`](../../specs/model-sidecar/common/input.md#inputresize), [`sizes-and-artifacts.md#fields`](../../specs/model-sidecar/common/sizes-and-artifacts.md#fields), [`file-layout.md#discovery`](../../specs/model-sidecar/format/file-layout.md#discovery), [`file-layout.md#sidecar-roots`](../../specs/model-sidecar/format/file-layout.md#sidecar-roots), [`file-layout.md#implementer-guidance`](../../specs/model-sidecar/format/file-layout.md#implementer-guidance), 2026-11-10 (user; PR: pending).
+**Status:** absorbed into [`versioning.md#schema-versioning`](../../../skellyspecs/model-sidecars/format/versioning.md#schema-versioning), [`model-sidecar/README.md#core-properties`](../../../skellyspecs/model-sidecars/README.md#core-properties), [`spec-edit-rules.md#rules-for-each-spec-edit`](../../.claude/skills/change-sidecar-spec/spec-edit-rules.md#rules-for-each-spec-edit), [`normalization.md#fields`](../../../skellyspecs/model-sidecars/pre/normalization.md#fields), [`normalization.md#behaviour`](../../../skellyspecs/model-sidecars/pre/normalization.md#behaviour), [`composition.md#file-composition`](../../../skellyspecs/model-sidecars/format/composition.md#file-composition), [`model-intake.md#yaml`](../../../skellyspecs/model-sidecars/templates/model-intake.md#yaml), [`resize-fit.md#behaviour`](../../../skellyspecs/model-sidecars/pre/resize-fit.md#behaviour), [`resize-fit.md#validation-rules`](../../../skellyspecs/model-sidecars/pre/resize-fit.md#validation-rules), [`resize-fit.md#authoring-guidance`](../../../skellyspecs/model-sidecars/pre/resize-fit.md#authoring-guidance), [`identity.md#fields`](../../../skellyspecs/model-sidecars/common/identity.md#fields), [`identity.md#implementer-guidance`](../../../skellyspecs/model-sidecars/common/identity.md#implementer-guidance), [`input.md#inputresize`](../../../skellyspecs/model-sidecars/common/input.md#inputresize), [`sizes-and-artifacts.md#fields`](../../../skellyspecs/model-sidecars/common/sizes-and-artifacts.md#fields), [`file-layout.md#discovery`](../../../skellyspecs/model-sidecars/format/file-layout.md#discovery), [`file-layout.md#sidecar-roots`](../../../skellyspecs/model-sidecars/format/file-layout.md#sidecar-roots), [`file-layout.md#implementer-guidance`](../../../skellyspecs/model-sidecars/format/file-layout.md#implementer-guidance), 2026-11-10 (user; PR: pending).
 
 ## Decision
 
-This entry supersedes [ADR-0012](../../specs/model-sidecar/decisions/entries/0012-fit-resize-for-rtmo.md)
+This entry supersedes [ADR-0012](../../../skellyspecs/model-sidecars/decisions/entries/0012-fit-resize-for-rtmo.md)
 and [ADR-0016](0016-sidecar-catalogs.md) in full. Items 1 to 6 are new. Item 7 restates the rules
 that stay by links ([ADR-Z05A](Z05A-essential-decision-log-rules.md)).
 
@@ -36,24 +36,24 @@ that stay by links ([ADR-Z05A](Z05A-essential-decision-log-rules.md)).
    content commit comes between them. The bundle-process entry is accepted in that commit
    ([ADR-FADS](FADS-hand-over-bundles-in-intakes.md) item 6).
 7. **The rules that stay.**
-   - ADR-0012: [Behaviour](../../specs/model-sidecar/pre/resize-fit.md#behaviour) of
+   - ADR-0012: [Behaviour](../../../skellyspecs/model-sidecars/pre/resize-fit.md#behaviour) of
      `pre.resize.fit` (the algorithm, its inverse, the required `pad_value`, the forbidden keys,
      the RTMO match, why not `letterbox`),
-     [`input.resize`](../../specs/model-sidecar/common/input.md#inputresize) for the form of
+     [`input.resize`](../../../skellyspecs/model-sidecars/common/input.md#inputresize) for the form of
      `pad_value`, and the RTMO values in
-     [Authoring guidance](../../specs/model-sidecar/pre/resize-fit.md#authoring-guidance). The
+     [Authoring guidance](../../../skellyspecs/model-sidecars/pre/resize-fit.md#authoring-guidance). The
      sentence on older sidecars goes with item 1, `preserve_aspect_ratio` with item 3. The pitfall
      on the code default `0` goes: the field is required.
-   - ADR-0016: [`source`](../../specs/model-sidecar/common/identity.md#fields),
-     [roots](../../specs/model-sidecar/format/file-layout.md#sidecar-roots),
-     [Discovery](../../specs/model-sidecar/format/file-layout.md#discovery),
-     [Reference hashes](../../specs/model-sidecar/format/composition.md#reference-hashes),
-     [artifact hashes](../../specs/model-sidecar/common/sizes-and-artifacts.md#fields),
-     [publish ban](../../specs/model-sidecar/format/versioning.md#authoring-guidance) and the
-     Implementer guidance of [identity](../../specs/model-sidecar/common/identity.md#implementer-guidance),
-     [file layout](../../specs/model-sidecar/format/file-layout.md#implementer-guidance),
-     [composition](../../specs/model-sidecar/format/composition.md#implementer-guidance) and
-     [versioning](../../specs/model-sidecar/format/versioning.md#implementer-guidance). Its legacy
+   - ADR-0016: [`source`](../../../skellyspecs/model-sidecars/common/identity.md#fields),
+     [roots](../../../skellyspecs/model-sidecars/format/file-layout.md#sidecar-roots),
+     [Discovery](../../../skellyspecs/model-sidecars/format/file-layout.md#discovery),
+     [Reference hashes](../../../skellyspecs/model-sidecars/format/composition.md#reference-hashes),
+     [artifact hashes](../../../skellyspecs/model-sidecars/common/sizes-and-artifacts.md#fields),
+     [publish ban](../../../skellyspecs/model-sidecars/format/versioning.md#authoring-guidance) and the
+     Implementer guidance of [identity](../../../skellyspecs/model-sidecars/common/identity.md#implementer-guidance),
+     [file layout](../../../skellyspecs/model-sidecars/format/file-layout.md#implementer-guidance),
+     [composition](../../../skellyspecs/model-sidecars/format/composition.md#implementer-guidance) and
+     [versioning](../../../skellyspecs/model-sidecars/format/versioning.md#implementer-guidance). Its legacy
      rules go with item 1. The CRLF checkout pitfall goes: `--check` reports CRLF. "What goes
      where" is done.
 

@@ -7,21 +7,21 @@ description: Use this skill in skellytracker when you land a pipeline bundle or 
 
 This skill uses ASD-STE100 Simplified Technical English.
 
-This skill lands the contributions of [Pipeline contributions](../../../specs/pipeline/contributions.md).
+This skill lands the contributions of [Pipeline contributions](../../../../skellyspecs/tracker-pipelines/contributions.md).
 It runs only in skellytracker. The user decides each acceptance. The bundle rules are in
-[Hand-over bundles](../../../specs/model-sidecar/model-addition-workflow/hand-over.md)
+[Hand-over bundles](../../../../skellyspecs/model-sidecars/model-addition-workflow/hand-over.md)
 ([ADR-3SF2](../../../decisions/entries/3SF2-pipeline-spec-and-node-workflow.md) item 7;
 [ADR-271H](../../../decisions/entries/271H-pipeline-bundles.md)). The rules of
 [`change-sidecar-spec`](../change-sidecar-spec/SKILL.md) apply where this skill links to them.
 
 ## Read first
 
-1. Read [`specs/pipeline/AGENTS.md`](../../../specs/pipeline/AGENTS.md) and the
-   [pipeline spec](../../../specs/pipeline/README.md).
-2. Read the [pipeline log](../../../specs/pipeline/decisions/README.md) and its
-   [open work](../../../specs/pipeline/decisions/open-work.md).
+1. Read [`specs/pipeline/AGENTS.md`](../../../../skellyspecs/tracker-pipelines/AGENTS.md) and the
+   [pipeline spec](../../../../skellyspecs/tracker-pipelines/README.md).
+2. Read the [pipeline log](../../../../skellyspecs/tracker-pipelines/decisions/README.md) and its
+   [open work](../../../../skellyspecs/tracker-pipelines/decisions/open-work.md).
 3. Before you run a tool on bundle content, do the safety check of
-   [Session steps](../../../specs/model-sidecar/model-addition-workflow/hand-over.md#session-steps)
+   [Session steps](../../../../skellyspecs/model-sidecars/model-addition-workflow/hand-over.md#session-steps)
    ([ADR-AD33](../../../decisions/entries/AD33-bundles-are-untrusted-input.md)). A pipeline file is
    data, but a node proposal can hold a reference module.
 
@@ -32,7 +32,7 @@ It runs only in skellytracker. The user decides each acceptance. The bundle rule
    `needs-contributor`. If a `depends_on` bundle has not landed, the response is `waiting`, with that
    bundle in `waiting_on`.
 2. Ask the user to accept the pipeline. Use the form of
-   [Decision questions](../../../specs/model-sidecar/model-addition-workflow/hand-over.md#decision-questions).
+   [Decision questions](../../../../skellyspecs/model-sidecars/model-addition-workflow/hand-over.md#decision-questions).
 3. Copy `<pipeline_id>.pipeline.yaml` byte for byte. Before stage 1.10 of the
    [implementation plan](../../../specs/sidecar-implementation-plan.md), the target is
    `specs/pipeline/examples/`. After stage 1.10, the target is `core/model_zoo/pipelines/`, with a
@@ -42,7 +42,7 @@ It runs only in skellytracker. The user decides each acceptance. The bundle rule
    example with the reference model.
 6. Put the file and its inventory entry in one non-spec commit. Then write the response `landed`
    with the commit subject
-   ([Responses](../../../specs/model-sidecar/model-addition-workflow/hand-over.md#responses)).
+   ([Responses](../../../../skellyspecs/model-sidecars/model-addition-workflow/hand-over.md#responses)).
 
 ## Procedure B: land an accepted node proposal
 
@@ -115,5 +115,5 @@ the absorb documents state each of its rules ([ADR-W823](../../../decisions/entr
 |---|---|
 | `verify` gives a finding. | Write `needs-contributor`. Do not land. |
 | A `depends_on` bundle has not landed. | Write `waiting`. |
-| A node proposal changes model processing. | Stop. It is a sidecar proposal ([Pipeline Spec Rules](../../../specs/pipeline/AGENTS.md)). |
+| A node proposal changes model processing. | Stop. It is a sidecar proposal ([Pipeline Spec Rules](../../../../skellyspecs/tracker-pipelines/AGENTS.md)). |
 | The user has not decided. | Ask. Then stop. |

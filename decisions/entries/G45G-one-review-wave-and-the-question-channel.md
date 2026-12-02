@@ -1,6 +1,6 @@
 # G45G — One review wave, landing blockers at record time, and the question channel before a pack
 
-**Status:** absorbed into [`model-addition-workflow/hand-over.md#responses`](../../specs/model-sidecar/model-addition-workflow/hand-over.md#responses), 2026-11-10 (user; PR: pending).
+**Status:** absorbed into [`model-addition-workflow/hand-over.md#responses`](../../../skellyspecs/model-sidecars/model-addition-workflow/hand-over.md#responses), 2026-11-10 (user; PR: pending).
 
 ## Decision
 
@@ -34,14 +34,14 @@
    [ADR-ZXD7](ZXD7-bundle-process.md) (FADS item 6): the session gives the finding to the user, and
    the user decides. The rest of that rule stays.
 
-[Responses](../../specs/model-sidecar/model-addition-workflow/hand-over.md#responses) states item 1.
-[Tracked records](../../specs/model-sidecar/model-addition-workflow/hand-over.md#tracked-records)
+[Responses](../../../skellyspecs/model-sidecars/model-addition-workflow/hand-over.md#responses) states item 1.
+[Tracked records](../../../skellyspecs/model-sidecars/model-addition-workflow/hand-over.md#tracked-records)
 states items 2 and 3.
-[Proposal forms](../../specs/model-sidecar/model-addition-workflow/hand-over.md#proposal-forms) states
-the split test. [Questions before a pack](../../specs/model-sidecar/model-addition-workflow/hand-over.md#questions-before-a-pack)
+[Proposal forms](../../../skellyspecs/model-sidecars/model-addition-workflow/hand-over.md#proposal-forms) states
+the split test. [Questions before a pack](../../../skellyspecs/model-sidecars/model-addition-workflow/hand-over.md#questions-before-a-pack)
 states items 4 and 5.
-[Workflow changes](../../specs/model-sidecar/model-addition-workflow/hand-over.md#workflow-changes) and
-[User decisions](../../specs/model-sidecar/model-addition-workflow/rules.md#user-decisions) state item
+[Workflow changes](../../../skellyspecs/model-sidecars/model-addition-workflow/hand-over.md#workflow-changes) and
+[User decisions](../../../skellyspecs/model-sidecars/model-addition-workflow/rules.md#user-decisions) state item
 6. The template `specs/model-sidecar/templates/model-intake.md` holds item 7.
 
 ## Reason
@@ -51,7 +51,7 @@ The YOLOX and RTMW intake sessions of 2026-11-06 to 2026-11-09 show these costs:
 - `proposal-model-id-suffix@openmmlab-exporter` r3 gave a must-fix finding on the partial
   `input.sidecar` cases at version 2. Version 1 already held those cases. That cost one exporter
   round trip.
-- The landing blocker of [ADR-52NQ](../../specs/model-sidecar/decisions/entries/52NQ-model-id-suffix.md),
+- The landing blocker of [ADR-52NQ](../../../skellyspecs/model-sidecars/decisions/entries/52NQ-model-id-suffix.md),
   the RTMO rebuild, came first in r5, at version 3. The version 2 record was silent about it. An
   OpenMMLab-Exporter rule waited for the proposal to land, while the proposal waited for the
   rebuild. The user saw the deadlock about 3 days later than possible.

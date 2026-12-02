@@ -1,6 +1,6 @@
 # 1HKJ — The link check skips the frozen proposal records
 
-**Status:** absorbed into [`check_links.py`](../../tools/check_links.py), [`hand-over.md#tracked-records`](../../specs/model-sidecar/model-addition-workflow/hand-over.md#tracked-records), 2026-11-12 (absorb sweep, user; PR: pending).
+**Status:** absorbed into [`check_links.py`](../../tools/check_links.py), [`hand-over.md#tracked-records`](../../../skellyspecs/model-sidecars/model-addition-workflow/hand-over.md#tracked-records), 2026-11-12 (absorb sweep, user; PR: pending).
 
 ## Decision
 
@@ -13,7 +13,7 @@
 ## Reason
 
 - A record is a byte copy, and only a redaction can change it
-  ([Tracked records](../../specs/model-sidecar/model-addition-workflow/hand-over.md#tracked-records)).
+  ([Tracked records](../../../skellyspecs/model-sidecars/model-addition-workflow/hand-over.md#tracked-records)).
 - A record is evidence of what a contributor sent, as a decided entry is evidence of a decision.
   A decided entry keeps its old IDs. A record keeps its old links.
 - The move of the `post/` sections into `post/object/` and `post/keypoint/`

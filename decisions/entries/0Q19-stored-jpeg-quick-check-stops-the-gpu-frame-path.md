@@ -1,6 +1,6 @@
 # 0Q19 — A stored JPEG quick check that failed stops a part of the GPU frame path of a run
 
-**Status:** absorbed into [Running: Behaviour](../../specs/pipeline/running.md#behaviour), [Running: Implementer guidance](../../specs/pipeline/running.md#implementer-guidance), [Timing: Fields](../../specs/pipeline/timing.md#fields), 2026-11-19 (user; PR: pending).
+**Status:** absorbed into [Running: Behaviour](../../../skellyspecs/tracker-pipelines/running.md#behaviour), [Running: Implementer guidance](../../../skellyspecs/tracker-pipelines/running.md#implementer-guidance), [Timing: Fields](../../../skellyspecs/tracker-pipelines/timing.md#fields), 2026-11-19 (user; PR: pending).
 
 ## Decision
 

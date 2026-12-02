@@ -20,7 +20,7 @@ proposal (6J8E item 6).
    the record (part 2 of `specs/model-sidecar/proposals/<slug>/proposal.md`), not the current spec
    text.
 3. **Apply the patch.** If the record has `skellytracker.patch`, follow
-   [Patch review](../../../specs/model-sidecar/model-addition-workflow/hand-over.md#patch-review).
+   [Patch review](../../../../skellyspecs/model-sidecars/model-addition-workflow/hand-over.md#patch-review).
 4. **Section gate.** Each vector case of the bundle agrees through its `PACKAGE_RUNNERS` adapter. Add
    the skellytracker `path::symbol` to `verified_against`. On a disagreement, never edit `expect`.
    Find the cause. Text that is not clear, or an exporter defect, gives `needs-contributor`. A defect
@@ -29,7 +29,7 @@ proposal (6J8E item 6).
    ([ADR-JJ7E](../../../decisions/entries/JJ7E-no-upstream-case-verified-by-skellytracker.md)).
 5. **Model gate.** The package loads the sidecar with no V- rule failure. Get each `external` ONNX
    file and check its SHA-256. Run
-   [the gate on the reference files](../../../specs/model-sidecar/model-addition-workflow/parity.md#the-gate-on-the-reference-files)
+   [the gate on the reference files](../../../../skellyspecs/model-sidecars/model-addition-workflow/parity.md#the-gate-on-the-reference-files)
    of the bundle, for each array file
    ([ADR-T41E](../../../decisions/entries/T41E-reference-files-of-a-model-bundle.md)).
    A bundle with no `parity/` folder gets `needs-contributor`. On a host with an NVIDIA GPU, run
@@ -40,7 +40,7 @@ proposal (6J8E item 6).
 6. **Catalog.** Put the sidecar in the package sidecar root `core/model_zoo/`. Add a test that
    builds the detector by its catalog key and runs one frame.
 7. **Report.** Write the response `verified`
-   ([Responses](../../../specs/model-sidecar/model-addition-workflow/hand-over.md#responses)). The
+   ([Responses](../../../../skellyspecs/model-sidecars/model-addition-workflow/hand-over.md#responses)). The
    user accepts. Then land the content commit (procedure B of `change-sidecar-spec`), the
    implementation commit and the catalog commit, in this order.
 

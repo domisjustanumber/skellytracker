@@ -1,6 +1,6 @@
 # XXZ8 — The host frame is BGR, the precision of the geometry and the pixel math, and float32 score comparisons
 
-**Status:** absorbed into [`input.md#fields`](../../specs/model-sidecar/common/input.md#fields), [`interpolation.md#compute-dtype`](../../specs/model-sidecar/pre/interpolation.md#compute-dtype), [`interpolation.md#precision`](../../specs/model-sidecar/pre/interpolation.md#precision), [`interpolation.md#validation-rules`](../../specs/model-sidecar/pre/interpolation.md#validation-rules), [`normalization.md#behaviour`](../../specs/model-sidecar/pre/normalization.md#behaviour), [`decode.md#selection-behaviour`](../../specs/model-sidecar/post/object/decode.md#selection-behaviour), [`selection-top-k.md#behaviour`](../../specs/model-sidecar/post/object/selection-top-k.md#behaviour), 2026-11-16 (user, 2026-11-16; PR: pending).
+**Status:** absorbed into [`input.md#fields`](../../../skellyspecs/model-sidecars/common/input.md#fields), [`interpolation.md#compute-dtype`](../../../skellyspecs/model-sidecars/pre/interpolation.md#compute-dtype), [`interpolation.md#precision`](../../../skellyspecs/model-sidecars/pre/interpolation.md#precision), [`interpolation.md#validation-rules`](../../../skellyspecs/model-sidecars/pre/interpolation.md#validation-rules), [`normalization.md#behaviour`](../../../skellyspecs/model-sidecars/pre/normalization.md#behaviour), [`decode.md#selection-behaviour`](../../../skellyspecs/model-sidecars/post/object/decode.md#selection-behaviour), [`selection-top-k.md#behaviour`](../../../skellyspecs/model-sidecars/post/object/selection-top-k.md#behaviour), 2026-11-16 (user, 2026-11-16; PR: pending).
 
 ## Decision
 
@@ -33,7 +33,7 @@
 - The package frame is BGR (`skellytracker/core/tracker/tracker.py`). The normalize reference
   already reverses the channels after the resize. Item 1 changes no vector.
 - float32 pixel math matches upstream: the float32 host gives the RTMW tensor bit for bit
-  ([Normalization](../../specs/model-sidecar/pre/normalization.md#implementer-guidance)).
+  ([Normalization](../../../skellyspecs/model-sidecars/pre/normalization.md#implementer-guidance)).
 - A fractional pad had two results: the letterbox reference cuts 115.5 to 115, and the
   `affine_crop` border rounds it to 116. No sidecar declares a fractional pad.
 - Each upstream compares in float32. Torch, NumPy 2 and the ONNX `NonMaxSuppression` operator round
@@ -50,7 +50,7 @@
 - **To change to the float64 activation later:** replace the sentence "The host computes
   `score_activation` in float32" of item 3 with "The host computes `score_activation` in float64
   from the output value, then rounds the score once to float32". Edit step 1 of
-  [Top-k selection](../../specs/model-sidecar/post/object/selection-top-k.md#behaviour), the sigmoid
+  [Top-k selection](../../../skellyspecs/model-sidecars/post/object/selection-top-k.md#behaviour), the sigmoid
   of `tools/vector_formulas/post_object_selection_top_k.py` and the probe line of its Implementer
   guidance. That option gives one score on each host, within 2 to 3 ulps of torch.
 
@@ -74,4 +74,4 @@
 
 ## Open work
 
-See [open-work.md](../../specs/model-sidecar/decisions/open-work.md), "Choices to revisit".
+See [open-work.md](../../../skellyspecs/model-sidecars/decisions/open-work.md), "Choices to revisit".

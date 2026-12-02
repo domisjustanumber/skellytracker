@@ -1,13 +1,13 @@
 # Q5BN — The result of a camera has `node_ran` for each inference node
 
-**Status:** absorbed into [`outputs.md#fields`](../../specs/pipeline/outputs.md#fields), [`outputs.md#behaviour`](../../specs/pipeline/outputs.md#behaviour), [`outputs.md#validation-rules`](../../specs/pipeline/outputs.md#validation-rules), [`sidecar-implementation-plan.md#110-the-pipeline-api-was-p`](../../specs/sidecar-implementation-plan.md#110-the-pipeline-api-was-p), 2026-11-16 (user, question F5; PR: pending).
+**Status:** absorbed into [`outputs.md#fields`](../../../skellyspecs/tracker-pipelines/outputs.md#fields), [`outputs.md#behaviour`](../../../skellyspecs/tracker-pipelines/outputs.md#behaviour), [`outputs.md#validation-rules`](../../../skellyspecs/tracker-pipelines/outputs.md#validation-rules), [`sidecar-implementation-plan.md#110-the-pipeline-api-was-p`](../../specs/sidecar-implementation-plan.md#110-the-pipeline-api-was-p), 2026-11-16 (user, question F5; PR: pending).
 
 ## Decision
 
 1. **The field.** The result of one camera for one call has the field `node_ran`: a mapping of
    node id to a boolean, with one key for each inference node of the file. An inference node is a
    node of the type `onnx_model` or `mediapipe_tasks`
-   ([Terms](../../specs/pipeline/README.md#terms)). In the Python API, the type is
+   ([Terms](../../../skellyspecs/tracker-pipelines/README.md#terms)). In the Python API, the type is
    `dict[str, bool]`.
 2. **Ran.** An inference node ran for a camera when it did an inference on the frame of that
    camera in this call. The value is then true, also when the node found no instance and its

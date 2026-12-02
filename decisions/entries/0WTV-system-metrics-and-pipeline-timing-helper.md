@@ -13,12 +13,12 @@
    node and the `run` point of each `mediapipe_tasks` node. The `run` time of a glue node goes to
    `excluded_ms_per_image`.
 3. This entry supersedes [ADR-Q59W](Q59W-pipeline-timing-and-taps.md). The other rules of Q59W stay.
-   These headings state them: the [Fields](../../specs/pipeline/timing.md#fields),
-   [Behaviour](../../specs/pipeline/timing.md#behaviour),
-   [Implementer guidance](../../specs/pipeline/timing.md#implementer-guidance) and
-   [Authoring guidance](../../specs/pipeline/timing.md#authoring-guidance) of Timing, and the
-   [Fields](../../specs/pipeline/taps.md#fields) and
-   [Behaviour](../../specs/pipeline/taps.md#behaviour) of Taps.
+   These headings state them: the [Fields](../../../skellyspecs/tracker-pipelines/timing.md#fields),
+   [Behaviour](../../../skellyspecs/tracker-pipelines/timing.md#behaviour),
+   [Implementer guidance](../../../skellyspecs/tracker-pipelines/timing.md#implementer-guidance) and
+   [Authoring guidance](../../../skellyspecs/tracker-pipelines/timing.md#authoring-guidance) of Timing, and the
+   [Fields](../../../skellyspecs/tracker-pipelines/taps.md#fields) and
+   [Behaviour](../../../skellyspecs/tracker-pipelines/taps.md#behaviour) of Taps.
 4. No heading of the spec states item 7 of Q59W, so this entry restates it. The pipeline spec of
    skellytracker owns the glue node definitions and their reference implementations. The skellybench
    templates are a separate concern of skellybench.
@@ -34,7 +34,7 @@
 
 ## Consequences
 
-- The Implementer guidance of [Timing](../../specs/pipeline/timing.md#implementer-guidance) names
+- The Implementer guidance of [Timing](../../../skellyspecs/tracker-pipelines/timing.md#implementer-guidance) names
   `core/pipelines/timing.py` in place of `core/metrics/`.
 - Stage P of [`specs/sidecar-implementation-plan.md`](../../specs/sidecar-implementation-plan.md)
   names `core/metrics/` for the helper. The next edit of that stage changes it to

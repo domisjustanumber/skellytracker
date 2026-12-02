@@ -1,6 +1,6 @@
 # TH8E — v2.0.0 tracks one person: a temporal node and an `@prev` input need `I` = 1
 
-**Status:** absorbed into [`graph.md#behaviour`](../../specs/pipeline/graph.md#behaviour), [`graph.md#validation-rules`](../../specs/pipeline/graph.md#validation-rules), 2026-11-16 (user, 2026-11-16; PR: pending).
+**Status:** absorbed into [`graph.md#behaviour`](../../../skellyspecs/tracker-pipelines/graph.md#behaviour), [`graph.md#validation-rules`](../../../skellyspecs/tracker-pipelines/graph.md#validation-rules), 2026-11-16 (user, 2026-11-16; PR: pending).
 
 ## Decision
 
@@ -39,4 +39,4 @@ only. Each other node can still have `I` > 1.
 
 ## Open work
 
-See [open-work.md](../../specs/pipeline/decisions/open-work.md), "Multi-person identity".
+See [open-work.md](../../../skellyspecs/tracker-pipelines/decisions/open-work.md), "Multi-person identity".

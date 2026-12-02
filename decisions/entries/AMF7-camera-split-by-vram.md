@@ -1,6 +1,6 @@
 # AMF7 — A run splits its cameras over its GPUs by the VRAM that it can use on each GPU
 
-**Status:** absorbed into [`running.md#behaviour`](../../specs/pipeline/running.md#behaviour), 2026-11-16 (user, answer to row 2 of the review of the unclear places, 2026-11-16; PR: pending).
+**Status:** absorbed into [`running.md#behaviour`](../../../skellyspecs/tracker-pipelines/running.md#behaviour), 2026-11-16 (user, answer to row 2 of the review of the unclear places, 2026-11-16; PR: pending).
 
 ## Decision
 

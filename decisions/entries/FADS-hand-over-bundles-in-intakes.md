@@ -13,7 +13,7 @@ stay by links, as [ADR-JW9N](JW9N-restate-a-kept-rule-by-a-link.md) allows.
    contribution (`contributes_to`) and a follow-up (`base`) are `proposal` bundles. A bundle version
    is append-only. Its `manifest.yaml` gives the hashes, the commits and the links between bundles.
    The tool `tools/intake_bundle.py` packs, lists and verifies bundles.
-   [Hand-over bundles](../../specs/model-sidecar/model-addition-workflow/hand-over.md) states the
+   [Hand-over bundles](../../../skellyspecs/model-sidecars/model-addition-workflow/hand-over.md) states the
    location, the layout, the payload, the manifest, the versions, the proposal forms, the section
    owner, the states, the responses, the deferral, the changes at acceptance, the re-export requests,
    the retention and the writers.
@@ -24,7 +24,7 @@ stay by links, as [ADR-JW9N](JW9N-restate-a-kept-rule-by-a-link.md) allows.
    of one bundle version, with its manifest. The session changes no file of it, except
    `redactions.yaml`. A doc test checks the hashes and the vector file size (256 KiB). The facts of
    the session go under "Before acceptance" of the entry
-   ([Tracked records](../../specs/model-sidecar/model-addition-workflow/hand-over.md#tracked-records)).
+   ([Tracked records](../../../skellyspecs/model-sidecars/model-addition-workflow/hand-over.md#tracked-records)).
    A new version of a recorded proposal replaces the record in full and keeps the entry
    ([Record a new version](../../.claude/skills/propose-sidecar-change/SKILL.md#record-a-new-version)).
 4. **`resolved-otherwise`.** When the user accepts the goal of a proposal but a different change
@@ -37,24 +37,24 @@ stay by links, as [ADR-JW9N](JW9N-restate-a-kept-rule-by-a-link.md) allows.
    Rules also changes the kit in that commit (Procedure D of `change-sidecar-spec`).
 7. **Rules that stay.**
    - pykx items 1 to 4 (with new paths in the bundle) and 7:
-     [Payload](../../specs/model-sidecar/model-addition-workflow/hand-over.md#payload). Items 5 and 6
-     go: the states and [Retention](../../specs/model-sidecar/model-addition-workflow/hand-over.md#retention)
+     [Payload](../../../skellyspecs/model-sidecars/model-addition-workflow/hand-over.md#payload). Items 5 and 6
+     go: the states and [Retention](../../../skellyspecs/model-sidecars/model-addition-workflow/hand-over.md#retention)
      replace them.
    - faac items 1, 4, 6, 7, 9 to 11: [Step 3](../../.claude/skills/propose-sidecar-change/SKILL.md#step-3-copy-the-proposal-into-the-spec-folder)
      and [Step 4](../../.claude/skills/propose-sidecar-change/SKILL.md#step-4-write-the-decision-entry)
      of `propose-sidecar-change`. Items 2 to 5 and 8 go: the record is a byte copy with no front
      matter, no copy rules and no gap records, and item 3 moves "Before acceptance" to the entry.
    - 0014 "Stages" and "No implementation change":
-     [Stages](../../specs/model-sidecar/model-addition-workflow/README.md#stages) and
-     [Phase 3](../../specs/model-sidecar/model-addition-workflow/phase-3-skellytracker.md).
+     [Stages](../../../skellyspecs/model-sidecars/model-addition-workflow/README.md#stages) and
+     [Phase 3](../../../skellyspecs/model-sidecars/model-addition-workflow/phase-3-skellytracker.md).
    - 0014 "Versions", "`vNEXT` is not a version" and "Release step":
-     [Publishing](../../specs/model-sidecar/model-addition-workflow/validation-and-publishing.md#publishing).
+     [Publishing](../../../skellyspecs/model-sidecars/model-addition-workflow/validation-and-publishing.md#publishing).
    - 0014 "New-model workflow":
-     [Phases](../../specs/model-sidecar/model-addition-workflow/README.md#phases) and the phase files.
+     [Phases](../../../skellyspecs/model-sidecars/model-addition-workflow/README.md#phases) and the phase files.
    - 0014 "Reference implementations from exporters":
-     [Reference implementations](../../specs/model-sidecar/model-addition-workflow/reference-implementations.md#reference-implementations).
+     [Reference implementations](../../../skellyspecs/model-sidecars/model-addition-workflow/reference-implementations.md#reference-implementations).
    - 0014 "Independence":
-     [Independence](../../specs/model-sidecar/model-addition-workflow/sidecar-files.md#independence).
+     [Independence](../../../skellyspecs/model-sidecars/model-addition-workflow/sidecar-files.md#independence).
    - 0014 "Who writes what" goes: items 1 and 2 replace it. Its rule "do not change an exporter
      repo" is in [Stage](../../.claude/skills/change-sidecar-spec/spec-edit-rules.md#stage).
    - 0014 "Not repeated" goes as a list. Its pitfalls stay as rules of the workflow and the skills.

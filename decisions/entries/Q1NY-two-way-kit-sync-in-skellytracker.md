@@ -31,19 +31,19 @@ This entry supersedes [ADR-P3NK](P3NK-bootstrap-kit-in-freemocap-project.md) and
 6. **Kept rules of 2XW6.** The [Rules](../README.md#rules) and the
    [Rules](../../.claude/skills/change-decision-log/SKILL.md#rules) of the skill state the read
    rules, the absorb documents, the restatement, the status changes and the citation forms. The
-   [workflow](../../specs/model-sidecar/model-addition-workflow/README.md#model-addition-workflow) is
+   [workflow](../../../skellyspecs/model-sidecars/model-addition-workflow/README.md#model-addition-workflow) is
    normative. Section 5 states the entry, ID, citation, commit-subject, module-log, spec-log,
    tool, script and kit rules. [Section 6](../../AGENTS.md#6-git-rules) states `plans/` and the
    attribution rule. The proposal rules are in
    [`propose-sidecar-change`](../../.claude/skills/propose-sidecar-change/SKILL.md#propose-a-sidecar-spec-change)
-   and [`specs/model-sidecar/AGENTS.md`](../../specs/model-sidecar/AGENTS.md#sidecar-rules). The
+   and [`specs/model-sidecar/AGENTS.md`](../../../skellyspecs/model-sidecars/AGENTS.md#sidecar-rules). The
    docstring of each check tool and of `kit_sync.py` states the rules that it checks. The
    [top](../../AGENTS.md#repository-instructions) of `AGENTS.md`, [Section 2](../../AGENTS.md#2-skills)
    and [Section 1](../../AGENTS.md#1-purpose) state the instruction files, the modules, the skills
    and the plan. [Section 8](../../AGENTS.md#8-private-data) states the private-data rules and the
-   exporter permalinks. The workflow [Rules](../../specs/model-sidecar/model-addition-workflow/rules.md#rules),
-   [User decisions](../../specs/model-sidecar/model-addition-workflow/rules.md#user-decisions) and
-   [Sources](../../specs/model-sidecar/model-addition-workflow/rules.md#sources) state the rest of
+   exporter permalinks. The workflow [Rules](../../../skellyspecs/model-sidecars/model-addition-workflow/rules.md#rules),
+   [User decisions](../../../skellyspecs/model-sidecars/model-addition-workflow/rules.md#user-decisions) and
+   [Sources](../../../skellyspecs/model-sidecars/model-addition-workflow/rules.md#sources) state the rest of
    FDTD. These 2XW6 rules no heading states, so they stay here as text:
    - `--new` draws each valid new ID with the same probability.
    - No stub stays at an old path. A moved file gets its links repaired. `evidence/` stays in the

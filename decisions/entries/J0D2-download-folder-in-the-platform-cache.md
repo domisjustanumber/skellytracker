@@ -1,6 +1,6 @@
 # J0D2 — Downloaded `url` artifacts go to the platform cache folder
 
-**Status:** absorbed into [`sizes-and-artifacts.md#implementer-guidance`](../../specs/model-sidecar/common/sizes-and-artifacts.md#implementer-guidance), [`artifacts.py`](../../skellytracker/core/model_spec/artifacts.py), 2026-11-16 (user, question D1 of 2026-11-16; PR: pending).
+**Status:** absorbed into [`sizes-and-artifacts.md#implementer-guidance`](../../../skellyspecs/model-sidecars/common/sizes-and-artifacts.md#implementer-guidance), [`artifacts.py`](../../skellytracker/core/model_spec/artifacts.py), 2026-11-16 (user, question D1 of 2026-11-16; PR: pending).
 
 ## Decision
 

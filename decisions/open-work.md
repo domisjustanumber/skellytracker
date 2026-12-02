@@ -3,7 +3,7 @@
 This file holds the open work of the [decision log](README.md): the repository state. The
 implementation-stage work is in the
 [implementation plan](../specs/sidecar-implementation-plan.md). The spec defects are in the open work of the
-[spec log](../specs/model-sidecar/decisions/open-work.md#spec-defects). Read the items that apply to
+[spec log](../../skellyspecs/model-sidecars/decisions/open-work.md#spec-defects). Read the items that apply to
 your task. The runs that wait for hardware or an OS that this project does not have are in
 [hardware-runs.md](hardware-runs.md) ([ADR-8ACK](entries/8ACK-hardware-runs-checklist.md)).
 
@@ -98,7 +98,7 @@ The implementation-stage work is in the stages of phase 1 and phase 2 of the
   vector file that is landed (`_payload_problems` in `tools/intake_bundle.py`). Thus the bundle
   records the run as `no vectors`. An example is version 6 of `model-rtmw-wholebody133` for
   `post.keypoint.score_map`
-  ([ADR-F067](../specs/model-sidecar/decisions/entries/F067-simcc-score-map.md)).
+  ([ADR-F067](../../skellyspecs/model-sidecars/decisions/entries/F067-simcc-score-map.md)).
 - **Pipeline redesign** ([ADR-9HTX](entries/9HTX-pipeline-node-and-port-redesign.md)). Stages 1 to 7
   are built. [ADR-8TQT](entries/8TQT-redesign-stages-6-and-7-before-the-pre-release.md) has the
   timing of stages 6 to 8. Three items stay open:
@@ -120,14 +120,14 @@ The implementation-stage work is in the stages of phase 1 and phase 2 of the
   - No run measured the keypoint preprocess with two or more boxes in a frame.
   - A model session with a dynamic batch pads the batch on the GPU path.
   - No run measured the gain of the CPU decode thread pool
-    ([ADR-S1TG](../specs/pipeline/decisions/entries/S1TG-cpu-jpeg-decode-threads.md)) on a full call.
+    ([ADR-S1TG](../../skellyspecs/tracker-pipelines/decisions/entries/S1TG-cpu-jpeg-decode-threads.md)) on a full call.
 - **Repeat on the pinned versions.**
   [ADR-58F5](entries/58F5-native-jpeg-numbers-on-the-pinned-versions.md) repeats the numbers of
   ADR-1SZ9, ADR-FBV5, ADR-BP5Y and ADR-S1TG and the test counts on ONNX Runtime 1.30.0 and
   `cuda-cu13` 0.2.0. Open: repeat the Evidence of
   [ADR-88ZB](entries/88ZB-gpu-jpeg-decoder-component-of-the-ep-catalog.md) and of
-  [ADR-J1HK](../specs/model-sidecar/decisions/entries/J1HK-resize-pixel-tolerance.md), and the
-  resize-limit runs in the [spec open work](../specs/model-sidecar/decisions/open-work.md), on these
+  [ADR-J1HK](../../skellyspecs/model-sidecars/decisions/entries/J1HK-resize-pixel-tolerance.md), and the
+  resize-limit runs in the [spec open work](../../skellyspecs/model-sidecars/decisions/open-work.md), on these
   versions, with 3 repeats or more and the spread.
 - **Intel QSV JPEG decode**
   ([ADR-71YY](entries/71YY-intel-qsv-jpeg-decode-against-the-cpu-thread-pool.md)): see the research
@@ -163,10 +163,10 @@ The implementation-stage work is in the stages of phase 1 and phase 2 of the
     of `skellytracker/__main__.py`. Do it when the old detectors go.
   - No document states some kept rules of the consolidation entries of 2026-11-23, so these entries
     stay `accepted`. Write each rule in the docstring of its module, then absorb the entries.
-- **Specs move to `skellyspecs`** ([ADR-2DJ8](entries/2DJ8-spec-tools-with-no-package-import.md)). Open: the pin file and the sibling
-  checkout; the delete of the two spec folders here, in the pin commit; the gate runner of the
-  reference files; the made-up sample of the reference files. After the move, the gate tool must
-  give the spec checkout and the package checkout as two paths.
+- **Specs move to `skellyspecs`** ([ADR-2DJ8](entries/2DJ8-spec-tools-with-no-package-import.md);
+  [ADR-S008](entries/S008-specs-pin-and-links-to-skellyspecs.md)). The pin and the links are done. Open: the delete of the three folders and of the
+  moved tools here, with the change of the staying tools and tests to the sibling checkout; which
+  repository does each step of the skills and the workflow; the gate runner of the reference files.
 - **Python 3.13 in each exporter** ([ADR-0GHT](entries/0GHT-python-3-13-in-each-environment.md)). Open: the route for the
   conversion of OpenMMLab-Exporter, which runs in a Docker image with an older Python; the two
   exporters that require Python 3.14.
@@ -180,9 +180,8 @@ The implementation-stage work is in the stages of phase 1 and phase 2 of the
   a real run of the level `full` with the new rules.
 - **Execution facts in `PipelineRun.models`** ([ADR-T3TB](entries/T3TB-cpu-node-count-in-pipelinerun-models.md)). Open: the four other facts of the timing header
   that the freemocap plan asks for: `artifact_sha256`, `ep_options`, `gpu_uuid` and `requested_ep`.
-- **Branch and upstream merge** ([ADR-6Z51](entries/6Z51-working-branch-upstream-merge-and-old-tracker.md)). Open: the first
-  push of the new branch name; the form of the PRs to `development` above a merge commit; the
-  agreement of the upstream maintainers that such a PR deletes the files of `sfn26` that this branch
+- **Branch and upstream merge** ([ADR-6Z51](entries/6Z51-working-branch-upstream-merge-and-old-tracker.md)). Open: the
+  agreement of the upstream maintainers that the one PR deletes the files of `sfn26` that this branch
   does not have; the content of 2.0.0 with the old code; the citation files of upstream.
 - **Frozen smoke test.** At stage 1.11, the frozen smoke test must load the sidecar files with the
   new loader ([ADR-4RWX](entries/4RWX-sessions-and-errors-consolidation.md) item 16).

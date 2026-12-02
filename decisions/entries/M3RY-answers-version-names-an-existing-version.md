@@ -1,6 +1,6 @@
 # M3RY — `answers_version` names an existing version
 
-**Status:** absorbed into [`model-addition-workflow/hand-over.md#responses`](../../specs/model-sidecar/model-addition-workflow/hand-over.md#responses), 2026-11-09 (user; PR: pending).
+**Status:** absorbed into [`model-addition-workflow/hand-over.md#responses`](../../../skellyspecs/model-sidecars/model-addition-workflow/hand-over.md#responses), 2026-11-09 (user; PR: pending).
 
 ## Decision
 
@@ -9,8 +9,8 @@
 - `verify` gives a finding when the `answers_version` of the latest response is lower than 1 or
   higher than the current version of the bundle.
 - After the session writes a response, it runs `verify` on the bundle again (step 6 of
-  [Session steps](../../specs/model-sidecar/model-addition-workflow/hand-over.md#session-steps)).
-- [Responses](../../specs/model-sidecar/model-addition-workflow/hand-over.md#responses) states these
+  [Session steps](../../../skellyspecs/model-sidecars/model-addition-workflow/hand-over.md#session-steps)).
+- [Responses](../../../skellyspecs/model-sidecars/model-addition-workflow/hand-over.md#responses) states these
   rules.
 
 ## Reason

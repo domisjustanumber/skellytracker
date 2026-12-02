@@ -10,7 +10,7 @@
    with `dataclasses.asdict`. The text output does not change.
 3. `NodeTypeInfo` has the field `any_from`: the input names of `NodeType.any_from`. These inputs
    give an `any` output its port type
-   ([Graph](../../specs/pipeline/graph.md#behaviour) item 4).
+   ([Graph](../../../skellyspecs/tracker-pipelines/graph.md#behaviour) item 4).
 4. The fields `params` and `params_schema` give the same params in the same order. `params` keeps
    the texts of the node tables. `params_schema` gives the types, the enums, the bounds and the
    defaults as data.

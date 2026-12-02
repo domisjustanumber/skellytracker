@@ -5,7 +5,7 @@
 ## Decision
 
 1. **One form for each decision question.**
-   [Decision questions](../../specs/model-sidecar/model-addition-workflow/hand-over.md#decision-questions)
+   [Decision questions](../../../skellyspecs/model-sidecars/model-addition-workflow/hand-over.md#decision-questions)
    is the one home of the form. Procedure B step 1 of `change-sidecar-spec` and Step 5 of
    `propose-sidecar-change` link to it. Each question gives the change in one sentence, one worked
    example with numbers from the record, the effect on each open bundle, the plan decisions that
@@ -23,7 +23,7 @@
 4. **Defaults of the skills.**
    - When part 2 changes no text, the landing is the non-spec kind of the commit table, with no
      changelog row and no fingerprint change.
-     [ADR-1VMX](../../specs/model-sidecar/decisions/entries/1VMX-nms-key-exclusion.md) is the
+     [ADR-1VMX](../../../skellyspecs/model-sidecars/decisions/entries/1VMX-nms-key-exclusion.md) is the
      precedent.
    - In Procedure B, an `expect` change within `FILE_TOLERANCE` of `tools/tests/test_vectors.py` is
      not a stop when it comes from a case that part 4 lists or names, or from the fixture-to-import swap of
@@ -34,7 +34,7 @@
      the side effects, for example the new section owner.
 5. **Independence.** Host code that an exporter wrote from, or checked against, its own reference
    module is not independent of that module
-   ([Independence](../../specs/model-sidecar/model-addition-workflow/sidecar-files.md#independence)).
+   ([Independence](../../../skellyspecs/model-sidecars/model-addition-workflow/sidecar-files.md#independence)).
 
 ## Reason
 
@@ -43,10 +43,10 @@ form or an existing rule could answer:
 
 - Three user turns asked "explain" after a one-line decision. The user asked for examples with the
   questions, and asked if "v3" was the proposal version or the spec version. The
-  [ADR-52NQ](../../specs/model-sidecar/decisions/entries/52NQ-model-id-suffix.md) question came three times.
+  [ADR-52NQ](../../../skellyspecs/model-sidecars/decisions/entries/52NQ-model-id-suffix.md) question came three times.
 - The 1VMX copy approval was a turn of its own on 2026-11-07. "Shall I go ahead with steps 1 to 4?"
   got only "yes".
-- In the [ADR-3S5G](../../specs/model-sidecar/decisions/entries/3S5G-affine-crop-matrix.md) content commit, `crop_h` of `wide-box-grows-height` changed from 666.666667 to
+- In the [ADR-3S5G](../../../skellyspecs/model-sidecars/decisions/entries/3S5G-affine-crop-matrix.md) content commit, `crop_h` of `wide-box-grows-height` changed from 666.666667 to
   666.666687, inside the tolerance 1e-4, as part 4 says. Three sessions judged it again against the
   stop row.
 - The 1VMX landing found no path for a changed reference module with no text change. The user chose

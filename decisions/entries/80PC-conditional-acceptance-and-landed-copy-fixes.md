@@ -1,11 +1,11 @@
 # 80PC — Conditional acceptance and fixes in the landed reference copy
 
-**Status:** absorbed into [`model-addition-workflow/hand-over.md#conditional-acceptance`](../../specs/model-sidecar/model-addition-workflow/hand-over.md#conditional-acceptance), 2026-11-10 (user; PR: pending).
+**Status:** absorbed into [`model-addition-workflow/hand-over.md#conditional-acceptance`](../../../skellyspecs/model-sidecars/model-addition-workflow/hand-over.md#conditional-acceptance), 2026-11-10 (user; PR: pending).
 
 ## Decision
 
 1. **Conditional acceptance.**
-   [Conditional acceptance](../../specs/model-sidecar/model-addition-workflow/hand-over.md#conditional-acceptance)
+   [Conditional acceptance](../../../skellyspecs/model-sidecars/model-addition-workflow/hand-over.md#conditional-acceptance)
    is the home of these rules.
    - When the user accepts a proposal on a condition, the response is `needs-contributor`. Its
      `findings` list each item to close. The entry stays `proposed`.
@@ -23,7 +23,7 @@
    "Notes at acceptance". The closed items go, and the `User decision` line of a conditional acceptance goes. Procedure B step 10 of
    `change-sidecar-spec` is the home of this rule.
 3. **Fixes in the landed copy.**
-   [Changes at acceptance](../../specs/model-sidecar/model-addition-workflow/hand-over.md#changes-at-acceptance)
+   [Changes at acceptance](../../../skellyspecs/model-sidecars/model-addition-workflow/hand-over.md#changes-at-acceptance)
    is the home of this rule. The landed copy in `specs/model-sidecar/reference/` is not the record.
    The non-spec commit of Procedure B step 13 can fix docstrings, comments, status notes and
    citation or permalink forms in it. It changes no code and no vector value. The response lists
@@ -35,14 +35,14 @@
 - On 2026-11-06, the user accepted four proposals on the condition that the contributor packs a
   new version first. Each one cost a new exporter version and a "Record ... vN" commit on
   2026-11-09. No tracked file held the four decisions for 2.5 days.
-- After the rewrites of "Before acceptance", the [ADR-52NQ](../../specs/model-sidecar/decisions/entries/52NQ-model-id-suffix.md) entry had 6081 of 6000 characters, and the
-  [ADR-3S5G](../../specs/model-sidecar/decisions/entries/3S5G-affine-crop-matrix.md) entry had 36 characters left.
+- After the rewrites of "Before acceptance", the [ADR-52NQ](../../../skellyspecs/model-sidecars/decisions/entries/52NQ-model-id-suffix.md) entry had 6081 of 6000 characters, and the
+  [ADR-3S5G](../../../skellyspecs/model-sidecars/decisions/entries/3S5G-affine-crop-matrix.md) entry had 36 characters left.
 - Seven entries use the heading "Notes at acceptance", but no rule stated it. The landers copied the
-  form of [ADR-50BW](../../specs/model-sidecar/decisions/entries/50BW-verification-batches.md) and
-  [ADR-1VMX](../../specs/model-sidecar/decisions/entries/1VMX-nms-key-exclusion.md).
+  form of [ADR-50BW](../../../skellyspecs/model-sidecars/decisions/entries/50BW-verification-batches.md) and
+  [ADR-1VMX](../../../skellyspecs/model-sidecars/decisions/entries/1VMX-nms-key-exclusion.md).
 - The 52NQ bundle got `accepted` in response 5 and `needs-contributor` in response 6. `pack` then
   refused a new version, and the fix needed the follow-up bundle of
-  [ADR-KZ9J](../../specs/model-sidecar/decisions/entries/KZ9J-model-id-suffix-rtmo-removed.md).
+  [ADR-KZ9J](../../../skellyspecs/model-sidecars/decisions/entries/KZ9J-model-id-suffix-rtmo-removed.md).
 - Response 2 of the affine-crop-matrix bundle said that the session cannot fix stale notes in the
   landed copy. The reference file of version 2 changed only docstring lines. Later on 2026-11-09,
   the commits "Replace the affine crop fixtures with imports and add its guidance" and "Add the
@@ -52,7 +52,7 @@
 ## Consequences
 
 - A conditional acceptance adds no response state. The `proposed` entry and the
-  `needs-contributor` response agree ([States](../../specs/model-sidecar/model-addition-workflow/hand-over.md#states)).
+  `needs-contributor` response agree ([States](../../../skellyspecs/model-sidecars/model-addition-workflow/hand-over.md#states)).
 - The safety review and the copy approval of
   [ADR-AD33](AD33-bundles-are-untrusted-input.md) stay at the landing.
 

@@ -1,6 +1,6 @@
 # 8F6E — NMS runs in NumPy on the CPU; a detector node has no NMS session
 
-**Status:** absorbed into [`onnx_model`: Implementer guidance](../../specs/pipeline/nodes/onnx_model.md#implementer-guidance), 2026-11-23 (user; PR: pending). It was `accepted` on 2026-11-23.
+**Status:** absorbed into [`onnx_model`: Implementer guidance](../../../skellyspecs/tracker-pipelines/nodes/onnx_model.md#implementer-guidance), 2026-11-23 (user; PR: pending). It was `accepted` on 2026-11-23.
 
 ## Decision
 

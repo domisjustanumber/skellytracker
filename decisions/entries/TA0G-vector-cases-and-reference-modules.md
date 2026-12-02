@@ -37,14 +37,14 @@ full. Items 1 to 6 are new or changed. Item 7 restates the rules that stay by li
    The full-section rule applies only to a changed algorithm, value meaning or validation rule.
 7. **Where the rules are.**
    - Items 1 to 3, and a33q items 2 to 4 and 6 to 8:
-     [4. Vectors](../../specs/model-sidecar/templates/change-proposal.md#4-vectors) of the change
+     [4. Vectors](../../../skellyspecs/model-sidecars/templates/change-proposal.md#4-vectors) of the change
      proposal template and
      [Examples and vectors](../../.claude/skills/change-sidecar-spec/spec-edit-rules.md#examples-and-vectors).
    - Items 4 and 5, and a33q item 1: the same headings and step 9 of
      [Procedure B](../../.claude/skills/change-sidecar-spec/SKILL.md#procedure-b-land-an-accepted-proposal).
      Items 4 and 5 replace a33q items 10 and 11.
    - Item 6, and a33q item 9:
-     [Reference implementations](../../specs/model-sidecar/model-addition-workflow/reference-implementations.md#reference-implementations),
+     [Reference implementations](../../../skellyspecs/model-sidecars/model-addition-workflow/reference-implementations.md#reference-implementations),
      with its headings from "Full section" to "Run a module that imports another module", and steps
      6 and 13 of Procedure B and steps 2 and 11 of
      [Procedure C](../../.claude/skills/change-sidecar-spec/SKILL.md#procedure-c-land-a-reference-implementation-of-an-exporter).

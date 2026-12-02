@@ -1,6 +1,6 @@
 # 6G6G — The CI read comes before the push
 
-**Status:** absorbed into [`stack-commit/SKILL.md#spec-build-stage`](../../.claude/skills/stack-commit/SKILL.md#spec-build-stage), [`model-addition-workflow/hand-over.md#decision-questions`](../../specs/model-sidecar/model-addition-workflow/hand-over.md#decision-questions), 2026-11-10 (user; PR: pending).
+**Status:** absorbed into [`stack-commit/SKILL.md#spec-build-stage`](../../.claude/skills/stack-commit/SKILL.md#spec-build-stage), [`model-addition-workflow/hand-over.md#decision-questions`](../../../skellyspecs/model-sidecars/model-addition-workflow/hand-over.md#decision-questions), 2026-11-10 (user; PR: pending).
 
 ## Decision
 
@@ -15,7 +15,7 @@
 
 [Spec-build stage](../../.claude/skills/stack-commit/SKILL.md#spec-build-stage) states items 1 and
 2 with the command.
-[Decision questions](../../specs/model-sidecar/model-addition-workflow/hand-over.md#decision-questions)
+[Decision questions](../../../skellyspecs/model-sidecars/model-addition-workflow/hand-over.md#decision-questions)
 links it.
 
 ## Reason

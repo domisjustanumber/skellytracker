@@ -1,6 +1,6 @@
 # 889R — The GPU frame path stays on `cuda` for a call with no detector run
 
-**Status:** absorbed into [Running: Behaviour](../../specs/pipeline/running.md#behaviour), 2026-11-21 (user; PR: pending).
+**Status:** absorbed into [Running: Behaviour](../../../skellyspecs/tracker-pipelines/running.md#behaviour), 2026-11-21 (user; PR: pending).
 
 ## Decision
 

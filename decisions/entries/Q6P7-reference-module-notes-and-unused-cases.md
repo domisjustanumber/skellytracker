@@ -1,13 +1,13 @@
 # Q6P7 — Reference modules implement the text, and unused cases are `not used`
 
-**Status:** absorbed into [`model-addition-workflow/reference-implementations.md#the-step`](../../specs/model-sidecar/model-addition-workflow/reference-implementations.md#the-step), 2026-11-09 (user; PR: pending).
+**Status:** absorbed into [`model-addition-workflow/reference-implementations.md#the-step`](../../../skellyspecs/model-sidecars/model-addition-workflow/reference-implementations.md#the-step), 2026-11-09 (user; PR: pending).
 
 ## Decision
 
 1. **The text, not the host.** An exporter reference module implements the current section text.
    Each host departure goes in the intake or in a proposal of the same pack. One section has one
    module across all bundles of an exporter. Step 1 of
-   [The step](../../specs/model-sidecar/model-addition-workflow/reference-implementations.md#the-step)
+   [The step](../../../skellyspecs/model-sidecars/model-addition-workflow/reference-implementations.md#the-step)
    is the home.
 2. **The module note.** The note holds only the section ID, the source commit, and the section IDs of the imports and
    the fixtures. The
@@ -15,7 +15,7 @@
    heading is the home.
 3. **`not used`.** A case of a mode that the model does not use is `not used` in `vector-runs.yaml`.
    It does not block the verdict. It is not a pass, so it does not close the Gate item `vectors`.
-   [Payload](../../specs/model-sidecar/model-addition-workflow/hand-over.md#payload) is the home
+   [Payload](../../../skellyspecs/model-sidecars/model-addition-workflow/hand-over.md#payload) is the home
    ([ADR-ZXD7](ZXD7-bundle-process.md) item 5). `verify` accepts the value.
 4. **Proposal checks.** Part 2 gives the NaN, inf, tie and empty-input behaviour of each new step,
    or `out of scope`. A case with a partial input names its rules in `note`. "The parts of a

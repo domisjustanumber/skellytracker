@@ -19,7 +19,7 @@
    log) and ADR-6JWJ (pipeline log) move from the Active table to the Evidence table. Their status
    does not change. The open item of ADR-6JWJ, the run again on MediaPipe 1.2.2, is done:
    Implementer guidance of
-   [`mediapipe_tasks.md`](../../specs/pipeline/nodes/mediapipe_tasks.md#implementer-guidance) gives
+   [`mediapipe_tasks.md`](../../../skellyspecs/tracker-pipelines/nodes/mediapipe_tasks.md#implementer-guidance) gives
    its result. So `open-work.md` of the pipeline log needs no item for it.
 
 ## Reason

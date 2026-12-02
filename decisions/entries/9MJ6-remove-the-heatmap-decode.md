@@ -1,6 +1,6 @@
 # 9MJ6 — Remove the heatmap decode
 
-**Status:** absorbed into [`schema.md#keypointdecode`](../../specs/model-sidecar/post/keypoint/schema.md#keypointdecode), [`schema.md#keypoint-keypoint_detector`](../../specs/model-sidecar/post/keypoint/schema.md#keypoint-keypoint_detector), [`outputs.md#fields`](../../specs/model-sidecar/common/outputs.md#fields), [`outputs.md#validation-rules`](../../specs/model-sidecar/common/outputs.md#validation-rules), [`changelog.md#summary-of-changes`](../../specs/model-sidecar/changelog.md#summary-of-changes), [`changelog.md#considered-and-deliberately-not-added`](../../specs/model-sidecar/changelog.md#considered-and-deliberately-not-added), [`mapping-hints.md#mapping-hints-for-phase-1`](../../specs/model-sidecar/model-addition-workflow/mapping-hints.md#mapping-hints-for-phase-1), 2026-11-12 (absorb sweep, user; PR: pending).
+**Status:** absorbed into [`schema.md#keypointdecode`](../../../skellyspecs/model-sidecars/post/keypoint/schema.md#keypointdecode), [`schema.md#keypoint-keypoint_detector`](../../../skellyspecs/model-sidecars/post/keypoint/schema.md#keypoint-keypoint_detector), [`outputs.md#fields`](../../../skellyspecs/model-sidecars/common/outputs.md#fields), [`outputs.md#validation-rules`](../../../skellyspecs/model-sidecars/common/outputs.md#validation-rules), [`changelog.md#summary-of-changes`](../../../skellyspecs/model-sidecars/changelog.md#summary-of-changes), [`changelog.md#considered-and-deliberately-not-added`](../../../skellyspecs/model-sidecars/changelog.md#considered-and-deliberately-not-added), [`mapping-hints.md#mapping-hints-for-phase-1`](../../../skellyspecs/model-sidecars/model-addition-workflow/mapping-hints.md#mapping-hints-for-phase-1), 2026-11-12 (absorb sweep, user; PR: pending).
 
 ## Decision
 
@@ -10,8 +10,8 @@
 2. **What goes.** The section `post.pose.decode.heatmap` and its file `post/pose-decode-heatmap.md`.
    The value `heatmap` of `pose.decode.method`. The value `heatmap` of `outputs[].semantic`, because
    only this method used it. The rule `V-post.pose.decode.heatmap-1`. Its number stays unused.
-3. **What changes.** [`post.pose.schema`](../../specs/model-sidecar/post/keypoint/schema.md) and
-   [`common.outputs`](../../specs/model-sidecar/common/outputs.md) do not list `heatmap`, also in
+3. **What changes.** [`post.pose.schema`](../../../skellyspecs/model-sidecars/post/keypoint/schema.md) and
+   [`common.outputs`](../../../skellyspecs/model-sidecars/common/outputs.md) do not list `heatmap`, also in
    `V-post.pose.schema-3`, `V-post.pose.schema-7` and `V-common.outputs-3`. These rule IDs stay. The
    section map, the validation index and the model intake template do not list the section. The
    changelog lists the method under "Considered and deliberately not added".

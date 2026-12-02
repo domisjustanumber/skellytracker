@@ -1,6 +1,6 @@
 # HB8Z — A run parameter `cpu_threads` for the sessions on the CPU EP, with half of the physical cores as the default
 
-**Status:** absorbed into [`running.md#fields`](../../specs/pipeline/running.md#fields), [`running.md#behaviour`](../../specs/pipeline/running.md#behaviour), [`running.md#validation-rules`](../../specs/pipeline/running.md#validation-rules), [`timing.md#fields`](../../specs/pipeline/timing.md#fields), [`timing.md#implementer-guidance`](../../specs/pipeline/timing.md#implementer-guidance), [`eps/session.py`](../../skellytracker/core/eps/session.py), [`generic/session.py`](../../skellytracker/core/detectors/generic/session.py), [`run.py`](../../skellytracker/core/pipelines/run.py), 2026-11-17 (user, option A of the CPU thread question of 2026-11-17; PR: pending).
+**Status:** absorbed into [`running.md#fields`](../../../skellyspecs/tracker-pipelines/running.md#fields), [`running.md#behaviour`](../../../skellyspecs/tracker-pipelines/running.md#behaviour), [`running.md#validation-rules`](../../../skellyspecs/tracker-pipelines/running.md#validation-rules), [`timing.md#fields`](../../../skellyspecs/tracker-pipelines/timing.md#fields), [`timing.md#implementer-guidance`](../../../skellyspecs/tracker-pipelines/timing.md#implementer-guidance), [`eps/session.py`](../../skellytracker/core/eps/session.py), [`generic/session.py`](../../skellytracker/core/detectors/generic/session.py), [`run.py`](../../skellytracker/core/pipelines/run.py), 2026-11-17 (user, option A of the CPU thread question of 2026-11-17; PR: pending).
 
 ## Decision
 

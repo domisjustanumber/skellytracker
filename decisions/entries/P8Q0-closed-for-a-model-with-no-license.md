@@ -1,6 +1,6 @@
 # P8Q0 — The response `closed` for a model with no known license
 
-**Status:** absorbed into [`hand-over.md#session-steps`](../../specs/model-sidecar/model-addition-workflow/hand-over.md#session-steps), [`hand-over.md#states`](../../specs/model-sidecar/model-addition-workflow/hand-over.md#states), [`intake_bundle.py`](../../tools/intake_bundle.py), 2026-11-10 (user; PR: pending).
+**Status:** absorbed into [`hand-over.md#session-steps`](../../../skellyspecs/model-sidecars/model-addition-workflow/hand-over.md#session-steps), [`hand-over.md#states`](../../../skellyspecs/model-sidecars/model-addition-workflow/hand-over.md#states), [`intake_bundle.py`](../../tools/intake_bundle.py), 2026-11-10 (user; PR: pending).
 
 ## Decision
 
@@ -9,11 +9,11 @@ This entry supersedes no entry. It gives the response for the refusal of
 
 1. **The response.** When row LC2 of a `model` bundle is `unknown`, the session writes the
    response `closed`. Its finding names `V-common.license-5`. The model gets no sidecar. Step 5 of
-   [Session steps](../../specs/model-sidecar/model-addition-workflow/hand-over.md#session-steps)
+   [Session steps](../../../skellyspecs/model-sidecars/model-addition-workflow/hand-over.md#session-steps)
    states this.
 2. **A new version.** A new version of a `closed` model bundle is `submitted` again, for example
    when the contributor finds the license of the weights later. The `model` row of
-   [States](../../specs/model-sidecar/model-addition-workflow/hand-over.md#states) states this.
+   [States](../../../skellyspecs/model-sidecars/model-addition-workflow/hand-over.md#states) states this.
    `pack` already accepts the new version.
 3. **The tool.** `bundles` of [`intake_bundle.py`](../../tools/intake_bundle.py) gives the state
    `submitted` to a `closed` model bundle whose current version is newer than the

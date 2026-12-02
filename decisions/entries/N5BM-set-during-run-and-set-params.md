@@ -1,6 +1,6 @@
 # N5BM — The param mark `set_during_run` and `PipelineRun.set_params`
 
-**Status:** absorbed into [`running.md#behaviour`](../../specs/pipeline/running.md#behaviour), [`running.md#validation-rules`](../../specs/pipeline/running.md#validation-rules), [`running.md#authoring-guidance`](../../specs/pipeline/running.md#authoring-guidance), [`file.md#behaviour`](../../specs/pipeline/file.md#behaviour), [`taps.md#behaviour`](../../specs/pipeline/taps.md#behaviour), [`AGENTS.md#pipeline-spec-rules`](../../specs/pipeline/AGENTS.md#pipeline-spec-rules), [`sidecar-implementation-plan.md#110-the-pipeline-api-was-p`](../../specs/sidecar-implementation-plan.md#110-the-pipeline-api-was-p), 2026-11-16 (user, design review 2026-11-13; PR: pending).
+**Status:** absorbed into [`running.md#behaviour`](../../../skellyspecs/tracker-pipelines/running.md#behaviour), [`running.md#validation-rules`](../../../skellyspecs/tracker-pipelines/running.md#validation-rules), [`running.md#authoring-guidance`](../../../skellyspecs/tracker-pipelines/running.md#authoring-guidance), [`file.md#behaviour`](../../../skellyspecs/tracker-pipelines/file.md#behaviour), [`taps.md#behaviour`](../../../skellyspecs/tracker-pipelines/taps.md#behaviour), [`AGENTS.md#pipeline-spec-rules`](../../../skellyspecs/tracker-pipelines/AGENTS.md#pipeline-spec-rules), [`sidecar-implementation-plan.md#110-the-pipeline-api-was-p`](../../specs/sidecar-implementation-plan.md#110-the-pipeline-api-was-p), 2026-11-16 (user, design review 2026-11-13; PR: pending).
 
 ## Decision
 
@@ -25,9 +25,9 @@
 This changes the text "`PipelineRun` has `output_schema`, `process`, `process_batch`, `warnings`
 and `close`" of [ADR-W5QD](W5QD-pipeline-entries-consolidation.md) item 3 to "`PipelineRun` has
 `output_schema`, `process`, `process_batch`, `set_params`, `warnings` and `close`". It also
-changes two rules of the headings that ADR-W5QD item 1 links: [Pipeline file](../../specs/pipeline/file.md#behaviour)
+changes two rules of the headings that ADR-W5QD item 1 links: [Pipeline file](../../../skellyspecs/tracker-pipelines/file.md#behaviour)
 item 1 loses "Live changes of params wait for a later version", and
-[Pipeline Spec Rules](../../specs/pipeline/AGENTS.md#pipeline-spec-rules) names
+[Pipeline Spec Rules](../../../skellyspecs/tracker-pipelines/AGENTS.md#pipeline-spec-rules) names
 `set_during_run` in place of `live`. The rejected alternative "Live param changes in v1" of
 [ADR-7NY2](7NY2-pipeline-form-graph-and-nodes.md) no longer applies.
 

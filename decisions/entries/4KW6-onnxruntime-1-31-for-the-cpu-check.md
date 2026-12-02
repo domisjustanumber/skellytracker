@@ -1,6 +1,6 @@
 # 4KW6 — onnxruntime 1.31 or later for the CPU environment
 
-**Status:** absorbed into [`model-addition-workflow/batch-conversion-check.md#run-the-tool`](../../specs/model-sidecar/model-addition-workflow/batch-conversion-check.md#run-the-tool), 2026-11-10 (user; PR: pending).
+**Status:** absorbed into [`model-addition-workflow/batch-conversion-check.md#run-the-tool`](../../../skellyspecs/model-sidecars/model-addition-workflow/batch-conversion-check.md#run-the-tool), 2026-11-10 (user; PR: pending).
 
 ## Decision
 
@@ -15,7 +15,7 @@
 The batch-conversion check runs `tools/intake_bundle.py batch` in the CPU environment of this
 checkout. onnxruntime 1.27.0 CPU gives different fp16 outputs in different fresh sessions for the
 same file and input. Thus V5 can fail at random and give a false `does not convert`. This is the
-open question of [ADR-50BW](../../specs/model-sidecar/decisions/entries/50BW-verification-batches.md).
+open question of [ADR-50BW](../../../skellyspecs/model-sidecars/decisions/entries/50BW-verification-batches.md).
 A newer onnxruntime removes the noise.
 
 ## Evidence

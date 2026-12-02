@@ -1,6 +1,6 @@
 # x64y — The model addition workflow, and the draft exporter guide in `specs/draft/`
 
-**Status:** absorbed into [`model-addition-workflow/README.md#model-addition-workflow`](../../specs/model-sidecar/model-addition-workflow/README.md#model-addition-workflow), [`model-addition-workflow/README.md#files-of-the-workflow`](../../specs/model-sidecar/model-addition-workflow/README.md#files-of-the-workflow), [`model-addition-workflow/README.md#paths-and-words`](../../specs/model-sidecar/model-addition-workflow/README.md#paths-and-words), [`model-addition-workflow/README.md#in-an-exporter-repo`](../../specs/model-sidecar/model-addition-workflow/README.md#in-an-exporter-repo), [`model-sidecar/README.md#core-properties`](../../specs/model-sidecar/README.md#core-properties), [`sidecar-spec.md#model-sidecar-specification`](../../specs/model-sidecar/sidecar-spec.md#model-sidecar-specification), [`exporter-guide/README.md#exporter-guide-draft`](../../specs/draft/exporter-guide/README.md#exporter-guide-draft), [`exporter-guide/README.md#what-applies-now`](../../specs/draft/exporter-guide/README.md#what-applies-now), [`exporter-guide/README.md#files`](../../specs/draft/exporter-guide/README.md#files), [`exporter-guide/README.md#paths`](../../specs/draft/exporter-guide/README.md#paths), [`sidecars/README.md#sidecar-exporter-guide`](../../specs/draft/exporter-guide/sidecars/README.md#sidecar-exporter-guide), [`sidecars/README.md#the-block-for-the-exporter-agentsmd`](../../specs/draft/exporter-guide/sidecars/README.md#the-block-for-the-exporter-agentsmd), [`AGENTS.md#6-git-rules`](../../AGENTS.md#6-git-rules), [`change-decision-log`: Rules](../../.claude/skills/change-decision-log/SKILL.md#rules), 2026-11-12 (absorb sweep, user; PR: pending).
+**Status:** absorbed into [`model-addition-workflow/README.md#model-addition-workflow`](../../../skellyspecs/model-sidecars/model-addition-workflow/README.md#model-addition-workflow), [`model-addition-workflow/README.md#files-of-the-workflow`](../../../skellyspecs/model-sidecars/model-addition-workflow/README.md#files-of-the-workflow), [`model-addition-workflow/README.md#paths-and-words`](../../../skellyspecs/model-sidecars/model-addition-workflow/README.md#paths-and-words), [`model-addition-workflow/README.md#in-an-exporter-repo`](../../../skellyspecs/model-sidecars/model-addition-workflow/README.md#in-an-exporter-repo), [`model-sidecar/README.md#core-properties`](../../../skellyspecs/model-sidecars/README.md#core-properties), [`sidecar-spec.md#model-sidecar-specification`](../../../skellyspecs/model-sidecars/sidecar-spec.md#model-sidecar-specification), [`exporter-guide/README.md#exporter-guide-draft`](../../../skellyspecs/exporter-guide/README.md#exporter-guide-draft), [`exporter-guide/README.md#what-applies-now`](../../../skellyspecs/exporter-guide/README.md#what-applies-now), [`exporter-guide/README.md#files`](../../../skellyspecs/exporter-guide/README.md#files), [`exporter-guide/README.md#paths`](../../../skellyspecs/exporter-guide/README.md#paths), [`sidecars/README.md#sidecar-exporter-guide`](../../../skellyspecs/exporter-guide/sidecars/README.md#sidecar-exporter-guide), [`sidecars/README.md#the-block-for-the-exporter-agentsmd`](../../../skellyspecs/exporter-guide/sidecars/README.md#the-block-for-the-exporter-agentsmd), [`AGENTS.md#6-git-rules`](../../AGENTS.md#6-git-rules), [`change-decision-log`: Rules](../../.claude/skills/change-decision-log/SKILL.md#rules), 2026-11-12 (absorb sweep, user; PR: pending).
 
 ## Decision
 
@@ -9,7 +9,7 @@ This entry supersedes [0034](0034-sidecar-guide-folder.md) in full
 Items 1 and 4 replace its rule "all guidance for exporters is in one folder".
 
 1. **The workflow.** The process that adds a model and that requests a spec change is in
-   [`specs/model-sidecar/model-addition-workflow/`](../../specs/model-sidecar/model-addition-workflow/README.md),
+   [`specs/model-sidecar/model-addition-workflow/`](../../../skellyspecs/model-sidecars/model-addition-workflow/README.md),
    with the title "Model addition workflow" ("new-model workflow" is a second name). It is the same
    for an exporter agent, a human contributor and a skellytracker session. It also holds the rules
    that apply to each contributor that writes a sidecar: `sidecar-files.md` (Independence, Sidecar
@@ -27,7 +27,7 @@ Items 1 and 4 replace its rule "all guidance for exporters is in one folder".
    files are relative. In the workflow and in the draft guide, each file starts with one `#` title,
    and a file stays small. A `README.md` lists the files of its folder.
 4. **The draft guide.** The guide to build an exporter is in
-   [`specs/draft/exporter-guide/`](../../specs/draft/exporter-guide/README.md). It is not complete.
+   [`specs/draft/exporter-guide/`](../../../skellyspecs/exporter-guide/README.md). It is not complete.
    It holds only the guidance that exporters need. Its `README.md` gives the status, the owner and
    the file list, and links to the workflow. `sidecars/` holds `README.md` (how to use the guide, the
    block for the exporter `AGENTS.md` and the "Sidecars" section), `where-to-read.md` (the checkout

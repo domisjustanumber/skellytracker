@@ -1,6 +1,6 @@
 # W4NW — GPU preprocess of a model node and its CPU warning
 
-**Status:** absorbed into [Running: Fields](../../specs/pipeline/running.md#fields), [Running: Behaviour](../../specs/pipeline/running.md#behaviour), [Running: Implementer guidance](../../specs/pipeline/running.md#implementer-guidance), [Timing: Fields](../../specs/pipeline/timing.md#fields), [Timing: Implementer guidance](../../specs/pipeline/timing.md#implementer-guidance), [ONNX model node: Implementer guidance](../../specs/pipeline/nodes/onnx_model.md#implementer-guidance), 2026-11-18 (user; PR: pending).
+**Status:** absorbed into [Running: Fields](../../../skellyspecs/tracker-pipelines/running.md#fields), [Running: Behaviour](../../../skellyspecs/tracker-pipelines/running.md#behaviour), [Running: Implementer guidance](../../../skellyspecs/tracker-pipelines/running.md#implementer-guidance), [Timing: Fields](../../../skellyspecs/tracker-pipelines/timing.md#fields), [Timing: Implementer guidance](../../../skellyspecs/tracker-pipelines/timing.md#implementer-guidance), [ONNX model node: Implementer guidance](../../../skellyspecs/tracker-pipelines/nodes/onnx_model.md#implementer-guidance), 2026-11-18 (user; PR: pending).
 
 ## Decision
 
@@ -67,7 +67,7 @@
 ## Consequences
 
 - The graph and the CPU preprocess agree within the resize limit of `pre.resize.interpolation`
-  ([ADR-J1HK](../../specs/model-sidecar/decisions/entries/J1HK-resize-pixel-tolerance.md)), not
+  ([ADR-J1HK](../../../skellyspecs/model-sidecars/decisions/entries/J1HK-resize-pixel-tolerance.md)), not
   bit for bit.
 - The first call with a new set of frame sizes is slower by the build time of the session.
 

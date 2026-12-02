@@ -1,6 +1,6 @@
 # JJ7E — A vector case with no upstream output is verified when skellytracker agrees and its note names the spec rule
 
-**Status:** absorbed into [`sidecar-files.md#independence`](../../specs/model-sidecar/model-addition-workflow/sidecar-files.md#independence), [`proposal-gate.md#steps`](../../.claude/skills/implement-sidecar-section/proposal-gate.md#steps), 2026-11-12 (absorb sweep, user; PR: pending).
+**Status:** absorbed into [`sidecar-files.md#independence`](../../../skellyspecs/model-sidecars/model-addition-workflow/sidecar-files.md#independence), [`proposal-gate.md#steps`](../../.claude/skills/implement-sidecar-section/proposal-gate.md#steps), 2026-11-12 (absorb sweep, user; PR: pending).
 
 ## Decision
 
@@ -13,7 +13,7 @@ does not change the other items of 6J8E.
    of the case names the spec rule that it tests: a rule ID `V-<id>-<n>` or a Behaviour item of the
    section. The spec text is the source of the case.
 3. **When.** Items 1 and 2 apply from the 2.0.0 pre-release, with items 1 to 6 of 6J8E. Until then,
-   the current [Independence](../../specs/model-sidecar/model-addition-workflow/sidecar-files.md#independence)
+   the current [Independence](../../../skellyspecs/model-sidecars/model-addition-workflow/sidecar-files.md#independence)
    rules stay: a vector made only from a reading of the spec text is not verified.
 
 ## Reason

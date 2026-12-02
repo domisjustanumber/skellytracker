@@ -1,11 +1,11 @@
 # V6G2 — The implementation stage starts at the rebuild at the gate of phase 0
 
-**Status:** absorbed into [`AGENTS.md#1-purpose`](../../AGENTS.md#1-purpose), [`stack-commit/SKILL.md#spec-build-stage`](../../.claude/skills/stack-commit/SKILL.md#spec-build-stage), [`after-spec-build.md#the-working-branch-and-the-pr-branches`](../../.claude/skills/stack-commit/after-spec-build.md#the-working-branch-and-the-pr-branches), [`sidecar-files.md#independence`](../../specs/model-sidecar/model-addition-workflow/sidecar-files.md#independence), [`hand-over.md#patches`](../../specs/model-sidecar/model-addition-workflow/hand-over.md#patches), [`validation-and-publishing.md#publishing`](../../specs/model-sidecar/model-addition-workflow/validation-and-publishing.md#publishing), 2026-11-17 (absorb pass, user; PR: pending).
+**Status:** absorbed into [`AGENTS.md#1-purpose`](../../AGENTS.md#1-purpose), [`stack-commit/SKILL.md#spec-build-stage`](../../.claude/skills/stack-commit/SKILL.md#spec-build-stage), [`after-spec-build.md#the-working-branch-and-the-pr-branches`](../../.claude/skills/stack-commit/after-spec-build.md#the-working-branch-and-the-pr-branches), [`sidecar-files.md#independence`](../../../skellyspecs/model-sidecars/model-addition-workflow/sidecar-files.md#independence), [`hand-over.md#patches`](../../../skellyspecs/model-sidecars/model-addition-workflow/hand-over.md#patches), [`validation-and-publishing.md#publishing`](../../../skellyspecs/model-sidecars/model-addition-workflow/validation-and-publishing.md#publishing), 2026-11-17 (absorb pass, user; PR: pending).
 
 ## Decision
 
 1. **Declaration.** The project enters the implementation stage
-   ([Stages](../../specs/model-sidecar/model-addition-workflow/README.md#stages)) at the
+   ([Stages](../../../skellyspecs/model-sidecars/model-addition-workflow/README.md#stages)) at the
    [rebuild at the gate](../../.claude/skills/stack-commit/after-spec-build.md#rebuild-at-the-gate)
    of phase 0. This entry lands in the last commit before the rebuild. From the rebuild, each stage
    of phase 1 of the [implementation plan](../../specs/sidecar-implementation-plan.md) changes the
@@ -28,7 +28,7 @@
      exporter reference implementations and two independent implementations
      ([ADR-6J8E](6J8E-exporters-run-released-skellytracker.md) item 7).
    - The release step and the publish ban stay
-     ([Publishing](../../specs/model-sidecar/model-addition-workflow/validation-and-publishing.md#publishing)).
+     ([Publishing](../../../skellyspecs/model-sidecars/model-addition-workflow/validation-and-publishing.md#publishing)).
 5. **The git rules of the spec-build stage.** The commit of this entry also deletes them, because no
    commit comes between this entry and the rebuild:
    - the section "Spec-build stage" of `stack-commit`, with a link to

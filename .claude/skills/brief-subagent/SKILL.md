@@ -17,7 +17,7 @@ same words as a correct one ([ADR-9K2M](../../../decisions/entries/9K2M-agent-se
 3. Tell the agent to give each location as `path:line` from `grep -n` output or Read output, with
    the quoted line.
 4. If the agent runs a tool on bundle content, give the safety check of
-   [Session steps](../../../specs/model-sidecar/model-addition-workflow/hand-over.md#session-steps)
+   [Session steps](../../../../skellyspecs/model-sidecars/model-addition-workflow/hand-over.md#session-steps)
    in the brief ([ADR-AD33](../../../decisions/entries/AD33-bundles-are-untrusted-input.md)).
 
 ## The result

@@ -12,33 +12,33 @@ item restates one entry: a link for each heading that states a kept rule, and te
 rule that no heading states.
 
 1. **7NY2 (form, graph, nodes).**
-   - Headings: [Pipeline file](../../specs/pipeline/file.md#pipeline-file),
-     [Graph](../../specs/pipeline/graph.md#graph),
-     [Detector node](../../specs/pipeline/nodes/onnx_model.md#onnx-model-node),
-     [MediaPipe Tasks node](../../specs/pipeline/nodes/mediapipe_tasks.md#mediapipe-tasks-node),
-     each glue node section of [Nodes](../../specs/pipeline/README.md#nodes),
-     [Running: Behaviour](../../specs/pipeline/running.md#behaviour),
-     [Taps: Implementer guidance](../../specs/pipeline/taps.md#implementer-guidance) and
-     [Pipeline Spec Rules](../../specs/pipeline/AGENTS.md#pipeline-spec-rules).
+   - Headings: [Pipeline file](../../../skellyspecs/tracker-pipelines/file.md#pipeline-file),
+     [Graph](../../../skellyspecs/tracker-pipelines/graph.md#graph),
+     [Detector node](../../../skellyspecs/tracker-pipelines/nodes/onnx_model.md#onnx-model-node),
+     [MediaPipe Tasks node](../../../skellyspecs/tracker-pipelines/nodes/mediapipe_tasks.md#mediapipe-tasks-node),
+     each glue node section of [Nodes](../../../skellyspecs/tracker-pipelines/README.md#nodes),
+     [Running: Behaviour](../../../skellyspecs/tracker-pipelines/running.md#behaviour),
+     [Taps: Implementer guidance](../../../skellyspecs/tracker-pipelines/taps.md#implementer-guidance) and
+     [Pipeline Spec Rules](../../../skellyspecs/tracker-pipelines/AGENTS.md#pipeline-spec-rules).
    - Text: `export_pipeline(config, resolved=True)` writes each param; with `False`, it writes the
      config as written. `keypoint_bbox` and `precomputed` are not models. They
      leave the `detectors` list and are deleted with the old run code.
 2. **ZYS9 (outputs, running).**
-   - Headings: [Outputs](../../specs/pipeline/outputs.md#outputs),
-     [Running](../../specs/pipeline/running.md#running), [Graph](../../specs/pipeline/graph.md#graph),
-     [Timing: Fields](../../specs/pipeline/timing.md#fields), each node section of
-     [Nodes](../../specs/pipeline/README.md#nodes) and
-     [Pipeline file: Validation rules](../../specs/pipeline/file.md#validation-rules).
+   - Headings: [Outputs](../../../skellyspecs/tracker-pipelines/outputs.md#outputs),
+     [Running](../../../skellyspecs/tracker-pipelines/running.md#running), [Graph](../../../skellyspecs/tracker-pipelines/graph.md#graph),
+     [Timing: Fields](../../../skellyspecs/tracker-pipelines/timing.md#fields), each node section of
+     [Nodes](../../../skellyspecs/tracker-pipelines/README.md#nodes) and
+     [Pipeline file: Validation rules](../../../skellyspecs/tracker-pipelines/file.md#validation-rules).
    - Text: `InstanceKeypoints` has `instance(i)`, `single()` and `by_track()`. `start_pipeline`
      takes `camera_ids`, and it is required.
 3. **V7GZ (API).**
-   - Headings: [Running](../../specs/pipeline/running.md#running),
-     [Timing: Implementer guidance](../../specs/pipeline/timing.md#implementer-guidance),
-     [Pipeline file](../../specs/pipeline/file.md#pipeline-file),
-     [MediaPipe Tasks node](../../specs/pipeline/nodes/mediapipe_tasks.md#mediapipe-tasks-node),
-     [Detector node](../../specs/pipeline/nodes/onnx_model.md#onnx-model-node),
-     [Pipeline Spec Rules](../../specs/pipeline/AGENTS.md#pipeline-spec-rules) and
-     [Generated files](../../specs/pipeline/README.md#generated-files).
+   - Headings: [Running](../../../skellyspecs/tracker-pipelines/running.md#running),
+     [Timing: Implementer guidance](../../../skellyspecs/tracker-pipelines/timing.md#implementer-guidance),
+     [Pipeline file](../../../skellyspecs/tracker-pipelines/file.md#pipeline-file),
+     [MediaPipe Tasks node](../../../skellyspecs/tracker-pipelines/nodes/mediapipe_tasks.md#mediapipe-tasks-node),
+     [Detector node](../../../skellyspecs/tracker-pipelines/nodes/onnx_model.md#onnx-model-node),
+     [Pipeline Spec Rules](../../../skellyspecs/tracker-pipelines/AGENTS.md#pipeline-spec-rules) and
+     [Generated files](../../../skellyspecs/tracker-pipelines/README.md#generated-files).
    - Text, API: `skellytracker.core.pipelines` has `list_pipelines() -> list[PipelineEntry]`,
      `load_pipeline(key | path | dict) -> PipelineConfig`, `export_pipeline(config,
      resolved=False)`, `list_node_types()` and `start_pipeline(config, *, camera_ids, running_mode,
@@ -66,8 +66,8 @@ rule that no heading states.
      `python -m skellytracker validate <file>` (the load checks and the warnings). A doc test
      checks the node tables for drift.
 4. **0WTV (metrics, timing).**
-   - Headings: [Timing](../../specs/pipeline/timing.md#timing) and
-     [Taps](../../specs/pipeline/taps.md#taps).
+   - Headings: [Timing](../../../skellyspecs/tracker-pipelines/timing.md#timing) and
+     [Taps](../../../skellyspecs/tracker-pipelines/taps.md#taps).
    - Text: `core/metrics/` holds only system-level live metrics: CPU load, GPU load, VRAM and
      process samples. The CLI run with timing on calls `core/pipelines/timing.py`. A caller can also
      run it on a timing JSONL file. The pipeline spec owns the glue node definitions and their reference

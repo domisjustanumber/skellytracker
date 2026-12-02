@@ -6,7 +6,7 @@
 
 1. On 2026-11-17 the user said: "redesign stages 6 to 8 can come now".
 2. Stages 6 and 7 of the build order of
-   [`node-and-port-redesign.md`](../../specs/pipeline/proposals/node-and-port-redesign.md#10-build-order)
+   [`node-and-port-redesign.md`](../../../skellyspecs/tracker-pipelines/proposals/node-and-port-redesign.md#10-build-order)
    were built before the 2.0.0 pre-release: the new `merge`, `assign_keypoints`, the end of
    `concat`, `flag_when` and the tap form `flag.jsonl`.
 3. Item 20 of [ADR-9HTX](9HTX-pipeline-node-and-port-redesign.md), and its Consequences sentence

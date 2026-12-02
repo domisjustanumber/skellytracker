@@ -15,7 +15,7 @@
 The package builds the preprocess graph at run time: the resize step and the normalization of one
 sidecar as ONNX nodes (`core/detectors/processing/pre/graph.py`). It makes the graph with
 `onnx.helper`. Thus a host with only the base dependencies must have `onnx`
-([Interpolation](../../specs/model-sidecar/pre/interpolation.md#implementer-guidance)).
+([Interpolation](../../../skellyspecs/model-sidecars/pre/interpolation.md#implementer-guidance)).
 The batch conversion `model_batch_convert` also needs `onnx`. With a base dependency, each host can
 convert a b3 artifact.
 

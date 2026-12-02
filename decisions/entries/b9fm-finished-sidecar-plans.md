@@ -5,7 +5,7 @@
 ## Decision
 
 - The procedure "Reference examples" moves from `specs/sidecar-implementation-plan.md` to
-  [`reference-examples.md`](../../specs/model-sidecar/model-addition-workflow/reference-examples.md)
+  [`reference-examples.md`](../../../skellyspecs/model-sidecars/model-addition-workflow/reference-examples.md)
   in the model addition workflow. The old heading stays as a "Moved to" stub, because decision
   entries, proposals and code comments link to it.
 - The procedure changes in the move:

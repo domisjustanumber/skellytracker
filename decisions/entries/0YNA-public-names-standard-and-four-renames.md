@@ -1,6 +1,6 @@
 # 0YNA — The standard for public names, and four renames
 
-**Status:** absorbed into [`skellytracker/AGENTS.md#code-conventions`](../../skellytracker/AGENTS.md#code-conventions), [`skellytracker/AGENTS.md#layout`](../../skellytracker/AGENTS.md#layout), [`running.md#behaviour`](../../specs/pipeline/running.md#behaviour), [`pipelines/__init__.py`](../../skellytracker/core/pipelines/__init__.py), 2026-11-16 (user, question N1 of 2026-11-16; PR: pending).
+**Status:** absorbed into [`skellytracker/AGENTS.md#code-conventions`](../../skellytracker/AGENTS.md#code-conventions), [`skellytracker/AGENTS.md#layout`](../../skellytracker/AGENTS.md#layout), [`running.md#behaviour`](../../../skellyspecs/tracker-pipelines/running.md#behaviour), [`pipelines/__init__.py`](../../skellytracker/core/pipelines/__init__.py), 2026-11-16 (user, question N1 of 2026-11-16; PR: pending).
 
 ## Decision
 

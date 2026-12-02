@@ -30,7 +30,7 @@
    before it makes the decoder. At the open, it decodes one test JPEG in a separate thread and
    waits at most 10 s (`skellytracker/core/decode/nvidia.py`;
    [ADR-88ZB](88ZB-gpu-jpeg-decoder-component-of-the-ep-catalog.md);
-   [Running](../../specs/pipeline/running.md#implementer-guidance)).
+   [Running](../../../skellyspecs/tracker-pipelines/running.md#implementer-guidance)).
 7. **The self-test.** With the library decoder forced to 2 threads and 1 stream, the open gives no
    decoder after 10.01 s and logs a warning. The process with the abandoned decoder exits with code
    0 in 7 of 7 runs: 4 plain runs, 2 runs with a model session on `cuda` first, and 1 run with the

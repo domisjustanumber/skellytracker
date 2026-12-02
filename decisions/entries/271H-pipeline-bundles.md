@@ -1,6 +1,6 @@
 # 271H — Pipeline bundles: a `pipeline` bundle kind; a spec example before the pipeline API; the session updates pinned sidecar hashes
 
-**Status:** absorbed into [`hand-over.md#layout`](../../specs/model-sidecar/model-addition-workflow/hand-over.md#layout), [`hand-over.md#pipeline-bundles`](../../specs/model-sidecar/model-addition-workflow/hand-over.md#pipeline-bundles), [`contributions.md#choose-the-path`](../../specs/pipeline/contributions.md#choose-the-path), [`contributions.md#add-a-pipeline`](../../specs/pipeline/contributions.md#add-a-pipeline), [`file.md#validation-rules`](../../specs/pipeline/file.md#validation-rules), [`pipeline/AGENTS.md#pipeline-spec-rules`](../../specs/pipeline/AGENTS.md#pipeline-spec-rules), [`change-pipeline-spec/SKILL.md#procedure-a-land-a-pipeline-bundle`](../../.claude/skills/change-pipeline-spec/SKILL.md#procedure-a-land-a-pipeline-bundle), [`change-pipeline-spec/SKILL.md#procedure-c-update-the-pinned-hashes-after-a-re-export`](../../.claude/skills/change-pipeline-spec/SKILL.md#procedure-c-update-the-pinned-hashes-after-a-re-export), [`inventory.yaml`](../../specs/pipeline/inventory.yaml), 2026-11-12 (absorb sweep, user; PR: pending).
+**Status:** absorbed into [`hand-over.md#layout`](../../../skellyspecs/model-sidecars/model-addition-workflow/hand-over.md#layout), [`hand-over.md#pipeline-bundles`](../../../skellyspecs/model-sidecars/model-addition-workflow/hand-over.md#pipeline-bundles), [`contributions.md#choose-the-path`](../../../skellyspecs/tracker-pipelines/contributions.md#choose-the-path), [`contributions.md#add-a-pipeline`](../../../skellyspecs/tracker-pipelines/contributions.md#add-a-pipeline), [`file.md#validation-rules`](../../../skellyspecs/tracker-pipelines/file.md#validation-rules), [`pipeline/AGENTS.md#pipeline-spec-rules`](../../../skellyspecs/tracker-pipelines/AGENTS.md#pipeline-spec-rules), [`change-pipeline-spec/SKILL.md#procedure-a-land-a-pipeline-bundle`](../../.claude/skills/change-pipeline-spec/SKILL.md#procedure-a-land-a-pipeline-bundle), [`change-pipeline-spec/SKILL.md#procedure-c-update-the-pinned-hashes-after-a-re-export`](../../.claude/skills/change-pipeline-spec/SKILL.md#procedure-c-update-the-pinned-hashes-after-a-re-export), [`inventory.yaml`](../../../skellyspecs/tracker-pipelines/inventory.yaml), 2026-11-12 (absorb sweep, user; PR: pending).
 
 ## Decision
 
@@ -12,7 +12,7 @@
    needs. The bundle is `waiting` until they land. A pipeline can use the models of more than one
    exporter. It needs no consent step.
 3. **Check.** A pipeline file runs no code
-   ([File](../../specs/pipeline/file.md#behaviour) item 4). The session checks it only with the code
+   ([File](../../../skellyspecs/tracker-pipelines/file.md#behaviour) item 4). The session checks it only with the code
    of this repository: the reference model of the pipeline spec, the file name, `source.name` (the
    contributor, never `skellytracker`), the model keys (each one resolves to a landed sidecar or to
    a `depends_on` bundle) and each `sidecar_sha256` (it equals the bytes of the landed sidecar).

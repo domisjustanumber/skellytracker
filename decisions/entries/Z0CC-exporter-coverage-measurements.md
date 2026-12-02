@@ -64,7 +64,7 @@ note is in the git history of this repository. Each fact below is of the exporte
 - Source: `notes/sidecar-exporter-coverage.md`, last revised 2026-10-20, in the git history of this
   repository. The note gives no exporter commit.
 - The letterbox and stretch AP values are also in
-  [Letterbox resize](../../specs/model-sidecar/pre/resize-letterbox.md#authoring-guidance).
+  [Letterbox resize](../../../skellyspecs/model-sidecars/pre/resize-letterbox.md#authoring-guidance).
 - The experiment scripts were in a session scratchpad. They are not kept.
 
 ## Not repeated

@@ -26,17 +26,17 @@
    tests only the workflow form gives a note for a version packed before its commit. An
    [ADR-AD33](AD33-bundles-are-untrusted-input.md) check never gets this exception. The session
    never changes a record at copy time
-   ([Tracked records](../../specs/model-sidecar/model-addition-workflow/hand-over.md#tracked-records)).
+   ([Tracked records](../../../skellyspecs/model-sidecars/model-addition-workflow/hand-over.md#tracked-records)).
 7. **Tool.** `list` marks a `waiting` model bundle with `waiting_on no longer open` when a bundle of
    its `waiting_on` is finished. The docstring of `list_lines` is the home of this rule. `verify`
    gives no `spec_commit` or version-heading finding when the latest response state is finished.
 8. **Changed rule.** Item 7 narrows the `spec_commit` and version-heading findings of
    [ADR-ZXD7](ZXD7-bundle-process.md) item 2 to bundles that are not finished.
 
-Steps 2 and 6 of [Session steps](../../specs/model-sidecar/model-addition-workflow/hand-over.md#session-steps),
-[States](../../specs/model-sidecar/model-addition-workflow/hand-over.md#states),
-[Responses](../../specs/model-sidecar/model-addition-workflow/hand-over.md#responses) and
-[Deferral](../../specs/model-sidecar/model-addition-workflow/hand-over.md#deferral) state items 1 to 6.
+Steps 2 and 6 of [Session steps](../../../skellyspecs/model-sidecars/model-addition-workflow/hand-over.md#session-steps),
+[States](../../../skellyspecs/model-sidecars/model-addition-workflow/hand-over.md#states),
+[Responses](../../../skellyspecs/model-sidecars/model-addition-workflow/hand-over.md#responses) and
+[Deferral](../../../skellyspecs/model-sidecars/model-addition-workflow/hand-over.md#deferral) state items 1 to 6.
 
 ## Reason
 
@@ -53,10 +53,10 @@ versions:
   [ADR-730P](730P-anchor-check-of-bundle-links.md) anchor check. simcc r2 asks for a rebase on the
   [ADR-9HBB](9HBB-simcc-decode-is-2d-only.md) text.
 - A handoff review, not the session, found that the
-  [ADR-50BW](../../specs/model-sidecar/decisions/entries/50BW-verification-batches.md) commit would
+  [ADR-50BW](../../../skellyspecs/model-sidecars/decisions/entries/50BW-verification-batches.md) commit would
   make the requested repacks fail `verify`.
-- The wait on the [ADR-52NQ](../../specs/model-sidecar/decisions/entries/52NQ-model-id-suffix.md)
-  and [ADR-SE3Y](../../specs/model-sidecar/decisions/entries/SE3Y-license-and-training-data.md)
+- The wait on the [ADR-52NQ](../../../skellyspecs/model-sidecars/decisions/entries/52NQ-model-id-suffix.md)
+  and [ADR-SE3Y](../../../skellyspecs/model-sidecars/decisions/entries/SE3Y-license-and-training-data.md)
   bundles lasted from 2026-11-06 to 2026-11-09. It depended on a contributor with no sidecar commit
   since 2026-10-06.
 - yolox r3 said that the `pre.normalize` change needs no new version. r4 asked for version 3 under

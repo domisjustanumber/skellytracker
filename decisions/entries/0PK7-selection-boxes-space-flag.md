@@ -1,6 +1,6 @@
 # 0PK7 — Each selection vector case names the space of its boxes
 
-**Status:** absorbed into [`post.det.selection.nms.yaml`](../../specs/model-sidecar/vectors/post.object.selection.nms.yaml), [`post.det.selection.top_k.yaml`](../../specs/model-sidecar/vectors/post.object.selection.top_k.yaml), [`post.det.selection.none.yaml`](../../specs/model-sidecar/vectors/post.object.selection.none.yaml), [`post_det_decode.py`](../../tools/vector_formulas/post_object_decode.py), [`test_vectors.py`](../../tools/tests/test_vectors.py), [`implement-sidecar-section/SKILL.md#outputs`](../../.claude/skills/implement-sidecar-section/SKILL.md#outputs), 2026-11-10 (user; PR: pending).
+**Status:** absorbed into [`post.det.selection.nms.yaml`](../../../skellyspecs/model-sidecars/vectors/post.object.selection.nms.yaml), [`post.det.selection.top_k.yaml`](../../../skellyspecs/model-sidecars/vectors/post.object.selection.top_k.yaml), [`post.det.selection.none.yaml`](../../../skellyspecs/model-sidecars/vectors/post.object.selection.none.yaml), [`post_det_decode.py`](../../tools/vector_formulas/post_object_decode.py), [`test_vectors.py`](../../tools/tests/test_vectors.py), [`implement-sidecar-section/SKILL.md#outputs`](../../.claude/skills/implement-sidecar-section/SKILL.md#outputs), 2026-11-10 (user; PR: pending).
 
 ## Decision
 
@@ -17,7 +17,7 @@ This entry supersedes no entry. It adds one key to the selection case form of
    case.
 2. **The two values.** A `model_input` case gives no `params.resize`. It does not do shared steps 3
    to 5 of
-   [Selection behaviour](../../specs/model-sidecar/post/object/decode.md#selection-behaviour).
+   [Selection behaviour](../../../skellyspecs/model-sidecars/post/object/decode.md#selection-behaviour).
    It still does step 6, the confidence threshold. Its `boxes_xyxy` holds the kept boxes in
    model-input pixels. A `source` case gives `params.resize`. It also does shared steps 3 to 5: the
    unprojection, the clamp and the size filter. Its `boxes_xyxy` holds the final boxes in

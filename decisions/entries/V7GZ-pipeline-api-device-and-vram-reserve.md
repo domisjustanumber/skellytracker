@@ -28,36 +28,36 @@ states, and text for each other rule.
      ([ADR-ZYS9](ZYS9-pipeline-outputs-running-sharing-inside-one-run.md) item 4). For now, the
      reserve applies on each GPU that the run uses.
    - The pipeline CLI takes `--device`, with the values of `device`.
-2. **Keys of pipelines.** [Pipeline file: Fields](../../specs/pipeline/file.md#fields) and
-   [Behaviour](../../specs/pipeline/file.md#behaviour).
+2. **Keys of pipelines.** [Pipeline file: Fields](../../../skellyspecs/tracker-pipelines/file.md#fields) and
+   [Behaviour](../../../skellyspecs/tracker-pipelines/file.md#behaviour).
 3. **Built-ins of v2.0.0.** `yolox-rtmw-wholebody` (YOLOX with `post_nms_top_k: 1`, then RTMW),
    `mediapipe-holistic-tasks` and, after the RTMPose replacements and the measurement of its hand
    and face ROI rules, `rtmpose-body-hands-face`. Structure-only spec examples:
    `rtmpose-hand-detector` and `mediapipe-holistic-decomposed`.
-4. **MediaPipe node.** [MediaPipe Tasks node](../../specs/pipeline/nodes/mediapipe_tasks.md#mediapipe-tasks-node),
-   with its [Fields](../../specs/pipeline/nodes/mediapipe_tasks.md#fields),
-   [Behaviour](../../specs/pipeline/nodes/mediapipe_tasks.md#behaviour),
-   [Implementer guidance](../../specs/pipeline/nodes/mediapipe_tasks.md#implementer-guidance) and
-   [Authoring guidance](../../specs/pipeline/nodes/mediapipe_tasks.md#authoring-guidance).
+4. **MediaPipe node.** [MediaPipe Tasks node](../../../skellyspecs/tracker-pipelines/nodes/mediapipe_tasks.md#mediapipe-tasks-node),
+   with its [Fields](../../../skellyspecs/tracker-pipelines/nodes/mediapipe_tasks.md#fields),
+   [Behaviour](../../../skellyspecs/tracker-pipelines/nodes/mediapipe_tasks.md#behaviour),
+   [Implementer guidance](../../../skellyspecs/tracker-pipelines/nodes/mediapipe_tasks.md#implementer-guidance) and
+   [Authoring guidance](../../../skellyspecs/tracker-pipelines/nodes/mediapipe_tasks.md#authoring-guidance).
    `mediapipe-holistic-tasks` replaces both old MediaPipe demo builders.
-5. **Sessions.** [Running: Implementer guidance](../../specs/pipeline/running.md#implementer-guidance).
-6. **Warnings.** [Running: Fields](../../specs/pipeline/running.md#fields),
-   [Behaviour](../../specs/pipeline/running.md#behaviour) item 8 and
-   [Implementer guidance](../../specs/pipeline/running.md#implementer-guidance). Python names: one
+5. **Sessions.** [Running: Implementer guidance](../../../skellyspecs/tracker-pipelines/running.md#implementer-guidance).
+6. **Warnings.** [Running: Fields](../../../skellyspecs/tracker-pipelines/running.md#fields),
+   [Behaviour](../../../skellyspecs/tracker-pipelines/running.md#behaviour) item 8 and
+   [Implementer guidance](../../../skellyspecs/tracker-pipelines/running.md#implementer-guidance). Python names: one
    frozen type `PipelineWarning(code, message, node_ids, details)`; `PipelineEntry` and the load
    result carry the warnings known before start; `PipelineRun.warnings` has the full list; the
    warning receiver is `on_warning`.
-7. **Missing dependencies.** [Running: Behaviour](../../specs/pipeline/running.md#behaviour) item 8,
-   [Validation rules](../../specs/pipeline/running.md#validation-rules) and
-   [Implementer guidance](../../specs/pipeline/running.md#implementer-guidance). Each entry of
+7. **Missing dependencies.** [Running: Behaviour](../../../skellyspecs/tracker-pipelines/running.md#behaviour) item 8,
+   [Validation rules](../../../skellyspecs/tracker-pipelines/running.md#validation-rules) and
+   [Implementer guidance](../../../skellyspecs/tracker-pipelines/running.md#implementer-guidance). Each entry of
    `list_detectors()` and `list_pipelines()` has `available` and `unavailable_reason`.
    `start_pipeline` raises `MissingDependencyError(extra, node_ids)` before frame 0. The CLI prints
    the same message and exits with a non-zero code.
 8. **Webcam demo.** It runs `start_pipeline` in `live` mode with `--pipeline <key>`, and one generic
    annotator draws each output from `output_schema`. The calibration demos call the calibration
    classes.
-9. **Node catalog.** [Pipeline Spec Rules](../../specs/pipeline/AGENTS.md#pipeline-spec-rules) and
-   [Generated files](../../specs/pipeline/README.md#generated-files). Five views, all in v1: the JSON
+9. **Node catalog.** [Pipeline Spec Rules](../../../skellyspecs/tracker-pipelines/AGENTS.md#pipeline-spec-rules) and
+   [Generated files](../../../skellyspecs/tracker-pipelines/README.md#generated-files). Five views, all in v1: the JSON
    Schema, also shipped in the package; `list_node_types()` and
    `python -m skellytracker nodes [--json]`; the node tables, with a doc test for drift;
    `describe_detector(key)` and `python -m skellytracker describe <key>` for an installed model;

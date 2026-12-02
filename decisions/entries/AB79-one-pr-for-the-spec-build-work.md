@@ -19,7 +19,7 @@ again when this exception ends.
    one task. The tree must be valid after the last commit of a group.
 4. **The reading.** In the rules of the sidecar process, "the same PR" means the same commit group.
    A content, non-spec, move or rewording PR means a commit of that kind. This reading applies to
-   the rules of 0027, [`specs/model-sidecar/AGENTS.md`](../../specs/model-sidecar/AGENTS.md) and the
+   the rules of 0027, [`specs/model-sidecar/AGENTS.md`](../../../skellyspecs/model-sidecars/AGENTS.md) and the
    skills `change-sidecar-spec` and `stack-commit`.
 5. **The test-fix rule does not change.** The rule of [ADR-0014](0014-spec-lifecycle.md) in
    [`AGENTS.md`](../../AGENTS.md#3-install-and-test) stays: a fix of one root cause of a test failure

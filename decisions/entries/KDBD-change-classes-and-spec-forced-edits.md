@@ -4,7 +4,7 @@
 
 ## Decision
 
-This entry supersedes [0009](../../specs/model-sidecar/decisions/entries/0009-imagenet-bgr-meaning.md) in
+This entry supersedes [0009](../../../skellyspecs/model-sidecars/decisions/entries/0009-imagenet-bgr-meaning.md) in
 full. Items 1 to 6 are new. Item 7 restates the kept rules of 0009 by links
 ([ADR-JW9N](JW9N-restate-a-kept-rule-by-a-link.md)).
 
@@ -12,7 +12,7 @@ full. Items 1 to 6 are new. Item 7 restates the kept rules of 0009 by links
    of the proposal name it. The decision entry repeats it.
    `vnext` (the default) applies only at `vNEXT`. `clarification` applies at every
    `schema_version` and meets the four conditions of
-   [Clarifications](../../specs/model-sidecar/format/versioning.md#version-aware-compatibility). `breaking` applies
+   [Clarifications](../../../skellyspecs/model-sidecars/format/versioning.md#version-aware-compatibility). `breaking` applies
    at every `schema_version` and can make an older sidecar invalid.
 2. **Clarification.** It has no **(vNEXT)** mark and no "Legacy behaviour" row. Its summary row
    says "(every `schema_version`)". Part 2.6 gives the result in exact math before and after the
@@ -21,14 +21,14 @@ full. Items 1 to 6 are new. Item 7 restates the kept rules of 0009 by links
    that stops conforming is a recorded gap: the comment of its `implemented_by` line and
    "Implementer guidance". The rule has no time limit.
 3. **Breaking.** It needs its own entry with the explicit acceptance of the user, an item in
-   [Every-version changes](../../specs/model-sidecar/format/versioning.md#version-aware-compatibility), a
+   [Every-version changes](../../../skellyspecs/model-sidecars/format/versioning.md#version-aware-compatibility), a
    summary row that says "(breaking, every `schema_version`)", and an audit of
    `skellytracker/core/detectors/**/*.yaml`. A change of a package sidecar waits for the
    implementation stage, unless the entry gives a waiver of the user. The removal of `int8`
    ([ADR-CNSN](CNSN-spec-build-actions-after-the-fact.md)) is the first item of the list. Its
    exception sentence and its changelog bullet move into the list.
 4. **Legacy index.**
-   [Version-aware compatibility](../../specs/model-sidecar/format/versioning.md#version-aware-compatibility)
+   [Version-aware compatibility](../../../skellyspecs/model-sidecars/format/versioning.md#version-aware-compatibility)
    indexes only a "Legacy behaviour" heading that gives a legacy difference. A new field, value or
    section that is not available before `vNEXT` goes in the availability row of Schema versioning.
    Thus `batching.batch_conversion` leaves the index, and it and `top_k` join that row.
@@ -51,14 +51,14 @@ full. Items 1 to 6 are new. Item 7 restates the kept rules of 0009 by links
    session runs `tools/sidecar_trace.py impact`. An invalid example that part 7 does not list is a
    finding with the state `needs-contributor`.
 7. **Where the rules are.** Items 1 to 3: the headings above, and "Change classes" in
-   [`hand-over.md`](../../specs/model-sidecar/model-addition-workflow/hand-over.md). Items 5 and 6:
+   [`hand-over.md`](../../../skellyspecs/model-sidecars/model-addition-workflow/hand-over.md). Items 5 and 6:
    "When a spec change makes an example invalid" in
-   [`reference-examples.md`](../../specs/model-sidecar/model-addition-workflow/reference-examples.md),
-   and part 7 of the [change proposal template](../../specs/model-sidecar/templates/change-proposal.md).
+   [`reference-examples.md`](../../../skellyspecs/model-sidecars/model-addition-workflow/reference-examples.md),
+   and part 7 of the [change proposal template](../../../skellyspecs/model-sidecars/templates/change-proposal.md).
    The 0009 rules that stay (the `imagenet_bgr` meaning at each version, `imagenet_rgb`, and the
    `custom` form of the legacy computation) are in
-   [Normalization modes](../../specs/model-sidecar/pre/normalization.md#behaviour) and
-   [Legacy behaviour](../../specs/model-sidecar/format/versioning.md#version-aware-compatibility). The 0009
+   [Normalization modes](../../../skellyspecs/model-sidecars/pre/normalization.md#behaviour) and
+   [Legacy behaviour](../../../skellyspecs/model-sidecars/format/versioning.md#version-aware-compatibility). The 0009
    sentence "The spec never applies `vNEXT` requirements to a legacy sidecar" changes: a
    clarification and an every-version change apply to a legacy sidecar. The legacy `imagenet_bgr`
    tuple is a result in exact math, so no clarification can change it.

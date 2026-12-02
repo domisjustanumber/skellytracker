@@ -11,7 +11,7 @@
    The commit copies the open "Notes at acceptance" items to the open work of the spec log. If the
    spec does not state a rule, the entry stays `accepted`, and the session does not ask the user.
 2. **Absorbed is landed.** Procedure B step 1, the graduation check of Procedure D and rule 5 of
-   [Section status](../../specs/model-sidecar/README.md#section-status) accept an entry that is `accepted` or `absorbed into`. `tools/intake_bundle.py` already treats
+   [Section status](../../../skellyspecs/model-sidecars/README.md#section-status) accept an entry that is `accepted` or `absorbed into`. `tools/intake_bundle.py` already treats
    `absorbed into` as landed ([ADR-ZXD7](ZXD7-bundle-process.md) item 3).
 3. **Order of actions.** At 90% of the read-path limit or more, first absorb. Then write a
    consolidation entry ([Rules](../README.md#rules)).
@@ -24,7 +24,7 @@
    same group.
 5. **No own entry for a copy fix.** The [Rules](../README.md#rules) state it: a commit that only
    makes a workflow, skill, template or tool copy agree with a landed spec entry cites that entry. A
-   new rule is not a copy. [Workflow changes](../../specs/model-sidecar/model-addition-workflow/hand-over.md#workflow-changes)
+   new rule is not a copy. [Workflow changes](../../../skellyspecs/model-sidecars/model-addition-workflow/hand-over.md#workflow-changes)
    links it.
 
 ## Reason
@@ -34,15 +34,15 @@
   ([ADR-1GG7](1GG7-no-compiled-files-in-bundles.md); [ADR-730P](730P-anchor-check-of-bundle-links.md)).
   Each sweep cost a user question, a review workflow and a commit. The last sweep absorbed four
   landings of the same day, and it lost one note of
-  [ADR-XH1J](../../specs/model-sidecar/decisions/entries/XH1J-normalize-input-dtype.md) from
+  [ADR-XH1J](../../../skellyspecs/model-sidecars/decisions/entries/XH1J-normalize-input-dtype.md) from
   tracking. The read path was at 95% again on 2026-11-09.
-- The copy fixes after [ADR-50BW](../../specs/model-sidecar/decisions/entries/50BW-verification-batches.md) (11 files) and after
-  [ADR-52NQ](../../specs/model-sidecar/decisions/entries/52NQ-model-id-suffix.md) (9 files) each got a root entry,
+- The copy fixes after [ADR-50BW](../../../skellyspecs/model-sidecars/decisions/entries/50BW-verification-batches.md) (11 files) and after
+  [ADR-52NQ](../../../skellyspecs/model-sidecars/decisions/entries/52NQ-model-id-suffix.md) (9 files) each got a root entry,
   [ADR-JY47](JY47-verification-batch-6-in-the-workflow.md) and
   [ADR-1TR6](1TR6-workflow-copies-of-the-keypoint-detector-id.md). The two held about 4600 read-path characters. A spec
   entry cannot name a skill or a tool file, so only a Rules exception lets a copy fix cite it.
 - The intake template had no License rows after
-  [ADR-NBG2](../../specs/model-sidecar/decisions/entries/NBG2-license-and-training-data-without-the-deferred-examples.md) landed, until the user asked. A search for
+  [ADR-NBG2](../../../skellyspecs/model-sidecars/decisions/entries/NBG2-license-and-training-data-without-the-deferred-examples.md) landed, until the user asked. A search for
   changed values cannot find a missing row, so item 4 adds the new-section check.
 
 ## Consequences

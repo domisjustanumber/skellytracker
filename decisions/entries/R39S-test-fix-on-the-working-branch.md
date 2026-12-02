@@ -29,7 +29,7 @@ is new.
    `skellytracker/tests/`, in `tools/` and in CI. A fix that changes package code under
    `skellytracker/`, outside `skellytracker/tests/`, still stops for the user: the session reports
    the defect, and its fix waits for the implementation stage
-   ([Phase 3](../../specs/model-sidecar/model-addition-workflow/phase-3-skellytracker.md) item 5).
+   ([Phase 3](../../../skellyspecs/model-sidecars/model-addition-workflow/phase-3-skellytracker.md) item 5).
 6. **No rebase below the base.**
    [Spec-build stage](../../.claude/skills/stack-commit/SKILL.md#spec-build-stage) and
    [One worktree and frozen PRs](../../.claude/skills/stack-commit/SKILL.md#one-worktree-and-frozen-prs)
@@ -74,7 +74,7 @@ is new.
 - **Keep AB79 item 5.** Each test fix then stops the session for a question with a known answer.
 - **Supersede 0027.** The exception is for one PR only. 0027 applies again after it.
 - **Let a package-code fix go on the working branch.** The package code does not change in the
-  spec-build stage ([Stages](../../specs/model-sidecar/model-addition-workflow/README.md#stages)).
+  spec-build stage ([Stages](../../../skellyspecs/model-sidecars/model-addition-workflow/README.md#stages)).
 
 ## Not repeated
 

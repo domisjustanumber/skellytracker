@@ -33,7 +33,7 @@ supersede FADS. No other entry changes status.
 6. **The sources.** The citation bullet of the [Rules](../README.md#rules) states items 1 to 5.
    [`AGENTS.md`](../../AGENTS.md#5-decision-log) section 5 states them in short form. The
    `change-sidecar-spec` skill and the
-   [Responses](../../specs/model-sidecar/model-addition-workflow/hand-over.md#responses) of the
+   [Responses](../../../skellyspecs/model-sidecars/model-addition-workflow/hand-over.md#responses) of the
    hand-over workflow write the "Resolved by" reason as a link.
 7. **The kit.** The bootstrap kit takes items 1 to 4 and the parts of item 5 that apply to a new
    repo, as [`AGENTS.md`](../../AGENTS.md#5-decision-log) section 5 requires. A new repo has no older

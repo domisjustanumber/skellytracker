@@ -1,6 +1,6 @@
 # VV8B — Each example fragment has an inventory entry
 
-**Status:** absorbed into [`reference-examples.md#how-to-provide-or-replace-an-example`](../../specs/model-sidecar/model-addition-workflow/reference-examples.md#how-to-provide-or-replace-an-example), [`reference-examples.md#when-a-spec-change-makes-an-example-invalid`](../../specs/model-sidecar/model-addition-workflow/reference-examples.md#when-a-spec-change-makes-an-example-invalid), [`inventory.yaml`](../../specs/model-sidecar/inventory.yaml), [`test_examples.py`](../../tools/tests/test_examples.py), 2026-11-10 (user; PR: pending).
+**Status:** absorbed into [`reference-examples.md#how-to-provide-or-replace-an-example`](../../../skellyspecs/model-sidecars/model-addition-workflow/reference-examples.md#how-to-provide-or-replace-an-example), [`reference-examples.md#when-a-spec-change-makes-an-example-invalid`](../../../skellyspecs/model-sidecars/model-addition-workflow/reference-examples.md#when-a-spec-change-makes-an-example-invalid), [`inventory.yaml`](../../../skellyspecs/model-sidecars/inventory.yaml), [`test_examples.py`](../../tools/tests/test_examples.py), 2026-11-10 (user; PR: pending).
 
 ## Decision
 
@@ -24,8 +24,8 @@ It replaces yve0 items 2 and 4 and the package-copy sentence of
    `needs-export`.
 7. **Tests.** `tools/tests/test_examples.py` checks items 1 to 4.
 
-[How to provide or replace an example](../../specs/model-sidecar/model-addition-workflow/reference-examples.md#how-to-provide-or-replace-an-example)
-states items 1 to 5. [When a spec change makes an example invalid](../../specs/model-sidecar/model-addition-workflow/reference-examples.md#when-a-spec-change-makes-an-example-invalid)
+[How to provide or replace an example](../../../skellyspecs/model-sidecars/model-addition-workflow/reference-examples.md#how-to-provide-or-replace-an-example)
+states items 1 to 5. [When a spec change makes an example invalid](../../../skellyspecs/model-sidecars/model-addition-workflow/reference-examples.md#when-a-spec-change-makes-an-example-invalid)
 states item 6. The header of `inventory.yaml` gives the keys.
 
 ## Reason

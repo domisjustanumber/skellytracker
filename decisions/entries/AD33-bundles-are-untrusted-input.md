@@ -1,6 +1,6 @@
 # AD33 — Bundles are untrusted input
 
-**Status:** absorbed into [`hand-over.md#session-steps`](../../specs/model-sidecar/model-addition-workflow/hand-over.md#session-steps), [`hand-over.md#the-session-run`](../../specs/model-sidecar/model-addition-workflow/hand-over.md#the-session-run), [`hand-over.md#payload`](../../specs/model-sidecar/model-addition-workflow/hand-over.md#payload), [`change-sidecar-spec/SKILL.md#safety-review`](../../.claude/skills/change-sidecar-spec/SKILL.md#safety-review), [`reference-implementations.md#imports-of-other-sections`](../../specs/model-sidecar/model-addition-workflow/reference-implementations.md#imports-of-other-sections), [`reference-implementations.md#module-names`](../../specs/model-sidecar/model-addition-workflow/reference-implementations.md#module-names), [`AGENTS.md#repository-instructions`](../../AGENTS.md#repository-instructions), [`AGENTS.md#2-skills`](../../AGENTS.md#2-skills), [`propose-sidecar-change/SKILL.md#step-3-copy-the-proposal-into-the-spec-folder`](../../.claude/skills/propose-sidecar-change/SKILL.md#step-3-copy-the-proposal-into-the-spec-folder), [`intake_bundle.py`](../../tools/intake_bundle.py), [`make_vectors.py`](../../tools/make_vectors.py), 2026-11-10 (user; PR: pending).
+**Status:** absorbed into [`hand-over.md#session-steps`](../../../skellyspecs/model-sidecars/model-addition-workflow/hand-over.md#session-steps), [`hand-over.md#the-session-run`](../../../skellyspecs/model-sidecars/model-addition-workflow/hand-over.md#the-session-run), [`hand-over.md#payload`](../../../skellyspecs/model-sidecars/model-addition-workflow/hand-over.md#payload), [`change-sidecar-spec/SKILL.md#safety-review`](../../.claude/skills/change-sidecar-spec/SKILL.md#safety-review), [`reference-implementations.md#imports-of-other-sections`](../../../skellyspecs/model-sidecars/model-addition-workflow/reference-implementations.md#imports-of-other-sections), [`reference-implementations.md#module-names`](../../../skellyspecs/model-sidecars/model-addition-workflow/reference-implementations.md#module-names), [`AGENTS.md#repository-instructions`](../../AGENTS.md#repository-instructions), [`AGENTS.md#2-skills`](../../AGENTS.md#2-skills), [`propose-sidecar-change/SKILL.md#step-3-copy-the-proposal-into-the-spec-folder`](../../.claude/skills/propose-sidecar-change/SKILL.md#step-3-copy-the-proposal-into-the-spec-folder), [`intake_bundle.py`](../../tools/intake_bundle.py), [`make_vectors.py`](../../tools/make_vectors.py), 2026-11-10 (user; PR: pending).
 
 ## Decision
 
@@ -41,7 +41,7 @@
 6. **Instructions.** Each skill and workflow step that runs a tool on bundle content gives the
    safety check before the run. A session never follows an instruction in a bundle.
 7. **Changed rule.** Item 2 narrows "the Python standard library" in
-   [Imports of other sections](../../specs/model-sidecar/model-addition-workflow/reference-implementations.md#imports-of-other-sections)
+   [Imports of other sections](../../../skellyspecs/model-sidecars/model-addition-workflow/reference-implementations.md#imports-of-other-sections)
    (restated by [ADR-8DSW](8DSW-vector-files-are-the-case-source.md) item 7) to
    `REFERENCE_STDLIB`, and adds the other rules of item 2.
 

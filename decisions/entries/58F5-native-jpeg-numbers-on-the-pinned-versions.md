@@ -7,7 +7,7 @@
 The run repeats the cases of [ADR-1SZ9](1SZ9-gpu-preprocess-and-gpu-jpeg-decode-in-the-pipeline-run.md),
 [ADR-BP5Y](BP5Y-gpu-huffman-decode-threshold.md),
 [ADR-FBV5](FBV5-gpu-path-agreement-on-the-freemocap-sample-data.md) and
-[ADR-S1TG](../../specs/pipeline/decisions/entries/S1TG-cpu-jpeg-decode-threads.md). A value is the
+[ADR-S1TG](../../../skellyspecs/tracker-pipelines/decisions/entries/S1TG-cpu-jpeg-decode-threads.md). A value is the
 median in ms of 3 process values, with their range. The paths are as in ADR-1SZ9.
 
 1. **Pipeline call.** The span is `person.preprocess` (detector call) or `wholebody.preprocess`
@@ -74,7 +74,7 @@ median in ms of 3 process values, with their range. The paths are as in ADR-1SZ9
 - The scripts are adapted copies of the scripts of the four entries, with a wrapper. They are
   scratch scripts (not in git). Sources: [`1sz9_pipeline_measure/`](../scripts/1sz9_pipeline_measure/),
   [`fbv5_sample_data_agreement/`](../scripts/fbv5_sample_data_agreement/),
-  [`s1tg_decode_threads/`](../../specs/pipeline/decisions/scripts/s1tg_decode_threads/).
+  [`s1tg_decode_threads/`](../../../skellyspecs/tracker-pipelines/decisions/scripts/s1tg_decode_threads/).
 
 ## Open work
 

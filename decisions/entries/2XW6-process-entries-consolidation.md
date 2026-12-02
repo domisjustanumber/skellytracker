@@ -1,6 +1,6 @@
 # 2XW6 — Consolidation of the decision-log and repository-process entries
 
-**Status:** absorbed into [`AGENTS.md#repository-instructions`](../../AGENTS.md#repository-instructions), [`decisions/README.md#rules`](../README.md#rules), [`change-decision-log`: Rules](../../.claude/skills/change-decision-log/SKILL.md#rules), [`template.md#decision-log-entry-template`](../template.md#decision-log-entry-template), [`model-addition-workflow/README.md#model-addition-workflow`](../../specs/model-sidecar/model-addition-workflow/README.md#model-addition-workflow), [`model-sidecar/AGENTS.md#sidecar-rules`](../../specs/model-sidecar/AGENTS.md#sidecar-rules), [`propose-sidecar-change/SKILL.md#propose-a-sidecar-spec-change`](../../.claude/skills/propose-sidecar-change/SKILL.md#propose-a-sidecar-spec-change), [`change-sidecar-spec/SKILL.md#procedure-b-land-an-accepted-proposal`](../../.claude/skills/change-sidecar-spec/SKILL.md#procedure-b-land-an-accepted-proposal), [`spec-edit-rules.md#spec-structure`](../../.claude/skills/change-sidecar-spec/spec-edit-rules.md#spec-structure), [`implement-sidecar-section/SKILL.md#step-7-update-the-traceability`](../../.claude/skills/implement-sidecar-section/SKILL.md#step-7-update-the-traceability), [`rules.md#rules`](../../specs/model-sidecar/model-addition-workflow/rules.md#rules), [`rules.md#user-decisions`](../../specs/model-sidecar/model-addition-workflow/rules.md#user-decisions), [`rules.md#sources`](../../specs/model-sidecar/model-addition-workflow/rules.md#sources), [`check_decision_log.py`](../../tools/check_decision_log.py), [`check_links.py`](../../tools/check_links.py), `sync_bootstrap_kit.py`, [`check_ai_attribution.py`](../../tools/check_ai_attribution.py), [`check_private_data.py`](../../tools/check_private_data.py), 2026-11-10 (user; PR: pending); superseded by [Q1NY](Q1NY-two-way-kit-sync-in-skellytracker.md), 2026-11-23 (user; PR: pending).
+**Status:** absorbed into [`AGENTS.md#repository-instructions`](../../AGENTS.md#repository-instructions), [`decisions/README.md#rules`](../README.md#rules), [`change-decision-log`: Rules](../../.claude/skills/change-decision-log/SKILL.md#rules), [`template.md#decision-log-entry-template`](../template.md#decision-log-entry-template), [`model-addition-workflow/README.md#model-addition-workflow`](../../../skellyspecs/model-sidecars/model-addition-workflow/README.md#model-addition-workflow), [`model-sidecar/AGENTS.md#sidecar-rules`](../../../skellyspecs/model-sidecars/AGENTS.md#sidecar-rules), [`propose-sidecar-change/SKILL.md#propose-a-sidecar-spec-change`](../../.claude/skills/propose-sidecar-change/SKILL.md#propose-a-sidecar-spec-change), [`change-sidecar-spec/SKILL.md#procedure-b-land-an-accepted-proposal`](../../.claude/skills/change-sidecar-spec/SKILL.md#procedure-b-land-an-accepted-proposal), [`spec-edit-rules.md#spec-structure`](../../.claude/skills/change-sidecar-spec/spec-edit-rules.md#spec-structure), [`implement-sidecar-section/SKILL.md#step-7-update-the-traceability`](../../.claude/skills/implement-sidecar-section/SKILL.md#step-7-update-the-traceability), [`rules.md#rules`](../../../skellyspecs/model-sidecars/model-addition-workflow/rules.md#rules), [`rules.md#user-decisions`](../../../skellyspecs/model-sidecars/model-addition-workflow/rules.md#user-decisions), [`rules.md#sources`](../../../skellyspecs/model-sidecars/model-addition-workflow/rules.md#sources), [`check_decision_log.py`](../../tools/check_decision_log.py), [`check_links.py`](../../tools/check_links.py), `sync_bootstrap_kit.py`, [`check_ai_attribution.py`](../../tools/check_ai_attribution.py), [`check_private_data.py`](../../tools/check_private_data.py), 2026-11-10 (user; PR: pending); superseded by [Q1NY](Q1NY-two-way-kit-sync-in-skellytracker.md), 2026-11-23 (user; PR: pending).
 
 ## Decision
 
@@ -15,12 +15,12 @@ This entry supersedes [ADR-Z05A](Z05A-essential-decision-log-rules.md),
 1. **Z05A.** The [Rules](../README.md#rules) state only the rules that an agent needs and that no
    tool and no loaded document states. The Rules state the absorb documents, the restatement, the
    status changes and the citation forms. The
-   [workflow](../../specs/model-sidecar/model-addition-workflow/README.md#model-addition-workflow)
+   [workflow](../../../skellyspecs/model-sidecars/model-addition-workflow/README.md#model-addition-workflow)
    states that it is normative. [Section 5](../../AGENTS.md#5-decision-log) states the
    entry, ID, citation, commit-subject and kit-sync rules. Section 6 states `plans/`. The proposal
    rules are in
    [`propose-sidecar-change`](../../.claude/skills/propose-sidecar-change/SKILL.md) and
-   [`specs/model-sidecar/AGENTS.md`](../../specs/model-sidecar/AGENTS.md). The docstrings of
+   [`specs/model-sidecar/AGENTS.md`](../../../skellyspecs/model-sidecars/AGENTS.md). The docstrings of
    [`check_decision_log.py`](../../tools/check_decision_log.py),
    [`check_links.py`](../../tools/check_links.py) and
    `sync_bootstrap_kit.py` state the rules that they check.
@@ -69,10 +69,10 @@ This entry supersedes [ADR-Z05A](Z05A-essential-decision-log-rules.md),
    2 is complete.
 8. **FDTD.** [Section 8](../../AGENTS.md#8-private-data) states the private-data rules and the
    exporter permalinks. The workflow
-   [Rules](../../specs/model-sidecar/model-addition-workflow/rules.md#rules) state the primary rule
+   [Rules](../../../skellyspecs/model-sidecars/model-addition-workflow/rules.md#rules) state the primary rule
    and `none yet (no code)`.
-   [User decisions](../../specs/model-sidecar/model-addition-workflow/rules.md#user-decisions) and
-   [Sources](../../specs/model-sidecar/model-addition-workflow/rules.md#sources) state the rest.
+   [User decisions](../../../skellyspecs/model-sidecars/model-addition-workflow/rules.md#user-decisions) and
+   [Sources](../../../skellyspecs/model-sidecars/model-addition-workflow/rules.md#sources) state the rest.
 
 ## Reason
 

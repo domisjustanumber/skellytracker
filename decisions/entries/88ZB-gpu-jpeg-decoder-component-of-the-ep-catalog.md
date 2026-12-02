@@ -1,6 +1,6 @@
 # 88ZB — The GPU JPEG decoder is a component of the EP catalog that the packs share
 
-**Status:** absorbed into [ONNX Runtime](../../skellytracker/AGENTS.md#onnx-runtime), [`ep_catalog.yaml`](../../skellytracker/core/eps/ep_catalog.yaml), [`ep_catalog.py`](../../tools/ep_catalog.py), [Running: Implementer guidance](../../specs/pipeline/running.md#implementer-guidance), 2026-11-18 (user, decisions on the step S4 of the native JPEG input; PR: pending).
+**Status:** absorbed into [ONNX Runtime](../../skellytracker/AGENTS.md#onnx-runtime), [`ep_catalog.yaml`](../../skellytracker/core/eps/ep_catalog.yaml), [`ep_catalog.py`](../../tools/ep_catalog.py), [Running: Implementer guidance](../../../skellyspecs/tracker-pipelines/running.md#implementer-guidance), 2026-11-18 (user, decisions on the step S4 of the native JPEG input; PR: pending).
 
 ## Decision
 
@@ -23,7 +23,7 @@ This entry extends [ADR-246B](246B-ep-catalog-store-and-install.md) items 1 and 
 4. **State.** `store.component_state()` gives `installed`, `missing` or `other_version`, with no
    library load. `PackStatus.jpeg_decoder` gives it, and `PackStatus.jpeg_decoder_hint` gives the
    install command. `PackState` does not change. No component state blocks the EP: the run decodes
-   on the CPU ([ADR-P245](../../specs/pipeline/decisions/entries/P245-jpeg-frame-input.md) item 8).
+   on the CPU ([ADR-P245](../../../skellyspecs/tracker-pipelines/decisions/entries/P245-jpeg-frame-input.md) item 8).
    `PackStatus.download_bytes` includes the component when it is not installed.
 5. **Load.** `registration.prepare_jpeg_decoder()` makes the component importable and imports
    `nvidia.nvimgcodec` at its first call. The component folder is first on `sys.path` and in

@@ -9,7 +9,7 @@ of K6DZ that stay: items 2 to 4 below. Item 6 below replaces K6DZ item 6.
 
 1. **The move.** The log moves from `notes/decisions/` to `decisions/`. The entries 0008 to 0012,
    0017 to 0025 and 0037 to 0048 apply only to the sidecar spec. These 26 entries move to
-   [`specs/model-sidecar/decisions/`](../../specs/model-sidecar/decisions/README.md) with their index
+   [`specs/model-sidecar/decisions/`](../../../skellyspecs/model-sidecars/decisions/README.md) with their index
    rows and their open work ([ADR-GN3D](GN3D-module-decision-logs.md)). The other entries move to
    `decisions/`. The kit log moves from `specs/agents-and-adr-process/bootstrap/notes/decisions/` to
    `specs/agents-and-adr-process/bootstrap/decisions/`. IDs, file names and statuses do not change.

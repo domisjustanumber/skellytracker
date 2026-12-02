@@ -1,6 +1,6 @@
 # 2V7Q — An out-of-memory error during a call raises `VRAMExhaustionError` and closes the run
 
-**Status:** absorbed into [`running.md#behaviour`](../../specs/pipeline/running.md#behaviour), [`session.py`](../../skellytracker/core/eps/session.py), [`run.py`](../../skellytracker/core/pipelines/run.py), 2026-11-16 (user, question K3 of 2026-11-16; PR: pending).
+**Status:** absorbed into [`running.md#behaviour`](../../../skellyspecs/tracker-pipelines/running.md#behaviour), [`session.py`](../../skellytracker/core/eps/session.py), [`run.py`](../../skellytracker/core/pipelines/run.py), 2026-11-16 (user, question K3 of 2026-11-16; PR: pending).
 
 ## Decision
 
@@ -21,7 +21,7 @@ entry does not change.
 - An application then catches one error class for an out-of-memory error, at start and during a
   run. Before this entry, a call gave the raw error of ONNX Runtime.
 - A retry at a smaller batch changes the batch of a run that is fixed at start
-  ([Running](../../specs/pipeline/running.md#behaviour) item 4).
+  ([Running](../../../skellyspecs/tracker-pipelines/running.md#behaviour) item 4).
 - After an out-of-memory error, the state of the sessions and of the nodes of the call is not
   known. A closed run is a state that the caller can act on.
 

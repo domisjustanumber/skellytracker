@@ -1,14 +1,14 @@
 # CN15 — The spec README is the only entry point of the spec
 
-**Status:** absorbed into [`spec-edit-rules.md#spec-structure`](../../.claude/skills/change-sidecar-spec/spec-edit-rules.md#spec-structure), [`reading-the-spec.md#section-ids`](../../specs/model-sidecar/model-addition-workflow/reading-the-spec.md#section-ids), [`reading-the-spec.md#links-to-the-spec`](../../specs/model-sidecar/model-addition-workflow/reading-the-spec.md#links-to-the-spec), [`model-intake.md#how-to-use-this-template`](../../specs/model-sidecar/templates/model-intake.md#how-to-use-this-template), 2026-11-12 (absorb sweep, user; PR: pending).
+**Status:** absorbed into [`spec-edit-rules.md#spec-structure`](../../.claude/skills/change-sidecar-spec/spec-edit-rules.md#spec-structure), [`reading-the-spec.md#section-ids`](../../../skellyspecs/model-sidecars/model-addition-workflow/reading-the-spec.md#section-ids), [`reading-the-spec.md#links-to-the-spec`](../../../skellyspecs/model-sidecars/model-addition-workflow/reading-the-spec.md#links-to-the-spec), [`model-intake.md#how-to-use-this-template`](../../../skellyspecs/model-sidecars/templates/model-intake.md#how-to-use-this-template), 2026-11-12 (absorb sweep, user; PR: pending).
 
 ## Decision
 
 This entry supersedes no entry. The non-spec workflow commit of
 [ADR-0QKK](0QKK-no-legacy-layer.md) item 6 accepts it.
 
-1. **One entry point.** [`specs/model-sidecar/README.md`](../../specs/model-sidecar/README.md) is
-   the only entry point of the spec. Its [Section map](../../specs/model-sidecar/README.md#section-map)
+1. **One entry point.** [`specs/model-sidecar/README.md`](../../../skellyspecs/model-sidecars/README.md) is
+   the only entry point of the spec. Its [Section map](../../../skellyspecs/model-sidecars/README.md#section-map)
    gives each section ID and its file. A person and an agent start there.
 2. **The frozen index.** `specs/model-sidecar/sidecar-spec.md` is frozen. Do not add a heading to
    it. Do not add a stub for a removed heading. A commit changes it only to repair a link.
@@ -27,7 +27,7 @@ This entry supersedes no entry. The non-spec workflow commit of
      entry gets its link repairs and a link-repair `_Edited` line ([Rules](../README.md#rules)). A
      plain-text path in a decided entry stays, because it is history. The user first changes the
      two links in the draft exporter guide (item 4).
-   - The bullet "Single source of truth" of the [Overview](../../specs/model-sidecar/README.md#overview)
+   - The bullet "Single source of truth" of the [Overview](../../../skellyspecs/model-sidecars/README.md#overview)
      names the section files, not "this document".
    - A new entry supersedes [ADR-D9VT](D9VT-decision-log-move.md) in full. Its item 4 maps
      `specs/sidecar-spec.md` to `specs/model-sidecar/README.md`.
@@ -39,7 +39,7 @@ This entry supersedes no entry. The non-spec workflow commit of
      `specs/model-sidecar/README.md` or a section file, not `sidecar-spec.md`. Its statements about
      `vNEXT` go ([ADR-SS2E](SS2E-spec-owned-version.md)).
    - The links and paths to the file in `model-addition-workflow/README.md`, `templates/model-intake.md` and
-     the [README](../../specs/model-sidecar/decisions/README.md) of the spec log go to `README.md`.
+     the [README](../../../skellyspecs/model-sidecars/decisions/README.md) of the spec log go to `README.md`.
    - The root [README](../../README.md) gets one line that links `specs/model-sidecar/README.md`.
    - The commit names the two links to the file in `specs/draft/exporter-guide/sidecars/README.md`.
      It does not change them, because the user owns that folder ([ADR-x64y](x64y-draft-exporter-guide-folder.md)).

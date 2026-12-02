@@ -1,6 +1,6 @@
 # BJF9 — A scalar pad value fills every channel
 
-**Status:** absorbed into [`common/input.md#inputresize`](../../specs/model-sidecar/common/input.md#inputresize), 2026-11-06 (user; PR: pending).
+**Status:** absorbed into [`common/input.md#inputresize`](../../../skellyspecs/model-sidecars/common/input.md#inputresize), 2026-11-06 (user; PR: pending).
 
 ## Decision
 
@@ -8,12 +8,12 @@
    means `[s, s, s]` for every method. It fills each channel with `s`. An array of three numbers
    keeps its meaning: one value for each channel, in the order of `input.color_format`.
 2. **Where the rule goes.** The `pad_value` row of
-   [`input.resize`](../../specs/model-sidecar/common/input.md#inputresize) and the
+   [`input.resize`](../../../skellyspecs/model-sidecars/common/input.md#inputresize) and the
    `crop_policy.pad_value` row of
-   [`affine_person_crop`](../../specs/model-sidecar/pre/resize-affine-crop.md#fields) state
+   [`affine_person_crop`](../../../skellyspecs/model-sidecars/pre/resize-affine-crop.md#fields) state
    item 1.
-3. **The pseudocode.** The [`fit`](../../specs/model-sidecar/pre/resize-fit.md#behaviour) and
-   [`affine_person_crop`](../../specs/model-sidecar/pre/resize-affine-crop.md#behaviour)
+3. **The pseudocode.** The [`fit`](../../../skellyspecs/model-sidecars/pre/resize-fit.md#behaviour) and
+   [`affine_person_crop`](../../../skellyspecs/model-sidecars/pre/resize-affine-crop.md#behaviour)
    pseudocode expands the value to one value for each channel, `border`, before `warpAffine`.
    `borderValue` is `border`, not the raw `pad_value`. The `letterbox` pseudocode stays the same:
    `full((T_h, T_w, 3), pad_value)` already fills each channel.

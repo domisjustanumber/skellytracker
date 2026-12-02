@@ -1,11 +1,11 @@
 # QMKS — Draft sections and the coverage columns
 
-**Status:** absorbed into [`model-sidecar/README.md#section-status`](../../specs/model-sidecar/README.md#section-status), [`change-sidecar-spec/SKILL.md#procedure-d-another-spec-edit`](../../.claude/skills/change-sidecar-spec/SKILL.md#procedure-d-another-spec-edit), [`change-sidecar-spec/SKILL.md#outputs`](../../.claude/skills/change-sidecar-spec/SKILL.md#outputs), [`validation-and-publishing.md#publishing`](../../specs/model-sidecar/model-addition-workflow/validation-and-publishing.md#publishing), [`hand-over.md#payload`](../../specs/model-sidecar/model-addition-workflow/hand-over.md#payload), [`spec-edit-rules.md#examples-and-vectors`](../../.claude/skills/change-sidecar-spec/spec-edit-rules.md#examples-and-vectors), [`spec-edit-rules.md#front-matter`](../../.claude/skills/change-sidecar-spec/spec-edit-rules.md#front-matter), [`sidecar_trace.py`](../../tools/sidecar_trace.py), [`sidecar_normalize.py`](../../skellytracker/core/model_spec/sidecar_normalize.py), 2026-11-10 (user; PR: pending).
+**Status:** absorbed into [`model-sidecar/README.md#section-status`](../../../skellyspecs/model-sidecars/README.md#section-status), [`change-sidecar-spec/SKILL.md#procedure-d-another-spec-edit`](../../.claude/skills/change-sidecar-spec/SKILL.md#procedure-d-another-spec-edit), [`change-sidecar-spec/SKILL.md#outputs`](../../.claude/skills/change-sidecar-spec/SKILL.md#outputs), [`validation-and-publishing.md#publishing`](../../../skellyspecs/model-sidecars/model-addition-workflow/validation-and-publishing.md#publishing), [`hand-over.md#payload`](../../../skellyspecs/model-sidecars/model-addition-workflow/hand-over.md#payload), [`spec-edit-rules.md#examples-and-vectors`](../../.claude/skills/change-sidecar-spec/spec-edit-rules.md#examples-and-vectors), [`spec-edit-rules.md#front-matter`](../../.claude/skills/change-sidecar-spec/spec-edit-rules.md#front-matter), [`sidecar_trace.py`](../../tools/sidecar_trace.py), [`sidecar_normalize.py`](../../skellytracker/core/model_spec/sidecar_normalize.py), 2026-11-10 (user; PR: pending).
 
 ## Decision
 
 1. **Draft status.** "Draft" is the value `draft` of the section field `status.spec`. It is not the
-   folder `specs/draft/` and not the revision `vNEXT`. The [spec README](../../specs/model-sidecar/README.md)
+   folder `specs/draft/` and not the revision `vNEXT`. The [spec README](../../../skellyspecs/model-sidecars/README.md)
    states the section status rules:
    - A `draft` section is normative for `vNEXT`. Writers can write its fields.
    - Each content commit can change a `draft` section. Its change class is always `vnext`.
@@ -26,14 +26,14 @@
    not `implemented`. This stop does not use the graduation gate. The `change-sidecar-spec` skill
    (Procedure D) gives both stops.
 4. **Coverage columns.** `tools/sidecar_trace.py matrix` adds columns to the Implementation status
-   table of [`TRACEABILITY.md`](../../specs/model-sidecar/TRACEABILITY.md). It adds no second table.
+   table of [`TRACEABILITY.md`](../../../skellyspecs/model-sidecars/TRACEABILITY.md). It adds no second table.
    The Vectors cell counts the cases and the verified cases. New columns: examples by `kind`, `V-`
    rules with a case (n of m), the reference module, the "no model" reason and the gate. The Gate
    column is the coverage backlog. It shows the conditions of item 1 that the files show. The
    "Backlog" section stays the `implemented_by` backlog. Exporters read the Gate column. They do not
    claim items.
 5. **"No model" reasons.** The user records a reason in `no_model` of
-   [`inventory.yaml`](../../specs/model-sidecar/inventory.yaml), keyed by section ID.
+   [`inventory.yaml`](../../../skellyspecs/model-sidecars/inventory.yaml), keyed by section ID.
 6. **Tests.** `tools/tests/test_traceability.py` checks that a section has the banner if and only if
    it is `draft`. No test fails a `draft` section for an open gate item. The release stop is the only
    place that acts on a `draft` section.

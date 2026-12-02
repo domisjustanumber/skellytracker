@@ -5,7 +5,7 @@
 ## Decision
 
 1. **Questions of the user.** The session answers each question of the user in text before it
-   continues ([Decision questions](../../specs/model-sidecar/model-addition-workflow/hand-over.md#decision-questions)).
+   continues ([Decision questions](../../../skellyspecs/model-sidecars/model-addition-workflow/hand-over.md#decision-questions)).
 2. **Part 7 at record time.** At record time, the session finds the sidecar groups of each section
    that part 2 changes in the section rows of `TRACEABILITY.md`. Each group that part 7 does not list
    is a finding of the same response (Session steps step 4).
@@ -17,14 +17,14 @@
 5. **Spec defects.** A review finding that only a change of the spec text can fix is a spec defect,
    not a `needs-contributor` finding. It goes to the spec-defect list, and the session asks the user
    in the same session (Session steps step 7;
-   [Full section](../../specs/model-sidecar/model-addition-workflow/reference-implementations.md#full-section)).
+   [Full section](../../../skellyspecs/model-sidecars/model-addition-workflow/reference-implementations.md#full-section)).
 6. **Inactive owners and cycles.** When the owner of a bundle that a proposal waits for defers it or
    is not active, the decision question asks the user: remove the example, or wait. Before the
    session writes a wait, it checks the chain of waits for a cycle
-   ([Deferral](../../specs/model-sidecar/model-addition-workflow/hand-over.md#deferral)).
+   ([Deferral](../../../skellyspecs/model-sidecars/model-addition-workflow/hand-over.md#deferral)).
 7. **Permalinks.** A permalink to an older commit of the default branch stays valid. A new version
    changes only the permalinks whose cited lines changed
-   ([Sources](../../specs/model-sidecar/model-addition-workflow/rules.md#sources)).
+   ([Sources](../../../skellyspecs/model-sidecars/model-addition-workflow/rules.md#sources)).
 8. **One parity run.** The contributor records one committed parity run at the final commit of the
    host code: after the host changes, the vector runs and the reference modules. Then it does the dry
    pack and the pack (`author-sidecar` Step 8 item 1).

@@ -10,8 +10,8 @@ each action on 2026-10-28.
 
 1. **The precision `int8` is removed at every `schema_version`.** The spec, the examples, the
    inventory and the vectors do not list `int8`
-   ([summary row 21](../../specs/model-sidecar/changelog.md#summary-of-changes) and the
-   [compatibility impact](../../specs/model-sidecar/changelog.md#compatibility-impact) of the
+   ([summary row 21](../../../skellyspecs/model-sidecars/changelog.md#summary-of-changes) and the
+   [compatibility impact](../../../skellyspecs/model-sidecars/changelog.md#compatibility-impact) of the
    changelog). The package code also changed: `skellytracker/core/sidecar/model.py` and its tests
    `skellytracker/tests/sidecar/test_model_validation.py`,
    `skellytracker/tests/sidecar/test_resolution.py` and
@@ -23,9 +23,9 @@ each action on 2026-10-28.
    layout row in `skellytracker/AGENTS.md` names the module. That row is context, not a part of
    this record. This went against the 0014 rule "no implementation change during the spec-build
    stage".
-3. **The draft section [`common.batch_conversion`](../../specs/model-sidecar/common/batch-conversion.md)
+3. **The draft section [`common.batch_conversion`](../../../skellyspecs/model-sidecars/common/batch-conversion.md)
    landed with no decision entry.** This went against the rule that a spec change needs a decision
-   entry ([`specs/model-sidecar/AGENTS.md`](../../specs/model-sidecar/AGENTS.md)).
+   entry ([`specs/model-sidecar/AGENTS.md`](../../../skellyspecs/model-sidecars/AGENTS.md)).
 
 These commits are on `dom/sidecar-implementation` and are not on `development` (PR: pending).
 

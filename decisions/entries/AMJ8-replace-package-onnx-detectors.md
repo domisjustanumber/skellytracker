@@ -39,7 +39,7 @@
 
 - A host must reject a `schema_version` that it does not implement, and the spec has no legacy
   reading ([ADR-0QKK](0QKK-no-legacy-layer.md);
-  [versioning](../../specs/model-sidecar/format/versioning.md#behaviour)). So the spec loader cannot
+  [versioning](../../../skellyspecs/model-sidecars/format/versioning.md#behaviour)). So the spec loader cannot
   load an old package sidecar.
 - The exporters already make fixed-batch models with spec sidecars. A re-export with the same
   upstream checkpoints costs less than a migration of the old sidecars and their code.
@@ -48,7 +48,7 @@
   among Python packages. A user can copy a model folder from the zoo to the user root, because both
   have the same layout.
 - The spec resolves `filename` relative to the folder of the sidecar
-  ([sizes and artifacts](../../specs/model-sidecar/common/sizes-and-artifacts.md)). So a sidecar with
+  ([sizes and artifacts](../../../skellyspecs/model-sidecars/common/sizes-and-artifacts.md)). So a sidecar with
   no `url` needs its ONNX file in its own folder.
 - The old detectors call `load_sidecar` at import (for example `rtmpose_body_detector.py`). A change
   of `core/sidecar/` in place makes them fail at import. So the new loader has a temporary name.

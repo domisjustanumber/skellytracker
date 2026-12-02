@@ -6,7 +6,7 @@
 
 The option is `nvjpeg_cuda_decoder:hybrid_huffman_threshold`. Above the threshold in pixels, nvJPEG
 does the Huffman decode on the GPU. The library default is 1000000. The package uses 500000
-([Running](../../specs/pipeline/running.md#implementer-guidance)).
+([Running](../../../skellyspecs/tracker-pipelines/running.md#implementer-guidance)).
 
 1. **Pipeline.** JPEG input with the GPU decode and the GPU preprocess, 3 cameras at 1280x720, the
    threshold 0 against the default, 2 runs of each. Median of `frame.decode` in ms: `trt-rtx` 2.36

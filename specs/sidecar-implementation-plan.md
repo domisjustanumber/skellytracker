@@ -1,8 +1,8 @@
 # Implementation Plan: Phases to the Exporter Checkpoint
 
-> **Decisions.** The decisions behind this plan are recorded in the decision log, [`decisions/`](../decisions/README.md). The phases and their order follow [ADR-NHM3](../decisions/entries/NHM3-phases-to-the-exporter-checkpoint.md). The dependency pins and the GPU EP packs follow [ADR-N6E8](../decisions/entries/N6E8-onnxruntime-1-30-on-each-os.md). The implementation-stage work follows [ADR-AMJ8](../decisions/entries/AMJ8-replace-package-onnx-detectors.md) (replace the package ONNX detectors) and [ADR-0XW9](../decisions/entries/0XW9-entry-points-layout-guard-test-and-session-code.md) (the entry points and the layout). The pipeline design is in [ADR-7NY2](../decisions/entries/7NY2-pipeline-form-graph-and-nodes.md), [ADR-ZYS9](../decisions/entries/ZYS9-pipeline-outputs-running-sharing-inside-one-run.md), [ADR-V7GZ](../decisions/entries/V7GZ-pipeline-api-device-and-vram-reserve.md), [ADR-3SF2](../decisions/entries/3SF2-pipeline-spec-and-node-workflow.md), [ADR-0WTV](../decisions/entries/0WTV-system-metrics-and-pipeline-timing-helper.md) and the [pipeline log](pipeline/decisions/README.md). The sidecar names follow [ADR-88WQ](../decisions/entries/88WQ-sidecar-vocabulary.md) and [ADR-GKD1](../decisions/entries/GKD1-estimator-type-says-the-crop.md). Entries 0002 to 0007 record the decisions of M1 to M5 ([History](#history)). This plan stays until the user decides to delete it ([ADR-5WKW](../decisions/entries/5WKW-implementation-work-in-the-plan.md)). Record a new decision as a decision entry, not in this plan.
+> **Decisions.** The decisions behind this plan are recorded in the decision log, [`decisions/`](../decisions/README.md). The phases and their order follow [ADR-NHM3](../decisions/entries/NHM3-phases-to-the-exporter-checkpoint.md). The dependency pins and the GPU EP packs follow [ADR-N6E8](../decisions/entries/N6E8-onnxruntime-1-30-on-each-os.md). The implementation-stage work follows [ADR-AMJ8](../decisions/entries/AMJ8-replace-package-onnx-detectors.md) (replace the package ONNX detectors) and [ADR-0XW9](../decisions/entries/0XW9-entry-points-layout-guard-test-and-session-code.md) (the entry points and the layout). The pipeline design is in [ADR-7NY2](../decisions/entries/7NY2-pipeline-form-graph-and-nodes.md), [ADR-ZYS9](../decisions/entries/ZYS9-pipeline-outputs-running-sharing-inside-one-run.md), [ADR-V7GZ](../decisions/entries/V7GZ-pipeline-api-device-and-vram-reserve.md), [ADR-3SF2](../decisions/entries/3SF2-pipeline-spec-and-node-workflow.md), [ADR-0WTV](../decisions/entries/0WTV-system-metrics-and-pipeline-timing-helper.md) and the [pipeline log](../../skellyspecs/tracker-pipelines/decisions/README.md). The sidecar names follow [ADR-88WQ](../decisions/entries/88WQ-sidecar-vocabulary.md) and [ADR-GKD1](../decisions/entries/GKD1-estimator-type-says-the-crop.md). Entries 0002 to 0007 record the decisions of M1 to M5 ([History](#history)). This plan stays until the user decides to delete it ([ADR-5WKW](../decisions/entries/5WKW-implementation-work-in-the-plan.md)). Record a new decision as a decision entry, not in this plan.
 
-> Status: **M1 to M5 are done. Phase 0 is done, except the two PRs of stage 0.5 that the user opens. Phase 1 started on 2026-11-12, and stages 1.1, 1.2 and 1.4 to 1.10 are done. Stage 1.3 is started, and its gate is open.** Phase 0 is in the spec-build stage, and phase 1 is in the implementation stage ([Stages](model-sidecar/model-addition-workflow/README.md#stages)). The [stage order](#stage-order) gives each stage. The "Status" line of each stage gives its state.
+> Status: **M1 to M5 are done. Phase 0 is done, except the two PRs of stage 0.5 that the user opens. Phase 1 started on 2026-11-12, and stages 1.1, 1.2 and 1.4 to 1.10 are done. Stage 1.3 is started, and its gate is open.** Phase 0 is in the spec-build stage, and phase 1 is in the implementation stage ([Stages](../../skellyspecs/model-sidecars/model-addition-workflow/README.md#stages)). The [stage order](#stage-order) gives each stage. The "Status" line of each stage gives its state.
 
 ## Context
 
@@ -121,15 +121,15 @@ rules apply from the pre-release of 1.11. Each one stands beside the current rul
 "From the 2.0.0 pre-release". Stage 1.11 deletes the current rules that they replace.
 
 - Done: the patch `skellytracker.patch` and the key `patch_release` in
-  [Patches](model-sidecar/model-addition-workflow/hand-over.md#patches), with the checks of
+  [Patches](../../skellyspecs/model-sidecars/model-addition-workflow/hand-over.md#patches), with the checks of
   `pack` and `verify` and their tests; the
-  [Patch review](model-sidecar/model-addition-workflow/hand-over.md#patch-review) and the line of
+  [Patch review](../../skellyspecs/model-sidecars/model-addition-workflow/hand-over.md#patch-review) and the line of
   [section 6](../AGENTS.md#6-git-rules) of `AGENTS.md`; the
   [acceptance gate](../.claude/skills/implement-sidecar-section/proposal-gate.md), with the
   response state `verified` in `hand-over.md` and `tools/intake_bundle.py`; the gate as a
   precondition of procedures A and B of `change-sidecar-spec` and in item 6 of
-  [phase 3](model-sidecar/model-addition-workflow/phase-3-skellytracker.md); the
-  [Independence](model-sidecar/model-addition-workflow/sidecar-files.md#independence) rules of the
+  [phase 3](../../skellyspecs/model-sidecars/model-addition-workflow/phase-3-skellytracker.md); the
+  [Independence](../../skellyspecs/model-sidecars/model-addition-workflow/sidecar-files.md#independence) rules of the
   pre-release; the patch step of step 5 of `implement-sidecar-section`.
 - Stage 1.9 runs steps 5 to 7 of the gate for `yolox-person` and `rtmw-wholebody133`.
 
@@ -138,9 +138,9 @@ rules apply from the pre-release of 1.11. Each one stands beside the current rul
 **Status: DONE (2026-11-12).** It carries out [ADR-3SF2](../decisions/entries/3SF2-pipeline-spec-and-node-workflow.md)
 item 7 and [ADR-271H](../decisions/entries/271H-pipeline-bundles.md).
 
-- Done: the workflow [Pipeline contributions](pipeline/contributions.md); the templates in
+- Done: the workflow [Pipeline contributions](../../skellyspecs/tracker-pipelines/contributions.md); the templates in
   `specs/pipeline/templates/`; `specs/pipeline/inventory.yaml`; the kind `pipeline` in
-  [Pipeline bundles](model-sidecar/model-addition-workflow/hand-over.md#pipeline-bundles) and in
+  [Pipeline bundles](../../skellyspecs/model-sidecars/model-addition-workflow/hand-over.md#pipeline-bundles) and in
   `tools/intake_bundle.py` (the checks of a pipeline file, with tests); the routing of the
   `node.<type>` proposals to `specs/pipeline/` in `tools/intake_bundle.py`; the skills
   `change-pipeline-spec` (with the hash update after a re-export) and `implement-pipeline-node`.
@@ -242,7 +242,7 @@ declaration of the implementation stage, [ADR-V6G2](../decisions/entries/V6G2-im
   ([ADR-N6E8](../decisions/entries/N6E8-onnxruntime-1-30-on-each-os.md) item 5). The gate is the
   MediaPipe tests. A change of their expected values goes in one commit, before a parity baseline.
   Then run the scripts of
-  [ADR-6JWJ](pipeline/decisions/entries/6JWJ-mediapipe-video-landmarker-does-not-stick.md) again on
+  [ADR-6JWJ](../../skellyspecs/tracker-pipelines/decisions/entries/6JWJ-mediapipe-video-landmarker-does-not-stick.md) again on
   MediaPipe 1.2.2. If a VIDEO-mode landmarker then stays empty while a person is visible, write a new
   entry in the pipeline log with the evidence.
 - **Python 3.13.18.** This is its own commit group. Set `requires-python = "==3.13.18"`, write
@@ -556,7 +556,7 @@ Done:
   (`core/model_spec/spdx_license_list.json`).
 - The tests are in `skellytracker/tests/model_spec/`. They hold one case or more for each rule ID
   that the loader checks, and each data-only case of the vector files. The cases of
-  [`common.identity`](model-sidecar/vectors/common.identity.yaml) go to a temporary sidecar root at
+  [`common.identity`](../../skellyspecs/model-sidecars/vectors/common.identity.yaml) go to a temporary sidecar root at
   `input.path`.
 - `tools/tests/test_examples.py` validates each reference example with `load_sidecar`. The
   temporary function `resolve` of `tools/sidecar_refs.py` is deleted. The trace tool resolves with
@@ -574,12 +574,12 @@ Not in this stage:
 - Stage 1.11 moves the `--write` and `--check` commands of `tools/sidecar_refs.py` into the package.
 - The loader does not apply the rules of a decoded keypoint and of a derived point at run time: a
   keypoint with a score `<= 0` or NaN is missing, and a derived point is missing when a source is
-  missing ([Keypoint schema](model-sidecar/post/keypoint/schema.md#fields)). The loader checks only
+  missing ([Keypoint schema](../../skellyspecs/model-sidecars/post/keypoint/schema.md#fields)). The loader checks only
   that the weights of a derived point sum to 1 within `1e-6`. The processing code of stage 1.5 must
   apply these rules.
 - `REMOVED_VALUES` in `tools/tests/test_package_traceability.py` goes at stage 2.3
   ([ADR-9MJ6](../decisions/entries/9MJ6-remove-the-heatmap-decode.md)).
-- The section [License and training data](model-sidecar/common/license.md) is `draft`, so the
+- The section [License and training data](../../skellyspecs/model-sidecars/common/license.md) is `draft`, so the
   `2.0.0` release (stage 2.5) also needs its graduation or its removal from the release.
 - The bump of skellytracker to `2.0.0` and the SemVer pattern of `bumpver` in `pyproject.toml` are
   the work of the user. They are not items of this plan.
@@ -610,7 +610,7 @@ Done:
   one ROI `(c_x, c_y, w, h, rotation)`.
 - **Letterbox rounding.** `pre/resize_letterbox.py` rounds with `half_even` or `half_up`, places
   the image at `top_left` or `center`, and keeps each side at least 1 pixel. It agrees with each of
-  the 52 cases of [`pre.resize.letterbox`](model-sidecar/vectors/pre.resize.letterbox.yaml).
+  the 52 cases of [`pre.resize.letterbox`](../../skellyspecs/model-sidecars/vectors/pre.resize.letterbox.yaml).
 - **Stretch unprojection.** `pre/resize_stretch.py` gives the scale factors. Its Inverse applies
   `x * src_w / T_w`.
 - **`fit` `pad_value`, and scalar and array pad values.** `fit` of `pre/resize_fit.py` has no
@@ -623,12 +623,12 @@ Done:
 - **Resize compute dtype.** `to_compute_dtype` casts the 8-bit frame to float32 for
   `compute_dtype: float32`, before the resize and the pad. The canvas and the border keep that
   dtype. No step rounds or clamps the result
-  ([ADR-PHJ3](model-sidecar/decisions/entries/PHJ3-resize-compute-dtype.md)).
+  ([ADR-PHJ3](../../skellyspecs/model-sidecars/decisions/entries/PHJ3-resize-compute-dtype.md)).
 - **Affine crop matrix in float32.** `pre/resize_affine_crop.py` is the port of the reference:
   `roi_from_box`, `roi_values`, `crop_size`, `warp_points`, `warp_matrix`, `crop_geometry`,
   `affine_crop` and `unproject`
-  ([ADR-3S5G](model-sidecar/decisions/entries/3S5G-affine-crop-matrix.md);
-  [ADR-G3FA](model-sidecar/decisions/entries/G3FA-affine-crop-rotated-roi.md)). The second warp
+  ([ADR-3S5G](../../skellyspecs/model-sidecars/decisions/entries/3S5G-affine-crop-matrix.md);
+  [ADR-G3FA](../../skellyspecs/model-sidecars/decisions/entries/G3FA-affine-crop-rotated-roi.md)). The second warp
   point is left of the centre. The branch with `maintain_aspect_ratio: false` is the branch of the
   reference: the third point is half the crop height from the centre, against the ROI y axis. The
   module does not use the old `get_warp_matrix`. The golden test with the three COCO cases is
@@ -636,13 +636,13 @@ Done:
 - **Normalization modes, one `imagenet` mode and the cast to the input dtype.** `normalize` of
   `pre/normalize.py` takes the channel order from `input.color_format`, computes each mode in
   float32 and casts the result to the `input.dtype` entry of the precision as the last step
-  ([ADR-XH1J](model-sidecar/decisions/entries/XH1J-normalize-input-dtype.md);
+  ([ADR-XH1J](../../skellyspecs/model-sidecars/decisions/entries/XH1J-normalize-input-dtype.md);
   [ADR-90CE](../decisions/entries/90CE-minimal-sidecar-contract.md)). It agrees with each numeric
-  case of [`pre.normalize`](model-sidecar/vectors/pre.normalize.yaml) that holds 8-bit or float32
+  case of [`pre.normalize`](../../skellyspecs/model-sidecars/vectors/pre.normalize.yaml) that holds 8-bit or float32
   pixels, also the two `custom` default cases.
 - **NMS box area, and the clamp, the size filter and the class filter.** `post/object_decode.py`
   holds the shared steps of
-  [Selection behaviour](model-sidecar/post/object/decode.md#selection-behaviour): the score order,
+  [Selection behaviour](../../skellyspecs/model-sidecars/post/object/decode.md#selection-behaviour): the score order,
   the class filter, the box format, the clamp, the size filter and the confidence filter.
   `decode_nms` of `post/object_selection_nms.py` runs them in the order of the section. The box
   area adds no `1`, and a tie goes to the lower row
@@ -650,13 +650,13 @@ Done:
 - **SimCC score without softmax.** `decode_simcc` of `post/keypoint_decode_simcc.py` takes the
   argmax of the raw values, the score `np.where(max_x > max_y, max_y, max_x)`, the bin `-1` for a
   score `<= 0`, and the bin scale from the bin counts
-  ([ADR-03PH](model-sidecar/decisions/entries/03PH-simcc-score-rule.md)).
+  ([ADR-03PH](../../skellyspecs/model-sidecars/decisions/entries/03PH-simcc-score-rule.md)).
 - **Unprojection.** `post/unprojection.py` converts `normalized_01` and `normalized_11` to
   model-input pixels, then applies the Inverse of the resize method, for points and for boxes.
 - **Keypoint rules at run time.** `post/keypoint_schema.py` holds the rules that stage 1.4 left.
   `mark_missing` makes a keypoint with a score `<= 0` or a NaN score missing. `derived_points`
   computes each derived point, which is missing when a source is missing
-  ([Keypoint schema](model-sidecar/post/keypoint/schema.md#fields)).
+  ([Keypoint schema](../../skellyspecs/model-sidecars/post/keypoint/schema.md#fields)).
 - **Precision.** The geometry is float64. The ROI and the warp points of `affine_crop` keep their
   float32 steps. The normalization is float32. The score comparisons are float32
   ([ADR-XXZ8](../decisions/entries/XXZ8-host-frame-precision-and-score-comparisons.md) items 2
@@ -676,21 +676,21 @@ Not in this stage:
 - Part B of stage 1.7 adds the decode of `selection: none` and `selection: top_k`, and the dispatch
   on `object.decode.selection`. `unproject_and_filter` of `post/object_decode.py` gives them shared
   steps 3 to 6. The `decode` step of
-  [`post.object.decode`](model-sidecar/post/object/decode.md) is `partial` until then.
+  [`post.object.decode`](../../skellyspecs/model-sidecars/post/object/decode.md) is `partial` until then.
 - Stage 1.7 reads the output tensors by `semantic` and `fields`, feeds the input dtype to the
   session, and decides the score threshold of the generic keypoint detector. The modules of this
   stage apply only the rule of a missing keypoint. The raw SimCC score has no fixed range, so the
   old `confidence_threshold: 0.004` does not apply to it.
 - Two golden tests are not written. They need parity outputs of OpenMMLab-Exporter that this
   repository does not hold: the host tensor of one image of the `yolox-person` parity set
-  ([Normalization](model-sidecar/pre/normalization.md#implementer-guidance)), and the mmpose
+  ([Normalization](../../skellyspecs/model-sidecars/pre/normalization.md#implementer-guidance)), and the mmpose
   scores of one RTMW crop
-  ([SimCC decode](model-sidecar/post/keypoint/decode-simcc.md#implementer-guidance)). The model
+  ([SimCC decode](../../skellyspecs/model-sidecars/post/keypoint/decode-simcc.md#implementer-guidance)). The model
   gate of stage 1.9 runs the real exports.
-- [`pre.resize.stretch.yaml`](model-sidecar/vectors/pre.resize.stretch.yaml) names no package
+- [`pre.resize.stretch.yaml`](../../skellyspecs/model-sidecars/vectors/pre.resize.stretch.yaml) names no package
   function. Three tests of `tools/tests/test_land_fill.py` use the file as their fixture and expect
   no entry on its cases. `skellytracker/tests/processing/test_preprocess.py` runs its numeric cases.
-- [`pre.resize.fit.yaml`](model-sidecar/vectors/pre.resize.fit.yaml) keeps `unverified`, and each
+- [`pre.resize.fit.yaml`](../../skellyspecs/model-sidecars/vectors/pre.resize.fit.yaml) keeps `unverified`, and each
   case names the new functions. A vector file has `verified_against` or `unverified` at the top,
   not the two. No exporter ran the cases. At stage 2.3, remove the case-level entries of the old
   functions `fit_preprocess` and `letterbox_preprocess`, with their adapters.
@@ -717,7 +717,7 @@ Done:
   `platformdirs` is a direct dependency. `packaging` is also a direct dependency, for the PEP 440
   order. skellytracker keeps no settings file.
 - `scan_sidecar_roots` finds the sidecars of each root with the discovery rule
-  ([Discovery](model-sidecar/format/file-layout.md#discovery)). It also takes other root folders
+  ([Discovery](../../skellyspecs/model-sidecars/format/file-layout.md#discovery)). It also takes other root folders
   (`other_roots`): a local folder, a folder with one sidecar and its ONNX files, or the top folder of
   a Hugging Face snapshot. It gives the user root to the landmark schema registry
   ([ADR-23F5](../decisions/entries/23F5-landmark-schema-registry.md) item 1). The code calls each
@@ -758,7 +758,7 @@ Done:
   (`DetectorEntry.artifact`, `SidecarModel.size`). There are no aliases and no claims
   ([ADR-AMJ8](../decisions/entries/AMJ8-replace-package-onnx-detectors.md) item 2).
 - The version order, the pins and the reserved name
-  ([`common.identity`](model-sidecar/common/identity.md#implementer-guidance)). The newest
+  ([`common.identity`](../../skellyspecs/model-sidecars/common/identity.md#implementer-guidance)). The newest
   `source.version` of a key wins in PEP 440 order, and the other versions have `superseded`.
   `<key>==<version>` pins a version. Two files with one key and one version but different bytes make
   the entry unavailable, and the reason names both paths. A sidecar with `source.name: skellytracker`
@@ -776,7 +776,7 @@ Done:
   hash the caller knows, with no read. The docstring of the module names the 2 s limit of FAT32 and
   exFAT. The tests cover a hit, each miss, a corrupt cache file, the atomic write, the record of a
   download and the forced full hash. The implementer guidance of
-  [`common.sizes_and_artifacts`](model-sidecar/common/sizes-and-artifacts.md#implementer-guidance)
+  [`common.sizes_and_artifacts`](../../skellyspecs/model-sidecars/common/sizes-and-artifacts.md#implementer-guidance)
   has one line about the cache.
 - `describe_detector(key)`, and the CLI commands `detectors` and `describe <key>` of
   `python -m skellytracker`
@@ -790,10 +790,10 @@ Done:
 Open:
 
 - **Hugging Face roots.** The pin, the refresh command and the state "not fetched" are not built
-  ([Sidecar roots](model-sidecar/format/file-layout.md#sidecar-roots)). The facts:
+  ([Sidecar roots](../../skellyspecs/model-sidecars/format/file-layout.md#sidecar-roots)). The facts:
   skellytracker keeps no settings file
   ([ADR-0XW9](../decisions/entries/0XW9-entry-points-layout-guard-test-and-session-code.md) item 6).
-  The guidance of [`format.file_layout`](model-sidecar/format/file-layout.md#implementer-guidance)
+  The guidance of [`format.file_layout`](../../skellyspecs/model-sidecars/format/file-layout.md#implementer-guidance)
   says "The config gives the repo id and a commit revision". No text says who holds the pin. The
   public API has no argument for another root: only `scan_sidecar_roots` takes `other_roots`. The
   user decides the design.
@@ -808,7 +808,7 @@ Open:
   `download_artifact` of `core/detectors/generic/download.py`.
 - **Dispatch.** Done in stage 1.7: `create_detector` of `core/detectors/generic/session.py` maps a
   catalog entry to a generic detector by `role` and `sections` of the entry
-  ([`format.versioning`](model-sidecar/format/versioning.md#implementer-guidance)).
+  ([`format.versioning`](../../skellyspecs/model-sidecars/format/versioning.md#implementer-guidance)).
 - **Run metadata.** Done in stage 1.10 (2026-11-16), as `PipelineRun.models`. Stage 1.10 writes `key`, `version` and `sidecar_sha256` of the entry in the
   output metadata of a run.
 - **Static table.** The table names the old MediaPipe classes. The stage that adds the MediaPipe
@@ -853,9 +853,9 @@ Done:
   ([ADR-GKD1](../decisions/entries/GKD1-estimator-type-says-the-crop.md) item 2). A top-down model
   takes one ROI for each image. A `bottom_up` model takes the full image. It has no score
   threshold: it applies only the rule of a missing keypoint, and it computes the derived points
-  ([Decoded keypoints](model-sidecar/post/keypoint/schema.md#decoded-keypoints)). The `onnx_model`
+  ([Decoded keypoints](../../skellyspecs/model-sidecars/post/keypoint/schema.md#decoded-keypoints)). The `onnx_model`
   node has no param for a keypoint threshold
-  ([ONNX model node](pipeline/nodes/onnx_model.md#fields)).
+  ([ONNX model node](../../skellyspecs/tracker-pipelines/nodes/onnx_model.md#fields)).
 - `overlay_groups` and `overlay_edges` of `generic/overlay.py` group the edges for drawing from
   `keypoint.overlay` (`skeleton`, `parts`, the colors and the thickness) and `keypoint.skeletons`.
   The old `resolve_overlay_groups` stays until stage 2.3.
@@ -903,9 +903,9 @@ Open:
   [`implement-sidecar-section`](../.claude/skills/implement-sidecar-section/SKILL.md) blocks each
   one, because the three conditions are true:
   - no reference example uses the section
-    ([Models and sections](model-sidecar/TRACEABILITY.md#models-and-sections));
-  - [`post.object.selection.none.yaml`](model-sidecar/vectors/post.object.selection.none.yaml) and
-    [`post.object.selection.top_k.yaml`](model-sidecar/vectors/post.object.selection.top_k.yaml)
+    ([Models and sections](../../skellyspecs/model-sidecars/TRACEABILITY.md#models-and-sections));
+  - [`post.object.selection.none.yaml`](../../skellyspecs/model-sidecars/vectors/post.object.selection.none.yaml) and
+    [`post.object.selection.top_k.yaml`](../../skellyspecs/model-sidecars/vectors/post.object.selection.top_k.yaml)
     are `unverified`;
   - `specs/model-sidecar/reference/` has no module for them.
 
@@ -914,7 +914,7 @@ Open:
   first, through the model addition workflow. Then a later stage writes the decode and removes the
   section from `UNIMPLEMENTED_SECTIONS`. Until then, the catalog lists such a sidecar as
   unavailable, and the reason names the section. The `decode` step of
-  [`post.object.decode`](model-sidecar/post/object/decode.md) stays `partial`.
+  [`post.object.decode`](../../skellyspecs/model-sidecars/post/object/decode.md) stays `partial`.
 - **`post.keypoint.decode.coordinate` and `post.keypoint.bottom_up`: blocked.** The same step
   blocks them: no reference example, no vector file and no reference module. A model with both
   roles has no generic detector. An exporter must give a reference implementation or a reference
@@ -971,7 +971,7 @@ decode that the package implements.
 
 Stages [1.4](#14-spec-loader-was-n1) and [1.5](#15-spec-processing-was-n2) list the known package gaps ([ADR-5WKW](../decisions/entries/5WKW-implementation-work-in-the-plan.md)). The spec also shows the gaps in these places:
 
-- the `validate:` and `load:` notes in the front matter of each section file, and [`TRACEABILITY.md`](model-sidecar/TRACEABILITY.md);
+- the `validate:` and `load:` notes in the front matter of each section file, and [`TRACEABILITY.md`](../../skellyspecs/model-sidecars/TRACEABILITY.md);
 - the skill [`implement-sidecar-section`](../.claude/skills/implement-sidecar-section/SKILL.md), which gives the steps and the order of the work.
 
 Two rules of this part stay:
@@ -987,18 +987,18 @@ The runner and the old MediaPipe detectors close their landmarkers from the garb
 new thread ([ADR-X6S9](../decisions/entries/X6S9-mediapipe-close-from-the-garbage-collector.md)).
 The runner gives the score 1.0 to a found hand or face point, which has no MediaPipe visibility,
 and a present row when Holistic finds at least one part
-([ADR-Y7C3](pipeline/decisions/entries/Y7C3-mediapipe-score-without-visibility-and-holistic-present-row.md)).
+([ADR-Y7C3](../../skellyspecs/tracker-pipelines/decisions/entries/Y7C3-mediapipe-score-without-visibility-and-holistic-present-row.md)).
 
 - A standalone module under `core/detectors/` runs the MediaPipe Tasks `HolisticLandmarker`.
   MediaPipe 1.2.2 has `mediapipe/tasks/python/vision/holistic_landmarker.py`. The module does not use
   the old MediaPipe detector classes, the old detector contract or `core/tracker/`. The
   `mediapipe_tasks` node of 1.10 wraps it ([ADR-V7GZ](../decisions/entries/V7GZ-pipeline-api-device-and-vram-reserve.md) item 4).
 - It gives the outputs and the point names of the `holistic` variant of
-  [`mediapipe_tasks`](pipeline/nodes/mediapipe_tasks.md). Holistic is single person, so
-  `max_instances` is 1. The output has `geometry: 3d` and `depth_unit: pixel` ([ADR-6DKT](pipeline/decisions/entries/6DKT-instance-rows-carry-class-and-score.md) item 6). In
+  [`mediapipe_tasks`](../../skellyspecs/tracker-pipelines/nodes/mediapipe_tasks.md). Holistic is single person, so
+  `max_instances` is 1. The output has `geometry: 3d` and `depth_unit: pixel` ([ADR-6DKT](../../skellyspecs/tracker-pipelines/decisions/entries/6DKT-instance-rows-carry-class-and-score.md) item 6). In
   v2 it has no ROI input and no face blendshapes.
 - In `VIDEO` mode it takes the `timestamp_ms` of each frame, which must increase. It has no reset
-  and no back-off ([ADR-6JWJ](pipeline/decisions/entries/6JWJ-mediapipe-video-landmarker-does-not-stick.md)).
+  and no back-off ([ADR-6JWJ](../../skellyspecs/tracker-pipelines/decisions/entries/6JWJ-mediapipe-video-landmarker-does-not-stick.md)).
 - **MediaPipe timestamps and landmarkers on Windows.** On Windows with Python 3.11 or 3.12, the fast
   suite can hang. The cause is the Python timer, not MediaPipe: `time.monotonic()` uses
   `GetTickCount64()` there, with steps of about 16 ms. The MediaPipe detectors use
@@ -1025,8 +1025,8 @@ Done:
 
 - The sidecars `yolox-person` and `rtmw-wholebody133` of OpenMMLab-Exporter are in
   `core/model_zoo/detectors/`, each as a byte copy of its reference example
-  ([`yolox-person.yaml`](model-sidecar/examples/detectors/object_detectors/yolox-person/yolox-person.yaml),
-  [`rtmw-wholebody133.yaml`](model-sidecar/examples/detectors/keypoint_detectors/rtmw/wholebody133/rtmw-wholebody133.yaml)).
+  ([`yolox-person.yaml`](../../skellyspecs/model-sidecars/examples/detectors/object_detectors/yolox-person/yolox-person.yaml),
+  [`rtmw-wholebody133.yaml`](../../skellyspecs/model-sidecars/examples/detectors/keypoint_detectors/rtmw/wholebody133/rtmw-wholebody133.yaml)).
   The keys are `yolox-person@openmmlab-exporter` and `rtmw-wholebody133@openmmlab-exporter`
   ([ADR-AMJ8](../decisions/entries/AMJ8-replace-package-onnx-detectors.md) items 1, 5 and 6). The
   old keys `rtmpose` and `yolox_person` and the old `model_name` values have no alias (item 2).
@@ -1054,7 +1054,7 @@ Done:
 - The RTMW model input changes. The old package sidecar declares `imagenet_bgr`, and the old code
   puts the B, G and R channels of the frame in tensor positions 0, 1 and 2. The export declares
   `normalization: imagenet` with `color_format: rgb`, which puts R, G and B there
-  ([Normalization modes](model-sidecar/pre/normalization.md#behaviour)). The canonical mapping of
+  ([Normalization modes](../../skellyspecs/model-sidecars/pre/normalization.md#behaviour)). The canonical mapping of
   `rtmw-wholebody133` is the `canonical_mapping` of
   `core/model_zoo/landmark_schemas/COCO_WholeBody.yaml`
   ([ADR-23F5](../decisions/entries/23F5-landmark-schema-registry.md)).
@@ -1078,11 +1078,11 @@ Done:
 - The trace tool scans `core/model_zoo/detectors/`, and not `core/model_zoo/landmark_schemas/`. A
   package sidecar with the key of a reference example must have the bytes of that example. The two
   files are one model with the root `example, package` in
-  [`TRACEABILITY.md`](model-sidecar/TRACEABILITY.md#models). Different bytes are an error that names
+  [`TRACEABILITY.md`](../../skellyspecs/model-sidecars/TRACEABILITY.md#models). Different bytes are an error that names
   the two files. The two package sidecars need no new derivation in the normalization table.
 - No response is written. [ADR-GPW6](../decisions/entries/GPW6-model-gate-of-the-first-models.md)
   is the record: the two `model` bundles are `landed`, and the path of a `model` bundle in
-  [States](model-sidecar/model-addition-workflow/hand-over.md#states) ("`submitted` ->
+  [States](../../skellyspecs/model-sidecars/model-addition-workflow/hand-over.md#states) ("`submitted` ->
   `needs-contributor` or `waiting` -> `landed`") has no step from `landed` to `verified`.
 - No cache of generated artifacts
   ([stage 1.7](#17-standalone-generic-detectors-was-n4), Open).
@@ -1091,7 +1091,7 @@ Done:
 
 Open:
 
-- **The `parity/` folder.** [Reference files](model-sidecar/model-addition-workflow/parity.md#reference-files)
+- **The `parity/` folder.** [Reference files](../../skellyspecs/model-sidecars/model-addition-workflow/parity.md#reference-files)
   gives the format and the gate ([ADR-T41E](../decisions/entries/T41E-reference-files-of-a-model-bundle.md)).
   No bundle has a `parity/` folder yet. Two items are open before the pre-release of 1.11:
   OpenMMLab-Exporter writes `parity/` for `yolox-person` and `rtmw-wholebody133` in a new bundle
@@ -1110,7 +1110,7 @@ Open:
 ### 1.10 The pipeline API (was P)
 
 **Status: DONE (2026-11-16), except the Open items below.** It needs 1.3 (`eps.build_session()`), 1.7, 1.8, 1.9 and the pipeline spec
-([`specs/pipeline/`](pipeline/README.md)). It builds `core/pipelines/` and
+([`specs/pipeline/`](../../skellyspecs/tracker-pipelines/README.md)). It builds `core/pipelines/` and
 `core/pipelines/_runtime/` beside the old `core/tracker/`. The old run code does not change
 ([ADR-V7GZ](../decisions/entries/V7GZ-pipeline-api-device-and-vram-reserve.md) item 1).
 
@@ -1131,7 +1131,7 @@ Done:
   `RunClosedError`. Each run has one lock: the calls on one run are serial, and `close()` waits for
   the call that runs. The user confirmed the names on 2026-11-16
   ([ADR-0YNA](../decisions/entries/0YNA-public-names-standard-and-four-renames.md)). The thread
-  rules are in [Running](pipeline/running.md#behaviour) item 12 ([ADR-75K2](../decisions/entries/75K2-unclear-places-of-the-pipeline-spec.md) item 5).
+  rules are in [Running](../../skellyspecs/tracker-pipelines/running.md#behaviour) item 12 ([ADR-75K2](../decisions/entries/75K2-unclear-places-of-the-pipeline-spec.md) item 5).
 - `check_pipeline` gives the load warnings and `needs_execution_provider`, in a `PipelineCheck`.
   `PipelineEntry` also has `needs_execution_provider`. The user confirmed these names on 2026-11-16
   ([ADR-0YNA](../decisions/entries/0YNA-public-names-standard-and-four-renames.md)).
@@ -1139,7 +1139,7 @@ Done:
 Open:
 
 - **Batch k.** In 2.0.0, k is 1 on each GPU, and the run uses `vram_reserve_bytes` only in the
-  weights of the camera split ([Running](pipeline/running.md#behaviour) item 4; [ADR-75K2](../decisions/entries/75K2-unclear-places-of-the-pipeline-spec.md) item 1). A
+  weights of the camera split ([Running](../../skellyspecs/tracker-pipelines/running.md#behaviour) item 4; [ADR-75K2](../decisions/entries/75K2-unclear-places-of-the-pipeline-spec.md) item 1). A
   later version lets a `video` or `image` call carry k frames for each camera (user, question K2 of
   2026-11-16: agreed, after 2.0.0). k for each GPU then comes from
   `k = min(k_max, floor((F − R − Q) / P))`. `F` is the free VRAM at start. `R` is the VRAM reserve.
@@ -1150,7 +1150,7 @@ Open:
   [ADR-AMF7](../decisions/entries/AMF7-camera-split-by-vram.md) is built and has tests on fake
   GPUs. No run on a host with two GPUs verified it. The timing header does not record the cameras
   of each GPU.
-- **Timing names.** [Timing](pipeline/timing.md#fields) does not fix the form of `batching`, and
+- **Timing names.** [Timing](../../skellyspecs/tracker-pipelines/timing.md#fields) does not fix the form of `batching`, and
   the rules of the aggregator for `images_per_second` and for two model nodes.
 - **Run gate of a pipeline bundle.** `verify` runs the load checks. The run gate and its tolerance
   are not built: no text gives the files of `run/`, the comparison or the tolerance, and
@@ -1202,10 +1202,10 @@ This stage implements the node types of the pipeline spec. Use the skill
   ([ADR-ZYS9](../decisions/entries/ZYS9-pipeline-outputs-running-sharing-inside-one-run.md)):
   - the DAG order and `@prev`;
   - the empty-input rule: an empty required input stops a node, and an empty optional input does
-    not ([Graph](pipeline/graph.md#behaviour));
+    not ([Graph](../../skellyspecs/tracker-pipelines/graph.md#behaviour));
   - the instance rows, with point names `<group>/<point>`, and the canonical `point_names`, `groups`
-    and `edges` of the output schema ([Graph](pipeline/graph.md#behaviour) item 7;
-    [Outputs](pipeline/outputs.md#fields);
+    and `edges` of the output schema ([Graph](../../skellyspecs/tracker-pipelines/graph.md#behaviour) item 7;
+    [Outputs](../../skellyspecs/tracker-pipelines/outputs.md#fields);
     [ADR-4MP6](../decisions/entries/4MP6-pipeline-point-groups-and-canonical-form.md));
   - the running modes `image`, `video` and `live`;
   - the batch: `video` and `image` batch to k × cameras, `live` batches to the camera count, and a
@@ -1218,14 +1218,14 @@ This stage implements the node types of the pipeline spec. Use the skill
     options and device share one session; no session is shared between runs ([ADR-ZYS9](../decisions/entries/ZYS9-pipeline-outputs-running-sharing-inside-one-run.md) item 6);
   - `node_ran` in the result of each camera, a `dict[str, bool]` with one key for each inference
     node: true when the node did an inference on the frame of that camera in this call, also with
-    `timing` off ([Outputs](pipeline/outputs.md#behaviour) item 8;
+    `timing` off ([Outputs](../../skellyspecs/tracker-pipelines/outputs.md#behaviour) item 8;
     [ADR-Q5BN](../decisions/entries/Q5BN-node-ran-in-the-camera-result.md)). The delivered `boxes`
-    carry it as `detector_ran` ([Outputs](pipeline/outputs.md#behaviour) item 10;
+    carry it as `detector_ran` ([Outputs](../../skellyspecs/tracker-pipelines/outputs.md#behaviour) item 10;
     [ADR-9HTX](../decisions/entries/9HTX-pipeline-node-and-port-redesign.md) item 16).
 - **Time.** Each output, timing event and tap row has `frame_index`. The `timestamp_ms` of a frame
   (a float), its `video` fallback with the run parameter `fps` (default 30.0) and the `live` rule
-  are in [Running](pipeline/running.md#behaviour) item 2. Give the typed error of a refused call a name
-  in the API ([Running](pipeline/running.md#behaviour);
+  are in [Running](../../skellyspecs/tracker-pipelines/running.md#behaviour) item 2. Give the typed error of a refused call a name
+  in the API ([Running](../../skellyspecs/tracker-pipelines/running.md#behaviour);
   [ADR-97X9](../decisions/entries/97X9-pipeline-instance-rows-prev-types-and-refused-calls.md) item 9).
 - **`onnx_model` node.** The node type `onnx_model` was `detector` ([ADR-9PDQ](../decisions/entries/9PDQ-pipeline-renames-and-the-run-ep.md) item 1). It wraps the generic detectors of stage 1.7. A node with a top-down keypoint model
   has a `rois` input. A node with a `bottom_up` model or an object detector has no `rois` input
@@ -1234,21 +1234,21 @@ This stage implements the node types of the pipeline spec. Use the skill
   NumPy on the CPU, in the `processing/post/` decode of stage 1.5
   ([ADR-8F6E](../decisions/entries/8F6E-nms-runs-in-numpy-on-the-cpu.md)). `post_nms_top_k` applies to the final rows
   ([ADR-7NY2](../decisions/entries/7NY2-pipeline-form-graph-and-nodes.md) item 9). The gate is
-  [`post.object.selection.nms`](model-sidecar/vectors/post.object.selection.nms.yaml).
+  [`post.object.selection.nms`](../../skellyspecs/model-sidecars/vectors/post.object.selection.nms.yaml).
 - **Class and instance score.** A `detections` value has `class_index` `(I,)`, with -1 for a
   padding row. The output schema and `tap.json` give `class_names`, the `object.classes` of the
   model. Each `keypoints` and `roi` value has `instance_score` `(I,)`. The instance source sets it:
   the detection score of the row, or 1.0 from `mediapipe_tasks`. Each other node copies it from its
   input row, and `merge` copies it from its `target` input. A row that a node keeps from `@prev`
   keeps its score. A padding row has 0
-  ([ADR-6DKT](pipeline/decisions/entries/6DKT-instance-rows-carry-class-and-score.md) items 1 and 2).
+  ([ADR-6DKT](../../skellyspecs/tracker-pipelines/decisions/entries/6DKT-instance-rows-carry-class-and-score.md) items 1 and 2).
 - **Canonical form.** `to_canonical(keypoints_value, groups)` in `core/pipelines/` takes the groups
   of the port and gives `point_names` (the `point_names` of the output schema), `xy` `(I, C, 2)`,
   `z` `(I, C)` only for a `3d` output, `score` `(I, C)`, `present` and `instance_score` `(I,)`, and
   the passthrough groups as `{name, start, count, landmark_schema}` in the canonical columns. The
   run calls it for the outputs `wholebody` and `holistic`
   ([ADR-9HTX](../decisions/entries/9HTX-pipeline-node-and-port-redesign.md) items 14 and 15). It applies
-  [Canonical mapping](model-sidecar/post/keypoint/canonical-mapping.md#behaviour) to the groups of
+  [Canonical mapping](../../skellyspecs/model-sidecars/post/keypoint/canonical-mapping.md#behaviour) to the groups of
   each node or slot. The groups of one schema with two or more groups come from one node. A group of
   a schema with one group stands alone. No pipeline param selects the form
   ([ADR-4MP6](../decisions/entries/4MP6-pipeline-point-groups-and-canonical-form.md) item 7). Test
@@ -1258,10 +1258,10 @@ This stage implements the node types of the pipeline spec. Use the skill
   Holistic runner of 1.8, with its timestamp fix and its safe close, and calls the Tasks
   landmarkers directly for the other variants. It uses the MediaPipe assets ([ADR-V7GZ](../decisions/entries/V7GZ-pipeline-api-device-and-vram-reserve.md) item 4). Its
   params are `min_detection_score`, `min_presence_score`, `min_tracking_score` and `size`
-  ([ADR-88WQ](../decisions/entries/88WQ-sidecar-vocabulary.md) item 7). It has no reset and no back-off ([ADR-6JWJ](pipeline/decisions/entries/6JWJ-mediapipe-video-landmarker-does-not-stick.md)).
+  ([ADR-88WQ](../decisions/entries/88WQ-sidecar-vocabulary.md) item 7). It has no reset and no back-off ([ADR-6JWJ](../../skellyspecs/tracker-pipelines/decisions/entries/6JWJ-mediapipe-video-landmarker-does-not-stick.md)).
   Holistic is single person, so its `max_instances` is 1. Its output has `geometry: 3d` and
-  `depth_unit: pixel` ([ADR-6DKT](pipeline/decisions/entries/6DKT-instance-rows-carry-class-and-score.md) item 6). In v2 it has no ROI input and no face blendshapes.
-  It makes the groups of [MediaPipe Tasks](pipeline/nodes/mediapipe_tasks.md#behaviour), each with
+  `depth_unit: pixel` ([ADR-6DKT](../../skellyspecs/tracker-pipelines/decisions/entries/6DKT-instance-rows-carry-class-and-score.md) item 6). In v2 it has no ROI input and no face blendshapes.
+  It makes the groups of [MediaPipe Tasks](../../skellyspecs/tracker-pipelines/nodes/mediapipe_tasks.md#behaviour), each with
   a null `landmark_schema` until stage 2.2
   ([ADR-4MP6](../decisions/entries/4MP6-pipeline-point-groups-and-canonical-form.md) item 2).
 - **Glue nodes.** `boxes_from_points`, `hold_boxes`, `gate`, `first_of`, `assign_keypoints`,
@@ -1271,7 +1271,7 @@ This stage implements the node types of the pipeline spec. Use the skill
   ([ADR-9PDQ](../decisions/entries/9PDQ-pipeline-renames-and-the-run-ep.md) item 2). The port
   types `roi` and `detections` are now one port type `boxes`; `boxes_from_points` was
   `roi_from_points`, and `smooth_boxes` was `smooth_roi` ([ADR-2RWC](../decisions/entries/2RWC-one-boxes-port-type-and-node-descriptions.md)).
-  - [`assign_keypoints`](pipeline/nodes/assign_keypoints.md) is the `merge` node of the first
+  - [`assign_keypoints`](../../skellyspecs/tracker-pipelines/nodes/assign_keypoints.md) is the `merge` node of the first
     form, with a new name ([ADR-9HTX](../decisions/entries/9HTX-pipeline-node-and-port-redesign.md)
     item 12). It takes `target` keypoints and `source` keypoints of any instance source, with one
     group. The assignment of the source rows to the slots has the most
@@ -1279,18 +1279,18 @@ This stage implements the node types of the pipeline spec. Use the skill
     the name of a target group replaces it through the canonical names; another slot adds a group.
     `map` then replaces single target points
     ([ADR-KW76](../decisions/entries/KW76-merge-replace-add-and-hungarian-match.md)).
-  - [`merge`](pipeline/nodes/merge.md) joins the parts `left_hand`, `right_hand` and `face` to
+  - [`merge`](../../skellyspecs/tracker-pipelines/nodes/merge.md) joins the parts `left_hand`, `right_hand` and `face` to
     `body`, row for row, in the layout of `format`. The node type `concat` is removed
     ([ADR-9HTX](../decisions/entries/9HTX-pipeline-node-and-port-redesign.md) items 11 and 12).
   - `smooth_keypoints` refuses a timestamp that does not increase. It has `reset_after_ms` and no
     miss counter.
-  - [`boxes_from_points`](pipeline/nodes/boxes_from_points.md) takes an empty `points`: it then uses
+  - [`boxes_from_points`](../../skellyspecs/tracker-pipelines/nodes/boxes_from_points.md) takes an empty `points`: it then uses
     each present point of the input. It has the optional inputs `previous_boxes` and
     `reference_boxes`, and the size floors `min_previous_ratio`, `min_reference_ratio` and
     `min_size_px` of its step 10 ([ADR-RA0E](../decisions/entries/RA0E-built-in-box-behaviour-of-sfn26.md) items 2 and 3).
-  - [`redetect_trigger`](pipeline/nodes/redetect_trigger.md) has the check `box_missing`
+  - [`redetect_trigger`](../../skellyspecs/tracker-pipelines/nodes/redetect_trigger.md) has the check `box_missing`
     ([ADR-RA0E](../decisions/entries/RA0E-built-in-box-behaviour-of-sfn26.md) item 4).
-  - [`smooth_boxes`](pipeline/nodes/smooth_boxes.md) has the filters `ema` and `one_euro`. The filter
+  - [`smooth_boxes`](../../skellyspecs/tracker-pipelines/nodes/smooth_boxes.md) has the filters `ema` and `one_euro`. The filter
     `one_euro` acts on the two corners, uses `timestamp_ms`, starts again after a gap of more than
     `reset_after_ms`, and clears the state of a row that is not present
     ([ADR-RA0E](../decisions/entries/RA0E-built-in-box-behaviour-of-sfn26.md) item 5).
@@ -1311,10 +1311,10 @@ This stage implements the node types of the pipeline spec. Use the skill
   `category_id`. A `keypoints.jsonl` line and a `boxes.jsonl` line write `score`, the
   `instance_score` of the row. A tap applies no rescoring. A replay puts each line in its row, and
   refuses a bad `row` (`V-pipeline.taps-6`) and an unknown `class` (`V-pipeline.taps-7`)
-  ([ADR-6DKT](pipeline/decisions/entries/6DKT-instance-rows-carry-class-and-score.md) items 3
+  ([ADR-6DKT](../../skellyspecs/tracker-pipelines/decisions/entries/6DKT-instance-rows-carry-class-and-score.md) items 3
   and 4).
 - **Other port types.** The value of an output or a tap of the port type `image` or `tensor` is not
-  fixed ([Outputs](pipeline/outputs.md#behaviour)). Fix it before the first output of such a port.
+  fixed ([Outputs](../../skellyspecs/tracker-pipelines/outputs.md#behaviour)). Fix it before the first output of such a port.
 - **CLI.** `run` with the COCO form
   ([ADR-Q59W](../decisions/entries/Q59W-pipeline-timing-and-taps.md) item 6), `validate` and `nodes`
   ([ADR-V7GZ](../decisions/entries/V7GZ-pipeline-api-device-and-vram-reserve.md) item 9). Stage 1.6 gives
@@ -1325,7 +1325,7 @@ This stage implements the node types of the pipeline spec. Use the skill
   exhausted ([ADR-9NW0](../decisions/entries/9NW0-ep-keys-options-and-failures.md) items 2 and 6). With no
   `--ep`, `run` uses `eps.recommend("performance")` and prints the chosen EP and its options
   ([ADR-ZYS9](../decisions/entries/ZYS9-pipeline-outputs-running-sharing-inside-one-run.md) item 8). It does this only when the run must give an EP
-  ([Running](pipeline/running.md#behaviour) item 7; [ADR-9PDQ](../decisions/entries/9PDQ-pipeline-renames-and-the-run-ep.md) item 4).
+  ([Running](../../skellyspecs/tracker-pipelines/running.md#behaviour) item 7; [ADR-9PDQ](../decisions/entries/9PDQ-pipeline-renames-and-the-run-ep.md) item 4).
 - **Node catalog.** `list_node_types()`, the tool that makes the spec table of each node type, and
   its doc test ([ADR-V7GZ](../decisions/entries/V7GZ-pipeline-api-device-and-vram-reserve.md) item 9).
 - **Webcam demo.** `output_schema` gives `edges` for each output, from the sidecar
@@ -1349,7 +1349,7 @@ This stage implements the node types of the pipeline spec. Use the skill
   branch `sfn26` with the early redetect of 03b9c1dc, and it gives the smoothed crop box as the
   output `boxes`, with `xyxy` and `detector_ran` ([ADR-RA0E](../decisions/entries/RA0E-built-in-box-behaviour-of-sfn26.md) items 1 and 6;
   [ADR-9HTX](../decisions/entries/9HTX-pipeline-node-and-port-redesign.md) item 16;
-  [ONNX model node](pipeline/nodes/onnx_model.md#authoring-guidance)).
+  [ONNX model node](../../skellyspecs/tracker-pipelines/nodes/onnx_model.md#authoring-guidance)).
 - **Box parity of the built-in.** This stage makes the reference recording for
   `yolox-rtmw-wholebody` ([ADR-RA0E](../decisions/entries/RA0E-built-in-box-behaviour-of-sfn26.md)). The
   working branch has neither the One Euro box filter nor the early redetect, so a script gets the
@@ -1378,7 +1378,7 @@ This stage implements the node types of the pipeline spec. Use the skill
   schedules the runs or accepts the cost ([ADR-ZYS9](../decisions/entries/ZYS9-pipeline-outputs-running-sharing-inside-one-run.md) item 6). Study frame drops in `live` mode: a latest-frame mailbox, a count of
   dropped frames, a `drop` timing span and MediaPipe LIVE_STREAM.
 - **Params during a run (the last step).** `PipelineRun.set_params(node_id, params)` and the error
-  `SetParamsRefusedError` ([Running](pipeline/running.md#behaviour) item 11, `V-pipeline.running-10`;
+  `SetParamsRefusedError` ([Running](../../skellyspecs/tracker-pipelines/running.md#behaviour) item 11, `V-pipeline.running-10`;
   [ADR-N5BM](../decisions/entries/N5BM-set-during-run-and-set-params.md)). The run reads the mark
   `set_during_run` of each param from the reference model. A change applies from the next call and
   resets no node state.
@@ -1419,15 +1419,15 @@ This stage implements the node types of the pipeline spec. Use the skill
   2.0.0 pre-release" replaces, and remove the markers (0.1).
 - Move the `--write` and `--check` commands of `tools/sidecar_refs.py` into the package as a
   command, and keep a thin wrapper in `tools/`
-  ([`format.composition`](model-sidecar/format/composition.md#implementer-guidance)). In the same
+  ([`format.composition`](../../skellyspecs/model-sidecars/format/composition.md#implementer-guidance)). In the same
   step, change the commands of
-  [`source` and hashes](model-sidecar/model-addition-workflow/validation-and-publishing.md#source-and-hashes).
+  [`source` and hashes](../../skellyspecs/model-sidecars/model-addition-workflow/validation-and-publishing.md#source-and-hashes).
   The move waits for this stage, because the tool must run without `skellytracker` until the
   exporters pin the pre-release
   ([ADR-6J8E](../decisions/entries/6J8E-exporters-run-released-skellytracker.md) item 1).
 - The keypoint score map
-  ([Keypoint score map](model-sidecar/post/keypoint/score-map.md#implementer-guidance);
-  [ADR-F067](model-sidecar/decisions/entries/F067-simcc-score-map.md)). The generic keypoint
+  ([Keypoint score map](../../skellyspecs/model-sidecars/post/keypoint/score-map.md#implementer-guidance);
+  [ADR-F067](../../skellyspecs/model-sidecars/decisions/entries/F067-simcc-score-map.md)). The generic keypoint
   detector gives the mapped score as `scores` and the decode score as `raw_scores`. The pipeline
   result gives them as `score` and `raw_score`
   ([ADR-PX6Z](../decisions/entries/PX6Z-keypoint-raw-score-in-the-pipeline-result.md)). One item is
@@ -1435,8 +1435,8 @@ This stage implements the node types of the pipeline spec. Use the skill
   `skellytracker/tests/sidecar/test_rtmw_sidecar.py` (part 6 of the proposal). It needs the mmpose
   scores of one crop, which this repository does not hold.
 - The GPU preprocess graph. Done (2026-11-18)
-  ([Interpolation](model-sidecar/pre/interpolation.md#implementer-guidance);
-  [ADR-J1HK](model-sidecar/decisions/entries/J1HK-resize-pixel-tolerance.md);
+  ([Interpolation](../../skellyspecs/model-sidecars/pre/interpolation.md#implementer-guidance);
+  [ADR-J1HK](../../skellyspecs/model-sidecars/decisions/entries/J1HK-resize-pixel-tolerance.md);
   [ADR-W4NW](../decisions/entries/W4NW-gpu-preprocess-of-a-model-node-and-its-cpu-warning.md)). A new module under
   `core/detectors/processing/pre/` builds the resize step and the normalization as ONNX nodes for
   one sidecar, one size and one precision, from `gpu_preprocess_graphs.py`. `preprocess_image`
@@ -1450,8 +1450,8 @@ This stage implements the node types of the pipeline spec. Use the skill
   the same on each installed NVIDIA EP pack. A test checks each warning. `nearest` with `fit`
   uses index tables from `cv2.warpAffine`, and it gave a difference of 0 at each measured scale.
 - The JPEG frame input
-  ([JPEG frames](pipeline/running.md#implementer-guidance);
-  [ADR-P245](pipeline/decisions/entries/P245-jpeg-frame-input.md);
+  ([JPEG frames](../../skellyspecs/tracker-pipelines/running.md#implementer-guidance);
+  [ADR-P245](../../skellyspecs/tracker-pipelines/decisions/entries/P245-jpeg-frame-input.md);
   [ADR-88ZB](../decisions/entries/88ZB-gpu-jpeg-decoder-component-of-the-ep-catalog.md)). The steps,
   in this order:
   - S1: Done (2026-11-18). The JPEG input on the CPU, for each EP: `core/decode/cpu.py`, the frame
@@ -1541,7 +1541,7 @@ pipeline API. No stage deletes them until the user says so ([ADR-6Z51](../decisi
   face has none. Then give the schemas to the groups of `mediapipe_tasks`
   ([ADR-23F5](../decisions/entries/23F5-landmark-schema-registry.md) items 1 and 7;
   [ADR-4MP6](../decisions/entries/4MP6-pipeline-point-groups-and-canonical-form.md) item 2; the
-  [pipeline open work](pipeline/decisions/open-work.md)).
+  [pipeline open work](../../skellyspecs/tracker-pipelines/decisions/open-work.md)).
 - The built-in pipeline `rtmpose-body-hands-face`
   ([ADR-V7GZ](../decisions/entries/V7GZ-pipeline-api-device-and-vram-reserve.md) item 3). Before it
   ships, measure the body17 hand ROI rule (elbow to wrist) and the face ROI rule. No reference
@@ -1692,7 +1692,7 @@ these parts:
   `TrackerMapping` change of `sfn26`. The user decides how freemocap reads the mapping ([ADR-KE1C](../decisions/entries/KE1C-one-public-detector-factory.md)).
 - **Resets.** Remove `max_consecutive_misses=10`. `smooth_keypoints` has only `reset_after_ms`, and
   `mediapipe_tasks` has no reset
-  ([ADR-6JWJ](pipeline/decisions/entries/6JWJ-mediapipe-video-landmarker-does-not-stick.md)).
+  ([ADR-6JWJ](../../skellyspecs/tracker-pipelines/decisions/entries/6JWJ-mediapipe-video-landmarker-does-not-stick.md)).
 - **Timestamps.** A `live` caller must give a `timestamp_ms` that increases. A `live` run has no
   fallback.
 - **Frame rate.** The hard-coded 30 fps goes. A `video` caller gives `timestamp_ms` or the run
@@ -1742,13 +1742,13 @@ people is not known.
 - v2 tracks one person ([ADR-TH8E](../decisions/entries/TH8E-one-person-in-v2.md)). Each
   `track_ids` value is -1, and `V-pipeline.graph-11` holds the limit.
 - The `outputs` block of a pipeline has only the keys `wholebody`, `holistic` and `boxes`
-  ([Outputs](pipeline/outputs.md#fields)). No key delivers hands alone.
+  ([Outputs](../../skellyspecs/tracker-pipelines/outputs.md#fields)). No key delivers hands alone.
 - No port says which side a hand row is.
 
 **Steps.**
 
 1. Select the models: a hand detector and a hand keypoint model through the
-   [model addition workflow](model-sidecar/model-addition-workflow/README.md), or the
+   [model addition workflow](../../skellyspecs/model-sidecars/model-addition-workflow/README.md), or the
    `mediapipe_tasks` node with its `hand` variant. Measure the two on one recording before the
    decision.
 2. If the keypoint model has its own points, add a hand landmark schema to
@@ -1790,12 +1790,12 @@ describes a preset with this composition.
 **What stops it today.**
 
 - The `mediapipe_tasks` node has no `boxes` input
-  ([`mediapipe_tasks`](pipeline/nodes/mediapipe_tasks.md#behaviour);
+  ([`mediapipe_tasks`](../../skellyspecs/tracker-pipelines/nodes/mediapipe_tasks.md#behaviour);
   [ADR-V7GZ](../decisions/entries/V7GZ-pipeline-api-device-and-vram-reserve.md) item 4). The list
   above has this open work, with `min_size_px` on `boxes_from_points` and `assumed_handedness`.
 - The other path is an ONNX hand model, which is the decomposed ONNX Holistic of the list above.
 - The output `holistic` needs the groups `body`, `right_hand`, `left_hand` and `face` from one
-  port ([Outputs](pipeline/outputs.md#fields)). A port that mixes RTMW groups and MediaPipe groups
+  port ([Outputs](../../skellyspecs/tracker-pipelines/outputs.md#fields)). A port that mixes RTMW groups and MediaPipe groups
   needs a rule for the point names and the landmark schemas of each group.
 
 **Steps.**
@@ -1825,7 +1825,7 @@ that a run with TF32 failed the confidence tolerance.
 **Gaps in the specs, to check at the intake.**
 
 - A `keypoint_coordinates` point with finite coordinates has the score 1.0
-  ([changelog](model-sidecar/changelog.md), row 46). A DLC model gives a confidence for each point.
+  ([changelog](../../skellyspecs/model-sidecars/changelog.md), row 46). A DLC model gives a confidence for each point.
 - The sidecar has no field that tells a host to turn TF32 off.
 - The model reads the whole image and gives one instance. Find if a keypoint detector role with no
   box input describes it.
@@ -1862,11 +1862,11 @@ that a run with TF32 failed the confidence tolerance.
 
 ## Resuming this plan in a fresh session
 
-M1 to M5 are done ([History](#history)). Each milestone gives its file layout. The four generic processing modules are in `core/detectors/processing/` ([ADR-0007](../decisions/entries/0007-generic-processing-package.md)). `rtmpose_preprocessing.py` is still tracked, but no module imports it. Stage 2.3 deletes it. Do not create the deleted modules `yolox_preprocessing.py` and `rtmpose_simcc_decode.py` again. The next work is phase 1, from stage 1.2 ([Stage order](#stage-order)). Before you start, read [ADR-NHM3](../decisions/entries/NHM3-phases-to-the-exporter-checkpoint.md), [ADR-N6E8](../decisions/entries/N6E8-onnxruntime-1-30-on-each-os.md), [ADR-AMJ8](../decisions/entries/AMJ8-replace-package-onnx-detectors.md) and [ADR-0XW9](../decisions/entries/0XW9-entry-points-layout-guard-test-and-session-code.md). Before 1.10, read the [pipeline spec](pipeline/README.md) and its [decision log](pipeline/decisions/README.md). Use the skill `implement-sidecar-section` for each sidecar section that a stage of phase 1 implements. [Stage 1.10](#110-the-pipeline-api-was-p) names the skill for its node types. No `GenericObjectDetector` or `GenericKeypointDetector` class exists yet.
+M1 to M5 are done ([History](#history)). Each milestone gives its file layout. The four generic processing modules are in `core/detectors/processing/` ([ADR-0007](../decisions/entries/0007-generic-processing-package.md)). `rtmpose_preprocessing.py` is still tracked, but no module imports it. Stage 2.3 deletes it. Do not create the deleted modules `yolox_preprocessing.py` and `rtmpose_simcc_decode.py` again. The next work is phase 1, from stage 1.2 ([Stage order](#stage-order)). Before you start, read [ADR-NHM3](../decisions/entries/NHM3-phases-to-the-exporter-checkpoint.md), [ADR-N6E8](../decisions/entries/N6E8-onnxruntime-1-30-on-each-os.md), [ADR-AMJ8](../decisions/entries/AMJ8-replace-package-onnx-detectors.md) and [ADR-0XW9](../decisions/entries/0XW9-entry-points-layout-guard-test-and-session-code.md). Before 1.10, read the [pipeline spec](../../skellyspecs/tracker-pipelines/README.md) and its [decision log](../../skellyspecs/tracker-pipelines/decisions/README.md). Use the skill `implement-sidecar-section` for each sidecar section that a stage of phase 1 implements. [Stage 1.10](#110-the-pipeline-api-was-p) names the skill for its node types. No `GenericObjectDetector` or `GenericKeypointDetector` class exists yet.
 
 ## Reference examples
 
-Moved to [Reference examples](model-sidecar/model-addition-workflow/reference-examples.md) in the model addition workflow ([ADR-B9FM](../decisions/entries/b9fm-finished-sidecar-plans.md)). That file gives what the examples are and how to provide or replace an example.
+Moved to [Reference examples](../../skellyspecs/model-sidecars/model-addition-workflow/reference-examples.md) in the model addition workflow ([ADR-B9FM](../decisions/entries/b9fm-finished-sidecar-plans.md)). That file gives what the examples are and how to provide or replace an example.
 
 ## Moved sections
 

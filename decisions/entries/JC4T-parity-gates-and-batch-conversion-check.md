@@ -41,16 +41,16 @@
    initializer" becomes "No tensor"; the text names the tensors that the steps do not touch; Limits
    notes the `[S, ...]` constants.
 9. **Where the rules are.** Items 1 and 2:
-   [Parity](../../specs/model-sidecar/model-addition-workflow/parity.md) and part 5 of the
+   [Parity](../../../skellyspecs/model-sidecars/model-addition-workflow/parity.md) and part 5 of the
    templates. Items 3 and 6:
-   [Batch-conversion check](../../specs/model-sidecar/model-addition-workflow/batch-conversion-check.md#batch-conversion-check)
+   [Batch-conversion check](../../../skellyspecs/model-sidecars/model-addition-workflow/batch-conversion-check.md#batch-conversion-check)
    and step 1b of
-   [phase 1](../../specs/model-sidecar/model-addition-workflow/phase-1-intake.md). Item 4:
-   [Publishing](../../specs/model-sidecar/model-addition-workflow/validation-and-publishing.md#publishing).
+   [phase 1](../../../skellyspecs/model-sidecars/model-addition-workflow/phase-1-intake.md). Item 4:
+   [Publishing](../../../skellyspecs/model-sidecars/model-addition-workflow/validation-and-publishing.md#publishing).
    Item 6 also: the draft exporter guide. Item 7:
-   [Imports of other sections](../../specs/model-sidecar/model-addition-workflow/reference-implementations.md#imports-of-other-sections).
+   [Imports of other sections](../../../skellyspecs/model-sidecars/model-addition-workflow/reference-implementations.md#imports-of-other-sections).
    The tolerance and the method: the Authoring guidance of
-   [`common.batch_conversion`](../../specs/model-sidecar/common/batch-conversion.md#authoring-guidance).
+   [`common.batch_conversion`](../../../skellyspecs/model-sidecars/common/batch-conversion.md#authoring-guidance).
 
 ## Reason
 

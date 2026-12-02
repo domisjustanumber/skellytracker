@@ -17,6 +17,8 @@ jobs:
           enable-cache: true
       - run: uv sync --all-extras
       - run: sudo apt-get update && sudo apt-get install -y libgl1 libegl1 libgles2 xvfb
+      # The specs are in the sibling checkout ../skellyspecs, at the commit that kit.toml pins.
+      - run: uv run python tools/skellyspecs_pin.py checkout && uv run python tools/skellyspecs_pin.py check --exact
       - uses: actions/cache@v6.1.0
         with:
           path: |

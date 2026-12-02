@@ -1,6 +1,6 @@
 # 1GG7 — No compiled files in bundles
 
-**Status:** absorbed into [`model-addition-workflow/hand-over.md#payload`](../../specs/model-sidecar/model-addition-workflow/hand-over.md#payload), 2026-11-06 (user; PR: pending).
+**Status:** absorbed into [`model-addition-workflow/hand-over.md#payload`](../../../skellyspecs/model-sidecars/model-addition-workflow/hand-over.md#payload), 2026-11-06 (user; PR: pending).
 
 ## Decision
 
@@ -8,7 +8,7 @@ The user asked to reject the compiled file of a proposal bundle and to make the 
 it doesn't happen again".
 
 1. **Rule.** A bundle holds no compiled file: no `__pycache__/` folder and no `.pyc` or `.pyo`
-   file. The [Payload](../../specs/model-sidecar/model-addition-workflow/hand-over.md#payload) of
+   file. The [Payload](../../../skellyspecs/model-sidecars/model-addition-workflow/hand-over.md#payload) of
    the hand-over bundles states it.
 2. **Check.** `refused_file` of `tools/intake_bundle.py` gives the reason. `pack` refuses such a
    file, and `verify` gives a finding for it. The finding gives the response `needs-contributor`.

@@ -1,9 +1,9 @@
 # Decision log
 
 This log records the technical decisions for skellytracker that affect more than one module, with
-their reasons and evidence. The [spec log](../specs/model-sidecar/decisions/README.md) holds the
+their reasons and evidence. The [spec log](../../skellyspecs/model-sidecars/decisions/README.md) holds the
 decisions of the sidecar spec only ([ADR-GN3D](entries/GN3D-module-decision-logs.md)). The
-[pipeline spec log](../specs/pipeline/decisions/README.md) holds the decisions of the pipeline spec
+[pipeline spec log](../../skellyspecs/tracker-pipelines/decisions/README.md) holds the decisions of the pipeline spec
 only ([ADR-3SF2](entries/3SF2-pipeline-spec-and-node-workflow.md)). Read this file before you change the spec, a sidecar, the
 sidecar code, the agent instructions or the PR workflow. Also read [open-work.md](open-work.md). The
 [Rules](#rules) tell you which entries to read.
@@ -28,6 +28,7 @@ These entries are `accepted`.
 | [0XW9](entries/0XW9-entry-points-layout-guard-test-and-session-code.md) | Entry points `detectors` and `pipelines`; `system/`, `metrics/`, `eps/` under an eager `core`; one `eps` guard test; new session code in `core/eps/` | accepted |
 | [NHM3](entries/NHM3-phases-to-the-exporter-checkpoint.md) | Phase 0 and phase 1 to the exporter checkpoint; pre-release at the checkpoint; new code beside old; supersedes EM74 | accepted |
 | [6Z51](entries/6Z51-working-branch-upstream-merge-and-old-tracker.md) | Working branch `dom/sidecars-pipelines-jpegs`; upstream `development` merged with `ours`; the old tracker stays, deletion stages on hold | accepted |
+| [S008](entries/S008-specs-pin-and-links-to-skellyspecs.md) | Pin of `../skellyspecs` in `kit.toml`; relative links into it; entry limit 6,500; one PR upstream; more than one worktree permitted | accepted |
 | [P1F3](entries/P1F3-hardware-probe-devices-and-multi-gpu.md) | Hardware probe fields; `free_vram`; `device_key`; default GPU by VRAM; a run splits its cameras across GPUs; no pre-Turing GPUs | accepted |
 | [P0JZ](entries/P0JZ-certify-contract-in-each-package.md) | `certify(level)` in each package; reports to `skellycertify`; any recorded build is evidence; OS and EP layers | accepted |
 | [21BK](entries/21BK-quick-check-local-pass-and-hand-in.md) | Quick check in a child process on the user's pipeline; local pass; hard failures; passive record; hand-in | accepted |
@@ -48,7 +49,7 @@ These entries are `accepted`.
 
 These entries wait for a decision of the user. Section is the spec section of the change, or `none`
 when the change has no one section. The spec change proposals of the sidecar spec are in the
-[spec log](../specs/model-sidecar/decisions/README.md#proposed).
+[spec log](../../skellyspecs/model-sidecars/decisions/README.md#proposed).
 
 | # | Decision | Section | Status |
 |---|----------|---------|--------|
@@ -60,7 +61,7 @@ The entries that are `evidence` are in [evidence.md](evidence.md).
 ## Open work
 
 The open work and the repository state are in [open-work.md](open-work.md). The spec defects are
-in the [open work of the spec log](../specs/model-sidecar/decisions/open-work.md). The
+in the [open work of the spec log](../../skellyspecs/model-sidecars/decisions/open-work.md). The
 implementation-stage work is in the [implementation plan](../specs/sidecar-implementation-plan.md).
 
 ## Rules

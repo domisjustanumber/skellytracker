@@ -1,6 +1,6 @@
 # 75K2 — The text for the unclear places of the pipeline spec
 
-**Status:** absorbed into [`running.md#fields`](../../specs/pipeline/running.md#fields), [`running.md#behaviour`](../../specs/pipeline/running.md#behaviour), [`timing.md#fields`](../../specs/pipeline/timing.md#fields), [`timing.md#implementer-guidance`](../../specs/pipeline/timing.md#implementer-guidance), [`timing.md#authoring-guidance`](../../specs/pipeline/timing.md#authoring-guidance), 2026-11-16 (user, answers to the review of the unclear places and questions K1 and K2, 2026-11-16; PR: pending).
+**Status:** absorbed into [`running.md#fields`](../../../skellyspecs/tracker-pipelines/running.md#fields), [`running.md#behaviour`](../../../skellyspecs/tracker-pipelines/running.md#behaviour), [`timing.md#fields`](../../../skellyspecs/tracker-pipelines/timing.md#fields), [`timing.md#implementer-guidance`](../../../skellyspecs/tracker-pipelines/timing.md#implementer-guidance), [`timing.md#authoring-guidance`](../../../skellyspecs/tracker-pipelines/timing.md#authoring-guidance), 2026-11-16 (user, answers to the review of the unclear places and questions K1 and K2, 2026-11-16; PR: pending).
 
 ## Decision
 

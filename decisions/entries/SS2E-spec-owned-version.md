@@ -5,7 +5,7 @@
 ## Decision
 
 This entry supersedes
-[ADR-YNX0](../../specs/model-sidecar/decisions/entries/YNX0-vnext-scope-list.md) in full. Items 1
+[ADR-YNX0](../../../skellyspecs/model-sidecars/decisions/entries/YNX0-vnext-scope-list.md) in full. Items 1
 to 5 are new. Item 6 restates the rules that stay by a link
 ([ADR-Z05A](Z05A-essential-decision-log-rules.md)).
 
@@ -29,14 +29,14 @@ to 5 are new. Item 6 restates the rules that stay by a link
    The rows keep their numbers. After `1.0`, no commit rewords an existing row.
 4. **No `vNEXT`.** `vNEXT` goes from the spec, the examples, `inventory.yaml` and the tools and
    tests that the checks need. In the heading
-   [Scope of this revision](../../specs/model-sidecar/changelog.md#scope-of-this-revision), "the
+   [Scope of this revision](../../../skellyspecs/model-sidecars/changelog.md#scope-of-this-revision), "the
    spec" replaces `vNEXT`. The heading keeps its name and its rules, and it cites this entry. Do not
    publish a sidecar to a shared or remote sidecar root until a skellytracker release loads
    `schema_version: "1"`. The development-build rule for `vNEXT` goes. The private Hugging Face test
    repo of the implementation stage stays the one exception to that ban. The workflow commit of
    [ADR-0QKK](0QKK-no-legacy-layer.md) item 6 replaces the intake result "n/a at `vNEXT`".
 5. **The re-export request.** The item of
-   [Re-export requests](../../specs/model-sidecar/decisions/open-work.md#re-export-requests) names
+   [Re-export requests](../../../skellyspecs/model-sidecars/decisions/open-work.md#re-export-requests) names
    its target revision `1.0` and links [ADR-0QKK](0QKK-no-legacy-layer.md),
    [ADR-JAA4](JAA4-one-batch-field.md), [ADR-90CE](90CE-minimal-sidecar-contract.md) and
    [ADR-17KN](17KN-one-selection-pipeline.md)
@@ -47,7 +47,7 @@ to 5 are new. Item 6 restates the rules that stay by a link
    batch-conversion profile, a proposal gives only the text of the current revision, a proposal
    that the user has not decided stays `proposed`, the table of features not added, the RF-DETR
    rules and "not the intake verdict"):
-   [Scope of this revision](../../specs/model-sidecar/changelog.md#scope-of-this-revision). The
+   [Scope of this revision](../../../skellyspecs/model-sidecars/changelog.md#scope-of-this-revision). The
    placeholder name `vNEXT` and the citation of the release step go with item 4. The rule of YNX0
    item 4 that the template cites the heading of the list and not an entry ID goes: part 7 of the
    proposal template cites entries.

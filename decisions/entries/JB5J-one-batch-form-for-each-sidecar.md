@@ -39,21 +39,21 @@ rule). Item 5 restates the other rules of JC4T by links
    session verdict then decides. The other verification files are never published. `verify`
    checks this rule.
 5. **The rules that stay.** JC4T items 1 and 2:
-   [Parity](../../specs/model-sidecar/model-addition-workflow/parity.md) and part 5 of the templates.
+   [Parity](../../../skellyspecs/model-sidecars/model-addition-workflow/parity.md) and part 5 of the templates.
    Item 3, except V0:
-   [Batch-conversion check](../../specs/model-sidecar/model-addition-workflow/batch-conversion-check.md#batch-conversion-check)
-   and step 1b of [phase 1](../../specs/model-sidecar/model-addition-workflow/phase-1-intake.md).
-   Item 6: [Run the tool](../../specs/model-sidecar/model-addition-workflow/batch-conversion-check.md#run-the-tool)
+   [Batch-conversion check](../../../skellyspecs/model-sidecars/model-addition-workflow/batch-conversion-check.md#batch-conversion-check)
+   and step 1b of [phase 1](../../../skellyspecs/model-sidecars/model-addition-workflow/phase-1-intake.md).
+   Item 6: [Run the tool](../../../skellyspecs/model-sidecars/model-addition-workflow/batch-conversion-check.md#run-the-tool)
    and the draft exporter guide
-   ([Run the skellytracker tools](../../specs/draft/exporter-guide/sidecars/README.md#run-the-skellytracker-tools)).
+   ([Run the skellytracker tools](../../../skellyspecs/exporter-guide/sidecars/README.md#run-the-skellytracker-tools)).
    Item 7:
-   [Imports of other sections](../../specs/model-sidecar/model-addition-workflow/reference-implementations.md#imports-of-other-sections).
-   Item 8: [`static-batch-v1`](../../specs/model-sidecar/common/batch-conversion.md#static-batch-v1).
+   [Imports of other sections](../../../skellyspecs/model-sidecars/model-addition-workflow/reference-implementations.md#imports-of-other-sections).
+   Item 8: [`static-batch-v1`](../../../skellyspecs/model-sidecars/common/batch-conversion.md#static-batch-v1).
    The tolerance and the method: the
-   [Authoring guidance](../../specs/model-sidecar/common/batch-conversion.md#authoring-guidance) of
+   [Authoring guidance](../../../skellyspecs/model-sidecars/common/batch-conversion.md#authoring-guidance) of
    `common.batch_conversion`. Items 1 and 4 of this entry:
-   [Batch forms](../../specs/model-sidecar/common/sizes-and-artifacts.md#batch-forms) and
-   [Publishing](../../specs/model-sidecar/model-addition-workflow/validation-and-publishing.md#publishing).
+   [Batch forms](../../../skellyspecs/model-sidecars/common/sizes-and-artifacts.md#batch-forms) and
+   [Publishing](../../../skellyspecs/model-sidecars/model-addition-workflow/validation-and-publishing.md#publishing).
    JC4T item 5 stays in full: a b3 sidecar depends on host conversion (Behaviour 3 of
    `common.batch_conversion`) for the batches 1 and 2. The spec-build stage does not implement it.
 

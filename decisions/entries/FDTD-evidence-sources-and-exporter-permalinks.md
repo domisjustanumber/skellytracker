@@ -19,12 +19,12 @@ by a link ([ADR-JW9N](JW9N-restate-a-kept-rule-by-a-link.md)). Items 2 to 6 are 
    primary. When a passing committed check maps a claim of the document to an upstream file and
    line, the submission cites that upstream line as primary. It also cites the check ID and the
    document line as support. The workflow
-   [Rules](../../specs/model-sidecar/model-addition-workflow/rules.md) state this rule.
+   [Rules](../../../skellyspecs/model-sidecars/model-addition-workflow/rules.md) state this rule.
 4. **User decisions.** A user decision is not evidence. A submission names each decision in words,
    with no item number and no plan path. The exporter log records an exporter decision. Part 1 of a
    proposal lists each plan decision about the spec. The user confirms or refuses each one before
    acceptance. The decision entry of the proposal records it in words at acceptance.
-   [User decisions](../../specs/model-sidecar/model-addition-workflow/rules.md#user-decisions) states
+   [User decisions](../../../skellyspecs/model-sidecars/model-addition-workflow/rules.md#user-decisions) states
    this rule. The proposal template, `propose-sidecar-change` and Procedure B step 10 of
    `change-sidecar-spec` link to it.
 5. **Sources.** The citation forms of the decision-log [Rules](../README.md#rules) also apply to an
@@ -32,7 +32,7 @@ by a link ([ADR-JW9N](JW9N-restate-a-kept-rule-by-a-link.md)). Items 2 to 6 are 
    commit off the default branch, a released package file, an untracked output, a recorded proposal
    and a proposal that is not recorded. A bundle is not a source. Only the tracked copy of its file
    is a source.
-   [Sources](../../specs/model-sidecar/model-addition-workflow/rules.md#sources) states these forms.
+   [Sources](../../../skellyspecs/model-sidecars/model-addition-workflow/rules.md#sources) states these forms.
    This is a rule of this entry. It does not change the Rules of the decision log.
 6. **A chosen value with no code.** A row for a value that the contributor chooses does not cite a
    plan. If no code writes the value, the row says `none yet (no code)`.

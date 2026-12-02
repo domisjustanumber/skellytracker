@@ -1,11 +1,11 @@
 # 90CE — Minimal sidecar contract
 
-**Status:** absorbed into [`common/input.md#fields`](../../specs/model-sidecar/common/input.md#fields), 2026-11-06 (user; PR: pending).
+**Status:** absorbed into [`common/input.md#fields`](../../../skellyspecs/model-sidecars/common/input.md#fields), 2026-11-06 (user; PR: pending).
 
 ## Decision
 
 This entry supersedes
-[ADR-0010](../../specs/model-sidecar/decisions/entries/0010-family-invariant.md) in full. Items 1 to
+[ADR-0010](../../../skellyspecs/model-sidecars/decisions/entries/0010-family-invariant.md) in full. Items 1 to
 8 are new. Item 4 replaces the merge rule of ADR-0010. Item 9 restates the other rules by a link
 ([ADR-Z05A](Z05A-essential-decision-log-rules.md)). The content commit renumbers the rules that it
 changes, as item 5 of [ADR-0QKK](0QKK-no-legacy-layer.md) says.
@@ -38,10 +38,10 @@ changes, as item 5 of [ADR-0QKK](0QKK-no-legacy-layer.md) says.
    mode `custom` uses `input.color_format`.
 8. **Presence rules.** A rule that tells when a resize field is present goes from `common.input`
    to the `pre/` section of its method. `pad_value` stays defined once, in
-   [`input.resize`](../../specs/model-sidecar/common/input.md#inputresize).
+   [`input.resize`](../../../skellyspecs/model-sidecars/common/input.md#inputresize).
 9. **The rules that stay.** The family invariant of ADR-0010, the list of keys that a size entry
    must not hold and its pitfall "do not add a size-level override":
-   [`sizes`](../../specs/model-sidecar/common/sizes-and-artifacts.md#sizes). The deep merge of a
+   [`sizes`](../../../skellyspecs/model-sidecars/common/sizes-and-artifacts.md#sizes). The deep merge of a
    size entry goes with item 4. The rule for a sidecar before `vNEXT` goes with ADR-0QKK item 1.
    The list of places that state the rule goes. The pitfall on the frozen package code goes: the
    package stays outside the spec until it migrates

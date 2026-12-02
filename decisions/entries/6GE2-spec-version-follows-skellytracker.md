@@ -1,6 +1,6 @@
 # 6GE2 — Spec version follows the skellytracker version
 
-**Status:** absorbed into [`versioning.md#behaviour`](../../specs/model-sidecar/format/versioning.md#behaviour), [`versioning.md#semantics`](../../specs/model-sidecar/format/versioning.md#semantics), [`versioning.md#validation-rules`](../../specs/model-sidecar/format/versioning.md#validation-rules), [`versioning.md#authoring-guidance`](../../specs/model-sidecar/format/versioning.md#authoring-guidance), [`changelog.md#revisions`](../../specs/model-sidecar/changelog.md#revisions), [`changelog.md#scope-of-this-revision`](../../specs/model-sidecar/changelog.md#scope-of-this-revision), [`spec-edit-rules.md#the-open-target`](../../.claude/skills/change-sidecar-spec/spec-edit-rules.md#the-open-target), [`spec-edit-rules.md#changelogmd`](../../.claude/skills/change-sidecar-spec/spec-edit-rules.md#changelogmd), [`spec-edit-rules.md#rule-ids-and-section-ids`](../../.claude/skills/change-sidecar-spec/spec-edit-rules.md#rule-ids-and-section-ids), [`validation-and-publishing.md#publishing`](../../specs/model-sidecar/model-addition-workflow/validation-and-publishing.md#publishing), [`model-sidecar/README.md#core-properties`](../../specs/model-sidecar/README.md#core-properties), [`test_changelog_revision.py`](../../tools/tests/test_changelog_revision.py), 2026-11-10 (user; PR: pending).
+**Status:** absorbed into [`versioning.md#behaviour`](../../../skellyspecs/model-sidecars/format/versioning.md#behaviour), [`versioning.md#semantics`](../../../skellyspecs/model-sidecars/format/versioning.md#semantics), [`versioning.md#validation-rules`](../../../skellyspecs/model-sidecars/format/versioning.md#validation-rules), [`versioning.md#authoring-guidance`](../../../skellyspecs/model-sidecars/format/versioning.md#authoring-guidance), [`changelog.md#revisions`](../../../skellyspecs/model-sidecars/changelog.md#revisions), [`changelog.md#scope-of-this-revision`](../../../skellyspecs/model-sidecars/changelog.md#scope-of-this-revision), [`spec-edit-rules.md#the-open-target`](../../.claude/skills/change-sidecar-spec/spec-edit-rules.md#the-open-target), [`spec-edit-rules.md#changelogmd`](../../.claude/skills/change-sidecar-spec/spec-edit-rules.md#changelogmd), [`spec-edit-rules.md#rule-ids-and-section-ids`](../../.claude/skills/change-sidecar-spec/spec-edit-rules.md#rule-ids-and-section-ids), [`validation-and-publishing.md#publishing`](../../../skellyspecs/model-sidecars/model-addition-workflow/validation-and-publishing.md#publishing), [`model-sidecar/README.md#core-properties`](../../../skellyspecs/model-sidecars/README.md#core-properties), [`test_changelog_revision.py`](../../tools/tests/test_changelog_revision.py), 2026-11-10 (user; PR: pending).
 
 ## Decision
 
@@ -38,19 +38,19 @@ workflow commit of [ADR-0QKK](0QKK-no-legacy-layer.md) item 6.
    private test repo of the implementation stage is the one exception. skellytracker `2.0.0`
    ships the SemVer loader, so its release ends the ban for `"2.0.0"`.
 5. **The re-export request.** The
-   [Re-export requests](../../specs/model-sidecar/decisions/open-work.md#re-export-requests) item
+   [Re-export requests](../../../skellyspecs/model-sidecars/decisions/open-work.md#re-export-requests) item
    targets `2.0.0`. It adds this entry to its prerequisite changes.
 6. **The rules that stay.**
-   - SS2E item 2: [Revisions](../../specs/model-sidecar/changelog.md#revisions), and the docstring
+   - SS2E item 2: [Revisions](../../../skellyspecs/model-sidecars/changelog.md#revisions), and the docstring
      of `tools/tests/test_changelog_revision.py`.
    - SS2E item 3: the
      [`change-sidecar-spec` skill](../../.claude/skills/change-sidecar-spec/spec-edit-rules.md#changelogmd).
-   - SS2E item 4: [Behaviour](../../specs/model-sidecar/format/versioning.md#behaviour) and
-     [Authoring guidance](../../specs/model-sidecar/format/versioning.md#authoring-guidance), with
+   - SS2E item 4: [Behaviour](../../../skellyspecs/model-sidecars/format/versioning.md#behaviour) and
+     [Authoring guidance](../../../skellyspecs/model-sidecars/format/versioning.md#authoring-guidance), with
      the ban of item 4. The workflow commit of [ADR-0QKK](0QKK-no-legacy-layer.md) item 6
      replaces the intake result "n/a at `vNEXT`".
    - SS2E item 6:
-     [Scope of this revision](../../specs/model-sidecar/changelog.md#scope-of-this-revision). The
+     [Scope of this revision](../../../skellyspecs/model-sidecars/changelog.md#scope-of-this-revision). The
      workflow commit makes part 7 of the proposal template cite entries, not that heading.
 
    Each heading above states its rule at the content commit of this entry, which creates the

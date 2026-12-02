@@ -16,14 +16,14 @@ This entry supersedes [ADR-KDBD](KDBD-change-classes-and-spec-forced-edits.md) i
    migrates. The class wording of the changelog and the other legacy text of the spec stay until
    the content change that removes them. Until that change, no other content change lands. The
    `vNEXT`-text bullet of part 2.6
-   ([ADR-YNX0](../../specs/model-sidecar/decisions/entries/YNX0-vnext-scope-list.md) item 4) moves
+   ([ADR-YNX0](../../../skellyspecs/model-sidecars/decisions/entries/YNX0-vnext-scope-list.md) item 4) moves
    to part 7 of the template. The class sentences of
    [ADR-QMKS](QMKS-draft-sections-and-coverage-columns.md) item 1,
    [ADR-JB5J](JB5J-one-batch-form-for-each-sidecar.md) item 1 and
-   [ADR-CRV0](../../specs/model-sidecar/decisions/entries/CRV0-output-shapes-in-each-batch-group.md)
+   [ADR-CRV0](../../../skellyspecs/model-sidecars/decisions/entries/CRV0-output-shapes-in-each-batch-group.md)
    have no case. This entry changes no other rule of them.
 2. **One re-export request.** The heading
-   [Re-export requests](../../specs/model-sidecar/decisions/open-work.md#re-export-requests) holds
+   [Re-export requests](../../../skellyspecs/model-sidecars/decisions/open-work.md#re-export-requests) holds
    one item. It replaces the current requests. It asks each exporter to rebuild each of its examples
    on one spec revision. It names its prerequisite changes. It opens when it names that revision and
    each change that it names is accepted. It closes when each example is an export copy at that
@@ -45,11 +45,11 @@ This entry supersedes [ADR-KDBD](KDBD-change-classes-and-spec-forced-edits.md) i
 5. **The rules that stay.**
    - KDBD items 5 and 6 (the spec-forced edits, the package-copy clause, the impact run and the
      part 7 table):
-     [When a spec change makes an example invalid](../../specs/model-sidecar/model-addition-workflow/reference-examples.md#when-a-spec-change-makes-an-example-invalid)
-     and [7. Exporter impact](../../specs/model-sidecar/templates/change-proposal.md#7-exporter-impact).
+     [When a spec change makes an example invalid](../../../skellyspecs/model-sidecars/model-addition-workflow/reference-examples.md#when-a-spec-change-makes-an-example-invalid)
+     and [7. Exporter impact](../../../skellyspecs/model-sidecars/templates/change-proposal.md#7-exporter-impact).
      Items 3 and 4 change both.
    - The 0009 rules of KDBD item 7:
-     [Behaviour](../../specs/model-sidecar/pre/normalization.md#behaviour).
+     [Behaviour](../../../skellyspecs/model-sidecars/pre/normalization.md#behaviour).
    - KDBD items 1 to 4, the clarification part of item 7 and the legacy rules of 0009 go with
      item 1.
 

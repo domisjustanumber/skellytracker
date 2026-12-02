@@ -25,7 +25,7 @@ new.
 6. **Absorbing documents.** A nested `AGENTS.md` is an absorbing document, the same as the root file.
 7. **Decision logs.** This repo has a root log in `decisions/` and a log for each module in
    `LOG_DIRS` of [`tools/check_decision_log.py`](../../tools/check_decision_log.py). Today the only
-   module log is [`specs/model-sidecar/decisions/`](../../specs/model-sidecar/decisions/README.md). A
+   module log is [`specs/model-sidecar/decisions/`](../../../skellyspecs/model-sidecars/decisions/README.md). A
    decision that code, the spec or another document refers to must be in an entry.
 8. **`plans/`.** `plans/` is a local working folder. Git ignores it. Do not commit it. A tracked file
    does not link to `plans/` and does not cite the content of a plan: its sections, its item numbers

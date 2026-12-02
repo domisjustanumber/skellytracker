@@ -1,6 +1,6 @@
 # 730P — Anchor check of bundle links
 
-**Status:** absorbed into [`model-addition-workflow/hand-over.md#pack-a-version`](../../specs/model-sidecar/model-addition-workflow/hand-over.md#pack-a-version), 2026-11-06 (user; PR: pending).
+**Status:** absorbed into [`model-addition-workflow/hand-over.md#pack-a-version`](../../../skellyspecs/model-sidecars/model-addition-workflow/hand-over.md#pack-a-version), 2026-11-06 (user; PR: pending).
 
 ## Decision
 
@@ -9,7 +9,7 @@ The user approved a fix: `pack` and `verify` check the `#anchor` of each link of
 1. **Rule.** Each relative link of a `.md` file of a proposal bundle must resolve from the record
    path: its file is a file of the bundle or of skellytracker, and its `#anchor` is a heading of
    that Markdown file. A same-file link `#x` also counts. A link in a fenced block or in inline code
-   is not a link. [Pack a version](../../specs/model-sidecar/model-addition-workflow/hand-over.md#pack-a-version)
+   is not a link. [Pack a version](../../../skellyspecs/model-sidecars/model-addition-workflow/hand-over.md#pack-a-version)
    states it.
 2. **Check.** `link_findings` of `tools/intake_bundle.py` gives one text for each link that fails.
    `pack` refuses the bundle, and `verify` gives a finding. It uses `check_links.links` and

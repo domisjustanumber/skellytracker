@@ -13,8 +13,8 @@
    ([ADR-AD33](AD33-bundles-are-untrusted-input.md)).
 4. Pack the proposal bundles before the `model` bundles that name them.
 
-[Pack a version](../../specs/model-sidecar/model-addition-workflow/hand-over.md#pack-a-version)
-and [Tracked records](../../specs/model-sidecar/model-addition-workflow/hand-over.md#tracked-records)
+[Pack a version](../../../skellyspecs/model-sidecars/model-addition-workflow/hand-over.md#pack-a-version)
+and [Tracked records](../../../skellyspecs/model-sidecars/model-addition-workflow/hand-over.md#tracked-records)
 state items 2 to 4.
 
 ## Reason

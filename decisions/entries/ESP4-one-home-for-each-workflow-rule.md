@@ -1,6 +1,6 @@
 # ESP4 — One home for each workflow rule; the templates are forms
 
-**Status:** absorbed into [`hand-over.md#workflow-changes`](../../specs/model-sidecar/model-addition-workflow/hand-over.md#workflow-changes), [`hand-over.md#hand-over-bundles`](../../specs/model-sidecar/model-addition-workflow/hand-over.md#hand-over-bundles), [`model-intake.md#model-intake-template`](../../specs/model-sidecar/templates/model-intake.md#model-intake-template), [`change-proposal.md#change-proposal-template`](../../specs/model-sidecar/templates/change-proposal.md#change-proposal-template), [`AGENTS.md#5-decision-log`](../../AGENTS.md#5-decision-log), [`reading-the-spec.md#path-bases`](../../specs/model-sidecar/model-addition-workflow/reading-the-spec.md#path-bases), 2026-11-10 (user; PR: pending).
+**Status:** absorbed into [`hand-over.md#workflow-changes`](../../../skellyspecs/model-sidecars/model-addition-workflow/hand-over.md#workflow-changes), [`hand-over.md#hand-over-bundles`](../../../skellyspecs/model-sidecars/model-addition-workflow/hand-over.md#hand-over-bundles), [`model-intake.md#model-intake-template`](../../../skellyspecs/model-sidecars/templates/model-intake.md#model-intake-template), [`change-proposal.md#change-proposal-template`](../../../skellyspecs/model-sidecars/templates/change-proposal.md#change-proposal-template), [`AGENTS.md#5-decision-log`](../../AGENTS.md#5-decision-log), [`reading-the-spec.md#path-bases`](../../../skellyspecs/model-sidecars/model-addition-workflow/reading-the-spec.md#path-bases), 2026-11-10 (user; PR: pending).
 
 ## Decision
 
@@ -24,7 +24,7 @@ This entry supersedes no entry. A file name with no folder is in
    - Blocking row: "Blocking rows" of `phase-1-intake.md`.
    - Near-misses: "Near-misses seen so far" of `mapping-hints.md`. Item 1 gets the intake wording,
      with its compare step, and an
-     [ADR-0012](../../specs/model-sidecar/decisions/entries/0012-fit-resize-for-rtmo.md) link. The
+     [ADR-0012](../../../skellyspecs/model-sidecars/decisions/entries/0012-fit-resize-for-rtmo.md) link. The
      ROI-refiner case stays a rule in `rules.md`. `mapping-hints.md` links it.
    - Independence: "Independence" of `sidecar-files.md`.
 3. **New headings.** `phase-1-intake.md` gets "Verdicts", "Blocking rows" and "Final verdict" after

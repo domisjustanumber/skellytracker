@@ -1,15 +1,15 @@
 # PX6Z — The keypoint `score` of the pipeline result is the mapped score, and `raw_score` keeps the decode score
 
-**Status:** absorbed into [`outputs.md#fields`](../../specs/pipeline/outputs.md#fields), [`outputs.md#behaviour`](../../specs/pipeline/outputs.md#behaviour), [`README.md#terms`](../../specs/pipeline/README.md#terms), [`taps.md#fields`](../../specs/pipeline/taps.md#fields), [`taps.md#behaviour`](../../specs/pipeline/taps.md#behaviour), [`merge.md#behaviour`](../../specs/pipeline/nodes/merge.md#behaviour), [`assign_keypoints.md#behaviour`](../../specs/pipeline/nodes/assign_keypoints.md#behaviour), [`smooth_keypoints.md#fields`](../../specs/pipeline/nodes/smooth_keypoints.md#fields), [`smooth_keypoints.md#implementer-guidance`](../../specs/pipeline/nodes/smooth_keypoints.md#implementer-guidance), [`values.py`](../../skellytracker/core/pipelines/values.py), 2026-11-16 (user, question C1 of 2026-11-16; PR: pending).
+**Status:** absorbed into [`outputs.md#fields`](../../../skellyspecs/tracker-pipelines/outputs.md#fields), [`outputs.md#behaviour`](../../../skellyspecs/tracker-pipelines/outputs.md#behaviour), [`README.md#terms`](../../../skellyspecs/tracker-pipelines/README.md#terms), [`taps.md#fields`](../../../skellyspecs/tracker-pipelines/taps.md#fields), [`taps.md#behaviour`](../../../skellyspecs/tracker-pipelines/taps.md#behaviour), [`merge.md#behaviour`](../../../skellyspecs/tracker-pipelines/nodes/merge.md#behaviour), [`assign_keypoints.md#behaviour`](../../../skellyspecs/tracker-pipelines/nodes/assign_keypoints.md#behaviour), [`smooth_keypoints.md#fields`](../../../skellyspecs/tracker-pipelines/nodes/smooth_keypoints.md#fields), [`smooth_keypoints.md#implementer-guidance`](../../../skellyspecs/tracker-pipelines/nodes/smooth_keypoints.md#implementer-guidance), [`values.py`](../../skellytracker/core/pipelines/values.py), 2026-11-16 (user, question C1 of 2026-11-16; PR: pending).
 
 ## Decision
 
 1. **`score`.** The `score` of a `keypoints` value is the score of the sidecar after its
-   [score map](../../specs/model-sidecar/post/keypoint/score-map.md#behaviour) when the size of the
+   [score map](../../../skellyspecs/model-sidecars/post/keypoint/score-map.md#behaviour) when the size of the
    sidecar has one: a value in `[0, 1]`. Else it is the decoded score of the sidecar. For a
    `mediapipe_tasks` node, it is the landmark visibility of MediaPipe, as before. A missing point
    has the score 0
-   ([ADR-F067](../../specs/model-sidecar/decisions/entries/F067-simcc-score-map.md)).
+   ([ADR-F067](../../../skellyspecs/model-sidecars/decisions/entries/F067-simcc-score-map.md)).
 2. **`raw_score`.** A `keypoints` value (`InstanceKeypoints`) has the field `raw_score`, with the
    shape `(I, P)` and the type float64: the decode score of each point before the score map. The
    `onnx_model` node fills it from `KeypointDetections.raw_scores`.
@@ -17,7 +17,7 @@
      `raw_score` is equal to `score`. It is never `None`.
    - A missing point and a padding row have `raw_score` 0. The generic keypoint detector gives 0,
      because it applies the missing rule of
-     [Decoded keypoints](../../specs/model-sidecar/post/keypoint/schema.md#decoded-keypoints)
+     [Decoded keypoints](../../../skellyspecs/model-sidecars/post/keypoint/schema.md#decoded-keypoints)
      before the map.
    - Each node that copies, moves, holds or passes the score of a point does the same with its
      `raw_score`. Each node that sets the score of a point to 0 also sets its `raw_score` to 0.
@@ -30,12 +30,12 @@
    its `raw_score` is 0 or less, not from its score. The rule "a missing point has the score 0"
    does not change.
 
-The spec text is in [Outputs](../../specs/pipeline/outputs.md#fields) and its
-[Behaviour](../../specs/pipeline/outputs.md#behaviour) item 9, the score term of the
-[README](../../specs/pipeline/README.md#terms), [Taps](../../specs/pipeline/taps.md#fields), and the
-nodes [concat](../../specs/pipeline/nodes/merge.md#behaviour),
-[merge](../../specs/pipeline/nodes/assign_keypoints.md#behaviour) and
-[smooth_keypoints](../../specs/pipeline/nodes/smooth_keypoints.md#fields).
+The spec text is in [Outputs](../../../skellyspecs/tracker-pipelines/outputs.md#fields) and its
+[Behaviour](../../../skellyspecs/tracker-pipelines/outputs.md#behaviour) item 9, the score term of the
+[README](../../../skellyspecs/tracker-pipelines/README.md#terms), [Taps](../../../skellyspecs/tracker-pipelines/taps.md#fields), and the
+nodes [concat](../../../skellyspecs/tracker-pipelines/nodes/merge.md#behaviour),
+[merge](../../../skellyspecs/tracker-pipelines/nodes/assign_keypoints.md#behaviour) and
+[smooth_keypoints](../../../skellyspecs/tracker-pipelines/nodes/smooth_keypoints.md#fields).
 
 ## Reason
 
@@ -47,7 +47,7 @@ nodes [concat](../../specs/pipeline/nodes/merge.md#behaviour),
 - The name `raw_score` follows rule 9 of the public names: an array with one value for each point
   keeps the singular name of the spec, as `score` does.
 - The missing rule from `raw_score > 0`: a mapped score of a present point can round to `0.0` in
-  float32 ([Keypoint score map](../../specs/model-sidecar/post/keypoint/score-map.md#behaviour)).
+  float32 ([Keypoint score map](../../../skellyspecs/model-sidecars/post/keypoint/score-map.md#behaviour)).
   With the score, that point and each canonical point that reads it would become missing. The rule
   of finite coordinates is not used: a point that `smooth_keypoints` holds has finite coordinates
   and the score 0, and today it is missing in the canonical form. The rule from `raw_score` keeps

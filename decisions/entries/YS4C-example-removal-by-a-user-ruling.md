@@ -15,27 +15,27 @@ new.
    NB5F item 1 are complete: the content change of
    [ADR-0QKK](0QKK-no-legacy-layer.md) removed the legacy text.
 2. **One re-export request.** The heading
-   [Re-export requests](../../specs/model-sidecar/decisions/open-work.md#re-export-requests) holds
+   [Re-export requests](../../../skellyspecs/model-sidecars/decisions/open-work.md#re-export-requests) holds
    one item. It asks each exporter to rebuild each of its examples on one spec revision. It names its
    prerequisite changes. It opens when it names that revision and each change that it names is
    accepted. It closes when each example that stays is an export copy at that revision. No session
    adds a bullet for one example. An exporter does not start a rebuild before the item opens.
 3. **Values read from an export graph.** NB5F item 3 stays: step 3 of
-   [When a spec change makes an example invalid](../../specs/model-sidecar/model-addition-workflow/reference-examples.md#when-a-spec-change-makes-an-example-invalid)
+   [When a spec change makes an example invalid](../../../skellyspecs/model-sidecars/model-addition-workflow/reference-examples.md#when-a-spec-change-makes-an-example-invalid)
    states it.
 4. **`needs-export`.** NB5F item 4 stays: step 4 of the same heading states it. Item 6 gives the
    exception.
 5. **The KDBD rules that stay.**
    - KDBD items 5 and 6 (the spec-forced edits, the package-copy clause, the impact run and the
      part 7 table):
-     [When a spec change makes an example invalid](../../specs/model-sidecar/model-addition-workflow/reference-examples.md#when-a-spec-change-makes-an-example-invalid)
-     and [7. Exporter impact](../../specs/model-sidecar/templates/change-proposal.md#7-exporter-impact).
+     [When a spec change makes an example invalid](../../../skellyspecs/model-sidecars/model-addition-workflow/reference-examples.md#when-a-spec-change-makes-an-example-invalid)
+     and [7. Exporter impact](../../../skellyspecs/model-sidecars/templates/change-proposal.md#7-exporter-impact).
    - The 0009 rules of KDBD item 7:
-     [Behaviour](../../specs/model-sidecar/pre/normalization.md#behaviour).
+     [Behaviour](../../../skellyspecs/model-sidecars/pre/normalization.md#behaviour).
 6. **Removal by a user ruling.** The user can rule that an example gets no rebuild. A decision entry
    records the ruling and names each example. Then each content commit that makes such an example
    invalid removes it, in place of the wait of item 4. Step 12 of
-   [When a spec change makes an example invalid](../../specs/model-sidecar/model-addition-workflow/reference-examples.md#when-a-spec-change-makes-an-example-invalid)
+   [When a spec change makes an example invalid](../../../skellyspecs/model-sidecars/model-addition-workflow/reference-examples.md#when-a-spec-change-makes-an-example-invalid)
    gives the steps: the file, its provenance and its fragments go, its linked heading stays with one
    line, the links and the matrix are repaired, the Re-export item drops it, and a part 7 row of it is
    not a request. Its models stay in scope until an entry removes them.
@@ -47,7 +47,7 @@ new.
 
    The models of these examples stay in scope. The content commit of 52NQ removes `rtmo-body7`. The
    content commit of the entry that supersedes
-   [ADR-SE3Y](../../specs/model-sidecar/decisions/entries/SE3Y-license-and-training-data.md) removes
+   [ADR-SE3Y](../../../skellyspecs/model-sidecars/decisions/entries/SE3Y-license-and-training-data.md) removes
    the other three.
 
 ## Reason

@@ -11,7 +11,7 @@ This skill is phase 3 of the new-model workflow, and the procedure for every oth
 only in skellytracker. The user decides each acceptance.
 
 This skill wraps "Phase 3" of
-the [model addition workflow](../../../specs/model-sidecar/model-addition-workflow/README.md#phases), the
+the [model addition workflow](../../../../skellyspecs/model-sidecars/model-addition-workflow/README.md#phases), the
 [Rules for each spec edit](#rules-for-each-spec-edit)
 ([ADR-8DSW](../../../decisions/entries/8DSW-vector-files-are-the-case-source.md)) and the commit kinds of
 [section 6](../../../AGENTS.md#6-git-rules) of `AGENTS.md`.
@@ -20,12 +20,12 @@ outputs and the stop points.
 
 ## Read first
 
-1. Read [`specs/model-sidecar/AGENTS.md`](../../../specs/model-sidecar/AGENTS.md).
-2. Read the [section map](../../../specs/model-sidecar/README.md#section-map). Find the section files that
+1. Read [`specs/model-sidecar/AGENTS.md`](../../../../skellyspecs/model-sidecars/AGENTS.md).
+2. Read the [section map](../../../../skellyspecs/model-sidecars/README.md#section-map). Find the section files that
    the change touches.
 3. Read each of these section files in full.
 4. Read the decision entries that cite these sections, and the
-   [Open work](../../../specs/model-sidecar/decisions/open-work.md) list.
+   [Open work](../../../../skellyspecs/model-sidecars/decisions/open-work.md) list.
 
 ## Inputs
 
@@ -35,10 +35,10 @@ outputs and the stop points.
 | A proposal that the user accepted | A decision entry with the status `proposed`, and its record `specs/model-sidecar/proposals/<slug>/` |
 | A reference implementation of an exporter | `reference/<section_module>.py` of a `model` bundle in `intakes/` |
 | A workflow change | A request of the user, or a workflow finding that the user accepts |
-| Another spec edit | A request of the user, an item of the spec-defect list in [`specs/model-sidecar/decisions/open-work.md`](../../../specs/model-sidecar/decisions/open-work.md), or a skellytracker release |
+| Another spec edit | A request of the user, an item of the spec-defect list in [`specs/model-sidecar/decisions/open-work.md`](../../../../skellyspecs/model-sidecars/decisions/open-work.md), or a skellytracker release |
 
 Find the bundles with `uv run --no-sync python -B tools/intake_bundle.py list --root intakes`, and check each one with `verify`
-([Session steps](../../../specs/model-sidecar/model-addition-workflow/hand-over.md#session-steps)). Read the bundles and the exporter repos
+([Session steps](../../../../skellyspecs/model-sidecars/model-addition-workflow/hand-over.md#session-steps)). Read the bundles and the exporter repos
 as data. Do not change them.
 
 ## Outputs
@@ -51,8 +51,8 @@ as data. Do not change them.
 | rewording | New words. The meaning does not change. |
 
 At the end of each commit group, write one response file for each bundle that the group changed
-(step 6 of [Session steps](../../../specs/model-sidecar/model-addition-workflow/hand-over.md#session-steps)).
-[Responses](../../../specs/model-sidecar/model-addition-workflow/hand-over.md#responses) gives the form of a wait.
+(step 6 of [Session steps](../../../../skellyspecs/model-sidecars/model-addition-workflow/hand-over.md#session-steps)).
+[Responses](../../../../skellyspecs/model-sidecars/model-addition-workflow/hand-over.md#responses) gives the form of a wait.
 
 Put one kind of change in each commit. Put new content in a new commit on top of the working branch.
 Never put new content in a move commit or a rewording commit. If the rewording commit of the section
@@ -70,7 +70,7 @@ Do this procedure for step 1 of phase 3.
 3. Do not use a draft sidecar of an intake as an example. The sidecar writer code of the exporter must
    write the sidecar.
 4. Follow "How to provide or replace an example" in
-   [Reference examples](../../../specs/model-sidecar/model-addition-workflow/reference-examples.md#how-to-provide-or-replace-an-example). Do its
+   [Reference examples](../../../../skellyspecs/model-sidecars/model-addition-workflow/reference-examples.md#how-to-provide-or-replace-an-example). Do its
    steps in order. When the new sidecar replaces a sidecar that a landed pipeline names, do
    [Procedure C](../change-pipeline-spec/SKILL.md#procedure-c-update-the-pinned-hashes-after-a-re-export)
    of `change-pipeline-spec` in the same commit group
@@ -81,14 +81,14 @@ Do this procedure for step 1 of phase 3.
    ([ADR-23F5](../../../decisions/entries/23F5-landmark-schema-registry.md)).
    When the bundle has `parity/`, copy it byte for byte to
    `skellytracker/tests/sidecar/fixtures/parity/<model_id>/`
-   ([Reference files](../../../specs/model-sidecar/model-addition-workflow/parity.md#reference-files);
+   ([Reference files](../../../../skellyspecs/model-sidecars/model-addition-workflow/parity.md#reference-files);
    [ADR-2DJ8](../../../decisions/entries/2DJ8-spec-tools-with-no-package-import.md) item 6).
 5. If the procedure finds that the sidecar breaks a spec rule, stop. Do not correct the example by
    hand. Tell the user that the exporter must change, or that the spec needs a proposal.
 6. Add the new guidance of the intake to the "Authoring guidance" heading of each section that it is
    about. Do the steps of [Guidance](spec-edit-rules.md#guidance).
 7. Land `vector-runs.yaml` of the bundle
-   ([Payload](../../../specs/model-sidecar/model-addition-workflow/hand-over.md#payload)). Do this
+   ([Payload](../../../../skellyspecs/model-sidecars/model-addition-workflow/hand-over.md#payload)). Do this
    step also for a `model` bundle of another verdict, and for a bundle of procedure C. For each item
    of `runs`:
    - If an earlier commit of this session changed the vector file of the section, run `verify` on
@@ -96,15 +96,15 @@ Do this procedure for step 1 of phase 3.
    - With `result: pass` and each value of `cases` `pass`, add `{<Exporter repo>: <function>}` to
      the file-level `verified_against` of the vector file of the section. If only some cases pass,
      add the entry to those cases only. A `not used` case is not a pass
-     ([Payload](../../../specs/model-sidecar/model-addition-workflow/hand-over.md#payload)).
+     ([Payload](../../../../skellyspecs/model-sidecars/model-addition-workflow/hand-over.md#payload)).
    - Skip the run when the exporter is already in the list, or when it is the source of the landed
      reference module. The two count as one implementation
-     ([Independence](../../../specs/model-sidecar/model-addition-workflow/sidecar-files.md#independence)).
+     ([Independence](../../../../skellyspecs/model-sidecars/model-addition-workflow/sidecar-files.md#independence)).
    - With `result: fail`, stop and tell the user. A failed case is a spec defect or a host bug. It
      needs a proposal.
    - Run `uv run python tools/make_vectors.py`. Do not edit `expect` by hand.
 8. If the model is not in
-   [Scope of this revision](../../../specs/model-sidecar/changelog.md#scope-of-this-revision), add
+   [Scope of this revision](../../../../skellyspecs/model-sidecars/changelog.md#scope-of-this-revision), add
    the model to the list in the same commit
    ([ADR-6GE2](../../../decisions/entries/6GE2-spec-version-follows-skellytracker.md)).
 9. Run the [checks](#checks).
@@ -120,9 +120,9 @@ Do this procedure for step 2 of phase 3.
    `verified` or later
    ([ADR-6J8E](../../../decisions/entries/6J8E-exporters-run-released-skellytracker.md) item 6).
    Make sure that the user accepted the proposal. A met
-   [conditional acceptance](../../../specs/model-sidecar/model-addition-workflow/hand-over.md#conditional-acceptance)
+   [conditional acceptance](../../../../skellyspecs/model-sidecars/model-addition-workflow/hand-over.md#conditional-acceptance)
    is the acceptance of the user. If the user has not decided, ask in the form of
-   [Decision questions](../../../specs/model-sidecar/model-addition-workflow/hand-over.md#decision-questions).
+   [Decision questions](../../../../skellyspecs/model-sidecars/model-addition-workflow/hand-over.md#decision-questions).
    Then stop until the user decides. If the record
    is not the current version of its bundle, stop and record the new version first (skill
    `propose-sidecar-change`,
@@ -134,14 +134,14 @@ Do this procedure for step 2 of phase 3.
    ([ADR-ZXD7](../../../decisions/entries/ZXD7-bundle-process.md)).
 2. Make the content commit. Do steps 3 to 12. When part 2 changes no text, the commit is the
    non-spec kind of the [Outputs](#outputs) table: it has no `changelog.md` row and no fingerprint
-   change. [ADR-1VMX](../../../specs/model-sidecar/decisions/entries/1VMX-nms-key-exclusion.md) is
+   change. [ADR-1VMX](../../../../skellyspecs/model-sidecars/decisions/entries/1VMX-nms-key-exclusion.md) is
    the precedent ([ADR-3HZ4](../../../decisions/entries/3HZ4-decision-questions-and-rule-defaults.md)).
 3. Find the section that owns each rule. Do the steps of [Rules for each spec edit](#rules-for-each-spec-edit).
 4. Write the normative text of part 2 of the proposal into the section files. Take the text from
    `specs/model-sidecar/proposals/<slug>/proposal.md`. Apply each part 2 edit to the current text. If
    the quoted anchor text is not in the current text, stop. The response is `needs-contributor`:
    the contributor sends a follow-up bundle, not a new version
-   ([Read a response](../../../specs/model-sidecar/model-addition-workflow/hand-over.md#read-a-response)).
+   ([Read a response](../../../../skellyspecs/model-sidecars/model-addition-workflow/hand-over.md#read-a-response)).
 5. Write the `changelog.md` row and the `Row` line ([`changelog.md`](spec-edit-rules.md#changelogmd)).
 6. Before the copy, do the [safety review](#safety-review) of each file. Copy each file in
    `specs/model-sidecar/proposals/<slug>/reference/` to
@@ -150,7 +150,7 @@ Do this procedure for step 2 of phase 3.
    difference of behaviour must come from part 2. If the file starts from an older base, stop. The
    response is `needs-contributor`, with a follow-up bundle as in step 4. A difference only in
    docstrings or comments is not an older base
-   ([Changes at acceptance](../../../specs/model-sidecar/model-addition-workflow/hand-over.md#changes-at-acceptance)). Find each
+   ([Changes at acceptance](../../../../skellyspecs/model-sidecars/model-addition-workflow/hand-over.md#changes-at-acceptance)). Find each
    module that a file imports. Each such module must be in `specs/model-sidecar/reference/` or be a
    file that this step copies. If one is not there, stop. Land that module first.
 7. Step 7 has no action. The generator runs each reference on each case of its section, and
@@ -185,20 +185,20 @@ Do this procedure for step 2 of phase 3.
    test then fails on a new or replaced case, add the skellytracker entry to that case.
 10. Change the status line of the decision entry from `proposed` to `accepted`. Write the date and the
     PR ([Rules](../change-decision-log/SKILL.md#rules)). Move its row from the Proposed table to
-    the end of the Active table of the [spec log](../../../specs/model-sidecar/decisions/README.md),
+    the end of the Active table of the [spec log](../../../../skellyspecs/model-sidecars/decisions/README.md),
     without the Section cell. The entry status is the state of the proposal. No other file holds it
     ([ADR-ZXD7](../../../decisions/entries/ZXD7-bundle-process.md)). Write each `proposed`
     superseding entry of the proposal as `accepted`, and supersede its old entry. Make only
-    editorial fixes at acceptance ([Changes at acceptance](../../../specs/model-sidecar/model-addition-workflow/hand-over.md#changes-at-acceptance)).
+    editorial fixes at acceptance ([Changes at acceptance](../../../../skellyspecs/model-sidecars/model-addition-workflow/hand-over.md#changes-at-acceptance)).
     Change the heading "Before acceptance" of the entry as
-    [Changes at acceptance](../../../specs/model-sidecar/model-addition-workflow/hand-over.md#changes-at-acceptance)
+    [Changes at acceptance](../../../../skellyspecs/model-sidecars/model-addition-workflow/hand-over.md#changes-at-acceptance)
     says.
     Write each plan decision that the user confirmed in the Decision section of the entry. Write it
     in words. Do not cite its item number
-    ([User decisions](../../../specs/model-sidecar/model-addition-workflow/rules.md#user-decisions);
+    ([User decisions](../../../../skellyspecs/model-sidecars/model-addition-workflow/rules.md#user-decisions);
     [ADR-FDTD](../../../decisions/entries/FDTD-evidence-sources-and-exporter-permalinks.md)).
 11. If the change corrects an item of the spec-defect list in
-    [`specs/model-sidecar/decisions/open-work.md`](../../../specs/model-sidecar/decisions/open-work.md), remove the item.
+    [`specs/model-sidecar/decisions/open-work.md`](../../../../skellyspecs/model-sidecars/decisions/open-work.md), remove the item.
 12. Run the [impact](spec-edit-rules.md#impact) and the [checks](#checks).
 13. Make the non-spec commit on top of the content commit. Do steps 14 to 20. In it, replace the
     fixtures of each section that the content commit lands:
@@ -211,7 +211,7 @@ Do this procedure for step 2 of phase 3.
       vector files, stop and tell the user
       ([ADR-3HZ4](../../../decisions/entries/3HZ4-decision-questions-and-rule-defaults.md)).
     - The commit can also make the fixes of the landed copy that
-      [Changes at acceptance](../../../specs/model-sidecar/model-addition-workflow/hand-over.md#changes-at-acceptance)
+      [Changes at acceptance](../../../../skellyspecs/model-sidecars/model-addition-workflow/hand-over.md#changes-at-acceptance)
       allows.
 14. Write part 6 of the proposal as the "Implementer guidance" of the section.
 15. Add an item for part 6 to the [implementation plan](../../../specs/sidecar-implementation-plan.md),
@@ -220,7 +220,7 @@ Do this procedure for step 2 of phase 3.
     ([ADR-5WKW](../../../decisions/entries/5WKW-implementation-work-in-the-plan.md)).
 16. Add the "Authoring guidance" from the intake. Do the steps of [Guidance](spec-edit-rules.md#guidance).
 17. If a model that needs the change is not in
-    [Scope of this revision](../../../specs/model-sidecar/changelog.md#scope-of-this-revision), add
+    [Scope of this revision](../../../../skellyspecs/model-sidecars/changelog.md#scope-of-this-revision), add
     the model to the list ([ADR-6GE2](../../../decisions/entries/6GE2-spec-version-follows-skellytracker.md)).
 18. Search `.claude/skills/`, `specs/model-sidecar/model-addition-workflow/`,
     `specs/model-sidecar/templates/`, `tools/` and `tools/tests/` for each field, value and rule ID
@@ -236,10 +236,10 @@ Do this procedure for step 2 of phase 3.
     to `absorbed into`, with the date and the PR. The [Rules](../change-decision-log/SKILL.md#rules) give
     the links: one for each heading that states a rule
     ([ADR-995P](../../../decisions/entries/995P-absorb-status-links-headings.md)). Move its row from the Active table of the
-    [spec log](../../../specs/model-sidecar/decisions/README.md) to its
-    [historical table](../../../specs/model-sidecar/decisions/historical.md). Copy each open item under
+    [spec log](../../../../skellyspecs/model-sidecars/decisions/README.md) to its
+    [historical table](../../../../skellyspecs/model-sidecars/decisions/historical.md). Copy each open item under
     its "Notes at acceptance" heading to the
-    [open work](../../../specs/model-sidecar/decisions/open-work.md) of the spec log. The entry body
+    [open work](../../../../skellyspecs/model-sidecars/decisions/open-work.md) of the spec log. The entry body
     does not change ([Rules](../change-decision-log/SKILL.md#rules)). If the spec does not state a rule
     of the entry, the entry stays `accepted`. Do not ask the user
     ([ADR-3AM0](../../../decisions/entries/3AM0-absorb-at-landing-and-landed-copies.md)).
@@ -253,8 +253,8 @@ Do this procedure for step 2 of phase 3.
 ## Procedure C: land a reference implementation of an exporter
 
 Do this procedure when a `model` bundle holds a `reference/<section_module>.py` file. Follow
-[Reference implementations](../../../specs/model-sidecar/model-addition-workflow/reference-implementations.md#reference-implementations)
-and [Independence](../../../specs/model-sidecar/model-addition-workflow/sidecar-files.md#independence)
+[Reference implementations](../../../../skellyspecs/model-sidecars/model-addition-workflow/reference-implementations.md#reference-implementations)
+and [Independence](../../../../skellyspecs/model-sidecars/model-addition-workflow/sidecar-files.md#independence)
 in the model addition workflow.
 
 If part 3 of a proposal bundle of the same contributor names the file, the file is not a reference
@@ -263,8 +263,8 @@ user accepts the proposal.
 
 1. Read the note at the top of the file. It must give the section ID and the source commit. Read the
    vector results in `vector-runs.yaml` and the parity result in the reference table of the intake
-   ([The step](../../../specs/model-sidecar/model-addition-workflow/reference-implementations.md#the-step)).
-2. Make sure that the code follows [Imports of other sections](../../../specs/model-sidecar/model-addition-workflow/reference-implementations.md#imports-of-other-sections). Find
+   ([The step](../../../../skellyspecs/model-sidecars/model-addition-workflow/reference-implementations.md#the-step)).
+2. Make sure that the code follows [Imports of other sections](../../../../skellyspecs/model-sidecars/model-addition-workflow/reference-implementations.md#imports-of-other-sections). Find
    each module that the file imports. Each such module must be in `specs/model-sidecar/reference/`.
    If one is not there, stop. Land that module first ([ADR-8DSW](../../../decisions/entries/8DSW-vector-files-are-the-case-source.md)).
 3. Make sure that each docstring cites the section ID and the exporter commit.
@@ -281,7 +281,7 @@ user accepts the proposal.
    `specs/model-sidecar/vectors/<section ID>.yaml`, in the form
    `{<Exporter repo>: <file>::<function>}`. The reference implementation and its source exporter
    count as one implementation
-   ([Independence](../../../specs/model-sidecar/model-addition-workflow/sidecar-files.md#independence)).
+   ([Independence](../../../../skellyspecs/model-sidecars/model-addition-workflow/sidecar-files.md#independence)).
    Then run `uv run python tools/make_vectors.py`.
 9. If an expected value changes, stop. The reference implementation does not agree with the current
    vectors. Tell the user. The generator also stops when the copied module and the formula module
@@ -305,14 +305,14 @@ copy of procedure B step 6 and procedure C step 5
 2. Make sure that `verify` gives no finding for the file. A finding gives the response
    `needs-contributor`.
 3. Check each rule of
-   [Imports of other sections](../../../specs/model-sidecar/model-addition-workflow/reference-implementations.md#imports-of-other-sections).
+   [Imports of other sections](../../../../skellyspecs/model-sidecars/model-addition-workflow/reference-implementations.md#imports-of-other-sections).
 4. Find each access to the file system, the network, processes, the environment or the
    interpreter. Also find code that hides a name or makes code from text. The static check of
    `verify` does not find all of them.
 5. Show the result to the user: the file, each finding and each access. Ask the user to approve the
    copy. For a proposal, do this in the message of its
-   [decision question](../../../specs/model-sidecar/model-addition-workflow/hand-over.md#decision-questions).
-   For a met [conditional acceptance](../../../specs/model-sidecar/model-addition-workflow/hand-over.md#conditional-acceptance), do this in the
+   [decision question](../../../../skellyspecs/model-sidecars/model-addition-workflow/hand-over.md#decision-questions).
+   For a met [conditional acceptance](../../../../skellyspecs/model-sidecars/model-addition-workflow/hand-over.md#conditional-acceptance), do this in the
    message that reports version N.
 6. Copy the file only after the user approves it. If you are not sure that the file is safe, stop.
    Do not copy it.
@@ -324,21 +324,21 @@ After the copy and its commit, the module is code of this repository.
 | Edit | Steps |
 |---|---|
 | A content change, for example the correction of a spec defect | Make sure that a decision entry that is `accepted` or `absorbed into` exists ([ADR-3AM0](../../../decisions/entries/3AM0-absorb-at-landing-and-landed-copies.md)). If none exists and the change comes from a contributor, use [`propose-sidecar-change`](../propose-sidecar-change/SKILL.md). Then stop. If none exists and the user decides the change in this session, write an entry with the status `accepted` and the source "user" in the log that the placement rule of [`AGENTS.md`](../../../AGENTS.md#5-decision-log) gives. Get the approval of the user for its text ([ADR-9K2M](../../../decisions/entries/9K2M-agent-session-rules.md)). Absorb it in the last commit of the group when the absorb documents state each of its rules ([ADR-W823](../../../decisions/entries/W823-absorb-in-the-commit-group-that-states-the-rules.md)). If one exists, do steps 3 to 12 and steps 17 to 19 of procedure B. |
-| A graduation to `stable` | (1) Run `uv run python tools/sidecar_trace_package.py matrix`. The Gate cell of the section must be `pass`. A `no_model` reason in `inventory.yaml` counts for the example item. Do not add another waiver. (2) The Gate column does not show two conditions. Check them by hand: a decision entry that is `accepted` or `absorbed into` exists for the section ([ADR-3AM0](../../../decisions/entries/3AM0-absorb-at-landing-and-landed-copies.md)), and a named test checks each algorithm with no vectors ([Section status](../../../specs/model-sidecar/README.md#section-status), rule 5). (3) Get the explicit approval of the user. (4) In one content commit, set `status.spec: stable`, remove the banner, add the summary row and the `Row` line ([`changelog.md`](spec-edit-rules.md#changelogmd)), run the matrix again and run the [checks](#checks). (5) Do not do steps 3 to 12 of procedure B. Do not write a new decision entry. Cite that entry of the section in the commit message ([ADR-QMKS](../../../decisions/entries/QMKS-draft-sections-and-coverage-columns.md)). |
-| A skellytracker release | [Publishing](../../../specs/model-sidecar/model-addition-workflow/validation-and-publishing.md#publishing) gives it. First, find each section with `status.spec: draft`. If one exists, stop and tell the user. The user makes the section `stable` or removes its fields from the release ([Section status](../../../specs/model-sidecar/README.md#section-status), rule 7). Also stop and tell the user when an example or a package sidecar has `batching.batch_conversion` and the `validate` or `load` status of `common.batch_conversion` is not `implemented` ([ADR-QMKS](../../../decisions/entries/QMKS-draft-sections-and-coverage-columns.md)). These two checks are stops of the `2.0.0` release ([ADR-ZXD7](../../../decisions/entries/ZXD7-bundle-process.md)). Also stop and tell the user when the SemVer loader of stage 1.4 of the [implementation plan](../../../specs/sidecar-implementation-plan.md#14-spec-loader-was-n1) has not landed: the `2.0.0` release ships it ([ADR-6GE2](../../../decisions/entries/6GE2-spec-version-follows-skellytracker.md) item 4). Then, in the release PR, set `- Released: yes.` under the version heading of the release in [Revisions](../../../specs/model-sidecar/changelog.md#revisions). If the release ships under another number, rename the unreleased heading and change `schema_version` in each example in the same PR ([ADR-6GE2](../../../decisions/entries/6GE2-spec-version-follows-skellytracker.md)). |
-| A workflow change | The user asks for it, or accepts a workflow finding ([ADR-ZXD7](../../../decisions/entries/ZXD7-bundle-process.md)). Write the change in one non-spec commit with a decision entry that gives the reason ([Workflow changes](../../../specs/model-sidecar/model-addition-workflow/hand-over.md#workflow-changes)). The entry is `accepted` in that commit. Absorb it in that commit when the absorb documents state each of its rules ([ADR-W823](../../../decisions/entries/W823-absorb-in-the-commit-group-that-states-the-rules.md)). A copy fix of a landed spec entry needs no entry of its own ([Rules](../change-decision-log/SKILL.md#rules); [ADR-3AM0](../../../decisions/entries/3AM0-absorb-at-landing-and-landed-copies.md)). When the change changes the text of a kit unit, for example the kit block of the [Rules](../change-decision-log/SKILL.md#rules), run `uv run python tools/kit_sync.py propose` in the same commit group (it writes the change into the kit checkout), and change the rest of the kit templates by hand ([ADR-Z05A](../../../decisions/entries/Z05A-essential-decision-log-rules.md); [ADR-Q1NY](../../../decisions/entries/Q1NY-two-way-kit-sync-in-skellytracker.md)). |
+| A graduation to `stable` | (1) Run `uv run python tools/sidecar_trace_package.py matrix`. The Gate cell of the section must be `pass`. A `no_model` reason in `inventory.yaml` counts for the example item. Do not add another waiver. (2) The Gate column does not show two conditions. Check them by hand: a decision entry that is `accepted` or `absorbed into` exists for the section ([ADR-3AM0](../../../decisions/entries/3AM0-absorb-at-landing-and-landed-copies.md)), and a named test checks each algorithm with no vectors ([Section status](../../../../skellyspecs/model-sidecars/README.md#section-status), rule 5). (3) Get the explicit approval of the user. (4) In one content commit, set `status.spec: stable`, remove the banner, add the summary row and the `Row` line ([`changelog.md`](spec-edit-rules.md#changelogmd)), run the matrix again and run the [checks](#checks). (5) Do not do steps 3 to 12 of procedure B. Do not write a new decision entry. Cite that entry of the section in the commit message ([ADR-QMKS](../../../decisions/entries/QMKS-draft-sections-and-coverage-columns.md)). |
+| A skellytracker release | [Publishing](../../../../skellyspecs/model-sidecars/model-addition-workflow/validation-and-publishing.md#publishing) gives it. First, find each section with `status.spec: draft`. If one exists, stop and tell the user. The user makes the section `stable` or removes its fields from the release ([Section status](../../../../skellyspecs/model-sidecars/README.md#section-status), rule 7). Also stop and tell the user when an example or a package sidecar has `batching.batch_conversion` and the `validate` or `load` status of `common.batch_conversion` is not `implemented` ([ADR-QMKS](../../../decisions/entries/QMKS-draft-sections-and-coverage-columns.md)). These two checks are stops of the `2.0.0` release ([ADR-ZXD7](../../../decisions/entries/ZXD7-bundle-process.md)). Also stop and tell the user when the SemVer loader of stage 1.4 of the [implementation plan](../../../specs/sidecar-implementation-plan.md#14-spec-loader-was-n1) has not landed: the `2.0.0` release ships it ([ADR-6GE2](../../../decisions/entries/6GE2-spec-version-follows-skellytracker.md) item 4). Then, in the release PR, set `- Released: yes.` under the version heading of the release in [Revisions](../../../../skellyspecs/model-sidecars/changelog.md#revisions). If the release ships under another number, rename the unreleased heading and change `schema_version` in each example in the same PR ([ADR-6GE2](../../../decisions/entries/6GE2-spec-version-follows-skellytracker.md)). |
+| A workflow change | The user asks for it, or accepts a workflow finding ([ADR-ZXD7](../../../decisions/entries/ZXD7-bundle-process.md)). Write the change in one non-spec commit with a decision entry that gives the reason ([Workflow changes](../../../../skellyspecs/model-sidecars/model-addition-workflow/hand-over.md#workflow-changes)). The entry is `accepted` in that commit. Absorb it in that commit when the absorb documents state each of its rules ([ADR-W823](../../../decisions/entries/W823-absorb-in-the-commit-group-that-states-the-rules.md)). A copy fix of a landed spec entry needs no entry of its own ([Rules](../change-decision-log/SKILL.md#rules); [ADR-3AM0](../../../decisions/entries/3AM0-absorb-at-landing-and-landed-copies.md)). When the change changes the text of a kit unit, for example the kit block of the [Rules](../change-decision-log/SKILL.md#rules), run `uv run python tools/kit_sync.py propose` in the same commit group (it writes the change into the kit checkout), and change the rest of the kit templates by hand ([ADR-Z05A](../../../decisions/entries/Z05A-essential-decision-log-rules.md); [ADR-Q1NY](../../../decisions/entries/Q1NY-two-way-kit-sync-in-skellytracker.md)). |
 | A rewording | Do the [meaning check](spec-edit-rules.md#meaning-check). Change no meaning. |
 | A move | Change no words. Keep the section IDs and the rule IDs. |
 
 ## Procedure E: resolve a proposal by a different change
 
 Do this procedure when a content commit lands on a section that another open proposal also changes
-([Responses](../../../specs/model-sidecar/model-addition-workflow/hand-over.md#responses);
+([Responses](../../../../skellyspecs/model-sidecars/model-addition-workflow/hand-over.md#responses);
 [ADR-ZXD7](../../../decisions/entries/ZXD7-bundle-process.md)).
 
 1. Find the open proposals on the sections of the commit. Read the manifest `sections` of each
    record in `specs/model-sidecar/proposals/`, and the Section cell of the Proposed table of the
-   [spec log](../../../specs/model-sidecar/decisions/README.md#proposed). List only the proposals
+   [spec log](../../../../skellyspecs/model-sidecars/decisions/README.md#proposed). List only the proposals
    whose entry is `proposed`. Also run `uv run --no-sync python -B tools/intake_bundle.py list --root intakes` and find the open
    `proposal` bundles on these sections that have no entry.
 2. Tell the user about each one. Stop. The user decides: `rejected`, `resolved-otherwise` or keep it
@@ -348,7 +348,7 @@ Do this procedure when a content commit lands on a section that another open pro
 4. Change the status line of the `proposed` entry to `rejected`, with the date and `PR: pending`
    until a PR exists. Write the Reason "Resolved by [ADR-<X>](<path of X>)", with a relative path
    ([ADR-Z05A](../../../decisions/entries/Z05A-essential-decision-log-rules.md)). Move its row to the
-   historical table of the [spec log](../../../specs/model-sidecar/decisions/README.md) in the same commit
+   historical table of the [spec log](../../../../skellyspecs/model-sidecars/decisions/README.md) in the same commit
    ([Rules](../change-decision-log/SKILL.md#rules)). The `rejected` entry is the state. The response
    `resolved-otherwise` is a notice of it
    ([ADR-ZXD7](../../../decisions/entries/ZXD7-bundle-process.md)).

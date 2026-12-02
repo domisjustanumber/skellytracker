@@ -1,6 +1,6 @@
 # ZXD7 — Bundle process
 
-**Status:** absorbed into [`change-sidecar-spec/SKILL.md#procedure-b-land-an-accepted-proposal`](../../.claude/skills/change-sidecar-spec/SKILL.md#procedure-b-land-an-accepted-proposal), [`change-sidecar-spec/SKILL.md#procedure-d-another-spec-edit`](../../.claude/skills/change-sidecar-spec/SKILL.md#procedure-d-another-spec-edit), [`change-sidecar-spec/SKILL.md#procedure-e-resolve-a-proposal-by-a-different-change`](../../.claude/skills/change-sidecar-spec/SKILL.md#procedure-e-resolve-a-proposal-by-a-different-change), [`propose-sidecar-change/SKILL.md#step-3-write-each-proposal`](../../.claude/skills/propose-sidecar-change/SKILL.md#step-3-write-each-proposal), [`validation-and-publishing.md#validation`](../../specs/model-sidecar/model-addition-workflow/validation-and-publishing.md#validation), [`model-intake.md#validation-checklist`](../../specs/model-sidecar/templates/model-intake.md#validation-checklist), [`hand-over.md#hand-over-bundles`](../../specs/model-sidecar/model-addition-workflow/hand-over.md#hand-over-bundles), 2026-11-10 (user; PR: pending).
+**Status:** absorbed into [`change-sidecar-spec/SKILL.md#procedure-b-land-an-accepted-proposal`](../../.claude/skills/change-sidecar-spec/SKILL.md#procedure-b-land-an-accepted-proposal), [`change-sidecar-spec/SKILL.md#procedure-d-another-spec-edit`](../../.claude/skills/change-sidecar-spec/SKILL.md#procedure-d-another-spec-edit), [`change-sidecar-spec/SKILL.md#procedure-e-resolve-a-proposal-by-a-different-change`](../../.claude/skills/change-sidecar-spec/SKILL.md#procedure-e-resolve-a-proposal-by-a-different-change), [`propose-sidecar-change/SKILL.md#step-3-write-each-proposal`](../../.claude/skills/propose-sidecar-change/SKILL.md#step-3-write-each-proposal), [`validation-and-publishing.md#validation`](../../../skellyspecs/model-sidecars/model-addition-workflow/validation-and-publishing.md#validation), [`model-intake.md#validation-checklist`](../../../skellyspecs/model-sidecars/templates/model-intake.md#validation-checklist), [`hand-over.md#hand-over-bundles`](../../../skellyspecs/model-sidecars/model-addition-workflow/hand-over.md#hand-over-bundles), 2026-11-10 (user; PR: pending).
 
 ## Decision
 
@@ -37,23 +37,23 @@ commit of [ADR-0QKK](0QKK-no-legacy-layer.md) item 6 accepts it.
 6. **Bundle provenance.** `example/provenance.yaml` has no `source`. The session takes `source`
    from the example sidecar. Each new example entry of `inventory.yaml` must have `bundle`.
 7. **The rules that stay.**
-   - FADS item 1: [Hand-over bundles](../../specs/model-sidecar/model-addition-workflow/hand-over.md)
+   - FADS item 1: [Hand-over bundles](../../../skellyspecs/model-sidecars/model-addition-workflow/hand-over.md)
      and its headings.
-   - FADS item 2: [Hand-over](../../specs/model-sidecar/model-addition-workflow/README.md#hand-over)
+   - FADS item 2: [Hand-over](../../../skellyspecs/model-sidecars/model-addition-workflow/README.md#hand-over)
      and [Repository instructions](../../AGENTS.md).
-   - FADS item 3: [Tracked records](../../specs/model-sidecar/model-addition-workflow/hand-over.md#tracked-records)
+   - FADS item 3: [Tracked records](../../../skellyspecs/model-sidecars/model-addition-workflow/hand-over.md#tracked-records)
      and [Record a new version](../../.claude/skills/propose-sidecar-change/SKILL.md#record-a-new-version).
-   - FADS item 4: [Responses](../../specs/model-sidecar/model-addition-workflow/hand-over.md#responses).
+   - FADS item 4: [Responses](../../../skellyspecs/model-sidecars/model-addition-workflow/hand-over.md#responses).
    - FADS item 5: a gap is a `proposal` bundle or a spec-log defect, not a gap record. An empty part says `none` and the reason
      ([Step 3](../../.claude/skills/propose-sidecar-change/SKILL.md#step-3-write-each-proposal)).
-   - FADS item 6: [Workflow changes](../../specs/model-sidecar/model-addition-workflow/hand-over.md#workflow-changes)
+   - FADS item 6: [Workflow changes](../../../skellyspecs/model-sidecars/model-addition-workflow/hand-over.md#workflow-changes)
      and [Procedure D](../../.claude/skills/change-sidecar-spec/SKILL.md#procedure-d-another-spec-edit).
    - FADS item 7: [Step 3](../../.claude/skills/propose-sidecar-change/SKILL.md#step-3-copy-the-proposal-into-the-spec-folder)
      and [Step 4](../../.claude/skills/propose-sidecar-change/SKILL.md#step-4-write-the-decision-entry)
-     of `propose-sidecar-change`; [Stages](../../specs/model-sidecar/model-addition-workflow/README.md#stages),
-     [Phases](../../specs/model-sidecar/model-addition-workflow/README.md#phases) and the phase files,
-     [Reference implementations](../../specs/model-sidecar/model-addition-workflow/reference-implementations.md),
-     [Independence](../../specs/model-sidecar/model-addition-workflow/sidecar-files.md#independence)
+     of `propose-sidecar-change`; [Stages](../../../skellyspecs/model-sidecars/model-addition-workflow/README.md#stages),
+     [Phases](../../../skellyspecs/model-sidecars/model-addition-workflow/README.md#phases) and the phase files,
+     [Reference implementations](../../../skellyspecs/model-sidecars/model-addition-workflow/reference-implementations.md),
+     [Independence](../../../skellyspecs/model-sidecars/model-addition-workflow/sidecar-files.md#independence)
      and [Stage](../../.claude/skills/change-sidecar-spec/spec-edit-rules.md#stage). Item 1 replaces the 0014
      version bullets. The 0014 pitfalls stay in the workflow and the skills.
 

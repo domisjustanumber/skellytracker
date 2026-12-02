@@ -5,7 +5,7 @@
 ## Decision
 
 The workflow copies of the old id rule `{family}-{part}` follow the landed rule of
-[ADR-52NQ](../../specs/model-sidecar/decisions/entries/52NQ-model-id-suffix.md):
+[ADR-52NQ](../../../skellyspecs/model-sidecars/decisions/entries/52NQ-model-id-suffix.md):
 `{family}-{group}` or `{family}-{group}-{variant}` in `keypoint_detectors/{family}/{group}/`.
 
 1. "Identity" of `mapping-hints.md` and row F1 of the model intake template: write the id of the
@@ -24,6 +24,6 @@ The workflow copies of the old id rule `{family}-{part}` follow the landed rule 
 ## Reason
 
 The 52NQ proposal leaves these copies to the session that lands it, in a separate non-spec commit
-([Workflow changes](../../specs/model-sidecar/model-addition-workflow/hand-over.md#workflow-changes)).
+([Workflow changes](../../../skellyspecs/model-sidecars/model-addition-workflow/hand-over.md#workflow-changes)).
 The old copies tell an exporter to write `{family}-{part}`, and they call a second model of one family
 and one part a `gap`. Both are false after 52NQ.

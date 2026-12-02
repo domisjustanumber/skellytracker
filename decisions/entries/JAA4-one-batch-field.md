@@ -1,13 +1,13 @@
 # JAA4 — One batch field for each sidecar
 
-**Status:** absorbed into [`batching.md#fields`](../../specs/model-sidecar/common/batching.md#fields), [`sizes-and-artifacts.md#sizes-and-artifacts`](../../specs/model-sidecar/common/sizes-and-artifacts.md#sizes-and-artifacts), [`batch-conversion.md#batch-conversion`](../../specs/model-sidecar/common/batch-conversion.md#batch-conversion), [`file-layout.md#file-extension-and-naming`](../../specs/model-sidecar/format/file-layout.md#file-extension-and-naming), [`selection-nms.md#selection-nms`](../../specs/model-sidecar/post/object/selection-nms.md#selection-nms), [`detection-outputs.md#implementer-guidance`](../../specs/model-sidecar/post/object/outputs.md#implementer-guidance), [`detection-decode.md#behaviour`](../../specs/model-sidecar/post/object/decode.md#behaviour), [`validation-and-publishing.md#publishing`](../../specs/model-sidecar/model-addition-workflow/validation-and-publishing.md#publishing), [`hand-over.md#manifest`](../../specs/model-sidecar/model-addition-workflow/hand-over.md#manifest), [`batch-conversion-check.md#batch-conversion-check`](../../specs/model-sidecar/model-addition-workflow/batch-conversion-check.md#batch-conversion-check), [`phase-1-intake.md#phase-1-can-the-current-spec-describe-the-model`](../../specs/model-sidecar/model-addition-workflow/phase-1-intake.md#phase-1-can-the-current-spec-describe-the-model), [`reference-implementations.md#imports-of-other-sections`](../../specs/model-sidecar/model-addition-workflow/reference-implementations.md#imports-of-other-sections), [`change-proposal.md#5-parity-evidence`](../../specs/model-sidecar/templates/change-proposal.md#5-parity-evidence), [`sidecars/README.md#run-the-skellytracker-tools`](../../specs/draft/exporter-guide/sidecars/README.md#run-the-skellytracker-tools), 2026-11-10 (user; PR: pending).
+**Status:** absorbed into [`batching.md#fields`](../../../skellyspecs/model-sidecars/common/batching.md#fields), [`sizes-and-artifacts.md#sizes-and-artifacts`](../../../skellyspecs/model-sidecars/common/sizes-and-artifacts.md#sizes-and-artifacts), [`batch-conversion.md#batch-conversion`](../../../skellyspecs/model-sidecars/common/batch-conversion.md#batch-conversion), [`file-layout.md#file-extension-and-naming`](../../../skellyspecs/model-sidecars/format/file-layout.md#file-extension-and-naming), [`selection-nms.md#selection-nms`](../../../skellyspecs/model-sidecars/post/object/selection-nms.md#selection-nms), [`detection-outputs.md#implementer-guidance`](../../../skellyspecs/model-sidecars/post/object/outputs.md#implementer-guidance), [`detection-decode.md#behaviour`](../../../skellyspecs/model-sidecars/post/object/decode.md#behaviour), [`validation-and-publishing.md#publishing`](../../../skellyspecs/model-sidecars/model-addition-workflow/validation-and-publishing.md#publishing), [`hand-over.md#manifest`](../../../skellyspecs/model-sidecars/model-addition-workflow/hand-over.md#manifest), [`batch-conversion-check.md#batch-conversion-check`](../../../skellyspecs/model-sidecars/model-addition-workflow/batch-conversion-check.md#batch-conversion-check), [`phase-1-intake.md#phase-1-can-the-current-spec-describe-the-model`](../../../skellyspecs/model-sidecars/model-addition-workflow/phase-1-intake.md#phase-1-can-the-current-spec-describe-the-model), [`reference-implementations.md#imports-of-other-sections`](../../../skellyspecs/model-sidecars/model-addition-workflow/reference-implementations.md#imports-of-other-sections), [`change-proposal.md#5-parity-evidence`](../../../skellyspecs/model-sidecars/templates/change-proposal.md#5-parity-evidence), [`sidecars/README.md#run-the-skellytracker-tools`](../../../skellyspecs/exporter-guide/sidecars/README.md#run-the-skellytracker-tools), 2026-11-10 (user; PR: pending).
 
 ## Decision
 
 This entry supersedes
-[ADR-CRV0](../../specs/model-sidecar/decisions/entries/CRV0-output-shapes-in-each-batch-group.md),
+[ADR-CRV0](../../../skellyspecs/model-sidecars/decisions/entries/CRV0-output-shapes-in-each-batch-group.md),
 [ADR-JB5J](JB5J-one-batch-form-for-each-sidecar.md) and
-[ADR-0011](../../specs/model-sidecar/decisions/entries/0011-rtmdet-host-nms.md) in full. Items 1
+[ADR-0011](../../../skellyspecs/model-sidecars/decisions/entries/0011-rtmdet-host-nms.md) in full. Items 1
 to 3 are new. Item 1 replaces JB5J item 1. Item 2 states CRV0 items 1, 2 and 4 in the new form.
 Item 4 restates the other rules ([ADR-Z05A](Z05A-essential-decision-log-rules.md)).
 
@@ -33,32 +33,32 @@ Item 4 restates the other rules ([ADR-Z05A](Z05A-essential-decision-log-rules.md
    - CRV0 item 3 goes with [ADR-0QKK](0QKK-no-legacy-layer.md) item 1. Item 3 of this entry
      replaces CRV0 item 5. CRV0 item 6 goes.
    - JB5J items 2 to 4, and the JC4T item 3 rules of JB5J item 5:
-     [Publishing](../../specs/model-sidecar/model-addition-workflow/validation-and-publishing.md#publishing),
-     [Manifest](../../specs/model-sidecar/model-addition-workflow/hand-over.md#manifest),
-     [Batch-conversion check](../../specs/model-sidecar/model-addition-workflow/batch-conversion-check.md#batch-conversion-check)
-     and step 1b of [phase 1](../../specs/model-sidecar/model-addition-workflow/phase-1-intake.md).
+     [Publishing](../../../skellyspecs/model-sidecars/model-addition-workflow/validation-and-publishing.md#publishing),
+     [Manifest](../../../skellyspecs/model-sidecars/model-addition-workflow/hand-over.md#manifest),
+     [Batch-conversion check](../../../skellyspecs/model-sidecars/model-addition-workflow/batch-conversion-check.md#batch-conversion-check)
+     and step 1b of [phase 1](../../../skellyspecs/model-sidecars/model-addition-workflow/phase-1-intake.md).
      Until the workflow commit of ADR-0QKK item 6, these headings name `batch_artifacts` keys and
      `source_batch_size`. Item 1 replaces those names.
    - The other rules of JB5J item 5:
-     [Parity](../../specs/model-sidecar/model-addition-workflow/parity.md), template part
-     [5](../../specs/model-sidecar/templates/change-proposal.md#5-parity-evidence),
-     [Run the tool](../../specs/model-sidecar/model-addition-workflow/batch-conversion-check.md#run-the-tool),
-     [Imports](../../specs/model-sidecar/model-addition-workflow/reference-implementations.md#imports-of-other-sections),
-     and [`static-batch-v1`](../../specs/model-sidecar/common/batch-conversion.md#static-batch-v1),
-     [Behaviour](../../specs/model-sidecar/common/batch-conversion.md#behaviour) and
-     [Authoring guidance](../../specs/model-sidecar/common/batch-conversion.md#authoring-guidance)
+     [Parity](../../../skellyspecs/model-sidecars/model-addition-workflow/parity.md), template part
+     [5](../../../skellyspecs/model-sidecars/templates/change-proposal.md#5-parity-evidence),
+     [Run the tool](../../../skellyspecs/model-sidecars/model-addition-workflow/batch-conversion-check.md#run-the-tool),
+     [Imports](../../../skellyspecs/model-sidecars/model-addition-workflow/reference-implementations.md#imports-of-other-sections),
+     and [`static-batch-v1`](../../../skellyspecs/model-sidecars/common/batch-conversion.md#static-batch-v1),
+     [Behaviour](../../../skellyspecs/model-sidecars/common/batch-conversion.md#behaviour) and
+     [Authoring guidance](../../../skellyspecs/model-sidecars/common/batch-conversion.md#authoring-guidance)
      of `common.batch_conversion`. The target rule of JC4T item 6 stays: after the pin change, an
      exporter takes skellytracker as a dependency from a uv path source to the local checkout.
    - ADR-0011: the RTMDet person graph ends before NMS. It gives `boxes` `[B, A, 4]` (`xyxy`,
      model-input pixels) and `scores` `[B, A]`. The sidecar declares `decode.selection: nms`. The
-     other rules: [RTMDet person](../../specs/model-sidecar/examples/README.md#rtmdet-person-openmmlab-exporter-nms-free-outputs-host-nms),
-     [Authoring guidance](../../specs/model-sidecar/post/object/selection-nms.md#authoring-guidance) and
-     [Validation rules](../../specs/model-sidecar/post/object/selection-nms.md#validation-rules) of
+     other rules: [RTMDet person](../../../skellyspecs/model-sidecars/examples/README.md#rtmdet-person-openmmlab-exporter-nms-free-outputs-host-nms),
+     [Authoring guidance](../../../skellyspecs/model-sidecars/post/object/selection-nms.md#authoring-guidance) and
+     [Validation rules](../../../skellyspecs/model-sidecars/post/object/selection-nms.md#validation-rules) of
      `post.det.selection.nms`,
-     [Behaviour](../../specs/model-sidecar/post/object/decode.md#behaviour) of the detection
+     [Behaviour](../../../skellyspecs/model-sidecars/post/object/decode.md#behaviour) of the detection
      decode,
-     [Not added](../../specs/model-sidecar/changelog.md#considered-and-deliberately-not-added)
-     and [`sizes`](../../specs/model-sidecar/common/sizes-and-artifacts.md#sizes). Item 2 gives the
+     [Not added](../../../skellyspecs/model-sidecars/changelog.md#considered-and-deliberately-not-added)
+     and [`sizes`](../../../skellyspecs/model-sidecars/common/sizes-and-artifacts.md#sizes). Item 2 gives the
      row count `A` of each size. Do not compare the host decode with an appended ONNX
      `NonMaxSuppression` at the `0.001` threshold: it caps 300 boxes for each class.
 
