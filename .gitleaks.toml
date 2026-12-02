@@ -23,3 +23,13 @@ regexes = ['''^[0-9a-f]{64}$''']
 [[allowlists]]
 description = "Model registry keys (pose_key: \"rtmw-...\") in the Rust port, not credentials"
 commits = ["e0af6f3bbe4f602c7ed1cf6ac07f36f6ea5415ea"]
+
+# The merge of upstream development (decision 6Z51) brings the commit efa9e7c6 into the history. Its file
+# model_preparation.py holds the SHA-256 of two public MediaPipe ONNX files. The rule generic-api-key
+# reports them. A SHA-256 of a public model file is no credential. This branch does not have the file.
+[[allowlists]]
+description = "SHA-256 of public MediaPipe ONNX files in the upstream history, no credential"
+targetRules = ["generic-api-key"]
+condition = "AND"
+paths = ['''^skellytracker/core/detectors/keypoint_detectors/mediapipe_onnx/model_preparation\.py$''']
+regexes = ['''^[0-9a-f]{64}$''']
