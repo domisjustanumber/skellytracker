@@ -9,9 +9,10 @@ import { AiGeneratedBanner } from '@freemocap/skellydocs';
 
 # Temporal Smoothing
 
-Three glue nodes use the time between frames: `smooth_boxes`, `smooth_keypoints` and
-`redetect_trigger`. They take the time step from `timestamp_ms`. Each node keeps a separate state
-for each camera. In the running mode `image`, each `@prev` value is empty and the run uses no
+Three glue nodes keep a state from frame to frame: `smooth_boxes`, `smooth_keypoints` and
+`redetect_trigger`. The two smoothing nodes take the time step from `timestamp_ms`.
+`redetect_trigger` counts frames: it reads `frame_index`, not `timestamp_ms`. Each node keeps a
+separate state for each camera. In the running mode `image`, each `@prev` value is empty and the run uses no
 `timestamp_ms`.
 
 ## `smooth_boxes`
@@ -108,7 +109,9 @@ print(result["wholebody"].xy[0, 0])
   camera.
 - The `timestamp_ms` of a camera must increase from frame to frame. Else the call raises
   `CallRefusedError`.
-- In `video`, a camera with no `timestamp_ms` gets `frame_index × 1000 / fps`.
+- In `video`, a camera with no `timestamp_ms` gets `frame_index × 1000 / fps`. `fps` is the
+  argument of `start_pipeline` (default 30.0). A camera must give a `timestamp_ms` on each of its
+  frames or on none. Else the call raises `CallRefusedError`.
 
 ## See also
 

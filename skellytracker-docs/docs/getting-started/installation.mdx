@@ -18,6 +18,11 @@ macOS on Intel (x86_64) is not supported.
 
 ## Install the package
 
+:::warning 2.0.0 is not released
+skellytracker 2.0.0 is not released. The package on PyPI does not have the API of these pages. Until
+the release, [install from source](#install-from-source).
+:::
+
 ```bash
 pip install skellytracker
 
@@ -46,8 +51,12 @@ This step needs network access.
 ## ONNX model files
 
 The package holds no ONNX model file. The pipeline `yolox-rtmw-wholebody@skellytracker` needs the
-ONNX files of its two models. When a file is missing, the pipeline catalog shows the pipeline as not
-available, with the reason:
+ONNX files of its two models, size `m`. The package sidecars of these models give no download URL,
+so skellytracker does not download these files. Put each file by hand beside its sidecar, in
+`skellytracker/core/model_zoo/detectors/` of the install. The sidecar gives the file name of each
+size and precision, for example `yolox-person-m_b3_fp32.onnx`. A file with a different SHA-256 is not
+available. When a file is missing, the pipeline catalog shows the pipeline as not available, with
+the reason:
 
 ```python
 from skellytracker.core.pipelines import list_pipelines
@@ -60,8 +69,10 @@ for entry in list_pipelines():
 
 ## GPU execution providers
 
-A GPU EP for an NVIDIA GPU is a plugin EP pack. The command `skellytracker-eps install` puts the pack
-in the EP store of the user. Before you install, look at the EP state of your system:
+A GPU EP for an NVIDIA GPU is a plugin EP pack. `migraphx` on Linux, for an AMD GPU, is also a pack.
+On Windows, `amdgpu` and `migraphx` come from the Windows ML catalog. `amdgpu` and `migraphx` are in
+a field test ([GPU Setup](../guides/gpu-setup)). The
+command `skellytracker-eps install` puts the pack in the EP store of the user. Before you install, look at the EP state of your system:
 
 ```bash
 uv run skellytracker-eps status       # the EP state of this host; no network

@@ -43,8 +43,9 @@ A node that does not run gives no event. A warm-up run gives no event.
 
 ### The timing file
 
-The first line is a header. Each other line is an event or a new header. The run writes a new header
-when a session changes during the run.
+The first line is a header. Each other line is an event. The pipeline spec also lets a run write a
+new header when a session changes during the run. This version writes one header only, at the
+start.
 
 The fields of an event:
 
@@ -60,9 +61,10 @@ The duration in milliseconds is (`end_ns` - `start_ns`) / 1e6.
 
 The header has the `schema` `skellytracker.timing/1`. It also gives `run_id`,
 `skellytracker_version`, `clock`, `anchor`, `running_mode`, `warmup_passes`, `image_list_sha256`,
-`camera_ids`, `pipeline_sha256`, `spans_on` and one item in `nodes` for each node. The item of a
-node with a session gives in `execution` the requested EP, the used EP, the device, the EP options,
-the nodes on the CPU EP and the CPU threads.
+`camera_ids`, `pipeline_sha256`, `spans_on`, `jpeg_decode` (`gpu`, `cpu` or `mixed`) and one item
+in `nodes` for each node. The item of a node with a session gives in `execution` the requested EP,
+the used EP, the device, `gpu_uuid`, `ep_device_id`, the EP options, the nodes on the CPU EP
+(`cpu_nodes`), their op types (`cpu_op_types`) and the CPU threads.
 
 ## Taps
 
@@ -71,7 +73,7 @@ Each tap has three fields:
 | Field | Description |
 |-------|-------------|
 | `action` | `record` writes the port. `replay` reads the port from files. |
-| `port` | The port reference `<node>.<port>`, with no `@prev`. `frame.image` is not a tap port. |
+| `port` | The port reference `<node>.<port>`, with no `@prev`. `frame.image` is not a tap port. A `3d` keypoints port, for example `holistic.keypoints`, is not a tap port. |
 | `name` | The name of the tap and of its sub-folder. |
 
 ```yaml
@@ -159,6 +161,7 @@ uv run skellytracker run --pipeline wholebody-record.pipeline.yaml --coco annota
 - `--out` takes a `.jsonl` file or a folder. A folder gets the file `timing.jsonl`.
 - `--timing on` is the default. `--timing off` writes no timing file.
 - `--taps` gives the tap folder.
+- `--user-root` gives the user root.
 - `--ep`, `--ep-option`, `--device`, `--cpu-threads` and `--preprocess` are the EP flags. With no
   `--ep`, a pipeline that needs an EP gets the recommended EP, and the command prints it.
 

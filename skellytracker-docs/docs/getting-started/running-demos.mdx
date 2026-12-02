@@ -1,6 +1,6 @@
 ---
 title: Running Demos
-sidebar_position: 3
+sidebar_position: 4
 ---
 
 import { AiGeneratedBanner } from '@freemocap/skellydocs';
@@ -38,6 +38,10 @@ With no `--ep`, the demo uses the recommended EP and prints it. It does this onl
 needs an EP. The pipeline `mediapipe-holistic-tasks` needs no EP.
 [Execution Providers](../core-concepts/execution-providers) explains the EP keys.
 
+With no `--pipeline`, the command runs the old demo of the legacy tracker. `--tracker` selects it:
+`mediapipe` (the default), `rtmpose`, `aruco` or `charuco`. `--list` prints these names. This demo is
+part of the old run code ([The Legacy Tracker](../guides/legacy-tracker)).
+
 ## Check a pipeline file
 
 ```bash
@@ -49,13 +53,15 @@ uv run skellytracker nodes
 uv run skellytracker nodes --json
 ```
 
-`validate` prints `<pipeline_id>@<source.name>: valid` for a good file.
+`validate` prints `<pipeline_id>@<source.name>: valid` for a good file. `--user-root <dir>` gives
+the user root ([Extending skellytracker](../guides/extending-skellytracker)).
 [Pipeline Overview](../core-concepts/pipeline-overview) explains the pipeline file.
 
 ## List the detectors
 
 ```bash
 uv run skellytracker detectors
+uv run skellytracker describe yolox-person@openmmlab-exporter   # the details of one entry
 ```
 
 [Detectors](../core-concepts/detectors) explains the detector catalog.

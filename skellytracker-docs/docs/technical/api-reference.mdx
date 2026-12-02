@@ -9,7 +9,7 @@ import { AiGeneratedBanner } from '@freemocap/skellydocs';
 
 # API Reference
 
-The public API has three entry points and two top-level functions:
+The public API has three entry points and six top-level functions:
 
 | Module | Use it to |
 |--------|-----------|
@@ -59,10 +59,10 @@ absent, `check_pipeline` gives the warning `missing_dependency` and `start_pipel
 | `check_pipeline(config, *, user_root=None)` | `PipelineCheck`: the warnings that are known before a start, the flag `needs_execution_provider` and the output schema. |
 | `export_pipeline(config, resolved=False, *, user_root=None)` | `dict` with JSON types only. With `resolved=True`, each param has its default. Each `onnx_model` node gets its `sidecar_sha256`. |
 | `start_pipeline(config, *, camera_ids, running_mode, execution_provider=None, ep_options=None, device=None, vram_reserve_bytes=2**30, fps=30.0, cpu_threads=None, preprocess="auto", timing_sink=None, timing="on", tap_dir=None, on_warning=None, user_root=None)` | `PipelineRun`. Each start check runs before frame 0. |
-| `to_canonical(keypoints_value, groups, *, user_root=None)` | `CanonicalKeypoints` of one `InstanceKeypoints` value, with the `groups` of its port. Use it, for example, on a value that a tap recorded. |
+| `to_canonical(keypoints_value, groups, *, user_root=None)` | `CanonicalKeypoints` of one `InstanceKeypoints` value, with the `groups` of its port. Use it, for example, on a value that a tap recorded. Here `user_root` must be a `Path`, not a `str`. |
 | `annotate(image, result, output_schema, *, min_score=0.0)` | A copy of the BGR `image` with each output of one camera result drawn. |
 | `list_node_types()` | One `NodeTypeInfo` for each node type, in the order of the pipeline spec. |
-| `describe_port(config, port, *, user_root=None)` | Temporary. Only the legacy path of the freemocap metrics stage uses it. A planned stage deletes it. Do not use it. |
+| `describe_port(config, port, *, user_root=None)` | Temporary. Only the legacy path of the freemocap metrics stage uses it. A later version can remove it. Do not use it. |
 
 The parameters of `start_pipeline`:
 
@@ -86,11 +86,11 @@ The parameters of `start_pipeline`:
 | Member | Description |
 |--------|-------------|
 | `process(frame)` | Run one call of a run with one camera. Returns the result of that camera. A run with more cameras raises `ValueError`. |
-| `process_batch(frames)` | Run one call. `frames` maps a camera id to a `Frame`. Returns a mapping of camera id to the result of that camera. |
+| `process_batch(frames)` | Run one call. `frames` maps a camera id to a `Frame`. Returns a mapping of camera id to the result of that camera. A call that breaks a rule of the call raises `CallRefusedError`, and the run accepts the next call. A session that runs out of memory raises `VRAMExhaustionError` and closes the run: each later call raises `RunClosedError`. |
 | `set_params(node_id, params)` | Set params of one node. Only a param with the mark `set_during_run` can change. |
 | `close()` | Wait for the call that runs, then free the sessions. A second call does nothing. A `with` statement calls it. |
 | `output_schema` | The schema of each output, known before frame 0. |
-| `models` | One item for each `onnx_model` node: `key`, `version`, `sidecar_sha256`, `size`, `precision`, `execution_provider`, `device`, `cpu_threads`, `cpu_nodes` and `cpu_op_types`. `cpu_nodes` is the count of the nodes of the session that run on the CPU EP, and `cpu_op_types` gives their op types. A node that does not run has `None` in them. |
+| `models` | One item for each `onnx_model` node: `key`, `version`, `sidecar_sha256`, `size`, `precision`, `execution_provider`, `device`, `cpu_threads`, `cpu_nodes` and `cpu_op_types`. `device` is the device key of the GPU, `None` for an EP with no device key, or the list of the device keys for a node with a session on each of two or more GPUs. `cpu_nodes` is the count of the nodes of the session that run on the CPU EP, and `cpu_op_types` gives their op types. A node that does not run has `None` in them. |
 | `warnings` | Each warning of the run: the load warnings, the start warnings and the later warnings. |
 | `camera_ids`, `running_mode` | The values of the start. |
 
@@ -122,7 +122,17 @@ The parameters of `start_pipeline`:
 
 A config or a parameter that fails a rule raises `ValueError`. The message holds the rule ID. The
 errors of `eps` pass through `start_pipeline`: `EpRequestError`, `EpUnavailableError`,
-`SessionCreationError` and `VRAMExhaustionError`. These four errors are in `skellytracker.core.errors`.
+`SessionCreationError` and `VRAMExhaustionError`. These four errors are in `skellytracker.core.errors`:
+
+| Name | Base | Attributes |
+|------|------|------------|
+| `EpRequestError` | `ValueError` | |
+| `EpUnavailableError` | `RuntimeError` | `message`, `hint`, `execution_provider`, `device_key`, `reason_code` |
+| `SessionCreationError` | `RuntimeError` | `message`, `report` |
+| `VRAMExhaustionError` | `RuntimeError`, `MemoryError` | `message`, `report` |
+
+`skellytracker.core` also exports a `SessionCreationError` and a `VRAMExhaustionError` of the old
+session code. They are different classes. See [The Legacy Tracker](../guides/legacy-tracker).
 
 ## `skellytracker.core.detectors`
 
@@ -149,7 +159,8 @@ The module also exports the old detector contract: `KeypointDetector`, `ObjectDe
 `KEYPOINT_DETECTOR_REGISTRY`, `OBJECT_DETECTOR_REGISTRY`, `build_keypoint_detector`,
 `build_object_detector`, `PrecomputedObjectDetector`, `PrecomputedObjectDetectorConfig`,
 `KeypointBoundingBoxDetector` and `KeypointBoundingBoxDetectorConfig`. Only the old run code uses
-these names. A planned stage deletes them. Do not use them in new code.
+these names. They stay for A/B tests ([The Legacy Tracker](../guides/legacy-tracker)). A later
+version can remove them. Do not use them in new code.
 
 ## `skellytracker.core.eps`
 
@@ -203,6 +214,6 @@ from skellytracker.certification import certify_frames, check_label, record_fail
 
 | Signature | Result |
 |-----------|--------|
-| `certify_frames(test_media_dir=None)` | The 30 test frames of `certify()` as a `list` of JPEG `bytes`, in order. It decodes nothing and downloads nothing. When `test_media_dir` does not hold the frames file, it uses the file of the package. A frames file that is absent or not valid raises `FramesUnavailableError`. |
+| `certify_frames(test_media_dir=None)` | The 30 test frames of `certify()` as a `list` of JPEG `bytes`, in order. It decodes nothing and downloads nothing. When `test_media_dir` does not hold the frames file, it uses the file of the package. A frames file that is absent or not valid raises `FramesUnavailableError` of `skellytracker.core.eps.certification`, a `RuntimeError`. |
 | `check_label(execution_provider, device_key)` | The name of the check of an EP on a GPU, a `str`, for example `cuda@10de-2484-0` for the device key `gpu:10de:2484:0`. With `device_key=None`, it is the EP key. |
 | `record_failed_pair(execution_provider, device_key)` | `None`. It stores the result `failed` of the quick check of the EP on that GPU on this system. It never stores a pass. An unknown EP key or device key raises `EpRequestError`, a `ValueError`. |

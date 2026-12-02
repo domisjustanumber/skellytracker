@@ -89,11 +89,11 @@ The paths are under `skellytracker/`.
 
 | Path | Role |
 |------|------|
-| `core/pipelines/` | The pipeline API: `config.py`, `loading.py`, `catalog.py`, `run.py`, `values.py`, `canonical.py`, `timing.py`, `annotate.py`, `cli.py`. |
+| `core/pipelines/` | The pipeline API: `config.py`, `loading.py`, `catalog.py`, `run.py`, `values.py`, `canonical.py`, `timing.py`, `annotate.py`, `nodes.py`, `warnings.py`, `cli.py`. |
 | `core/pipelines/_runtime/` | The private runtime: the load checks with the sidecars, the executor, the sessions, the taps and one module for each node type. Code outside `core/pipelines/` must not import it. |
 | `core/detectors/` | The model catalog (`catalog.py`), the factory (`factory.py`), the generic ONNX detectors (`generic/`) and the processing modules of the sidecar spec (`processing/pre/`, `processing/post/`). |
 | `core/model_spec/` | The loader and the validation rules of the sidecar spec. |
-| `core/model_zoo/` | The package sidecars (`detectors/`), the landmark schemas and the built-in pipeline files (`pipelines/`). |
+| `core/model_zoo/` | The package sidecars (`detectors/`), the landmark schemas, the built-in pipeline files (`pipelines/`) and the test frames of `certify()` (`test_media/`). |
 | `core/decode/` | The JPEG decoders of a run: the CPU decoder and the nvJPEG decoder for `cuda` and `trt-rtx`. |
 | `core/eps/` | The EP catalog, the EP store, the session build and the CLI `skellytracker-eps`. |
 | `core/system/`, `core/metrics/` | The facts of the host that do not change while the application runs, and the live system values. |
@@ -101,8 +101,8 @@ The paths are under `skellytracker/`.
 | `certification.py` | `certify()` and `certify_plan()`. |
 
 The folders `core/tracker/` and `core/sessions/` hold the old run code. The folder `core/sidecar/`
-holds the old sidecar loader. New code must not use them. A planned stage of the implementation
-deletes the old run code.
+holds the old sidecar loader. New code must not use them. The old run code stays for A/B tests
+([The Legacy Tracker](../guides/legacy-tracker)). A later version can remove it.
 
 ## See also
 

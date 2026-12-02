@@ -114,7 +114,9 @@ the graph goes to the model input in GPU memory, with no copy. When a node that 
 preprocess uses the CPU preprocess, the run gives the warning `preprocessed_on_cpu`.
 
 With `auto`, a stored `fail` of the quick check `jpeg-preprocess` moves the preprocess of that GPU
-to the CPU from the start of the run.
+to the CPU from the start of the run. A stored `fail` of `jpeg-decode` or of `jpeg-preprocess` also
+moves the JPEG decode of that GPU to the CPU, with the warning `jpeg_decoded_on_cpu` and the reason
+`quick_check_failed`.
 
 ## JPEG frames
 
@@ -170,7 +172,7 @@ The commands `skellytracker run` and `skellytracker-eps` use the exit codes of
 |------|---------|
 | 0 | OK |
 | 1 | Failure, also an extra or an ONNX file that is absent |
-| 2 | A usage error, a pipeline that is not valid, or an EP key or option that the EP catalog refuses |
+| 2 | A usage error, a pipeline that is not valid, a pipeline key that the catalog does not have, or an EP key or option that the EP catalog refuses |
 | 3 | The EP is not available |
 | 4 | A session was not created |
 | 5 | The GPU memory is exhausted |

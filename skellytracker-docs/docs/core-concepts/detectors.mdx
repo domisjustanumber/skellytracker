@@ -90,8 +90,10 @@ An `onnx` key needs `execution_provider`: a key of the EP catalog, for example `
 | `precision` | `fp32` | `fp32` or `fp16`. |
 | `batch` | the batch of the sidecar | The batch of the session. |
 | `ep_options` | none | The EP options, all strings. |
-| `device_key` | the GPU with the most VRAM | The GPU of the session. |
+| `device_key` | the GPU with the most VRAM that the check rule lets run | The GPU of the session. |
 | `cpu_threads` | half of the physical cores, at least 1 | The thread count of a session on the EP `cpu`. |
+| `object_decode` | none | It replaces `object.decode` of the sidecar of an object detector. |
+| `user_root` | [the user root](../guides/extending-skellytracker#the-user-root) | The user root of the sidecars and the model files. |
 
 - An object detector returns one `ObjectDetections` for each image: `boxes` `(N, 4)` as
   `x1, y1, x2, y2` in source pixels, `scores` `(N,)` and `class_indices` `(N,)`.

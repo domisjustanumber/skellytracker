@@ -6,7 +6,7 @@
   "link": {
     "type": "generated-index",
     "title": "Guides",
-    "description": "Procedures: choose a pipeline, set up a GPU, smooth the results, run many cameras, certify a system and extend skellytracker.",
+    "description": "Procedures: choose a pipeline, set up a GPU, smooth the results, run many cameras, certify a system, extend skellytracker and run the legacy tracker for A/B tests.",
     "slug": "guides"
   }
 }

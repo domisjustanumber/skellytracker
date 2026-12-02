@@ -31,7 +31,7 @@ of the call.
 | `wholebody`, `holistic`, `boxes` | The delivered value of each key of the `outputs` block. The result has only the keys of the block. |
 | `frame_index` | The frame index of the call. |
 | `image_width`, `image_height` | The size of the source image, in pixels, as `int`. |
-| `timestamp_ms` | The time of the frame, in milliseconds, as a float. |
+| `timestamp_ms` | The time of the frame, in milliseconds, as a float. It is `None` in `image`. In `video`, a camera that gives no time gets `frame_index × 1000 / fps`. |
 | `node_ran` | A mapping of node id to `bool`, with one key for each inference node. The value is true when the node ran for this camera on this frame. |
 
 ## `CanonicalKeypoints`

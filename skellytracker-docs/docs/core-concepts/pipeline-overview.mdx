@@ -86,6 +86,8 @@ flowchart LR
     F["frame.image"] --> P["person<br/>onnx_model (YOLOX)"]
     T["trigger<br/>redetect_trigger"] -->|run_if| P
     P --> B["box<br/>first_of"]
+    P --> D["detected_box<br/>first_of (@prev)"]
+    D -->|reference_boxes| PB
     PB["points_box<br/>boxes_from_points (@prev points)"] --> G["carried_box<br/>gate"] --> B
     T -->|condition| G
     B --> C["crop<br/>smooth_boxes"]
@@ -137,4 +139,6 @@ versions of one key, the newest `source.version` wins.
 - [Running Modes](../core-concepts/running-modes): start a run and give it frames.
 - [Outputs and Keypoints](../core-concepts/outputs-and-keypoints): read the result.
 - [Extending skellytracker](../guides/extending-skellytracker): write your own pipeline file.
+- [The Legacy Tracker](../guides/legacy-tracker): the old run code, kept only for A/B tests against
+  a pipeline.
 - The [pipeline spec](https://github.com/freemocap/skellytracker/blob/development/specs/pipeline/README.md).

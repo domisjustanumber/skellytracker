@@ -64,10 +64,13 @@ With two or more GPUs, the run splits its cameras over the GPUs. Each GPU runs t
 for its cameras. The split is fixed at start.
 
 - The weight of a GPU is its free VRAM at start, minus the VRAM reserve. The default reserve is
-  1 GiB (`vram_reserve_bytes`).
+  1 GiB (`vram_reserve_bytes`). When the free VRAM of a GPU is not known, each weight is the total
+  VRAM minus the reserve. When the weight of a GPU is not known, or each weight is 0, the weights are
+  equal.
 - Each GPU gets a camera count in proportion to its weight. Each GPU that the run uses gets one
   camera or more.
 - `device` gives the GPUs of the run. With no `device`, the run uses each GPU that the EP can use.
+  A run uses at most one GPU for each camera.
 - `run.models[node_id]["device"]` is a list of device keys when a node has a session on two or more
   GPUs.
 

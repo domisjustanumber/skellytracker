@@ -1,6 +1,6 @@
 ---
 title: Processing Videos
-sidebar_position: 4
+sidebar_position: 3
 ---
 
 import { AiGeneratedBanner } from '@freemocap/skellydocs';
@@ -58,7 +58,7 @@ captures = {camera: cv2.VideoCapture(path) for camera, path in videos.items()}
 config = load_pipeline("yolox-rtmw-wholebody@skellytracker")
 
 with start_pipeline(config, camera_ids=list(videos), running_mode="video", execution_provider="cpu") as run:
-    frame_index = 0
+    frame_index, results = 0, {}
     while True:
         images = {camera: capture.read() for camera, capture in captures.items()}
         if not all(ok for ok, _ in images.values()):
@@ -86,7 +86,8 @@ running mode `image`. It reads the images in ascending `image_id` order:
 uv run skellytracker run --pipeline yolox-rtmw-wholebody@skellytracker --coco annotations.json --images images/ --out out/ --ep cpu
 ```
 
-`run` writes the timing file `timing.jsonl` in the `--out` folder. It writes no keypoint file.
+`run` writes the timing file `timing.jsonl` in the `--out` folder. An `--out` path that ends in `.jsonl` is
+the timing file itself. `--timing off` writes no timing file. `run` writes no keypoint file.
 The option `--taps <dir>` gives the tap folder. [Timing and Taps](../technical/timing-and-taps)
 gives the file formats.
 
@@ -98,7 +99,7 @@ The exit codes of `run`:
 |---|---|
 | 0 | The run is good. |
 | 1 | A failure, also an extra or an ONNX file that is absent. |
-| 2 | A usage error, a pipeline that is not valid, or an EP key or an EP option that the EP catalog refuses. |
+| 2 | A usage error, a pipeline that is not valid, a pipeline key that the catalog does not have, or an EP key or an EP option that the EP catalog refuses. |
 | 3 | The EP is not available. |
 | 4 | A session was not created. |
 | 5 | The GPU memory is exhausted. |

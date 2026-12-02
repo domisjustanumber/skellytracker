@@ -44,6 +44,9 @@ The package has three entry points:
 
 `skellytracker.certify()` tests the EPs on your system.
 
+The package also keeps its old run code, `Tracker` of `skellytracker.core`, for A/B tests against
+the pipeline API. It gets no new features. See [The Legacy Tracker](./guides/legacy-tracker).
+
 ## Built-in pipelines
 
 | Key | What it does |
@@ -64,6 +67,7 @@ The package has three entry points:
 | [Running Modes](./core-concepts/running-modes) | `image`, `video` and `live` |
 | [Execution Providers](./core-concepts/execution-providers) | EP keys, EP packs and the recommended EP |
 | [Certifying a System](./guides/certifying-a-system) | Test the EPs on your system |
+| [The Legacy Tracker](./guides/legacy-tracker) | The old run code, kept only for A/B tests |
 | [API Reference](./technical/api-reference) | The public API |
 | [Development](./development) | Run from source, test and contribute |
 | [Community](./community) | Where to ask questions and report bugs |

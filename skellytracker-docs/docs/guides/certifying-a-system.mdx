@@ -21,7 +21,7 @@ and the version set of this release, or after a passed quick check on this syste
 | Level | What it does |
 |---|---|
 | `quick` | Shows that a session in the running mode `video` and a session in the running mode `live` start and run on each EP and GPU that has no reviewed pass. It has a hard time limit of 65 seconds. |
-| `full` | Runs the checks of `quick`, also on the reviewed pairs. It adds the pipeline timings for 1, 3 and 6 cameras and the JPEG certification. It takes minutes. |
+| `full` | Runs the checks of `quick`, also on the reviewed pairs. It adds the pipeline timings for 1, 3 and 6 cameras and the JPEG certification (`<ep>:jpeg` and `<ep>:jpeg:<name>`). It does not run `<ep>:jpeg-decode`, `<ep>:jpeg-preprocess` or `mediapipe:smoke`. It takes minutes. |
 
 No level installs an EP or downloads a file. The model files and the EP packs must be on the system
 before the run. The test frames are a file of the package: 30 JPEG frames.
@@ -92,7 +92,7 @@ Each check runs in its own child process.
 | `<ep>:live` | The pipeline on the EP in `live`. It compares nothing. |
 | `<ep>` | The result for the EP on the GPU: it passes when the probe, `video` and `live` pass. |
 | `<ep>:jpeg-decode`, `<ep>:jpeg-preprocess` | `cuda` and `trt-rtx` only: the GPU frame path. A failure stops only the GPU frame path, not the EP. |
-| `mediapipe:smoke` | The pipeline `mediapipe-holistic-tasks` in `live`, when no reviewed row covers the MediaPipe version, the Python version and the OS. |
+| `mediapipe:smoke` | The pipeline `mediapipe-holistic-tasks` in `live`, when no reviewed row covers the MediaPipe version, the Python version and the OS. Only with the default selection: the caller names no EP and no device. `skellytracker-eps certify KEY` does not run it. |
 
 `<ep>` is `<key>@<device>`, for example `cuda@10de-2484-0`. The pipeline of the checks is
 `yolox-rtmw-wholebody@skellytracker`.
@@ -112,7 +112,8 @@ lists the codes.
 
 ## What the run changes on this system
 
-- The report goes to the folder `reports` of the EP store. Its id is a version 4 UUID.
+- The report goes to the folder `reports` of the EP store. Its id is a version 4 UUID. A run with no
+  check and an abandoned run write no report file.
 - The result of each EP check that is `pass` or `fail` becomes the local result of the EP on this
   GPU model. The check rule uses it.
 - A field-test EP gets the opt-in during its check. The opt-in stays only when the check passes on
@@ -124,12 +125,16 @@ The report has the format `skellycertify.report/1.10.0`. It holds:
 
 - `checks`: each check, with `name`, `result`, `reason` and `module` (the EP, for example `CUDA`).
   An EP on a GPU has only the checks that the EP and the GPU can have. For example, two DirectML
-  checks of GPU memory run only on a dedicated GPU, not on an integrated GPU. A check that caught an error has the class name of
+  checks of GPU memory of the level `full` do not run on an integrated GPU. They run on a dedicated
+  GPU and on a GPU of an unknown type. A check that caught an error has the class name of
   the error in `numbers.error`, and its error number when it has one, never the text of the error.
   A check that failed on one frame gives the index of the frame in `numbers.failed_frame`.
 - `seconds`: the length of the run.
 - `evidence`: `valid` and `reasons`.
-- `summary`: one item for each EP that ran on a GPU. The level `full` adds `benchmark` items with
+- `summary`: one item for each EP that ran on a GPU. A `gpu-jpeg` item follows the item of an EP
+  when a check of the GPU JPEG decode ran on that EP and GPU. Each reviewed pair that the level
+  `quick` skipped has an item with the result `skipped` and the reason `reviewed`. The CPU EP has an
+  item when one of its checks ran. The level `full` adds `benchmark` items with
   `ms_per_frame` and `fps`. The check `mediapipe:smoke` has a `component` item with the name
   `MediaPipe`. It has the result `skipped` with the reason `reviewed` when a reviewed row skips the check,
   and with the reason `not-installed` when MediaPipe is not installed.

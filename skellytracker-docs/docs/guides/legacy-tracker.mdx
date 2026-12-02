@@ -1,0 +1,192 @@
+---
+title: The Legacy Tracker
+sidebar_position: 7
+---
+
+import { AiGeneratedBanner } from '@freemocap/skellydocs';
+
+<AiGeneratedBanner />
+
+# The Legacy Tracker
+
+The legacy tracker is the old run code of skellytracker. It runs the old YOLOX person detector and
+the old RTMW whole-body detector with `Tracker`, `TrackerConfig` and `DetectionStageConfig`. It does
+not use a pipeline file, a sidecar of the model catalog or the EP store, except for its `cuda` key.
+
+:::warning No new features
+The legacy tracker gets no new features. The project keeps it only for A/B tests against the
+pipeline API. A later version can remove it. Do not use it in new code.
+:::
+
+## Why it is still here
+
+An A/B test needs the old run code and the pipeline API in the same install. The freemocap
+application runs the legacy tracker behind its toggle "Legacy tracker (benchmark)". It compares the
+old run code with the pipeline `yolox-rtmw-wholebody@skellytracker` on live cameras. The toggle shows
+only in a development build of the freemocap UI, and only with the detector `rtmpose`.
+
+## When to use it
+
+| Use | For |
+|---|---|
+| The pipeline API | All new code: images, video files, live cameras, many cameras and GPUs. Start at [Pipeline Overview](../core-concepts/pipeline-overview). |
+| The legacy tracker | Only an A/B test: the same frames through the old run code and through a pipeline, to measure the difference in time or in points. |
+
+## The parts
+
+| Name | Module | What it does |
+|---|---|---|
+| `Tracker`, `TrackerConfig`, `DetectionStageConfig` | `skellytracker.core` | The run code and its configs. A tracker runs its stages in order on each frame. |
+| `YoloxPersonDetector`, `YoloxPersonDetectorConfig` | `skellytracker.core.detectors.object_detectors.yolox` | The old YOLOX person detector. |
+| `RTMPoseKeypointDetector`, `RTMPoseDetectorConfig` | `skellytracker.core.detectors.keypoint_detectors.rtmpose` | The old RTMW whole-body detector, under its old names. The config has `detector_type` `rtmpose`. |
+| `OnnxSession`, `OnnxSessionConfig` | `skellytracker.core.sessions.onnx_session` | One ONNX Runtime session for each model of the tracker. |
+| `model_registry` | `skellytracker.core.sessions` | It finds the model files, and downloads a missing file. |
+| `BBoxPolicyConfig`, `BBoxSmoothingConfig`, `KeypointsWithinBBoxRatioConfig` | `skellytracker.core.temporal_processing.temporal_processing_config` | When the person detector runs, and how the box changes between detections. |
+| `TrackerTaskEventCollector` | `skellytracker.core.tracker.task_events` | It collects the timing events of one call. |
+
+## Example
+
+This example builds a tracker with YOLOX and RTMW on the CPU EP, and processes one frame of one
+camera. The box settings are the settings of the freemocap benchmark.
+
+```python
+import numpy as np
+
+from skellytracker.core import DetectionStageConfig, Tracker, TrackerConfig
+from skellytracker.core.detectors.keypoint_detectors.rtmpose import RTMPoseDetectorConfig, RTMPoseKeypointDetector
+from skellytracker.core.detectors.object_detectors.yolox import YoloxPersonDetector, YoloxPersonDetectorConfig
+from skellytracker.core.sessions.onnx_session import OnnxSession, OnnxSessionConfig
+from skellytracker.core.temporal_processing.temporal_processing_config import (
+    BBoxPolicyConfig, BBoxSmoothingConfig, KeypointsWithinBBoxRatioConfig,
+)
+from skellytracker.core.tracker.task_events import TrackerTaskEventCollector
+
+camera_ids = ["cam0"]
+session = OnnxSession.create(OnnxSessionConfig(
+    batch_size=len(camera_ids),
+    models=[YoloxPersonDetector.model_spec("yolox-m"), RTMPoseKeypointDetector.model_spec("rtmw-x-l_256x192")],
+    execution_provider="cpu",
+))
+config = TrackerConfig(stages=[DetectionStageConfig(
+    name="body",
+    object_detector=YoloxPersonDetectorConfig(),
+    keypoint_detectors=[RTMPoseDetectorConfig(model_name="rtmw-x-l_256x192")],
+    bbox_policy=BBoxPolicyConfig(
+        redetect_interval=150, keypoint_bbox_expansion=0.05,
+        fitness_checks=[KeypointsWithinBBoxRatioConfig(threshold=0.5)],
+        min_shrink_ratio_per_frame=0.995, min_bbox_size_px=80.0,
+    ),
+    bbox_smoothing=BBoxSmoothingConfig(alpha=0.4),
+)])
+tracker = Tracker.create(config, {"onnx": session})
+
+image = np.zeros((480, 640, 3), dtype=np.uint8)  # a BGR frame (H, W, 3)
+states = {}
+collector = TrackerTaskEventCollector()
+try:
+    observations, new_states = tracker.process_batch(
+        {"cam0": image}, frame_number=0, states=states, event_collector=collector,
+    )
+    states.update(new_states)
+finally:
+    tracker.close()
+
+stage = observations["cam0"].stages["body"]
+print(stage.detector_ran, len(stage.bounding_boxes))   # True 0
+print(len(stage.keypoints.names), stage.keypoints.xyz.shape)   # 133 (133, 3)
+print(sorted({event.stage for event in collector.events}))
+```
+
+- `Tracker.create` takes the config and a mapping of sessions. The detectors find their session
+  under the key `onnx`.
+- The tracker keeps no frame state. You keep a `TrackerState` for each camera: give the states to
+  `process_batch`, and keep the states that it returns. A camera with no state starts empty.
+- `process_image(image, frame_number, state)` processes one frame of one camera. It takes no
+  `event_collector`.
+- Call `reset_temporal_state()` between two independent videos. Call `close()` at the end: it closes
+  the detectors and the sessions.
+- `batch_size` of `OnnxSessionConfig` must be the number of cameras of each `process_batch` call.
+  A different number gives a warning in the log.
+
+## Execution providers
+
+`OnnxSessionConfig.execution_provider` takes `cpu`, `coreml` or `cuda`, or `None`.
+
+| Value | Result |
+|---|---|
+| `None` | `coreml` on macOS when ONNX Runtime has it, else `cpu`. |
+| `cpu`, `coreml` | The old session code. An EP that is not available raises `skellytracker.core.SessionCreationError`. There is no fallback to the CPU. |
+| `cuda` | Each model session comes from `eps.build_session()` on the `cuda` pack of the EP store, with the default options and the default GPU. [The check rule](../core-concepts/execution-providers#the-check-rule) applies. An error of `eps` reaches the caller, for example `skellytracker.core.errors.SessionCreationError` or `EpUnavailableError`. There is no fallback to the CPU. |
+
+:::warning Two classes with the same name
+`skellytracker.core.SessionCreationError` and `skellytracker.core.errors.SessionCreationError` are
+two different classes. The first is the error of the old session code. Its base is
+`SkellytrackerSessionError`. The second is the error of `eps`. Its base is `RuntimeError`. The same
+applies to `skellytracker.core.VRAMExhaustionError` and `skellytracker.core.errors.VRAMExhaustionError`.
+An `except` clause for one class does not catch the other. An A/B test that uses `cpu` and `cuda`
+must catch both.
+:::
+
+The legacy tracker has no `trt-rtx`, `directml`, `amdgpu` or `migraphx` key. The freemocap benchmark
+uses only `cpu` and `cuda`.
+
+## Models
+
+| Model | Names for `model_spec` | Default |
+|---|---|---|
+| YOLOX person detector | `yolox-tiny`, `yolox-m` | `yolox-m` |
+| RTMW whole-body, 133 points | `rtmw-l-m_256x192`, `rtmw-x-l_256x192`, `rtmw-x-l_384x288` | `rtmw-x-l_256x192` |
+
+- The models are fp32 files of OpenMMLab. They are not the files of the model catalog.
+- `model_spec(name)` gives the `OnnxModelSpec` of one model. `OnnxSession.create` finds the file in
+  `~/.cache/skellytracker/models`. When the file is not there, it downloads the file and checks its
+  SHA-256.
+- The YOLOX file gets a dynamic batch axis, and its NMS moves to Python. This step needs the `onnx`
+  package. skellytracker installs it.
+
+## Timing events
+
+Give a `TrackerTaskEventCollector` as `event_collector` to `process_batch`. After the call,
+`collector.events` holds one `TrackerTaskEvent` for each measured part. With no collector, the call
+measures nothing.
+
+| Field | Description |
+|---|---|
+| `task_id` | `<frame>:<camera>:skeleton_inference:<stage>`, or `<frame>:batch:skeleton_inference:<stage>` for a part of the full batch. |
+| `parent_task_ids` | The ids of the parent tasks, or an empty tuple. |
+| `stage` | The name of the part. |
+| `node_kind` | `skeleton_inference`, the kind of the task. |
+| `camera_id` | The camera, or `None` for a part of the full batch. |
+| `frame_number` | The `frame_number` of the call. |
+| `start_time_ns`, `end_time_ns` | `perf_counter_ns` times. |
+| `duration_ms` | (`end_time_ns` - `start_time_ns`) / 1e6. |
+| `batch_index`, `batch_size` | Optional batch facts. |
+
+The names of the parts of the example are `object_detection_preprocess`, `object_detection_infer`,
+`bbox_smoothing`, `crop`, `keypoint_detection_preprocess`, `keypoint_detection_infer`,
+`keypoint_detection`, `keypoint_merge` and `keypoint_tracked_bbox`. On a frame with no detection, the
+part `bbox_reuse` replaces the two object detection parts. These names are not the span names of a
+pipeline. See [Timing and Taps](../technical/timing-and-taps) for the spans of a pipeline.
+
+## Differences in an A/B test
+
+| Subject | Legacy tracker | Pipeline `yolox-rtmw-wholebody` |
+|---|---|---|
+| Point scores | `visibility` is the raw SimCC decode score. | `score` comes from the logistic score map of the RTMW sidecar. `raw_score` is the score before the map. |
+| Point threshold | A point with a score below `confidence_threshold` (default 0.004) is NaN with the score 0. | The trigger and the points box use the score 0.4. |
+| Person detector | It runs when the last detection is `redetect_interval` frames old (default 1: each frame), or when a fitness check fails. With more cameras, when one camera needs a detection, all cameras get one. | It runs on the first frame, then each 150 frames, and on the frame after a lost person. |
+| Box between detections | The box comes from the points, expanded by `keypoint_bbox_expansion`, or the last detected box when that value is `None`. When `bbox_smoothing` is set, an EMA with its `alpha` (default 0.5) smooths the box. With no `bbox_smoothing` (the default), there is no EMA. | The box comes from the points of the previous frame. A One Euro filter smooths the box. |
+| No person found | RTMW runs on the full frame and gives 133 points. | RTMW does not run. The output has one padding row: `present[0]` is false and `xy` is NaN. |
+| People | One person: `max_detections` is 1 by default, and the stage uses the first box. | One person: `post_nms_top_k` is 1. |
+| Model | RTMW `rtmw-x-l_256x192`, fp32, from the cache folder. | RTMW `rtmw-wholebody133` size `m` of the model catalog. |
+| Output | An `Observation` for each camera. `stages[<name>]` holds `bounding_boxes`, `keypoints` and `detector_ran`. `keypoints` has `names` (the 133 raw names), `xyz` with z = 0, and `visibility`. | `CanonicalKeypoints` with 137 canonical names, and `OutputBoxes`. See [Outputs and Keypoints](../core-concepts/outputs-and-keypoints). |
+
+The scores of the two sides have different scales. A threshold of one side does not apply to the
+other side. The freemocap benchmark gates the old points at the score 0.0025.
+
+## See also
+
+- [Choosing a Pipeline](../guides/choosing-a-pipeline): the pipelines that replace the legacy
+  tracker.
+- [Temporal Smoothing](../guides/temporal-smoothing): the box and point filters of a pipeline.
+- [Execution Providers](../core-concepts/execution-providers): the EP keys of the pipeline API.

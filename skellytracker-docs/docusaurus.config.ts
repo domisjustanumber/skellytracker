@@ -4,7 +4,6 @@ import type { Config } from '@docusaurus/types';
 const config: Config = {
   title: 'skellytracker',
   tagline: 'Documentation for skellytracker',
-  favicon: 'img/favicon.ico',
 
   url: 'https://freemocap.github.io',
   baseUrl: '/skellytracker/',
@@ -52,12 +51,12 @@ const config: Config = {
           // Docs-only mode: serve docs at the site root so `/` opens the intro
           // page directly (there is no separate marketing landing page).
           routeBasePath: '/',
-          editUrl: 'https://github.com/freemocap/skellytracker/tree/main/skellytracker-docs/',
+          editUrl: 'https://github.com/freemocap/skellytracker/tree/development/skellytracker-docs/',
         },
         blog: {
           showReadingTime: true,
           feedOptions: { type: ['rss', 'atom'], xslt: true },
-          editUrl: 'https://github.com/freemocap/skellytracker/tree/main/skellytracker-docs/',
+          editUrl: 'https://github.com/freemocap/skellytracker/tree/development/skellytracker-docs/',
           onInlineTags: 'warn',
           onInlineAuthors: 'warn',
           onUntruncatedBlogPosts: 'warn',
@@ -70,7 +69,6 @@ const config: Config = {
   ],
 
   themeConfig: {
-    image: 'img/og-image.png',
     colorMode: {
       defaultMode: 'dark',
       respectPrefersColorScheme: true,
@@ -111,7 +109,6 @@ const config: Config = {
           title: 'More',
           items: [
             { label: 'Blog', to: '/blog' },
-            { label: 'Website', href: 'https://docs.freemocap.org/skellytracker' },
           ],
         },
       ],
