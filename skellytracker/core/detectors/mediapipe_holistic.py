@@ -1,7 +1,7 @@
 """Run the MediaPipe Tasks ``HolisticLandmarker`` on the frames of one camera.
 
 The variant ``holistic`` of the pipeline node ``mediapipe_tasks`` wraps this runner
-(``specs/pipeline/nodes/mediapipe_tasks.md``). Holistic is single person, so each
+(``tracker-pipelines/nodes/mediapipe_tasks.md``). Holistic is single person, so each
 output has one row. In ``video`` mode, one runner keeps the state of one camera.
 """
 from __future__ import annotations

@@ -3,9 +3,9 @@
 Implements: pipeline.file
 Implements: pipeline.graph
 
-This module has the code of ``specs/pipeline/reference/pipeline_config.py``. Its JSON Schema must
-agree with the committed ``specs/pipeline/pipeline.schema.json`` (ADR-3SF2 item 3). A doc test
-checks it.
+This module has the code of ``tracker-pipelines/reference/pipeline_config.py`` of the specs
+repository. Its JSON Schema must agree with the committed ``tracker-pipelines/pipeline.schema.json``
+(ADR-3SF2 item 3). A doc test checks it.
 
 The module imports only the standard library and pydantic. It holds:
 

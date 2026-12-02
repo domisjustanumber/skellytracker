@@ -6,9 +6,9 @@ the package model, the sidecar scan with the package resolver and the package si
 generated `TRACEABILITY.md`, the spec citations in the code and the section table of the package.
 
 This test stays in skellytracker. The checks of the spec alone are in
-`tools/tests/test_traceability.py`, which moves to the specs repository with
-`tools/sidecar_trace.py`. This file uses the helpers of that file. That file must never import
-this file.
+`tools/tests/test_traceability.py` of the sibling checkout `../skellyspecs`. This file uses the
+helpers of that file. That file must never import this file. `SPECS_ROOT` is the root of the
+sibling checkout. `REPO_ROOT` is the root of this repository.
 """
 
 from __future__ import annotations
@@ -22,7 +22,7 @@ import pytest
 import yaml
 from test_traceability import (
     INDEX_PATH,
-    REPO_ROOT,
+    REPO_ROOT as SPECS_ROOT,
     SPEC_DIR,
     all_sections,
     headings_of,
@@ -37,6 +37,7 @@ import sidecar_trace as st
 from sidecar_trace_package import HOST
 from skellytracker.core.model_spec import sidecar_normalize as sn
 
+REPO_ROOT = Path(__file__).resolve().parents[2]
 
 @pytest.mark.parametrize(
     ("section_id", "step", "reference"),
@@ -66,7 +67,7 @@ PACKAGE_DIR = REPO_ROOT / "skellytracker"
 
 @functools.cache
 def scan() -> st.Scan:
-    return st.scan_sidecars(REPO_ROOT, **HOST)
+    return st.scan_sidecars(SPECS_ROOT, **HOST)
 
 
 IMPLEMENTS = re.compile(r"^\s*Implements: (\S+)\s*$", re.M)
@@ -100,7 +101,7 @@ def test_an_implementing_function_of_the_new_code_names_its_section(
 
 def test_each_implements_line_names_a_section() -> None:
     # The pipeline sections have no traceability matrix: their IDs come from the front matter.
-    pipeline = REPO_ROOT / "specs" / "pipeline"
+    pipeline = SPECS_ROOT / "tracker-pipelines"
     front = re.compile(r"^id: (\S+)$", re.M)
     known = set(section_ids()) | {
         found.group(1)
@@ -247,12 +248,12 @@ def test_traceability_equals_a_fresh_generation() -> None:
     path = SPEC_DIR / "TRACEABILITY.md"
     actual = path.read_bytes().decode("utf-8").replace("\r\n", "\n")
     assert actual == st.render_traceability(
-        REPO_ROOT, **HOST
+        SPECS_ROOT, **HOST
     ), "TRACEABILITY.md is out of date; run: python tools/sidecar_trace_package.py matrix"
 
 
 def test_the_matrix_has_a_row_for_each_section_and_a_column_for_each_sidecar() -> None:
-    lines = st.render_traceability(REPO_ROOT, **HOST).splitlines()
+    lines = st.render_traceability(SPECS_ROOT, **HOST).splitlines()
     start = next(i for i, line in enumerate(lines) if line.startswith("| Section | "))
     table = []
     for line in lines[start:]:
@@ -280,16 +281,16 @@ def test_each_package_sidecar_is_a_byte_copy_of_an_example() -> None:
     assert sidecars
     for sidecar in sidecars:
         assert sidecar.origin in ("example", "example, package"), sidecar.key
-        assert sidecar.path.startswith("specs/model-sidecar/examples/"), sidecar.key
+        assert sidecar.path.startswith("model-sidecars/examples/"), sidecar.key
     assert not any(name.startswith("skellytracker/") for name in scan().skipped)
     copies = {
-        f"specs/model-sidecar/examples/detectors/{p.relative_to(PACKAGE_DETECTORS).as_posix()}": p
+        f"model-sidecars/examples/detectors/{p.relative_to(PACKAGE_DETECTORS).as_posix()}": p
         for p in PACKAGE_DETECTORS.rglob("*.yaml")
     }
     assert copies
     assert set(copies) == {s.path for s in sidecars if s.origin == "example, package"}
     for example, copy in copies.items():
-        assert (REPO_ROOT / example).read_bytes() == copy.read_bytes(), example
+        assert (SPECS_ROOT / example).read_bytes() == copy.read_bytes(), example
 
 
 def test_the_example_sidecars_have_schema_version_2_0_0() -> None:
@@ -299,7 +300,7 @@ def test_the_example_sidecars_have_schema_version_2_0_0() -> None:
 
 def test_the_scan_skips_every_other_yaml_file() -> None:
     every_yaml = {
-        p.relative_to(REPO_ROOT).as_posix()
+        p.relative_to(SPECS_ROOT).as_posix()
         for p in (SPEC_DIR / "examples").rglob("*.yaml")
     }
     found = {sidecar.path for sidecar in scan().sidecars}
@@ -307,12 +308,14 @@ def test_the_scan_skips_every_other_yaml_file() -> None:
     assert not found & skipped
     assert found | skipped == every_yaml
     assert len(found) == len(scan().sidecars)
-    assert not skipped  # no example uses a fragment since ADR-NBG2, and no package sidecar has one
+    # No example uses a fragment since ADR-NBG2, and no package sidecar has one. The one skipped file is
+    # the made-up sample of the reference files of a model bundle (ADR-2DJ8 item 6).
+    assert skipped == {"model-sidecars/examples/parity/parity.yaml"}
 
 
 def test_a_skipped_file_is_not_a_sidecar() -> None:
     for name in scan().skipped:
-        data = yaml.safe_load((REPO_ROOT / name).read_text(encoding="utf-8"))
+        data = yaml.safe_load((SPECS_ROOT / name).read_text(encoding="utf-8"))
         is_sidecar = (
             isinstance(data, dict)
             and "schema_version" in data
@@ -396,6 +399,6 @@ def test_every_spec_citation_in_the_code_names_a_heading_of_the_index() -> None:
 def test_the_package_section_table_equals_the_front_matter_of_the_spec() -> None:
     from skellytracker.core.model_spec.sections import IMPLEMENTED_SECTIONS, SECTIONS
 
-    spec = [(section.id, section.kind, tuple(section.front.selectors)) for section in st.load_sections(REPO_ROOT)]
+    spec = [(section.id, section.kind, tuple(section.front.selectors)) for section in st.load_sections(SPECS_ROOT)]
     assert [tuple(section) for section in SECTIONS] == spec
     assert IMPLEMENTED_SECTIONS <= {section.id for section in SECTIONS}

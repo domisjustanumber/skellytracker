@@ -45,7 +45,7 @@ This file is a part of the skill [`change-sidecar-spec`](SKILL.md).
 ## Front matter
 
 - Each section file starts with YAML front matter. The docstring of
-  [`FrontMatter`](../../../tools/sidecar_trace.py) gives its fields. `FrontMatter` checks them when
+  [`FrontMatter`](../../../../skellyspecs/tools/sidecar_trace.py) gives its fields. `FrontMatter` checks them when
   `tools/sidecar_trace.py` loads the sections.
 - The front matter has no `since` and no `changed_in`. The [changelog](../../../../skellyspecs/model-sidecars/changelog.md)
   is the one record of the changes

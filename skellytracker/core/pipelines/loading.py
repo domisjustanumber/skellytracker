@@ -40,7 +40,7 @@ from skellytracker.core.pipelines.warnings import PipelineWarning
 IMPLEMENTED_VERSIONS: tuple[str, ...] = ("2.0.0",)
 """The `schema_version` values of a pipeline file that this release loads.
 
-They are the version headings and the pre-release lines of `specs/pipeline/changelog.md`. A doc
+They are the version headings and the pre-release lines of `tracker-pipelines/changelog.md`. A doc
 test checks it.
 """
 

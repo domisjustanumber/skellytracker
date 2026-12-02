@@ -1,13 +1,15 @@
 # Repository Instructions
 
-Exporter agents: start from [`specs/draft/exporter-guide/README.md`](../skellyspecs/exporter-guide/README.md).
+Exporter agents: start from [`exporter-guide/README.md`](../skellyspecs/exporter-guide/README.md) of the
+sibling checkout `../skellyspecs`.
 To add a model or to request a change to the sidecar spec, follow the
 [model addition workflow](../skellyspecs/model-sidecars/model-addition-workflow/README.md).
 It is the same for an exporter agent and for a human contributor.
 Exporter agents must not change files in this repository, except the new version folders of their
-own bundles in `intakes/`. They run `pack` and `list` of `tools/intake_bundle.py` with Python 3.13
-and `python -B`. They run `pack --dry-run` of the same tool, `batch` of
-`tools/intake_gate.py` and `fill` of `tools/make_vectors.py` in the environment of this checkout, with
+own bundles in `intakes/`. They run `pack` and `list` of `tools/intake_bundle.py` of
+`../skellyspecs` with Python 3.13 and `python -B`. They run `pack --dry-run` of the same tool, `batch`
+of `tools/intake_gate.py` and `fill` of `tools/make_vectors.py` of `../skellyspecs` in the environment
+of this checkout, with
 `uv run --project ../freemocap/skellytracker --no-sync python -B`.
 `fill` writes only the given vector file, in the payload folder of their own bundle. They run
 `fill` before `pack`.
@@ -36,9 +38,12 @@ This file holds the rules for each task. The other instructions load only when y
 | Where | When it applies |
 |---|---|
 | [`skellytracker/AGENTS.md`](skellytracker/AGENTS.md) | Package code and tests: layout, detector registries, ONNX Runtime, code conventions, test notes |
-| [`specs/model-sidecar/AGENTS.md`](../skellyspecs/model-sidecars/AGENTS.md) | The sidecar spec, a sidecar or a reference example |
-| [`specs/pipeline/AGENTS.md`](../skellyspecs/tracker-pipelines/AGENTS.md) | The pipeline spec: the pipeline config format, its node types and its examples |
+| [`model-sidecars/AGENTS.md`](../skellyspecs/model-sidecars/AGENTS.md) of `../skellyspecs` | The sidecar spec, a sidecar or a reference example |
+| [`tracker-pipelines/AGENTS.md`](../skellyspecs/tracker-pipelines/AGENTS.md) of `../skellyspecs` | The pipeline spec: the pipeline config format, its node types and its examples |
 | [Skills](#2-skills) | One step of a task, for example a commit on the working branch |
+
+The two spec files are in the sibling checkout `../skellyspecs`. They are not modules of this
+repository.
 
 A rule that applies to one folder goes in the `AGENTS.md` of that folder.
 A folder with a nested `AGENTS.md` is a module.
@@ -53,7 +58,7 @@ Do not put instructions in a `CLAUDE.md`.
 skellytracker is the tracking backend for freemocap. [`README.md`](README.md) gives the install
 extras, the quick start and the API overview.
 A detector that runs an ONNX model reads a sidecar: one YAML file that describes the runtime contract
-of one model family. The spec starts at [`specs/model-sidecar/README.md`](../skellyspecs/model-sidecars/README.md).
+of one model family. The spec starts at [`model-sidecars/README.md`](../skellyspecs/model-sidecars/README.md).
 The exporter repositories make ONNX files and write their sidecars: OpenMMLab-Exporter,
 Roboflow-Exporter, Ultralytics-Exporter and Qualcomm-Exporter.
 
@@ -64,14 +69,20 @@ The stages of phase 1 of the implementation plan implement the spec in the packa
 The spec can still change through a proposal.
 A spec change must land before the stage of phase 1 that implements it. There is no spec freeze.
 
+- The sidecar spec, the pipeline spec, the exporter guide and the spec tools are in the repository
+  `skellyspecs`. This repository reads them in the sibling checkout `../skellyspecs`, at the commit
+  of `[skellyspecs_pin]` in `kit.toml`. `tools/skellyspecs_pin.py` checks and clones that checkout.
+  A spec change lands in `skellyspecs` first. Then the pin moves here
+  ([ADR-2DJ8](decisions/entries/2DJ8-spec-tools-with-no-package-import.md);
+  [ADR-S008](decisions/entries/S008-specs-pin-and-links-to-skellyspecs.md)).
 - The root [decision log](decisions/README.md) is in `decisions/`. The sidecar spec has its own
-  [log](../skellyspecs/model-sidecars/decisions/README.md) in `specs/model-sidecar/decisions/`
-  ([section 5](#5-decision-log)).
-- The files under `specs/model-sidecar/proposals/` are informative records. Each record is a byte copy
-  of a hand-over bundle version ([Tracked records](../skellyspecs/model-sidecars/model-addition-workflow/hand-over.md#tracked-records);
+  [log](../skellyspecs/model-sidecars/decisions/README.md) in `model-sidecars/decisions/` of
+  `../skellyspecs` ([section 5](#5-decision-log)).
+- The files under `model-sidecars/proposals/` of `../skellyspecs` are informative records. Each
+  record is a byte copy of a hand-over bundle version ([Tracked records](../skellyspecs/model-sidecars/model-addition-workflow/hand-over.md#tracked-records);
   [ADR-ZXD7](decisions/entries/ZXD7-bundle-process.md)).
-- `specs/draft/exporter-guide/` is not complete. A local plan of the user owns it
-  (ADR-[x64y](decisions/entries/x64y-draft-exporter-guide-folder.md)).
+- `skellyspecs` owns the exporter guide. Do not change the guide here
+  ([ADR-S008](decisions/entries/S008-specs-pin-and-links-to-skellyspecs.md) item 4).
 - `specs/sidecar-implementation-plan.md` is a tracked file, not a local plan. It holds the
   implementation-stage work. It stays until the user decides to delete it
   ([ADR-5WKW](decisions/entries/5WKW-implementation-work-in-the-plan.md)). Its heading "Reference
@@ -123,7 +134,7 @@ uv run python tools/graphify_hooks.py install  # optional code graph; in each ch
 uv run pytest -m "not video"                # package tests and doc tests; must pass
 uv run pytest tools/tests                   # doc tests only: links, examples, decision log, private data, camera media, line ends, kit text
 uv run pytest -o faulthandler_timeout=300   # all tests, with the video tests
-uv run ruff check skellytracker/ tools/ decisions/scripts/ specs/model-sidecar/decisions/scripts/ specs/model-sidecar/reference/ specs/pipeline/reference/  # lint
+uv run ruff check skellytracker/ tools/ decisions/scripts/  # lint
 ```
 
 - `uv run python -m skellytracker` starts a live webcam demo. Do not run it without a camera and a
@@ -167,15 +178,16 @@ its full level. A validation run on another system is a certify run in a freemoc
 ([ADR-Q7VQ](decisions/entries/Q7VQ-certify-rulings-of-2026-11-20.md) item 1).
 `exempt_paths` in `[check_other_systems]` of `kit.toml` lists the paths that
 `tools/check_other_systems.py` does not check: the package, the docs site, the CI workflows, the
-certify tools and four scripts of decided entries
+certify tools and three scripts of decided entries
 ([ADR-Q1NY](decisions/entries/Q1NY-two-way-kit-sync-in-skellytracker.md)).
 The refusal line of the tool says "see AGENTS.md, Project Rules". In this file, the rule is under
 this heading.
 
 ## 4. Sidecar Rules
 
-The sidecar rules are in [`specs/model-sidecar/AGENTS.md`](../skellyspecs/model-sidecars/AGENTS.md).
-Read them before you change a sidecar, an example or the spec.
+The sidecar rules are in [`model-sidecars/AGENTS.md`](../skellyspecs/model-sidecars/AGENTS.md) of
+`../skellyspecs`. Read them before you change a sidecar, an example or the spec.
+Change the spec, an example or a spec tool in `skellyspecs`, not here.
 
 ## 5. Decision Log
 
@@ -223,8 +235,10 @@ The rules of the block above that are only for this repository:
 - The block also applies before you change the agent instructions.
 - For spec work, also read the [`README.md`](../skellyspecs/model-sidecars/decisions/README.md) and the
   [`open-work.md`](../skellyspecs/model-sidecars/decisions/open-work.md) of the spec log in
-  `specs/model-sidecar/decisions/`. The module of the spec log is `specs/model-sidecar/`
+  `model-sidecars/decisions/` of `../skellyspecs`
   ([ADR-2XW6](decisions/entries/2XW6-process-entries-consolidation.md)).
+- This repository has no module log. The two spec logs moved to `skellyspecs`, and `module_logs` of
+  `kit.toml` is empty ([ADR-2DJ8](decisions/entries/2DJ8-spec-tools-with-no-package-import.md)).
 - The citation rule also applies to an older entry with a lower-case file name.
 - Cite an external document (a paper, a vendor page, a docs page, a README, a licence or a model
   card) with a citation marker and an entry in a bibliography file. [`CITATIONS.md`](CITATIONS.md)
@@ -237,7 +251,7 @@ The rules of the block above that are only for this repository:
   `uv run pytest tools/tests` checks the markers and the two bibliography files. `CITATIONS.md` and the two
   files `tools/check_references.py` and `tools/test_references.py` are the files of upstream,
   unchanged. Do not change them here.
-- A template in `specs/model-sidecar/templates/` or `specs/pipeline/templates/`
+- A template in `model-sidecars/templates/` or `tracker-pipelines/templates/` of `../skellyspecs`
   ([ADR-Y753](decisions/entries/Y753-pipeline-templates-glue-vectors-and-taps-flag.md)) cites a
   skellytracker entry as `skellytracker ADR-<ID>`, with no link, because its copies leave this
   repository ([ADR-ESP4](decisions/entries/ESP4-one-home-for-each-workflow-rule.md)).
@@ -300,8 +314,10 @@ Change the text of a kit template outside its units by hand when a rule of this 
   <!-- /kit -->
 - In this repository, the rule for `plans/` started in
   [ADR-0001](decisions/entries/0001-decision-log-and-agents-md.md).
-- `intakes/` is the local hand-over folder. Git ignores it. Do not commit it. Do not link it from a
-  tracked file. Do not run `git clean -x` or `git clean -X`. Use the main checkout, not a worktree,
+- `intakes/` is the local hand-over folder. It stays in this repository
+  ([ADR-2DJ8](decisions/entries/2DJ8-spec-tools-with-no-package-import.md) item 1). Git ignores
+  it. Do not commit it. Do not link it from a tracked file. Do not run `git clean -x` or
+  `git clean -X`. Use the main checkout, not a worktree,
   to process bundles ([Hand-over bundles](../skellyspecs/model-sidecars/model-addition-workflow/hand-over.md);
   [ADR-ZXD7](decisions/entries/ZXD7-bundle-process.md)). From the 2.0.0 pre-release, only the run
   of a patch moves to a disposable clone

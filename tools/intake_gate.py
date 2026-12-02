@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """Run the checks of the bundle gate that need the skellytracker package or the ONNX stack.
 
-`tools/intake_bundle.py` packs, lists, verifies and records the hand-over bundles in `intakes/`.
-It moves to the specs repository with the specs, and the specs repository must not depend on the
-package. So it imports no skellytracker, onnx or onnxruntime. This tool holds the checks that need
-them. It stays in this repository, as the part of the acceptance gate that this repository runs.
+`tools/intake_bundle.py` of the specs repository packs, lists, verifies and records the hand-over
+bundles in `intakes/`. This tool loads it from the sibling checkout `../skellyspecs`. The specs
+repository must not depend on the package. So the bundle tool imports no skellytracker, onnx or
+onnxruntime. This tool holds the checks that need them. It stays in this repository, as the part of
+the acceptance gate that this repository runs.
 
 Usage::
 
@@ -15,7 +16,7 @@ Usage::
 load checks of the package on the pipeline file of a `pipeline` bundle (ADR-ZYS9, item 7; ADR-271H,
 item 3). The load checks run only when the format checks give no finding for the pipeline file.
 They run no ONNX file and no file of the bundle (ADR-AD33). `batch` is the batch-conversion check
-(`specs/model-sidecar/model-addition-workflow/batch-conversion-check.md`). It imports onnx,
+(`model-sidecars/model-addition-workflow/batch-conversion-check.md` of the specs repository). It imports onnx,
 onnxruntime and the skellytracker converter, so it runs only in the `.venv` of this checkout.
 `--fields` is a fields file or a manifest. No sub-command writes a response file: the
 skellytracker session writes them.
@@ -31,8 +32,11 @@ import sys
 import tempfile
 from pathlib import Path, PureWindowsPath
 
-import intake_bundle
-from intake_bundle import (
+import skellyspecs_pin
+
+skellyspecs_pin.use_spec_tools()
+import intake_bundle  # noqa: E402
+from intake_bundle import (  # noqa: E402
     PROFILE,
     SOURCE_BATCH,
     VERIFICATION_BATCHES,
@@ -49,6 +53,7 @@ from intake_bundle import (
 # take its default `--root` from its own place. `tools/intake_bundle.py` has no default root.
 REPO_ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_ROOT = REPO_ROOT / "intakes"
+SPECS_ROOT = skellyspecs_pin.SPECS  # the checkout of the specs that the bundle tool reads
 # The package sidecar root and the package folder of this repository, relative to the checkout.
 # `verify` gives them to `intake_bundle.verify`, which names no folder of this repository.
 PACKAGE_SIDECARS = "skellytracker/core/model_zoo/detectors"
@@ -109,9 +114,9 @@ def load_findings(
     `findings` are the findings of the format checks. A bundle that is not a `pipeline` bundle, a
     bad manifest, a missing pipeline file and a format finding for that file give no load check.
     """
-    found = bundles(root, repo)
+    found = bundles(root, SPECS_ROOT)
     if overlay is not None:
-        found.update(bundles(overlay, repo))
+        found.update(bundles(overlay, SPECS_ROOT))
     info = found.get(name)
     if info is None or info["version"] is None or info["state"] == "unreadable manifest":
         return []
@@ -131,12 +136,12 @@ def load_findings(
 def verify(name: str, root: Path = DEFAULT_ROOT, repo: Path = REPO_ROOT, overlay: Path | None = None) -> list[str]:
     """Return the findings of `intake_bundle.verify`, then the findings of the package load checks.
 
-    `intake_bundle.verify` gets the package sidecars of `repo` (`PACKAGE_SIDECARS`), so its pipeline
-    check also finds a landed package sidecar. It also gets the package folder (`PACKAGE_FOLDER`),
-    the one folder that a patch can change.
+    `intake_bundle.verify` reads the specs of `SPECS_ROOT`. It gets the package sidecars of `repo`
+    (`PACKAGE_SIDECARS`), so its pipeline check also finds a landed package sidecar. It also gets
+    the package folder (`PACKAGE_FOLDER`), the one folder that a patch can change.
     """
     findings = intake_bundle.verify(
-        name, root, repo, overlay, package_sidecars=repo / PACKAGE_SIDECARS, patch_scope=PACKAGE_FOLDER
+        name, root, SPECS_ROOT, overlay, package_sidecars=repo / PACKAGE_SIDECARS, patch_scope=PACKAGE_FOLDER
     )
     return findings + load_findings(name, findings, root, repo, overlay)
 

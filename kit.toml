@@ -24,7 +24,7 @@ CERTIFY_REPO = "skellycertify"  # The repository of the certify contract (ADR-P0
 RULES_ENTRY_LINK = "[ADR-0030](decisions/entries/0030-no-private-data.md)"  # The entry of the rules of the log, of plans/ and of private data.
 
 [check_decision_log]
-module_logs = ["specs/model-sidecar/decisions", "specs/pipeline/decisions"]
+module_logs = []  # The two spec logs moved to the repository skellyspecs (ADR-2DJ8).
 old_log_dirs = ["notes/decisions"]  # The log was in notes/decisions before a move (ADR-D9VT).
 target_branch = "development"
 # A PR that raises a limit must add an entry.
@@ -44,19 +44,19 @@ allowed_term_urls = ["https://huggingface.co/domscott/skellytracker-certify-mode
 # It becomes the address of the freemocap organization when the repository is published there.
 [skellyspecs_pin]
 repository = "https://github.com/domisjustanumber/skellyspecs"
-commit = "cf6dcc23b87952e7bdb1ed3be785b93f7b8dd8bd"
+commit = "bb3590bc02a8390eb49a02e68ebfd10472b01276"
 
 [check_links]
 doc_paths = ["specs/", "notes/"]
-# A proposal record is a frozen byte copy of a bundle. Its links name the spec as it was then (ADR-1HKJ).
-skipped_folders = ["specs/model-sidecar/proposals/"]
+# The proposal records (ADR-1HKJ) moved to the repository skellyspecs with the spec (ADR-2DJ8).
+skipped_folders = []
 
 [check_camera_media]
 golden_paths = ["skellytracker/core/model_zoo/test_media/"]  # The test frames of the package (ADR-9VN4).
 
 [check_other_systems]
 # The package, the docs site and the CI workflows can name systems. tools/certify_ is the self-test
-# itself. The four scripts belong to decided entries, and a script does not change after its entry
+# itself. The three scripts belong to decided entries, and a script does not change after its entry
 # is decided (ADR-EY8R).
 exempt_paths = [
     ".github/",
@@ -66,7 +66,6 @@ exempt_paths = [
     "decisions/scripts/host_probe_timing.py",
     "decisions/scripts/xse7_windows_ml_rehearsal.py",
     "decisions/scripts/n6e8_ort_1_30/linux_ep_gate.sh",
-    "specs/model-sidecar/decisions/scripts/gpu_preprocess_graphs.py",
 ]
 certify_spec = "report-format.md"  # The contract of the repository skellycertify. It is not in this repository.
 self_test = "skellytracker.certify()"

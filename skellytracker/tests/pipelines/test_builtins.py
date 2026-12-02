@@ -14,7 +14,7 @@ from skellytracker.core.pipelines.config import PipelineConfig
 from skellytracker.core.pipelines.loading import export_pipeline, load_pipeline
 
 BUILT_INS = ("mediapipe-holistic-tasks", "yolox-rtmw-wholebody")
-EXAMPLES = Path(__file__).resolve().parents[3] / "specs" / "pipeline" / "examples"
+EXAMPLES = Path(__file__).resolve().parents[4] / "skellyspecs" / "tracker-pipelines" / "examples"  # the sibling checkout
 HASH_LINE = "sidecar_sha256:"
 
 

@@ -1,10 +1,10 @@
 """Each skellytracker entry of `verified_against` in the vector files names a function of the package.
 
 This test stays in skellytracker. The vector tools (`tools/make_vectors.py`, `tools/vector_form.py`)
-move to the specs repository, which has no package. So they check the form of an entry only
+are in the specs repository, which has no package. So they check the form of an entry only
 (`vector_form.PACKAGE_ENTRY`). This test imports the package module of each entry and checks that
-the entry names a callable. It reads only the vector files of this checkout, never a file of
-`intakes/` or of a record (ADR-AD33).
+the entry names a callable. It reads only the vector files of the sibling checkout
+`../skellyspecs`, never a file of `intakes/` or of a record (ADR-AD33).
 """
 
 from __future__ import annotations
@@ -16,10 +16,11 @@ from typing import Any
 import pytest
 import yaml
 
+from skellyspecs_pin import SPECS
 from vector_form import PACKAGE_ENTRY
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
-VECTOR_FOLDERS = (REPO_ROOT / "specs" / "model-sidecar" / "vectors", REPO_ROOT / "specs" / "pipeline" / "vectors")
+VECTOR_FOLDERS = (SPECS / "model-sidecars" / "vectors", SPECS / "tracker-pipelines" / "vectors")
 
 
 def package_function(entry: str) -> Any:

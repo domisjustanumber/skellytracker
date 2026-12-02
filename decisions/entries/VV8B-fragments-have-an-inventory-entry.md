@@ -1,6 +1,6 @@
 # VV8B — Each example fragment has an inventory entry
 
-**Status:** absorbed into [`reference-examples.md#how-to-provide-or-replace-an-example`](../../../skellyspecs/model-sidecars/model-addition-workflow/reference-examples.md#how-to-provide-or-replace-an-example), [`reference-examples.md#when-a-spec-change-makes-an-example-invalid`](../../../skellyspecs/model-sidecars/model-addition-workflow/reference-examples.md#when-a-spec-change-makes-an-example-invalid), [`inventory.yaml`](../../../skellyspecs/model-sidecars/inventory.yaml), [`test_examples.py`](../../tools/tests/test_examples.py), 2026-11-10 (user; PR: pending).
+**Status:** absorbed into [`reference-examples.md#how-to-provide-or-replace-an-example`](../../../skellyspecs/model-sidecars/model-addition-workflow/reference-examples.md#how-to-provide-or-replace-an-example), [`reference-examples.md#when-a-spec-change-makes-an-example-invalid`](../../../skellyspecs/model-sidecars/model-addition-workflow/reference-examples.md#when-a-spec-change-makes-an-example-invalid), [`inventory.yaml`](../../../skellyspecs/model-sidecars/inventory.yaml), [`test_examples.py`](../../../skellyspecs/tools/tests/test_examples.py), 2026-11-10 (user; PR: pending).
 
 ## Decision
 

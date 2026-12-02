@@ -230,7 +230,7 @@ def check_sidecar(
     function checks V-common.identity-1, -7 and -8. `landmark_schemas` is the registry. With it, the
     function checks V-post.keypoint.schema-10 and the group names of V-post.keypoint.score_map-4.
     `in_examples` is True for a file under
-    `specs/model-sidecar/examples/`, where the placeholder `sha256` is valid.
+    `model-sidecars/examples/`, where the placeholder `sha256` is valid.
     """
     checker = _Checker(sidecar, relative_path, landmark_schemas, in_examples)
     checker.run()
@@ -481,7 +481,7 @@ class _Checker:
             if not _is_hash(artifact.get("sha256")):
                 self.fail(rule + "9", f"{at}.sha256 must be a string of 64 lowercase hexadecimal characters, in quotes")
             elif artifact["sha256"] == PLACEHOLDER_SHA256 and not self.in_examples:
-                self.fail(rule + "11", f"{at}.sha256 is the placeholder; it is valid only under specs/model-sidecar/examples/")
+                self.fail(rule + "11", f"{at}.sha256 is the placeholder; it is valid only under model-sidecars/examples/")
         self.output_shapes(where, onnx)
 
     def output_shapes(self, where: str, onnx: dict[Any, Any]) -> None:

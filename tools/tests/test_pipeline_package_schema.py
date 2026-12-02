@@ -1,10 +1,10 @@
 """The package copy of the pipeline spec agrees with the spec (ADR-3SF2 item 3; ADR-V7GZ item 9).
 
 - The JSON Schema of `PipelineConfig` of the package module `skellytracker/core/pipelines/config.py`
-  is the committed `specs/pipeline/pipeline.schema.json`.
+  is the committed `tracker-pipelines/pipeline.schema.json` of the sibling checkout `../skellyspecs`.
 - The schema file of the package is a byte copy of that file.
 - `IMPLEMENTED_VERSIONS` of the pipeline loader holds the version headings and the pre-release
-  lines of `specs/pipeline/changelog.md` (`V-pipeline.file-1`).
+  lines of `tracker-pipelines/changelog.md` (`V-pipeline.file-1`).
 """
 
 from __future__ import annotations
@@ -25,7 +25,7 @@ def test_the_schema_of_the_package_model_is_the_committed_schema() -> None:
 
 
 def test_the_schema_file_of_the_package_is_a_copy_of_the_committed_schema() -> None:
-    assert PACKAGE_SCHEMA.read_bytes() == SPEC_SCHEMA.read_bytes(), "copy specs/pipeline/pipeline.schema.json to the package"
+    assert PACKAGE_SCHEMA.read_bytes() == SPEC_SCHEMA.read_bytes(), "copy ../skellyspecs/tracker-pipelines/pipeline.schema.json to the package"
 
 
 def test_the_implemented_versions_are_the_versions_of_the_changelog() -> None:

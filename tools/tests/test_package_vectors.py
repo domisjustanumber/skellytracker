@@ -5,7 +5,7 @@ results as the cases that list it, and differs where a case does not. An adapter
 `PACKAGE_RUNNERS` runs each function on one case.
 
 This test stays in skellytracker: it imports the package. The vector files and their form checks
-are in `tools/tests/test_vectors.py`, which moves to the specs repository with the vector tools.
+are in `tools/tests/test_vectors.py` of the sibling checkout `../skellyspecs`.
 This file uses the helpers of that file. That file must never import this file.
 """
 
@@ -23,11 +23,12 @@ from typing import Any
 import cv2
 import numpy as np
 import pytest
-from test_vectors import REPO_ROOT, exact_unless_fractional, load, vector_paths
+from test_vectors import exact_unless_fractional, load, vector_paths
 
 import make_vectors as mv
 from vector_form import agrees
 
+REPO_ROOT = Path(__file__).resolve().parents[2]
 
 def resolve_function(reference: str) -> Any:
     """Return the function named by `path/to/module.py::function`."""

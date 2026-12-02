@@ -3,7 +3,7 @@
     list_node_types()   # one `NodeTypeInfo` for each class of `config.NODE_TYPES`
 
 The texts of a param are the texts of the node tables of the pipeline spec
-(`specs/pipeline/nodes/<type>.md`). A doc test compares them with the committed tables.
+(`tracker-pipelines/nodes/<type>.md`). A doc test compares them with the committed tables.
 
 `NodeTypeInfo.params_schema` is `Params.model_json_schema()` of the node type. It gives the same
 params as `params`, in the same order. `params` keeps the texts of the node tables.

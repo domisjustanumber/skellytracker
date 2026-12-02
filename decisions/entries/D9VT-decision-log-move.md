@@ -35,7 +35,7 @@ of K6DZ that stay: items 2 to 4 below. Item 6 below replaces K6DZ item 6.
    makes the same changes. Step 3 of the skill `propose-sidecar-change` gives this copy rule.
 5. **Complete items.** K6DZ items 1 and 2 (the move of the spec folder) are complete. K6DZ item 5 (the
    code-citation exception) is complete, and it does not apply again.
-   [`tools/tests/test_traceability.py`](../../tools/tests/test_traceability.py) checks the spec path in
+   [`tools/tests/test_traceability.py`](../../../skellyspecs/tools/tests/test_traceability.py) checks the spec path in
    the package code. This move needs no code exception, because no package code file cites the log.
    This entry does not restate these items.
 6. **The split checker.** The split checker, its manifest and its test are in

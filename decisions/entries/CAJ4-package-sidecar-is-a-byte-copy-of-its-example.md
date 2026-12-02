@@ -1,6 +1,6 @@
 # CAJ4 — A package sidecar is a byte copy of its reference example
 
-**Status:** absorbed into [`sidecar_trace.py`](../../tools/sidecar_trace.py), [`skellytracker/AGENTS.md#layout`](../../skellytracker/AGENTS.md#layout), 2026-11-16 (stage 1.9 of the implementation plan; PR: pending).
+**Status:** absorbed into [`sidecar_trace.py`](../../../skellyspecs/tools/sidecar_trace.py), [`skellytracker/AGENTS.md#layout`](../../skellytracker/AGENTS.md#layout), 2026-11-16 (stage 1.9 of the implementation plan; PR: pending).
 
 ## Decision
 

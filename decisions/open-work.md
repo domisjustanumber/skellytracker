@@ -164,9 +164,11 @@ The implementation-stage work is in the stages of phase 1 and phase 2 of the
   - No document states some kept rules of the consolidation entries of 2026-11-23, so these entries
     stay `accepted`. Write each rule in the docstring of its module, then absorb the entries.
 - **Specs move to `skellyspecs`** ([ADR-2DJ8](entries/2DJ8-spec-tools-with-no-package-import.md);
-  [ADR-S008](entries/S008-specs-pin-and-links-to-skellyspecs.md)). The pin and the links are done. Open: the delete of the three folders and of the
-  moved tools here, with the change of the staying tools and tests to the sibling checkout; which
-  repository does each step of the skills and the workflow; the gate runner of the reference files.
+  [ADR-S008](entries/S008-specs-pin-and-links-to-skellyspecs.md)). The move is done. Open: which
+  repository does each step of the skills and the workflow; `NORMATIVE_DOCS` of `kit.toml` still
+  names a moved folder; the scripts of three decided entries add a moved folder to their path and
+  do not run as they are; the docs site has 19 links into the moved folders; the gate runner of
+  the reference files.
 - **Python 3.13 in each exporter** ([ADR-0GHT](entries/0GHT-python-3-13-in-each-environment.md)). Open: the route for the
   conversion of OpenMMLab-Exporter, which runs in a Docker image with an older Python; the two
   exporters that require Python 3.14.

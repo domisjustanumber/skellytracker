@@ -20,7 +20,7 @@ from skellytracker.core.model_spec.rules import PLACEHOLDER_SHA256
 from skellytracker.core.model_spec.spdx import has_license_ref, is_spdx_expression, spdx_license_list_version
 from skellytracker.tests.model_spec.sidecars import BASES, MISSING, changed, write_yaml
 
-EXAMPLES_ROOT = Path(__file__).resolve().parents[3] / "specs" / "model-sidecar" / "examples"
+EXAMPLES_ROOT = Path(__file__).resolve().parents[4] / "skellyspecs" / "model-sidecars" / "examples"  # the sibling checkout
 DETECTOR_PATH = "detectors/object_detectors/demo/demo.yaml"
 
 
@@ -103,7 +103,7 @@ def test_the_placeholder_hash_is_refused_outside_the_examples(tmp_path: Path) ->
     with pytest.raises(SidecarValidationError) as info:
         load(tmp_path, sidecar)
     assert info.value.rules == ("V-common.sizes_and_artifacts-11",)
-    assert load(tmp_path / "specs" / "model-sidecar" / "examples", sidecar).model_id == "demo"
+    assert load(tmp_path / "model-sidecars" / "examples", sidecar).model_id == "demo"
 
 
 def test_a_wrong_field_type_that_no_rule_names_is_refused(tmp_path: Path) -> None:

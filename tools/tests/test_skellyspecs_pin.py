@@ -77,3 +77,11 @@ def test_a_pin_without_a_repository_and_a_full_sha_stops_the_tool(tmp_path: Path
 
 def test_the_sibling_checkout_of_this_repository_holds_the_pinned_commit() -> None:
     assert sp.problems() == []
+
+
+def test_the_spec_tools_come_after_the_tools_of_this_repository(monkeypatch: pytest.MonkeyPatch) -> None:
+    own = str(Path(sp.__file__).parent)
+    monkeypatch.setattr(sp.sys, "path", [own])
+    sp.use_spec_tools("tests")
+    sp.use_spec_tools("tests")  # a second call adds nothing
+    assert sp.sys.path == [own, str(sp.SPECS / "tools"), str(sp.SPECS / "tools" / "tests")]

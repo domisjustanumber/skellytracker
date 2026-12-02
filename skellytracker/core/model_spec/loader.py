@@ -26,11 +26,11 @@ from skellytracker.core.model_spec.versioning import check_schema_version
 FIELD_TYPE = "field-type"
 """The rule name of a field with a wrong type. The Fields tables give the types, with no rule ID."""
 
-_EXAMPLES_FOLDER = ("specs", "model-sidecar", "examples")
+_EXAMPLES_FOLDER = ("model-sidecars", "examples")
 
 
 def is_in_examples(path: Path) -> bool:
-    """Return True when `path` is under a folder `specs/model-sidecar/examples/`."""
+    """Return True when `path` is under a folder `model-sidecars/examples/`."""
     parts, size = lexical_path(path).parts, len(_EXAMPLES_FOLDER)
     return any(parts[i : i + size] == _EXAMPLES_FOLDER for i in range(len(parts) - size + 1))
 

@@ -1,6 +1,6 @@
 # P8Q0 — The response `closed` for a model with no known license
 
-**Status:** absorbed into [`hand-over.md#session-steps`](../../../skellyspecs/model-sidecars/model-addition-workflow/hand-over.md#session-steps), [`hand-over.md#states`](../../../skellyspecs/model-sidecars/model-addition-workflow/hand-over.md#states), [`intake_bundle.py`](../../tools/intake_bundle.py), 2026-11-10 (user; PR: pending).
+**Status:** absorbed into [`hand-over.md#session-steps`](../../../skellyspecs/model-sidecars/model-addition-workflow/hand-over.md#session-steps), [`hand-over.md#states`](../../../skellyspecs/model-sidecars/model-addition-workflow/hand-over.md#states), [`intake_bundle.py`](../../../skellyspecs/tools/intake_bundle.py), 2026-11-10 (user; PR: pending).
 
 ## Decision
 
@@ -15,7 +15,7 @@ This entry supersedes no entry. It gives the response for the refusal of
    when the contributor finds the license of the weights later. The `model` row of
    [States](../../../skellyspecs/model-sidecars/model-addition-workflow/hand-over.md#states) states this.
    `pack` already accepts the new version.
-3. **The tool.** `bundles` of [`intake_bundle.py`](../../tools/intake_bundle.py) gives the state
+3. **The tool.** `bundles` of [`intake_bundle.py`](../../../skellyspecs/tools/intake_bundle.py) gives the state
    `submitted` to a `closed` model bundle whose current version is newer than the
    `answers_version` of its latest response. Then `list` does not mark it `(can delete)`, and
    `verify` runs the drift checks on it.

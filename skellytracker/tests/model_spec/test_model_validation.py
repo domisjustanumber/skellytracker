@@ -19,7 +19,7 @@ from skellytracker.core.model_spec.resolution import resolve_sidecar_composition
 from skellytracker.core.model_spec.rules import NULL_VALUE, PLACEHOLDER_SHA256, check_sidecar
 from skellytracker.tests.model_spec.sidecars import BASES, MISSING, SCHEMAS, changed, write_yaml
 
-VECTORS = Path(__file__).resolve().parents[3] / "specs" / "model-sidecar" / "vectors"
+VECTORS = Path(__file__).resolve().parents[4] / "skellyspecs" / "model-sidecars" / "vectors"  # the sibling checkout
 SHA = "b" * 64
 LOGITS = {"name": "labels", "dtype": {"fp32": "float32"}, "shape": [-1, -1, 80], "semantic": "class_logits"}
 RELATIVE_PATHS = {

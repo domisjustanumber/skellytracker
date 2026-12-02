@@ -1,7 +1,8 @@
 """`list_node_types()` of the package gives the node tables of the pipeline spec (ADR-V7GZ item 9).
 
 For each node type, the rows that this test makes from `list_node_types()` are the committed
-params table and ports table between the `node-table` markers of `specs/pipeline/nodes/<type>.md`.
+params table and ports table between the `node-table` markers of `tracker-pipelines/nodes/<type>.md`
+of the sibling checkout `../skellyspecs`.
 """
 
 from __future__ import annotations
@@ -11,9 +12,10 @@ from pathlib import Path
 
 import pytest
 
+from skellyspecs_pin import SPECS
 from skellytracker.core.pipelines.nodes import NodeTypeInfo, list_node_types
 
-NODES_DIR = Path(__file__).resolve().parents[2] / "specs" / "pipeline" / "nodes"
+NODES_DIR = SPECS / "tracker-pipelines" / "nodes"
 
 
 def table(path: Path, name: str) -> str:

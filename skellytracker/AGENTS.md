@@ -2,7 +2,8 @@
 
 These rules apply to the code and the tests under `skellytracker/`.
 The root [`AGENTS.md`](../AGENTS.md) also applies.
-To change a package sidecar, also read [`specs/model-sidecar/AGENTS.md`](../../skellyspecs/model-sidecars/AGENTS.md).
+To change a package sidecar, also read [`model-sidecars/AGENTS.md`](../../skellyspecs/model-sidecars/AGENTS.md)
+of the sibling checkout `../skellyspecs`.
 
 ## Layout
 

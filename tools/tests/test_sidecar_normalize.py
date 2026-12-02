@@ -10,6 +10,7 @@ from typing import Any
 
 import pytest
 from beartype.roar import BeartypeCallHintParamViolation
+from skellyspecs_pin import SPECS
 
 from skellytracker.core.model_spec import sidecar_normalize as sn
 
@@ -369,7 +370,7 @@ def test_the_module_imports_only_the_standard_library() -> None:
 # The package copy has the code of the lead copy of the spec
 # --------------------------------------------------------------------------------------------
 
-LEAD_COPY = Path(__file__).resolve().parents[2] / "specs" / "model-sidecar" / "reference" / "sidecar_normalize.py"
+LEAD_COPY = SPECS / "model-sidecars" / "reference" / "sidecar_normalize.py"
 
 
 def _code(path: Path) -> str:
@@ -382,7 +383,7 @@ def _code(path: Path) -> str:
 
 
 def test_the_package_copy_has_the_code_of_the_lead_copy_of_the_spec() -> None:
-    """The lead copy is specs/model-sidecar/reference/sidecar_normalize.py. Only the docstrings differ.
+    """The lead copy is ../skellyspecs/model-sidecars/reference/sidecar_normalize.py. Only the docstrings differ.
 
     The package cannot import a file of the specs, so it keeps its own copy. Change the lead copy
     first, then copy its code to the package.

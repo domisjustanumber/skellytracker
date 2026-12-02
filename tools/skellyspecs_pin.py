@@ -11,7 +11,8 @@ full SHA of the commit that this repository agrees with.
 
 `checkout` makes the folder only when it does not exist. It never changes a checkout that exists: a
 person or another session owns it. CI runs `checkout` and then `check --exact`. Standard library
-only.
+only. `use_spec_tools` lets a tool or a test of this repository import a spec tool of the sibling,
+for example `intake_bundle`.
 """
 
 from __future__ import annotations
@@ -26,7 +27,18 @@ from kit_config import kit_values
 
 ROOT = Path(__file__).resolve().parents[1]
 SIBLING = "skellyspecs"
+SPECS = ROOT.parent / SIBLING  # the sibling checkout: the root of the specs and of the spec tools
 _FULL_SHA = re.compile(r"^[0-9a-f]{40}$")
+
+
+def use_spec_tools(*subfolders: str) -> None:
+    """Put `../skellyspecs/tools` and its given subfolders at the end of `sys.path`.
+
+    A file of this repository with the same name, for example `kit_config.py`, still wins.
+    """
+    for folder in (SPECS / "tools", *(SPECS / "tools" / name for name in subfolders)):
+        if str(folder) not in sys.path:
+            sys.path.append(str(folder))
 
 
 def pin(root: Path = ROOT) -> tuple[str, str]:

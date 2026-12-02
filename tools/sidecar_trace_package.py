@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """Run the commands of `tools/sidecar_trace.py` with the package resolver and the package sidecars.
 
-`tools/sidecar_trace.py` moves to the specs repository with the specs, and the specs repository
-must not depend on the package. So it imports no skellytracker and has no sidecar resolver of its
-own. This entry point stays in this repository. It gives the trace tool the resolver
-`resolve_sidecar_composition` of the package and the package sidecar root `PACKAGE_ROOT`.
+`tools/sidecar_trace.py` is a tool of the specs repository. This entry point loads it from the
+sibling checkout `../skellyspecs`, and the trace tool reads the specs there. The specs repository
+must not depend on the package. So the trace tool imports no skellytracker and has no sidecar
+resolver of its own. This entry point stays in this repository. It gives the trace tool the
+resolver `resolve_sidecar_composition` of the package and the package sidecar root `PACKAGE_ROOT`.
 
 Commands::
 
@@ -20,8 +21,11 @@ from __future__ import annotations
 import sys
 from pathlib import Path
 
-import sidecar_trace
-from skellytracker.core.model_spec.resolution import resolve_sidecar_composition
+import skellyspecs_pin
+
+skellyspecs_pin.use_spec_tools()
+import sidecar_trace  # noqa: E402
+from skellytracker.core.model_spec.resolution import resolve_sidecar_composition  # noqa: E402
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 PACKAGE_ROOT = REPO_ROOT / "skellytracker" / "core" / "model_zoo"

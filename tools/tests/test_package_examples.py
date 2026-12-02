@@ -6,8 +6,8 @@ checks of this file read the resolved example. The last check scans the files of
 the placeholder hash.
 
 This test stays in skellytracker: it imports the package. The checks of the examples that need no
-package are in `tools/tests/test_examples.py`, which moves to the specs repository with the spec.
-This file uses the helpers of that file. That file must never import this file.
+package are in `tools/tests/test_examples.py` of the sibling checkout `../skellyspecs`. This file
+uses the helpers of that file. That file must never import this file.
 """
 
 import functools
@@ -19,10 +19,8 @@ import pytest
 import sidecar_refs
 from test_examples import (
     EXAMPLES_ROOT,
-    REPO_ROOT,
     example_key,
     example_paths,
-    placeholder_holders,
     placeholder_scan_paths,
     unknown_keys,
 )
@@ -172,7 +170,8 @@ def test_example_follows_the_storage_layout(path: Path) -> None:
         assert int(keypoint_set.group(1)) == len(points), (group, len(points))
 
 
-PACKAGE = ("skellytracker",)
+REPO_ROOT = Path(__file__).resolve().parents[2]
+PACKAGE = (str(REPO_ROOT / "skellytracker"),)  # an absolute folder: the scan helper joins it to the specs root
 
 
 def test_the_placeholder_scan_reads_the_package_sidecars() -> None:
@@ -184,6 +183,10 @@ def test_the_placeholder_scan_reads_the_package_sidecars() -> None:
 
 
 def test_no_file_of_the_package_holds_the_placeholder() -> None:
-    """The placeholder hash is valid only under `specs/model-sidecar/examples/` (V-common.sizes_and_artifacts-11)."""
-    holders = placeholder_holders(PACKAGE)
+    """The placeholder hash is valid only under `model-sidecars/examples/` (V-common.sizes_and_artifacts-11)."""
+    holders = [
+        p.relative_to(REPO_ROOT).as_posix()
+        for p in placeholder_scan_paths(PACKAGE)
+        if sidecar_refs.PLACEHOLDER in p.read_text(encoding="utf-8")
+    ]
     assert not holders, holders

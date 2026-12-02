@@ -1,6 +1,6 @@
 # KY2J — `keypoint.estimator_type` is `top_down` or `bottom_up`
 
-**Status:** absorbed into [`schema.md#fields`](../../../skellyspecs/model-sidecars/post/keypoint/schema.md#fields), [`schema.md#keypoint-keypoint_detector`](../../../skellyspecs/model-sidecars/post/keypoint/schema.md#keypoint-keypoint_detector), [`resize-affine-crop.md#validation-rules`](../../../skellyspecs/model-sidecars/pre/resize-affine-crop.md#validation-rules), [`onnx_model.md#behaviour`](../../../skellyspecs/tracker-pipelines/nodes/onnx_model.md#behaviour), [`onnx_model.md#validation-rules`](../../../skellyspecs/tracker-pipelines/nodes/onnx_model.md#validation-rules), [`test_retired_names.py`](../../tools/tests/test_retired_names.py), 2026-11-16 (user, question R4 of 2026-11-16; PR: pending).
+**Status:** absorbed into [`schema.md#fields`](../../../skellyspecs/model-sidecars/post/keypoint/schema.md#fields), [`schema.md#keypoint-keypoint_detector`](../../../skellyspecs/model-sidecars/post/keypoint/schema.md#keypoint-keypoint_detector), [`resize-affine-crop.md#validation-rules`](../../../skellyspecs/model-sidecars/pre/resize-affine-crop.md#validation-rules), [`onnx_model.md#behaviour`](../../../skellyspecs/tracker-pipelines/nodes/onnx_model.md#behaviour), [`onnx_model.md#validation-rules`](../../../skellyspecs/tracker-pipelines/nodes/onnx_model.md#validation-rules), [`test_retired_names.py`](../../../skellyspecs/tools/tests/test_retired_names.py), 2026-11-16 (user, question R4 of 2026-11-16; PR: pending).
 
 ## Decision
 

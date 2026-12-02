@@ -20,7 +20,7 @@ from skellytracker.core.detectors.processing.pre.resize_interpolation import bor
 from skellytracker.core.model_spec.model import ResizeSpec, SidecarModel
 from skellytracker.tests.model_spec import sidecars
 
-VECTORS = Path(__file__).resolve().parents[3] / "specs" / "model-sidecar" / "vectors"
+VECTORS = Path(__file__).resolve().parents[4] / "skellyspecs" / "model-sidecars" / "vectors"  # the sibling checkout
 needs_vectors = pytest.mark.skipif(not VECTORS.is_dir(), reason="the vector files are not in an installed package")
 
 
