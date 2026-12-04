@@ -1809,10 +1809,10 @@ describes a preset with this composition.
    points with the RTMW names. `tracker_profiles.py` of `sfn26` held this choice. The user changes
    freemocap.
 
-#### Later item C — DeepLabCut models through the intake, with a new repository `DLC-Exporter`
+#### Later item C — DeepLabCut models through the intake, with a new repository `DeepLabCut-Exporter`
 
 The user decided on 2026-11-20: `tools/dlc_inference/` and `tools/dlc_training/` of `sfn26` go to a
-new repository `DLC-Exporter`. The model then goes through the usual sidecar and pipeline intake.
+new repository `DeepLabCut-Exporter`. The model then goes through the usual sidecar and pipeline intake.
 It is not started. It is not a part of 2.0.0.
 
 **What `sfn26` has.** `tools/dlc_training/` is the offline training environment of a DLC experiment,
@@ -1831,7 +1831,7 @@ that a run with TF32 failed the confidence tolerance.
 
 **Steps.**
 
-1. The user makes the repository `DLC-Exporter`. The two tool folders move there from `sfn26`. This
+1. The user makes the repository `DeepLabCut-Exporter`. The two tool folders move there from `sfn26`. This
    repository gets no copy.
 2. The exporter fills in the model intake with the skill
    [`author-sidecar`](../../skellyspecs/.claude/skills/author-sidecar/SKILL.md). Each gap above becomes a
