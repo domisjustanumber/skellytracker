@@ -1,25 +1,15 @@
 # The EP catalog. It is written by hand. `tools/ep_catalog.py --check` checks it.
 # `ep_lock.yaml` holds the wheels of each pack; only `tools/ep_catalog.py --refresh` writes it.
+# This file holds no version, no package name and no index. The `group` of a pack or a component names its `ep-`
+# dependency group of pyproject.toml: the one place for the versions of its wheels (ADR-J6N5). The loader fills
+# `ort_core`, `indexes`, and `package`, `version`, `index` and `dependency_wheels` of each pack row from `ep_lock.yaml`.
 # The runtime never downloads a catalog (ADR-MF2R item 1).
 schema: 1
-
-# `version` must equal the `onnxruntime` pin of pyproject.toml and uv.lock. `windows` is the distribution
-# of the same ONNX Runtime release on Windows, with its own pin.
-ort_core: {package: onnxruntime, version: "1.30.0", windows: {package: onnxruntime-windowsml, version: "1.30.0.202609102321"}}
-
-indexes:
-  pypi: https://pypi.org/simple/
-  # The Azure feed is the only source of the cuda plugin wheel. There is no mirror.
-  ort-cuda-13: https://aiinfra.pkgs.visualstudio.com/PublicPackages/_packaging/onnxruntime-cuda-13/pypi/simple/
-  # AMD publishes the MIGraphX EP wheels and the MIGraphX library wheels only on its own indexes. The pages give no sha256.
-  amd-ort: https://stable.repo.amd.com/rocm/onnxruntime/whl-next/
-  amd-migraphx: https://stable.repo.amd.com/rocm/migraphx/whl-next/
 
 # The platforms that have packs. macOS has no pack. A pack is only for the platforms that its `library` map names.
 platforms: [win_amd64, manylinux_x86_64]
 
-# A `dependency_wheels` version can be a map from a platform to a version: a platform that the map does not
-# name has no such wheel. `preload_own` gives the libraries of the plugin wheel that Linux loads before the
+# A marker of an entry of a group gives the platforms that have the wheel. `preload_own` gives the libraries of the plugin wheel that Linux loads before the
 # EP library, in order, each as the file name up to `.so`. A `driver_branch_min` can be a map from a
 # platform to a branch. `preload_dependencies` replaces the Linux preload of each library of the dependency wheels with
 # only the libraries that it names, in order. `preload_ort_core: true` makes Linux load the ONNX Runtime core library
@@ -50,9 +40,7 @@ eps:
       cache_path_option: nv_runtime_cache_path
     packs:
       - id: trt-rtx-cu13
-        package: onnxruntime-ep-nv-tensorrt-rtx-cu13
-        version: "0.5.0"
-        index: pypi
+        group: ep-trt-rtx
         ep_name: NvTensorRTRTXExecutionProvider
         library: {win_amd64: onnxruntime_providers_nv_tensorrt_rtx.dll, manylinux_x86_64: libonnxruntime_providers_nv_tensorrt_rtx.so}
         # The Linux wheel has no RUNPATH, and it holds these libraries only under their full version names.
@@ -78,16 +66,9 @@ eps:
       defaults: {fp16: {prefer_nhwc: "1"}}
     packs:
       - id: cuda-cu13
-        package: onnxruntime-ep-cuda13
-        version: "0.2.0"
-        index: ort-cuda-13
+        group: ep-cuda
         ep_name: CUDAExecutionProvider
         library: {win_amd64: onnxruntime_providers_cuda.dll, manylinux_x86_64: libonnxruntime_providers_cuda.so}
-        dependency_wheels:
-          # Linux only: `libcudart.so.13`. On Windows the NVIDIA driver gives the CUDA runtime.
-          - {package: nvidia-cuda-runtime, index: pypi, version: {manylinux_x86_64: "13.4.92"}}
-          - {package: nvidia-cublas, index: pypi, version: "13.8.0.4"}
-          - {package: nvidia-cudnn-cu13, index: pypi, version: "9.27.0.42"}
         exclusive_group: CUDAExecutionProvider
         component: gpu-jpeg-cu13
         requires: {vendor: nvidia, cc_min: "7.5", driver_branch_min: 580}
@@ -126,7 +107,7 @@ eps:
     kind: plugin
     gpu: true
     display_name: AMD MIGraphX
-    description: "Runs on AMD GPUs: on Linux with ROCm 10.0, 10.1 or 10.2, on Windows from Windows ML. It is in a field test."
+    description: "Runs on AMD GPUs: on Linux with ROCm 10.2, on Windows from Windows ML. It is in a field test."
     ep_name: MIGraphXExecutionProvider
     # Windows: the EP of the Windows ML catalog. Windows ML 2 marks it as deprecated. Linux: the pack of the ROCm of the host.
     windows_ml: [win_amd64]
@@ -136,58 +117,20 @@ eps:
     l3_atol: 1.5e-2
     options: {allowed: {}, defaults: {}}
     packs:
-      # AMD tested each pack with ONNX Runtime 1.29 only (`Requires-Dist: onnxruntime~=1.29.0`). On 1.30.0 it is `untested-ort`.
-      # 10.1 and 10.2: the EP library finds `libmigraphx_c.so.3` through its RUNPATH `$ORIGIN/../migraphx_libs`, and the
+      # One ROCm release has a pack (ADR-X08T item 1). AMD tested the pack with ONNX Runtime 1.29 only
+      # (`Requires-Dist: onnxruntime~=1.29.0`). On 1.30.0 it is `untested-ort`.
+      # The EP library finds `libmigraphx_c.so.3` through its RUNPATH `$ORIGIN/../migraphx_libs`, and the
       # ROCm libraries in `/opt/rocm/lib`. The pack installs no ROCm: the host must have it.
       - id: migraphx-rocm10.2
-        package: onnxruntime-ep-migraphx
-        version: "1.0.0+rocm10.2.0"
-        index: amd-ort
+        group: ep-migraphx
         ep_name: MIGraphXExecutionProvider
         library: {manylinux_x86_64: libmigraphx-ep.so}
-        dependency_wheels:
-          - {package: migraphx-libs, index: amd-migraphx, version: "2.19.0+rocm10.2.0"}
         preload_dependencies: []
         exclusive_group: MIGraphXExecutionProvider
         requires: {vendor: amd, rocm: "10.2"}
         ort: {vendor_tested: ["1.29", "1.29"]}
         licences:
           - {name: ONNX Runtime MIGraphX EP, url: "https://github.com/onnxruntime/onnxruntime-ep-amdgpu"}
-          - {name: AMD MIGraphX, url: "https://github.com/ROCm/AMDMIGraphX"}
-        status: field-test
-      - id: migraphx-rocm10.1
-        package: onnxruntime-ep-migraphx
-        version: "1.0.0+rocm10.1.0"
-        index: amd-ort
-        ep_name: MIGraphXExecutionProvider
-        library: {manylinux_x86_64: libmigraphx-ep.so}
-        dependency_wheels:
-          - {package: migraphx-libs, index: amd-migraphx, version: "2.18.0+rocm10.1.0"}
-        preload_dependencies: []
-        exclusive_group: MIGraphXExecutionProvider
-        requires: {vendor: amd, rocm: "10.1"}
-        ort: {vendor_tested: ["1.29", "1.29"]}
-        licences:
-          - {name: ONNX Runtime MIGraphX EP, url: "https://github.com/onnxruntime/onnxruntime-ep-amdgpu"}
-          - {name: AMD MIGraphX, url: "https://github.com/ROCm/AMDMIGraphX"}
-        status: field-test
-      # 10.0: the wheel declares no `migraphx-libs`, its RUNPATH holds only AMD build paths and `/opt/rocm/lib`, and it needs
-      # `libonnxruntime.so.1`. The preload replaces the workaround of AMD (a link and LD_LIBRARY_PATH).
-      - id: migraphx-rocm10.0
-        package: onnxruntime-ep-migraphx
-        version: "1.0.0+rocm10.0.0"
-        index: amd-ort
-        ep_name: MIGraphXExecutionProvider
-        library: {manylinux_x86_64: libmigraphx-ep.so}
-        dependency_wheels:
-          - {package: migraphx-libs, index: amd-migraphx, version: "2.17.0+rocm10.0.0"}
-        preload_dependencies: [libmigraphx_c.so]
-        preload_ort_core: true
-        exclusive_group: MIGraphXExecutionProvider
-        requires: {vendor: amd, rocm: "10.0"}
-        ort: {vendor_tested: ["1.29", "1.29"]}
-        licences:
-          - {name: ONNX Runtime MIGraphX EP, url: "https://github.com/onnxruntime/onnxruntime-ep-migraphx"}
           - {name: AMD MIGraphX, url: "https://github.com/ROCm/AMDMIGraphX"}
         status: field-test
   directml:
@@ -218,9 +161,7 @@ eps:
     # A CI-only test vehicle for `selftest`. It is never offered, selected or installed for a user.
     test_packs:
       - id: openvino
-        package: onnxruntime-ep-openvino
-        version: "1.8.1"
-        index: pypi
+        group: ep-openvino
         ep_name: OpenVINOExecutionProvider
         library: {win_amd64: onnxruntime_providers_openvino_plugin.dll, manylinux_x86_64: libonnxruntime_providers_openvino_plugin.so}
         exclusive_group: OpenVINOExecutionProvider
@@ -237,13 +178,8 @@ eps:
 # `cuda-cu13` preloads the same `nvidia-cuda-runtime` 13.4.92, and `trt-rtx-cu13` the `libcudart` of its wheel.
 components:
   - id: gpu-jpeg-cu13
-    package: nvidia-nvimgcodec-cu13
-    version: "0.10.0.9"
-    index: pypi
+    group: ep-gpu-jpeg
     library: {win_amd64: nvimgcodec_0.dll, manylinux_x86_64: libnvimgcodec.so.0}
-    dependency_wheels:
-      - {package: nvidia-nvjpeg, index: pypi, version: "13.3.2.43"}
-      - {package: nvidia-cuda-runtime, index: pypi, version: "13.4.92"}
     licences:
       - {name: NVIDIA nvImageCodec, url: "https://pypi.org/project/nvidia-nvimgcodec-cu13/"}
       - {name: NVIDIA nvJPEG, url: "https://pypi.org/project/nvidia-nvjpeg/"}

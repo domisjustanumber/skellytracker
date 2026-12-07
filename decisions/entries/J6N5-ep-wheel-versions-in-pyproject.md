@@ -1,6 +1,6 @@
 # J6N5 — EP wheel versions in `pyproject.toml`; `ep_lock.yaml` made from `uv.lock`
 
-**Status:** accepted, 2026-12-07 (user).
+**Status:** absorbed into [`skellytracker/AGENTS.md#onnx-runtime`](../../skellytracker/AGENTS.md#onnx-runtime), [`AGENTS.md#2-skills`](../../AGENTS.md#2-skills), [`change-ep-versions`](../../.claude/skills/change-ep-versions/SKILL.md#change-a-version-of-an-ep-wheel-or-of-onnx-runtime), [`tools/ep_catalog.py`](../../tools/ep_catalog.py), [`tools/tests/test_dependency_pins.py`](../../tools/tests/test_dependency_pins.py), [`pyproject.toml`](../../pyproject.toml), [`sidecar-implementation-plan.md#26-ep-install-from-one-source-and-the-offline-installers`](../../specs/sidecar-implementation-plan.md#26-ep-install-from-one-source-and-the-offline-installers), 2026-12-07 (PR: pending). Accepted 2026-12-07 (user).
 
 This entry changes the rule "Do not add a GPU package to `pyproject.toml`" of
 [ONNX Runtime](../../skellytracker/AGENTS.md#onnx-runtime) and the catalog files of item 1 of
@@ -10,7 +10,8 @@ commit that implements item 1 changes the text of the rule.
 ## Decision
 
 1. **One place.** The version of an EP wheel is only in a dependency group of `pyproject.toml`
-   whose name starts with `ep-`: `ep-cuda`, `ep-trt-rtx`, `ep-gpu-jpeg` and `ep-migraphx`. The
+   whose name starts with `ep-`: `ep-cuda`, `ep-trt-rtx`, `ep-gpu-jpeg` and `ep-migraphx`, and
+   `ep-openvino` for the test pack of CI. The
    first entry of a group is the plugin wheel. The order of a group is the wheel order of its
    pack. No extra and no base dependency holds a GPU package. A default `uv sync` must install no
    such group. The metadata of a built wheel of the package must name no GPU package: a test
@@ -20,7 +21,8 @@ commit that implements item 1 changes the text of the rule.
    wheel of a group. A pack holds only the entries of its group, not their dependencies. The tool
    reads the file list of each wheel from its index. It downloads a wheel only when `uv.lock`
    gives no hash for it, and then writes the sha256 of the bytes. `ep_lock.yaml` also holds
-   `ort_core`, from the pins of ONNX Runtime in `uv.lock`. No person edits the two files.
+   `ort_core`, from the pins of ONNX Runtime in `uv.lock`, the index of each wheel, and `indexes`,
+   from the indexes of `pyproject.toml`. No person edits the two files.
 3. **Catalog.** `ep_catalog.yaml` holds no version, no package name, no index and no `ort_core`.
    A pack row names its group. The catalog loader fills these values from `ep_lock.yaml`.
 4. **Guards.** Each of these tells a person or an agent to make the two files again:

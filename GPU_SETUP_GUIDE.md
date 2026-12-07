@@ -20,7 +20,7 @@ The pipelines of a later version use it.
 | `cuda` | NVIDIA CUDA, pack `onnxruntime-ep-cuda13` with cuBLAS and cuDNN | An NVIDIA GPU of the Turing generation or newer (compute capability 7.5), and a driver of R580 or later |
 | `coreml` | Apple Core ML, a part of ONNX Runtime | macOS on Apple Silicon |
 | `amdgpu` | AMD GPU EP of the Windows ML catalog | Windows, an AMD GPU, an AMD driver 24.12.1 or later, and the field-test opt-in |
-| `migraphx` | AMD MIGraphX. Linux: pack `onnxruntime-ep-migraphx` for the ROCm release of the host, with `migraphx-libs`. Windows: the EP of the Windows ML catalog | An AMD GPU and the field-test opt-in. Linux: ROCm 10.0, 10.1 or 10.2 is installed. Windows: an RDNA 3 GPU or newer |
+| `migraphx` | AMD MIGraphX. Linux: pack `onnxruntime-ep-migraphx` for the ROCm release of the host, with `migraphx-libs`. Windows: the EP of the Windows ML catalog | An AMD GPU and the field-test opt-in. Linux: ROCm 10.2 is installed. Windows: an RDNA 3 GPU or newer |
 | `directml` | Microsoft DirectML, a part of the Windows ML build of ONNX Runtime | Windows and a DirectX 12 GPU, and the field-test opt-in |
 | `cpu` | The CPU EP, a part of ONNX Runtime | – |
 

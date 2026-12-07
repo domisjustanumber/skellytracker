@@ -126,6 +126,12 @@ run ([ADR-AD33](decisions/entries/AD33-bundles-are-untrusted-input.md)).
 | [`brief-subagent`](.claude/skills/brief-subagent/SKILL.md) | this repository | Brief a sub-agent, and check its `path:line` claims before you use them |
 | [`change-decision-log`](.claude/skills/change-decision-log/SKILL.md) | this repository | Add a decision entry, change a status, absorb or supersede an entry, or move a row of a log |
 | [`update-docs-site`](.claude/skills/update-docs-site/SKILL.md) | this repository | Keep the pages of the docs site `skellytracker-docs/` true when the public API changes |
+| [`change-ep-versions`](.claude/skills/change-ep-versions/SKILL.md) | this repository | Change a version of an EP wheel or of ONNX Runtime, or an `ep-` dependency group of `pyproject.toml` |
+
+Before you change a version of an EP wheel or of ONNX Runtime, load the skill
+[`change-ep-versions`](.claude/skills/change-ep-versions/SKILL.md). The versions are only in
+`pyproject.toml`. `uv.lock` and `ep_lock.yaml` are made from it
+([ADR-J6N5](decisions/entries/J6N5-ep-wheel-versions-in-pyproject.md)).
 
 ## 3. Install and Test
 

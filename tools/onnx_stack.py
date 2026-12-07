@@ -79,6 +79,7 @@ A row of ``newer_versions`` is the reviewed claim for one newer pack version. It
 style, with ``version``, ``ort`` and an optional ``dependency_wheels`` map from a dependency package
 of the pack to its new version, for example
 ``- {version: "0.3.0", ort: {verified_by_us: ["1.31.1"]}, dependency_wheels: {nvidia-cublas: "13.9.0.1"}}``.
+A dependency version is one string: the marker of the entry in the group gives its platforms.
 
 The result is the newest set: the newest ONNX Runtime release first, then the newest version of each
 pack. It names the current set, the proposed set, and one line for each newer candidate with the rule
@@ -86,9 +87,10 @@ that refused it. When no newer set obeys each rule, the result is "no bump". The
 GPU evidence: a proposed set needs new evidence, and ``check`` asks for it.
 
 ``apply`` writes the proposed set to ``pyproject.toml`` and ``ep_catalog.yaml`` of the working tree.
-For a new pack version, it writes the ``version``, the ``ort`` claim and the dependency versions of
-its ``newer_versions`` row to the pack row. It then removes each ``newer_versions`` row up to that
-version, so that one claim is in one place. It refuses when these files do not hold the current set
+Each version goes to ``pyproject.toml``: the ONNX Runtime pins, and for a new pack version the pin of
+the plugin wheel and the dependency versions of its ``newer_versions`` row, in the ``ep-`` dependency
+group of the pack (ADR-J6N5). The ``ort`` claim of that row goes to the pack row of the catalog. It then
+removes each ``newer_versions`` row up to that version, so that one claim is in one place. It refuses when these files do not hold the current set
 of the solution, when ``newer_versions`` has no row for a proposed pack version, and when a text to
 replace is not in its file exactly one time. It keeps the line ends. It never commits, and it runs no
 other command: it prints the commands that a person must run next. It does not write
@@ -122,13 +124,15 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO_ROOT))
 
 from skellytracker.core.eps import evidence  # noqa: E402 - after the path of this checkout
-from skellytracker.core.eps.catalog import EpCatalog, revision_of  # noqa: E402
+from skellytracker.core.eps.catalog import EpCatalog, fill_from_lock, revision_of  # noqa: E402
 
 EVIDENCE_OS = ("Windows", "Linux")
 EVIDENCE_VENDOR = "nvidia"
 CATALOG = Path("skellytracker/core/eps/ep_catalog.yaml")
+LOCK = Path("skellytracker/core/eps/ep_lock.yaml")
 PYPI_JSON = "https://pypi.org/pypi/{package}/{version}/json"
 PINS = {"onnxruntime": "onnxruntime", "onnxruntime-windowsml": "onnxruntime-windowsml", "windowsml": "windowsml[with-ort]"}
+PIN_COUNT = {"onnxruntime": 2}  # the dependency and `override-dependencies` of `[tool.uv]`; each other pin is there one time
 ENVIRONMENTS = {"win_amd64": r"win_amd64", "manylinux_x86_64": r"manylinux(?:_\d+_\d+|2014|2010|1)_x86_64",
                 "macosx_arm64": r"macosx_\d+_\d+_(?:arm64|universal2)"}
 PLAIN_ENVIRONMENTS = ("manylinux_x86_64", "macosx_arm64")
@@ -343,14 +347,17 @@ def user_packs(catalog: dict) -> list[dict]:
 
 
 def current_set(pyproject_text: str, catalog: dict) -> dict:
-    """The pinned set of the working tree: the three ONNX Runtime pins and the version of each user pack."""
+    """The pinned set of the working tree: the three ONNX Runtime pins, and the version of each user pack: the pin of
+    the first entry of its `ep-` dependency group. It reads no version from the catalog or the lock."""
     found = {}
     for key, requirement in PINS.items():
         hits = re.findall(rf'"{re.escape(requirement)}==([^ ";]+) ;', pyproject_text)
-        if len(hits) != 1:
-            raise ValueError(f"pyproject.toml: the pin of {requirement} is there {len(hits)} times, not one time")
+        if len(hits) != PIN_COUNT.get(key, 1) or len(set(hits)) != 1:
+            raise ValueError(f"pyproject.toml: the pin of {requirement} is there {len(hits)} times with {len(set(hits))} versions, "
+                             f"not {PIN_COUNT.get(key, 1)} times with one version")
         found[key] = hits[0]
-    return {**found, "packs": {pack["id"]: pack["version"] for pack in user_packs(catalog)}}
+    groups = tomllib.loads(pyproject_text).get("dependency-groups", {})
+    return {**found, "packs": {pack["id"]: str(next(iter(Requirement(groups[pack["group"]][0]).specifier)).version) for pack in user_packs(catalog)}}
 
 
 def snapshot(catalog: dict, windowsml_floor: str, get: Callable[[str], bytes] | None = None) -> dict:
@@ -502,14 +509,26 @@ def edits(current: dict, proposed: dict) -> list[tuple[Path, str, str]]:
     """`(file, old text, new text)` of each replacement that writes `proposed` over `current`."""
     found = [(Path("pyproject.toml"), f'"{requirement}=={current[key]} ;', f'"{requirement}=={proposed[key]} ;')
              for key, requirement in PINS.items()]
-    found += [(CATALOG, f'version: "{current["onnxruntime"]}", windows:', f'version: "{proposed["onnxruntime"]}", windows:'),
-              (CATALOG, f'windows: {{package: onnxruntime-windowsml, version: "{current["onnxruntime-windowsml"]}"}}',
-               f'windows: {{package: onnxruntime-windowsml, version: "{proposed["onnxruntime-windowsml"]}"}}')]
     return [edit for edit in found if edit[1] != edit[2]]
 
 
+def group_edit(text: str, pack: dict, claim: dict) -> str:
+    """`text` of pyproject.toml with the `ep-` group of a pack at the version and the dependency versions of `claim`."""
+    where = f"pyproject.toml {pack['group']}"
+    found = list(re.finditer(rf"^{re.escape(pack['group'])} = \[[^\]]*\]", text, re.MULTILINE))
+    if len(found) != 1:
+        raise ValueError(f"{where}: the group is there {len(found)} times, not one time")
+    group = found[0].group()
+    for package, version in [(pack["package"], claim["version"]), *(claim.get("dependency_wheels") or {}).items()]:
+        pins = list(re.finditer(rf'"{re.escape(package)}==[^" ;]+', group))
+        if len(pins) != 1 or not isinstance(version, str):  # a marker of the entry gives the platforms, so a claim names one version
+            raise ValueError(f"{where}: the pin of {package} is there {len(pins)} times, not one time, or its new version is not one string")
+        group = group[:pins[0].start()] + f'"{package}=={version}' + group[pins[0].end():]
+    return text[:found[0].start()] + group + text[found[0].end():]
+
+
 def pack_edit(text: str, pack: dict, claim: dict) -> str:
-    """`text` with the pack row at the version, the `ort` claim and the dependency versions of its `newer_versions` row `claim`.
+    """`text` of the catalog with the pack row at the `ort` claim of its `newer_versions` row `claim`.
 
     Each `newer_versions` row up to that version leaves the row. An empty list leaves with its key.
     """
@@ -524,13 +543,9 @@ def pack_edit(text: str, pack: dict, claim: dict) -> str:
     head = one(rf"^([ \t]*)- id: {re.escape(pack['id'])}\r?$", text)
     end = re.compile(rf"\n {{0,{len(head.group(1))}}}\S").search(text, head.end())
     start, end = head.start(), end.start() if end else len(text)
-    row = replace_once(text[start:end], f'version: "{pack["version"]}"', f'version: "{claim["version"]}"', where)
+    row = text[start:end]
     ort = one(r"^([ \t]*ort: )[^\r\n]*", row)
     row = row[:ort.start()] + ort.group(1) + flow(claim["ort"]) + row[ort.end():]
-    wheels = {wheel["package"]: wheel for wheel in pack.get("dependency_wheels", ())}
-    for package, version in (claim.get("dependency_wheels") or {}).items():
-        old = f"package: {package}, index: {wheels[package]['index']}, version: "
-        row = replace_once(row, old + flow(wheels[package]["version"]) + "}", old + flow(version) + "}", where)
     newer = pack.get("newer_versions") or ()
     gone = [r["version"] for r in newer if Version(r["version"]) <= Version(claim["version"])]
     for version in gone + (["newer_versions"] if len(gone) == len(newer) else []):
@@ -543,7 +558,7 @@ def pack_edit(text: str, pack: dict, claim: dict) -> str:
 def apply(solution: dict, root: Path, dry_run: bool = False) -> int:
     """Write the proposed set of `solution` to the files under `root`. All files change, or no file changes."""
     texts = {path: (root / path).read_bytes().decode("utf-8") for path in (Path("pyproject.toml"), CATALOG)}
-    data = yaml.safe_load(texts[CATALOG])
+    data = fill_from_lock(yaml.safe_load(texts[CATALOG]), yaml.safe_load((root / LOCK).read_text(encoding="utf-8")) or {})
     now = current_set(texts[Path("pyproject.toml")], data)
     if now != solution["current"]:
         print(f"apply: refused. The working tree holds {now}, not the current set of the solution, {solution['current']}.")
@@ -566,11 +581,12 @@ def apply(solution: dict, root: Path, dry_run: bool = False) -> int:
         print("apply: refused. " + " ".join(f"{reason}." for reason in refused))
         return 1
     new = dict(texts)
-    for path, old, replacement in edits(now, solution["proposed"]):
-        new[path] = replace_once(new[path], old, replacement, path.as_posix())
+    for path, old, replacement in edits(now, solution["proposed"]):  # `current_set` checked the count of each pin
+        new[path] = new[path].replace(old, replacement)
     for pack_id, claim in claimed.items():
         if claim is not packs[pack_id]:
             new[CATALOG] = pack_edit(new[CATALOG], packs[pack_id], claim)
+            new[Path("pyproject.toml")] = group_edit(new[Path("pyproject.toml")], packs[pack_id], claim)
     for path in texts:
         if dry_run:
             sys.stdout.writelines(difflib.unified_diff(texts[path].splitlines(keepends=True), new[path].splitlines(keepends=True),
@@ -613,7 +629,8 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     tool = ep_catalog_tool()
     catalog_text = (tool.EPS / "ep_catalog.yaml").read_text(encoding="utf-8")
-    data = yaml.safe_load(catalog_text)
+    lock = yaml.safe_load((tool.EPS / "ep_lock.yaml").read_text(encoding="utf-8")) or {}
+    data = fill_from_lock(yaml.safe_load(catalog_text), lock)
     pyproject_text = (REPO_ROOT / "pyproject.toml").read_text(encoding="utf-8")
     evidence_data = yaml.safe_load((REPO_ROOT / EVIDENCE).read_text(encoding="utf-8")) or {}
     telemetry, telemetry_problems = telemetry_rows(evidence_data.get("telemetry"))
@@ -635,11 +652,10 @@ def main(argv: list[str] | None = None) -> int:
         if args.out:
             args.out.write_text(json.dumps(solution, sort_keys=True, indent=1) + "\n", encoding="utf-8", newline="\n")
         return 0
-    lock = yaml.safe_load((tool.EPS / "ep_lock.yaml").read_text(encoding="utf-8")) or {}
     catalog = EpCatalog(data=data, lock=lock, revision=revision_of(catalog_text))
     rows = tuple(evidence_data.get("rows") or ())
     uv_lock_text = (REPO_ROOT / "uv.lock").read_text(encoding="utf-8")
-    problems = tool.check(data, lock, catalog_text, pyproject_text, uv_lock_text)
+    problems = tool.check(yaml.safe_load(catalog_text), lock, catalog_text, pyproject_text, uv_lock_text)
     problems += check(catalog, rows) + telemetry_problems
     lines, found = telemetry_check(pinned_wheels(data, lock, uv_lock_text), telemetry, args.wheel_dir)
     problems += found

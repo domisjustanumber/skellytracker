@@ -1,9 +1,11 @@
-"""Tests of `tools/ep_catalog.py`: the offline check and the refresh on a recorded PEP 503 page."""
+"""Tests of `tools/ep_catalog.py`: the offline check, and the refresh from a fake pyproject.toml and a fake uv.lock."""
 
 import copy
 import hashlib
 import importlib.util
 import io
+import json
+import tomllib
 import zipfile
 from pathlib import Path
 
@@ -24,8 +26,8 @@ def load() -> tuple[dict, dict]:
     return yaml.safe_load(CATALOG_TEXT), yaml.safe_load((ep_catalog.EPS / "ep_lock.yaml").read_text(encoding="utf-8"))
 
 
-def problems(catalog: dict, lock: dict, pyproject: str = PYPROJECT) -> list[str]:
-    return ep_catalog.check(catalog, lock, CATALOG_TEXT, pyproject, UV_LOCK)
+def problems(catalog: dict, lock: dict, pyproject: str = PYPROJECT, uv_lock: str = UV_LOCK) -> list[str]:
+    return ep_catalog.check(catalog, lock, CATALOG_TEXT, pyproject, uv_lock)
 
 
 def test_the_catalog_and_the_lock_pass_offline():
@@ -38,11 +40,43 @@ def test_the_revision_does_not_depend_on_the_line_ends():
 
 
 def break_pin(catalog, lock):
-    catalog["ort_core"]["version"] = "1.29.0"
+    lock["ort_core"]["version"] = "1.29.0"
 
 
 def break_windows_pin(catalog, lock):
-    catalog["ort_core"]["windows"]["version"] = "1.30.0"
+    lock["ort_core"]["windows"]["version"] = "1.30.0"
+
+
+def break_catalog_version(catalog, lock):
+    catalog["eps"]["cuda"]["packs"][0]["version"] = "0.2.0"  # ADR-J6N5 item 3: the version is only in pyproject.toml
+
+
+def break_catalog_ort_core(catalog, lock):
+    catalog["ort_core"] = lock["ort_core"]
+
+
+def break_no_group(catalog, lock):
+    del catalog["components"][0]["group"]
+
+
+def break_other_group(catalog, lock):
+    catalog["eps"]["cuda"]["packs"][0]["group"] = "dev"
+
+
+def break_lock_version(catalog, lock):
+    lock["packs"]["cuda-cu13"]["win_amd64"]["wheels"][1]["version"] = "13.8.0.3"  # the lock is older than uv.lock
+
+
+def break_lock_order(catalog, lock):
+    lock["packs"]["gpu-jpeg-cu13"]["win_amd64"]["wheels"].reverse()
+
+
+def break_lock_sha(catalog, lock):
+    lock["packs"]["trt-rtx-cu13"]["win_amd64"]["wheels"][0]["sha256"] = "0" * 64
+
+
+def break_lock_indexes(catalog, lock):
+    del lock["indexes"]["amd-ort"]
 
 
 def break_group(catalog, lock):
@@ -146,7 +180,8 @@ def break_linux_lock_row(catalog, lock):
 def test_a_linux_only_pack_needs_no_windows_lock_row_and_a_local_version_is_exact():
     catalog, lock = load()
     pack = catalog["eps"]["migraphx"]["packs"][0]
-    assert pack["version"] == "1.0.0+rocm10.2.0" and set(lock["packs"]["migraphx-rocm10.2"]) == {"manylinux_x86_64"}
+    assert ep_catalog.group_pins(pack, tomllib.loads(PYPROJECT))[0] == ("onnxruntime-ep-migraphx", "1.0.0+rocm10.2.0")
+    assert ep_catalog.group_pins(pack, tomllib.loads(PYPROJECT), "win_amd64") == [] and set(lock["packs"]["migraphx-rocm10.2"]) == {"manylinux_x86_64"}
     assert ep_catalog.pack_platforms(pack, catalog["platforms"]) == ["manylinux_x86_64"] and problems(catalog, lock) == []
 
 
@@ -165,7 +200,8 @@ def test_a_newer_versions_row_with_a_claim_passes():
     assert problems(catalog, lock) == []
 
 
-@pytest.mark.parametrize("change", [break_pin, break_windows_pin, break_group, break_darwin, break_reserved, break_evidence, break_candidate,
+@pytest.mark.parametrize("change", [break_pin, break_windows_pin, break_catalog_version, break_catalog_ort_core, break_no_group,
+                                    break_other_group, break_lock_version, break_lock_order, break_lock_sha, break_lock_indexes, break_group, break_darwin, break_reserved, break_evidence, break_candidate,
                                     break_device_id, break_url, break_sha, break_lock_row, break_revision,
                                     break_successor, break_unknown_successor, break_status, break_newer_version, break_newer_dependency,
                                     break_model_path, break_model_url, break_model_sha, break_model_bytes, break_windows_ml_name,
@@ -176,6 +212,17 @@ def test_check_finds_each_defect(change):
     catalog, lock = (copy.deepcopy(part) for part in load())
     change(catalog, lock)
     assert len(problems(catalog, lock)) >= 1
+
+
+@pytest.mark.parametrize(("old", "new", "text"), [
+    ('"nvidia-cublas==13.8.0.4 ;', '"nvidia-cublas==13.8.0.5 ;', "uv.lock has no wheel of nvidia-cublas==13.8.0.5"),  # no `uv lock` after the edit
+    ('"nvidia-cublas==13.8.0.4 ;', '"nvidia-cublas>=13.8.0.4 ;', "is not one exact pin"),
+    ("ep-openvino = [", "ep-other = [", "the group ep-other has no pack"),
+], ids=["not-locked", "range", "group-without-pack"])
+def test_check_finds_a_group_of_pyproject_that_the_lock_does_not_follow(old, new, text):
+    assert PYPROJECT.count(old) == 1
+    found = problems(*load(), pyproject=PYPROJECT.replace(old, new))
+    assert any(text in problem for problem in found), found
 
 
 def unname_component(catalog):
@@ -204,107 +251,142 @@ def wheel_bytes(members: dict[str, bytes]) -> bytes:
 
 
 FAKE_CATALOG = {
-    "indexes": {"test": "https://index.test/simple/"},
     "platforms": ["win_amd64", "manylinux_x86_64"],
     "eps": {"fake": {"kind": "plugin", "packs": [{
-        "id": "fake-pack", "package": "fake-ep", "version": "1.0", "index": "test", "ep_name": "FakeExecutionProvider",
-        "library": {"win_amd64": "fake.dll", "manylinux_x86_64": "libfake.so"}, "preload_own": ["libown.so"],
-        "dependency_wheels": [{"package": "fake-dep", "index": "test", "version": "2.0"},
-                              {"package": "fake-rt", "index": "test", "version": {"manylinux_x86_64": "3.0"}}]}]}},
+        "id": "fake-pack", "group": "ep-fake", "ep_name": "FakeExecutionProvider",
+        "library": {"win_amd64": "fake.dll", "manylinux_x86_64": "libfake.so"}, "preload_own": ["libown.so"]}]}},
+}
+FAKE_GROUPS = {"ep-fake": ["fake-ep==1.0", "fake-dep==2.0", "fake-rt==3.0 ; sys_platform == 'linux'"]}
+FAKE_FILES = {
+    "fake_ep-1.0-py3-none-win_amd64.whl": wheel_bytes({"fake_ep/fake.dll": b"dll", "fake_ep-1.0.dist-info/LICENSE": b"l"}),
+    "fake_ep-1.0-py3-none-manylinux_2_28_x86_64.whl": wheel_bytes({"fake_ep/libfake.so": b"so", "fake_ep/libown.so.1.2.3": b"o"}),
+    "fake_dep-2.0-py3-none-win_amd64.whl": wheel_bytes({"dep/bin/dep.dll": b"12345"}),
+    "fake_dep-2.0-py3-none-manylinux_2_27_x86_64.whl": wheel_bytes({"dep/lib/libdep.so.2": b"1", "dep/lib/libcublasLt.so.13": b"2"}),
+    "fake_rt-3.0-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl": wheel_bytes({"rt/lib/libcudart.so.13": b"3"}),
 }
 
 
-def fake_index(tamper: str | None = None, scheme: str = "https") -> dict[str, bytes]:
-    """The pages and the files of a fake index. `tamper` names a file whose bytes change after the page is made."""
-    files = {
-        "fake_ep-1.0-py3-none-win_amd64.whl": wheel_bytes({"fake_ep/fake.dll": b"dll", "fake_ep-1.0.dist-info/LICENSE": b"l"}),
-        "fake_ep-1.0-py3-none-manylinux_2_28_x86_64.whl": wheel_bytes({"fake_ep/libfake.so": b"so", "fake_ep/libown.so.1.2.3": b"o"}),
-        "fake_dep-2.0-py3-none-win_amd64.whl": wheel_bytes({"dep/bin/dep.dll": b"12345"}),
-        "fake_dep-2.0-py3-none-manylinux_2_27_x86_64.whl": wheel_bytes({"dep/lib/libdep.so.2": b"1", "dep/lib/libcublasLt.so.13": b"2"}),
-        "fake_rt-3.0-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl": wheel_bytes({"rt/lib/libcudart.so.13": b"3"}),
-    }
-    site: dict[str, bytes] = {}
-    for package in ("fake-ep", "fake-dep", "fake-rt"):
-        links = "".join(f'<a href="{scheme}://files.test/{name}#sha256={hashlib.sha256(data).hexdigest()}" data-requires-python=">=3.11">{name}</a>\n'
-                        for name, data in files.items() if name.startswith(package.replace("-", "_")))
-        site[f"https://index.test/simple/{package}/"] = links.encode()
-    for name, data in files.items():
-        site[f"https://files.test/{name}"] = data + (b"x" if name == tamper else b"")
-    return site
+class FakeProject:
+    """A pyproject.toml, a uv.lock and the files of one index `test`. Without `hashes`, uv.lock gives only the URL of a wheel."""
+
+    def __init__(self, groups: dict, files: dict[str, bytes], hashes: bool = True, scheme: str = "https") -> None:
+        self.pyproject_text = "[dependency-groups]\n" + "".join(f"{name} = {json.dumps(entries)}\n" for name, entries in groups.items())
+        self.pyproject_text += '[[tool.uv.index]]\nname = "test"\nurl = "https://index.test/simple/"\n'
+        self.pyproject = tomllib.loads(self.pyproject_text)
+        self.site, self.downloads, packages = {}, [], {}
+        for name, data in files.items():
+            distribution, version = name.split("-")[:2]
+            url = f"{scheme}://files.test/{name.replace('+', '%2B')}"  # `+` as `%2B`, as in the uv.lock of the AMD index
+            self.site[url] = data
+            wheel = {"url": url} | ({"hash": "sha256:" + hashlib.sha256(data).hexdigest(), "size": len(data)} if hashes else {})
+            packages.setdefault((distribution, version), {"name": distribution.replace("_", "-"), "version": version,
+                                                          "source": {"registry": "https://index.test/simple"}, "wheels": []})["wheels"].append(wheel)
+        core = [{"name": "onnxruntime", "version": "1.0"}, {"name": "onnxruntime-windowsml", "version": "1.0.1"}]
+        self.uv_lock = {"package": [*core, *packages.values()]}
+
+    def get(self, url: str) -> bytes:
+        self.downloads.append(url)
+        return self.site[url]
+
+    def refresh(self, catalog: dict, cache: Path) -> dict:
+        return ep_catalog.refresh(catalog, "text", cache, self.pyproject, self.uv_lock, self.get, lambda url, start, end: self.site[url][start:end + 1])
 
 
-def test_refresh_is_reproducible_on_a_recorded_index(tmp_path):
-    site = fake_index()
-    (tmp_path / "a").mkdir()
-    (tmp_path / "b").mkdir()
-    first = ep_catalog.refresh(FAKE_CATALOG, "text", tmp_path / "a", site.__getitem__)
-    assert ep_catalog.refresh(FAKE_CATALOG, "text", tmp_path / "b", site.__getitem__) == first
+def test_refresh_reads_the_groups_and_uv_lock_and_downloads_no_wheel_with_a_hash(tmp_path):
+    project = FakeProject(FAKE_GROUPS, FAKE_FILES)
+    first = project.refresh(FAKE_CATALOG, tmp_path)
+    assert project.refresh(FAKE_CATALOG, tmp_path) == first and project.downloads == [] and list(tmp_path.iterdir()) == []
     windows, linux = first["packs"]["fake-pack"]["win_amd64"], first["packs"]["fake-pack"]["manylinux_x86_64"]
     assert windows["library"] == "fake_ep/fake.dll" and windows["path_dirs"] == ["dep/bin"]
     assert linux["library"] == "fake_ep/libfake.so" and linux["preload"] == [
         "fake_ep/libown.so.1.2.3", "rt/lib/libcudart.so.13", "dep/lib/libcublasLt.so.13", "dep/lib/libdep.so.2"]
-    assert len(linux["wheels"]) == 3  # the wheel of the version map is a Linux wheel only
+    assert [wheel["package"] for wheel in linux["wheels"]] == ["fake-ep", "fake-dep", "fake-rt"]  # the order of the group
+    assert [wheel["package"] for wheel in windows["wheels"]] == ["fake-ep", "fake-dep"]  # the marker: a Linux wheel only
     assert [wheel["unpacked_bytes"] for wheel in windows["wheels"]] == [4, 5]
-    assert windows["download_bytes"] == sum(len(site[wheel["url"]]) for wheel in windows["wheels"])
+    assert all(wheel["sha256"] == hashlib.sha256(project.site[wheel["url"]]).hexdigest() and wheel["index"] == "test"
+               and wheel["index_hash"] == "sha256" for wheel in windows["wheels"])
+    assert windows["download_bytes"] == sum(len(project.site[wheel["url"]]) for wheel in windows["wheels"])
     assert first["catalog_revision"] == ep_catalog.revision_of("text")
+    assert first["indexes"] == {"pypi": "https://pypi.org/simple/", "test": "https://index.test/simple/"}
+
+
+def test_ort_core_comes_from_the_pins_of_uv_lock():
+    lock = {"package": [{"name": "onnxruntime", "version": "1.30.0"}, {"name": "onnxruntime-windowsml", "version": "1.30.0.1"}]}
+    assert ep_catalog.ort_core_of(lock) == {"package": "onnxruntime", "version": "1.30.0",
+                                            "windows": {"package": "onnxruntime-windowsml", "version": "1.30.0.1"}}
+    assert ep_catalog.ort_core_of(tomllib.loads(UV_LOCK)) == load()[1]["ort_core"]
 
 
 def test_refresh_takes_the_cp313_wheel_and_the_explicit_dependency_preload(tmp_path):
-    """ADR-XSE7: a page with one wheel for each Python, a local version, a Linux-only pack and `preload_dependencies`."""
-    catalog = {"indexes": {"amd": "https://amd.test/simple/"}, "platforms": ["win_amd64", "manylinux_x86_64"],
+    """ADR-XSE7: one wheel for each Python, a local version, a Linux-only pack, `preload_dependencies`, and no sha256 in uv.lock."""
+    catalog = {"platforms": ["win_amd64", "manylinux_x86_64"],
                "eps": {"m": {"kind": "plugin", "packs": [{
-                   "id": "m-10.0", "package": "m-ep", "version": "1.0.0+rocm10.0.0", "index": "amd", "ep_name": "MEP",
-                   "library": {"manylinux_x86_64": "libm-ep.so"}, "preload_dependencies": ["libm_c.so"],
-                   "dependency_wheels": [{"package": "m-libs", "index": "amd", "version": "2.17.0+rocm10.0.0"}]}]}}}
+                   "id": "m-10.0", "group": "ep-m", "ep_name": "MEP",
+                   "library": {"manylinux_x86_64": "libm-ep.so"}, "preload_dependencies": ["libm_c.so"]}]}}}
     files = {f"m_ep-1.0.0+rocm10.0.0-{tag}-{tag}-manylinux_2_28_x86_64.whl": wheel_bytes({"m_ep/libm-ep.so": tag.encode()})
              for tag in ("cp311", "cp313", "cp314")}
     files["m_libs-2.17.0+rocm10.0.0-py3-none-manylinux_2_28_x86_64.whl"] = wheel_bytes(
         {"m_libs/libm_c.so.3": b"c", "m_libs/libm.so.2017000": b"m", "m_libs/libm_py_3.10.so": b"p"})
-    site = {}
-    for package in ("m-ep", "m-libs"):  # no sha256 on the page, and `+` as `%2B` in the link, as on the AMD index
-        site[f"https://amd.test/simple/{package}/"] = "".join(
-            f'<a href="{name.replace("+", "%2B")}">{name}</a>' for name in files if name.startswith(package.replace("-", "_"))).encode()
-    site |= {f"https://amd.test/simple/{name.split('-')[0].replace('_', '-')}/{name.replace('+', '%2B')}": data for name, data in files.items()}
-    lock = ep_catalog.refresh(catalog, "text", tmp_path, site.__getitem__)
+    groups = {"ep-m": ["m-ep==1.0.0+rocm10.0.0 ; sys_platform == 'linux'", "m-libs==2.17.0+rocm10.0.0 ; sys_platform == 'linux'"]}
+    project = FakeProject(groups, files, hashes=False)
+    lock = project.refresh(catalog, tmp_path)
     (row,) = lock["packs"]["m-10.0"].values()
     assert set(lock["packs"]["m-10.0"]) == {"manylinux_x86_64"} and row["preload"] == ["m_libs/libm_c.so.3"]
     assert row["wheels"][0]["filename"] == "m_ep-1.0.0+rocm10.0.0-cp313-cp313-manylinux_2_28_x86_64.whl"
     assert row["wheels"][0]["index_hash"] == "none" and row["wheels"][0]["url"].endswith("%2Brocm10.0.0-cp313-cp313-manylinux_2_28_x86_64.whl")
+    # with no sha256 in uv.lock, the tool downloads the wheel and writes the sha256 of the bytes
+    assert row["wheels"][0]["sha256"] == hashlib.sha256(files[row["wheels"][0]["filename"]]).hexdigest() and len(project.downloads) == 2
     catalog["eps"]["m"]["packs"][0]["preload_dependencies"] = []
-    assert next(iter(ep_catalog.refresh(catalog, "text", tmp_path, site.__getitem__)["packs"]["m-10.0"].values()))["preload"] == []
+    assert next(iter(project.refresh(catalog, tmp_path)["packs"]["m-10.0"].values()))["preload"] == []
 
 
 def test_refresh_writes_a_component_and_reads_a_dotted_linux_tag(tmp_path):
     catalog = dict(FAKE_CATALOG, components=[{
-        "id": "fake-component", "package": "fake-codec", "version": "3.0", "index": "test",
-        "library": {"win_amd64": "codec.dll", "manylinux_x86_64": "libcodec.so.0"},
-        "dependency_wheels": [{"package": "fake-crt", "index": "test", "version": "4.0"}]}])
-    files = {
+        "id": "fake-component", "group": "ep-codec", "library": {"win_amd64": "codec.dll", "manylinux_x86_64": "libcodec.so.0"}}])
+    files = FAKE_FILES | {
         "fake_codec-3.0-py3-none-win_amd64.whl": wheel_bytes({"nv/codec/codec.dll": b"1", "nv/codec/impl.cp313-win_amd64.pyd": b"2"}),
         "fake_codec-3.0-py3-none-manylinux_2_28_x86_64.whl": wheel_bytes({"nv/codec/libcodec.so.0": b"1", "nv/codec/impl.cpython-313.so": b"2"}),
         "fake_crt-4.0-py3-none-win_amd64.whl": wheel_bytes({"nv/cu13/bin/x86_64/rt64_13.dll": b"3"}),
         "fake_crt-4.0-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl": wheel_bytes({"nv/cu13/lib/librt.so.13": b"3"}),
     }
-    site = fake_index()
-    for package in ("fake-codec", "fake-crt"):
-        site[f"https://index.test/simple/{package}/"] = "".join(
-            f'<a href="https://files.test/{name}#sha256={hashlib.sha256(data).hexdigest()}">{name}</a>\n'
-            for name, data in files.items() if name.startswith(package.replace("-", "_"))).encode()
-    site.update({f"https://files.test/{name}": data for name, data in files.items()})
-    lock = ep_catalog.refresh(catalog, "text", tmp_path, site.__getitem__)["packs"]["fake-component"]
+    project = FakeProject(FAKE_GROUPS | {"ep-codec": ["fake-codec==3.0", "fake-crt==4.0"]}, files)
+    lock = project.refresh(catalog, tmp_path)["packs"]["fake-component"]
     assert lock["win_amd64"]["library"] == "nv/codec/codec.dll" and lock["win_amd64"]["path_dirs"] == ["nv/cu13/bin/x86_64"]
     # only the dependency wheels give the preload list: no extension module of the primary wheel
     assert lock["manylinux_x86_64"]["library"] == "nv/codec/libcodec.so.0" and lock["manylinux_x86_64"]["preload"] == ["nv/cu13/lib/librt.so.13"]
-    checked = dict(catalog, ort_core={"version": "1.0"})
-    assert not [p for p in ep_catalog.check(checked, {}, "text", "", "") if "fake-component" in p and "exclusive_group" in p]
+    found = ep_catalog.check(catalog, {}, "text", project.pyproject_text, "")
+    assert any("fake-component: the lock has no row for win_amd64" in p for p in found)
+    assert not [p for p in found if "fake-component" in p and "exclusive_group" in p]  # a component needs no exclusive group
 
 
 def test_refresh_refuses_a_sha_mismatch_and_an_http_url(tmp_path):
-    site = fake_index(tamper="fake_dep-2.0-py3-none-win_amd64.whl")
+    project = FakeProject(FAKE_GROUPS, FAKE_FILES)
+    name = "fake_dep-2.0-py3-none-win_amd64.whl"
+    (tmp_path / name).write_bytes(FAKE_FILES[name] + b"x")  # a file of the cache folder is read whole
     with pytest.raises(ValueError, match="sha256"):
-        ep_catalog.refresh(FAKE_CATALOG, "text", tmp_path, site.__getitem__)
-    assert not (tmp_path / "fake_dep-2.0-py3-none-win_amd64.whl").exists()
+        project.refresh(FAKE_CATALOG, tmp_path)
+    assert not (tmp_path / name).exists()
     with pytest.raises(ValueError, match="https"):
-        ep_catalog.refresh(FAKE_CATALOG, "text", tmp_path, fake_index(scheme="http").__getitem__)
+        FakeProject(FAKE_GROUPS, FAKE_FILES, scheme="http").refresh(FAKE_CATALOG, tmp_path)
     with pytest.raises(ValueError, match="https"):
         ep_catalog.http_get("http://index.test/simple/")
+    with pytest.raises(ValueError, match="https"):
+        ep_catalog.http_range("http://index.test/file.whl", 0, 1)
+
+
+def test_only_the_ep_groups_name_a_gpu_package():
+    """ADR-J6N5 item 1: no base dependency and no extra holds a wheel of an `ep-` group, the metadata of the built
+    package names none, and a default `uv sync` installs no `ep-` group."""
+    from importlib.metadata import requires
+
+    from packaging.requirements import Requirement
+    from packaging.utils import canonicalize_name
+
+    pyproject = tomllib.loads(PYPROJECT)
+    groups = {name: entries for name, entries in pyproject["dependency-groups"].items() if name.startswith("ep-")}
+    gpu = {canonicalize_name(Requirement(entry).name) for entries in groups.values() for entry in entries}
+    assert {"onnxruntime-ep-cuda13", "nvidia-cublas", "migraphx-libs"} <= gpu
+    declared = [*pyproject["project"]["dependencies"], *(e for extra in pyproject["project"]["optional-dependencies"].values() for e in extra)]
+    built = requires("skellytracker") or []  # the metadata that the build backend made for this environment
+    assert built and not gpu & {canonicalize_name(Requirement(entry).name) for entry in [*declared, *built]}
+    assert not set(groups) & set(pyproject["tool"]["uv"]["default-groups"])

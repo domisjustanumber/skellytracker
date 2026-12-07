@@ -66,7 +66,7 @@ The EP `trt-rtx` needs an NVIDIA GPU with compute capability 8.0 or higher (RTX 
 newer). The EP `cuda` needs compute capability 7.5 or higher (GTX 16 and RTX 20 series or newer).
 If your driver is older than the floor, the suite records the EP as not usable. It does not stop.
 
-On Linux with an AMD GPU, the suite tests the MIGraphX EP when ROCm 10.0, 10.1 or 10.2 is
+On Linux with an AMD GPU, the suite tests the MIGraphX EP when ROCm 10.2 is
 installed. The suite installs no ROCm.
 
 ## The three steps

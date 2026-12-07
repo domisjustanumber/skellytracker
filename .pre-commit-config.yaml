@@ -72,3 +72,11 @@ repos:
         language: system
         pass_filenames: false
       # /kit
+      # The EP versions are only in the `ep-` groups of pyproject.toml. `ep_lock.yaml` must agree with uv.lock
+      # (ADR-J6N5 item 4). The check uses no network. When it fails, load the skill `change-ep-versions`.
+      - id: ep-lock
+        name: EP lock agrees with uv.lock (the skill change-ep-versions)
+        entry: uv run python tools/ep_catalog.py --check
+        language: system
+        pass_filenames: false
+        files: ^(pyproject\.toml|uv\.lock|skellytracker/core/eps/ep_(catalog|lock)\.yaml)$

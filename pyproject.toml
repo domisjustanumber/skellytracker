@@ -96,8 +96,53 @@ dev = [
     "pytest==9.2.0",
     "ruff==0.17.5",
 ]
+# The EP wheels. This is the one place to edit a version of an EP wheel (ADR-J6N5).
+# Before a change, load the skill `change-ep-versions`. After a change, run `uv lock` and
+# `uv run python tools/ep_catalog.py --refresh`. Commit `pyproject.toml`, `uv.lock` and
+# `skellytracker/core/eps/ep_lock.yaml` together.
+# The first entry of a group is the plugin wheel. The order of a group is the wheel order of its
+# pack. A default `uv sync` installs no such group: `skellytracker-eps install` puts a pack in the EP store.
+ep-cuda = [
+    "onnxruntime-ep-cuda13==0.2.0 ; sys_platform != 'darwin'",
+    # Linux only: `libcudart.so.13`. On Windows the NVIDIA driver gives the CUDA runtime.
+    "nvidia-cuda-runtime==13.4.92 ; sys_platform == 'linux'",
+    "nvidia-cublas==13.8.0.4 ; sys_platform != 'darwin'",
+    "nvidia-cudnn-cu13==9.27.0.42 ; sys_platform != 'darwin'",
+]
+ep-trt-rtx = ["onnxruntime-ep-nv-tensorrt-rtx-cu13==0.5.0 ; sys_platform != 'darwin'"]
+ep-gpu-jpeg = [
+    "nvidia-nvimgcodec-cu13==0.10.0.9 ; sys_platform != 'darwin'",
+    "nvidia-nvjpeg==13.3.2.43 ; sys_platform != 'darwin'",
+    "nvidia-cuda-runtime==13.4.92 ; sys_platform != 'darwin'",
+]
+ep-migraphx = [
+    "onnxruntime-ep-migraphx==1.0.0+rocm10.2.0 ; sys_platform == 'linux'",
+    "migraphx-libs==2.19.0+rocm10.2.0 ; sys_platform == 'linux'",
+]
+# The test pack of `selftest` in CI. It is never offered to a user.
+ep-openvino = ["onnxruntime-ep-openvino==1.8.1 ; sys_platform != 'darwin'"]
+
+# An EP index gives only the packages that `[tool.uv.sources]` names.
+[[tool.uv.index]]
+name = "ort-cuda-13"
+# The Azure feed is the only source of the cuda plugin wheel. There is no mirror.
+url = "https://aiinfra.pkgs.visualstudio.com/PublicPackages/_packaging/onnxruntime-cuda-13/pypi/simple/"
+explicit = true
+
+# AMD publishes the MIGraphX EP wheels and the MIGraphX library wheels only on its own indexes. The pages give no sha256.
+[[tool.uv.index]]
+name = "amd-ort"
+url = "https://stable.repo.amd.com/rocm/onnxruntime/whl-next/"
+explicit = true
+
+[[tool.uv.index]]
+name = "amd-migraphx"
+url = "https://stable.repo.amd.com/rocm/migraphx/whl-next/"
+explicit = true
 
 [tool.uv]
+# The lock must hold one ONNX Runtime version. The MIGraphX EP wheel declares `onnxruntime~=1.29`.
+override-dependencies = ["onnxruntime==1.30.0 ; sys_platform != 'win32'"]
 package = true
 default-groups = ["dev"]
 # Intel Mac is not supported. A required environment fails the lock when a wheel is missing.
@@ -151,6 +196,9 @@ skellytracker-eps = "skellytracker.core.eps.cli:main"
 
 [tool.uv.sources]
 skellytracker-rust = { path = "skellytracker-rust" }
+onnxruntime-ep-cuda13 = { index = "ort-cuda-13" }
+onnxruntime-ep-migraphx = { index = "amd-ort" }
+migraphx-libs = { index = "amd-migraphx" }
 
 # =============================================================================
 # Task runner (poethepoet)

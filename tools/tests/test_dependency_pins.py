@@ -1,4 +1,4 @@
-"""The dependency rules of ``pyproject.toml`` (decisions N6E8, W09C, D3VP and 8Z5Q).
+"""The dependency rules of ``pyproject.toml`` (decisions N6E8, W09C, D3VP, 8Z5Q and J6N5).
 
 This test checks these rules, and ``pyproject.toml`` holds them:
 
@@ -7,8 +7,10 @@ This test checks these rules, and ``pyproject.toml`` holds them:
   platform.
 - ``onnxruntime`` is a base dependency with an exact 1.30 pin. On Windows the distribution is
   ``onnxruntime-windowsml``, with the same release. No dependency is ``onnxruntime-gpu``,
-  ``onnxruntime-directml``, ``tensorrt``, an ``nvidia-*-cu12`` package or a plugin EP pack
-  ``onnxruntime-ep-*``: a GPU EP comes only as a plugin EP pack. No extra is ``onnx-cpu``,
+  ``onnxruntime-directml``, ``tensorrt`` or an ``nvidia-*-cu12`` package. A plugin EP pack
+  ``onnxruntime-ep-*`` and each other wheel of an ``ep-`` dependency group is only in an ``ep-``
+  group, the one place for the version of an EP wheel: not in ``dependencies``, not in an extra and
+  not in an other group (ADR-J6N5 item 1). ``default-groups`` holds no ``ep-`` group. No extra is ``onnx-cpu``,
   ``onnx-cuda``, ``onnx-trt``, ``onnx-directml``, ``all-*`` or ``recommended-*``.
 - ``onnx`` is a base dependency with an exact 1.22 pin, because the package builds the preprocess
   graph at run time. No extra is ``onnx``. onnx 1.23 writes IR version 14, and onnxruntime 1.31
@@ -77,14 +79,18 @@ def test_onnxruntime_is_a_base_dependency_and_no_gpu_package_is_a_dependency() -
     assert pins("dependencies")["onnxruntime"] == "1.30.0" and '!= "win32"' in str(base["onnxruntime"].marker)
     assert pins("dependencies")["onnxruntime-windowsml"].startswith("1.30.0.")
     assert '== "win32"' in str(base["onnxruntime-windowsml"].marker)
+    ep_groups = {where for where in requirements() if where.startswith("group ep-")}
+    ep_wheels = {canonicalize_name(r.name) for where in ep_groups for r in requirements()[where]}
     gpu = sorted(
-        n
-        for n in all_names()
+        f"{where}: {n}"
+        for where, items in requirements().items()
+        for n in (canonicalize_name(r.name) for r in items)
         if n in {"onnxruntime-gpu", "onnxruntime-directml", "tensorrt"}
-        or n.startswith("onnxruntime-ep-")
         or (n.startswith("nvidia-") and n.endswith("-cu12"))
+        or (where not in ep_groups and (n.startswith("onnxruntime-ep-") or n in ep_wheels))
     )
-    assert gpu == []
+    assert gpu == [] and "onnxruntime-ep-cuda13" in ep_wheels
+    assert not [group for group in UV["default-groups"] if group.startswith("ep-")]
     extras = set(PROJECT.get("optional-dependencies", {}))
     old = {"onnx-cpu", "onnx-cuda", "onnx-trt", "onnx-directml"}
     assert sorted(e for e in extras if e in old or e.startswith(("all-", "recommended-"))) == []

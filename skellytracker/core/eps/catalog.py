@@ -1,8 +1,10 @@
 """The loader of the EP catalog (`ep_catalog.yaml`) and of its lock (`ep_lock.yaml`).
 
 The catalog owns the EP keys, the allowed EP options, the packs, the components and the hardware
-classes. The lock holds the URL, the sha256 and the sizes of each wheel of each pack and each
-component. Both files are package data.
+classes. It holds no version. The lock holds the ONNX Runtime pins (`ort_core`), the indexes, and the
+version, the URL, the sha256 and the sizes of each wheel of each pack and each component. The versions
+of the lock come from the `ep-` dependency groups of `pyproject.toml` (ADR-J6N5). Both files are package
+data.
 """
 
 import functools
@@ -177,10 +179,38 @@ class EpCatalog:
         return None
 
 
+def fill_from_lock(data: dict, lock: dict) -> dict:
+    """`data` with the values that only the lock holds: `ort_core`, `indexes`, and for each pack row and each component
+    `package`, `version` and `index` (of its plugin wheel) and `dependency_wheels` (each other wheel).
+
+    A `dependency_wheels` version is a string when each platform of the pack has the wheel at one version, else a map
+    from a platform to a version. A pack with no lock row stays as it is. It changes `data` and gives it back.
+    """
+    data["ort_core"], data["indexes"] = lock.get("ort_core"), lock.get("indexes", {})
+    packs = [pack for row in data["eps"].values() for pack in (*row.get("packs", ()), *row.get("test_packs", ()))]
+    for pack in [*packs, *data.get("components", ())]:
+        rows = lock.get("packs", {}).get(pack["id"]) or {}
+        if not rows:
+            continue
+        plugin = next(iter(rows.values()))["wheels"][0]
+        pack.update({name: plugin[name] for name in ("package", "version", "index")})
+        found: dict[str, dict] = {}
+        for tag, row in rows.items():
+            for wheel in row["wheels"][1:]:
+                found.setdefault(wheel["package"], {"package": wheel["package"], "index": wheel["index"], "version": {}})["version"][tag] = wheel["version"]
+        for wheel in found.values():
+            versions = wheel["version"]
+            if set(versions) == set(rows) and len(set(versions.values())) == 1:
+                wheel["version"] = next(iter(versions.values()))
+        if found:
+            pack["dependency_wheels"] = list(found.values())
+    return data
+
+
 @functools.cache
 def load_catalog() -> EpCatalog:
     """The EP catalog of this package. It is read one time for each process."""
     files = importlib.resources.files("skellytracker.core.eps")
     text = files.joinpath("ep_catalog.yaml").read_text(encoding="utf-8")
     lock = yaml.safe_load(files.joinpath("ep_lock.yaml").read_text(encoding="utf-8")) or {}
-    return EpCatalog(data=yaml.safe_load(text), lock=lock, revision=revision_of(text))
+    return EpCatalog(data=fill_from_lock(yaml.safe_load(text), lock), lock=lock, revision=revision_of(text))

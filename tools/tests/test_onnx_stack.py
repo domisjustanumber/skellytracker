@@ -4,6 +4,7 @@ import copy
 import hashlib
 import importlib.util
 import json
+import tomllib
 import zipfile
 from pathlib import Path
 
@@ -203,7 +204,7 @@ def test_snapshot_reads_each_page_and_the_metadata_from_the_pinned_windowsml():
 
 
 def work_tree(tmp_path: Path, line_end: str = "\n") -> Path:
-    for path in (Path("pyproject.toml"), onnx_stack.CATALOG, onnx_stack.EVIDENCE):
+    for path in (Path("pyproject.toml"), onnx_stack.CATALOG, onnx_stack.LOCK, onnx_stack.EVIDENCE):
         (tmp_path / path).parent.mkdir(parents=True, exist_ok=True)
         text = (ROOT / path).read_bytes().decode("utf-8").replace("\r\n", "\n")
         (tmp_path / path).write_bytes(text.replace("\n", line_end).encode("utf-8"))
@@ -213,7 +214,8 @@ def work_tree(tmp_path: Path, line_end: str = "\n") -> Path:
 def allow(root: Path, proposed: dict) -> None:
     """Add a telemetry row with no client for each package version of `proposed`, so that only the other rules decide."""
     path, data = root / onnx_stack.EVIDENCE, yaml.safe_load((root / onnx_stack.EVIDENCE).read_text(encoding="utf-8"))
-    catalog = yaml.safe_load((root / onnx_stack.CATALOG).read_text(encoding="utf-8"))
+    catalog = onnx_stack.fill_from_lock(yaml.safe_load((root / onnx_stack.CATALOG).read_text(encoding="utf-8")),
+                                        yaml.safe_load((root / onnx_stack.LOCK).read_text(encoding="utf-8")))
     packages = [(package, proposed[package], os_names) for package, os_names in onnx_stack.CORE_OS.items()]
     packages += [(pack["package"], proposed["packs"][pack["id"]], onnx_stack.pack_os_names(catalog)) for pack in onnx_stack.user_packs(catalog)]
     data["telemetry"] += [{"package": p, "version": v, "os": o, "client": False} for p, v, os_names in packages for o in os_names]
@@ -242,14 +244,15 @@ def test_apply_writes_each_pin_and_keeps_the_line_ends(tmp_path, capsys):
     pyproject = (root / "pyproject.toml").read_bytes().decode("utf-8")
     catalog = (root / onnx_stack.CATALOG).read_bytes().decode("utf-8")
     assert '"onnxruntime==9.9.9 ; sys_platform' in pyproject and "\n" not in pyproject.replace("\r\n", "")
-    assert yaml.safe_load(catalog)["ort_core"]["windows"]["version"] == "9.9.9.1" and "\n" not in catalog.replace("\r\n", "")
+    assert 'override-dependencies = ["onnxruntime==9.9.9 ; sys_platform' in pyproject  # the lock must hold one ONNX Runtime
+    assert catalog.encode("utf-8") == before[onnx_stack.CATALOG]  # the catalog holds no version (ADR-J6N5 item 3)
     assert len(pyproject) - len(before[Path("pyproject.toml")].decode("utf-8")) == sum(
-        len(proposed[k]) - len(current[k]) for k in onnx_stack.PINS)
+        (len(proposed[k]) - len(current[k])) * onnx_stack.PIN_COUNT.get(k, 1) for k in onnx_stack.PINS)
 
 
 NEWER = ('        newer_versions:\n'
          '          - {version: "0.3.0", ort: {verified_by_us: ["1.31.1"]}, dependency_wheels: {nvidia-cublas: "13.9.0.1", '
-         'nvidia-cuda-runtime: {manylinux_x86_64: "13.5.1"}}}\n'
+         'nvidia-cuda-runtime: "13.5.1"}}\n'
          '          - {version: "0.4.0", ort: {verified_by_us: ["1.32.0"]}}\n')
 
 
@@ -267,9 +270,12 @@ def test_apply_moves_the_claim_of_a_new_pack_version_into_the_pack_row(tmp_path,
         text = path.read_bytes().decode("utf-8")
         cuda = yaml.safe_load(text)["eps"]["cuda"]["packs"][0]
         assert real_current(root) == proposed and cuda["ort"] == {"verified_by_us": ort} and "\n" not in text.replace("\r\n", "")
-        assert [wheel["version"] for wheel in cuda["dependency_wheels"]] == [{"manylinux_x86_64": "13.5.1"}, "13.9.0.1", "9.27.0.42"]
+        group = tomllib.loads((root / "pyproject.toml").read_text(encoding="utf-8"))["dependency-groups"]
+        assert [entry.split(" ;")[0] for entry in group["ep-cuda"]] == [
+            f"onnxruntime-ep-cuda13=={version}", "nvidia-cuda-runtime==13.5.1", "nvidia-cublas==13.9.0.1", "nvidia-cudnn-cu13==9.27.0.42"]
+        assert group["ep-gpu-jpeg"][2].startswith("nvidia-cuda-runtime==13.4.92 ;") and "version" not in cuda  # only the group of the pack
         assert [row["version"] for row in cuda.get("newer_versions", [])] == ([] if version == "0.4.0" else ["0.4.0"])
-    assert "newer_versions" not in text and yaml.safe_load(text)["eps"]["trt-rtx"]["packs"][0]["version"] == "0.5.0"
+    assert "newer_versions" not in text and group["ep-trt-rtx"][0].startswith("onnxruntime-ep-nv-tensorrt-rtx-cu13==0.5.0 ;")
 
 
 def test_apply_refuses_another_working_tree_and_a_text_that_is_not_there_one_time(tmp_path):
@@ -281,13 +287,12 @@ def test_apply_refuses_another_working_tree_and_a_text_that_is_not_there_one_tim
     assert onnx_stack.apply(dict(solution, bump=False), root) == 0
     assert onnx_stack.apply(dict(solution, proposed=dict(current, onnxruntime="9.9.9", packs={})), root) == 1
     assert onnx_stack.apply(dict(solution, proposed=dict(current, packs=dict(current["packs"], **{"cuda-cu13": "0.3.0"}))), root) == 1
-    path = root / onnx_stack.CATALOG
-    path.write_text(path.read_text(encoding="utf-8") + f'# old: version: "{current["onnxruntime"]}", windows:\n', encoding="utf-8")
-    before = (root / "pyproject.toml").read_bytes()
+    path = root / "pyproject.toml"
+    path.write_text(path.read_text(encoding="utf-8") + f'# old: "windowsml[with-ort]=={current["windowsml"]} ;\n', encoding="utf-8")
+    before = path.read_bytes()
     with pytest.raises(ValueError, match="2 times"):
         onnx_stack.apply(solution, root)
-    assert (root / "pyproject.toml").read_bytes() == before
-    assert real_current(root) == current
+    assert path.read_bytes() == before
 
 
 def fake_wheel(path: Path, members: dict[str, bytes]) -> Path:

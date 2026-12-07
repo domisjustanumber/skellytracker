@@ -8,12 +8,20 @@ Usage::
 
 ``--check`` uses no network. It fails when:
 
-- ``ort_core.version`` of ``ep_catalog.yaml`` is not the ``onnxruntime`` pin of ``pyproject.toml`` and
+- ``ort_core.version`` of ``ep_lock.yaml`` is not the ``onnxruntime`` pin of ``pyproject.toml`` and
   of ``uv.lock``, or ``ort_core.windows`` is not the pin of its distribution;
 - ``catalog_revision`` of ``ep_lock.yaml`` is not the revision of ``ep_catalog.yaml``: run
   ``--refresh`` after each change of the catalog;
-- a pack has no exact version (a local version such as ``1.0.0+rocm10.2.0`` is exact), or the lock has no
-  row for the pack on a platform of the catalog that its ``library`` map names;
+- ``ep_catalog.yaml`` holds ``ort_core`` or ``indexes``, or a pack row holds ``package``, ``version``,
+  ``index`` or ``dependency_wheels``: the versions are only in ``pyproject.toml`` (ADR-J6N5 item 3);
+- a pack names no ``group``, or its ``group`` is not a dependency group of ``pyproject.toml`` whose name
+  starts with ``ep-``, or an entry of the group is not one exact pin (``name==version``; a local version such
+  as ``1.0.0+rocm10.2.0`` is exact), or an ``ep-`` group has no pack;
+- ``ep_lock.yaml`` does not agree with ``uv.lock``: ``uv.lock`` has no wheel for an entry of a group, or a
+  lock row does not hold the wheels of its group in the order of the group, each with the package, the
+  version, the file name, the URL and the index of ``uv.lock``, and its sha256 when ``uv.lock`` gives one.
+  Then run ``uv lock`` and ``--refresh`` (the skill ``change-ep-versions``);
+- the lock has no row for a pack on a platform of the catalog that its ``library`` map names;
 - a row of ``newer_versions`` (the claim for a newer pack version, see ``tools/onnx_stack.py``) has no
   exact version above the pack version or no ``ort`` claim, or it has a key other than ``version``,
   ``ort`` and ``dependency_wheels``, or a dependency package that the pack does not have;
@@ -35,11 +43,16 @@ Usage::
 - a row of ``certification.models`` has no relative ``path`` without ``..``, no ``https`` URL, no sha256 of 64
   hex characters or no positive ``bytes`` (ADR-Y14H item 12).
 
-``--refresh`` uses the network. Only this mode writes ``ep_lock.yaml``. For each pack, each component
-and each platform of the catalog that the ``library`` map of the pack names, it reads the PEP 503 page of each
-wheel (the ``cp313`` wheel when the page has one for each Python), downloads the wheel to the cache
-folder (default: a temporary folder), and writes the URL, the sha256 and the sizes to the lock. It
-refuses a URL that is not ``https`` and a file whose sha256 is not the sha256 of the index page.
+``--refresh`` uses the network. Only this mode writes ``ep_lock.yaml``. It reads ``pyproject.toml`` and
+``uv.lock``. Run ``uv lock`` first. For each pack, each component and each platform of the catalog that the
+``library`` map of the pack names, it takes each entry of the ``group`` of the pack whose marker fits the
+platform, in the order of the group, and the wheel of that entry in ``uv.lock`` (the ``cp313`` wheel when
+``uv.lock`` has one for each Python). A pack holds only the entries of its group, not their dependencies.
+When ``uv.lock`` gives the sha256 and the size of a wheel, the tool reads only the file list of the wheel,
+with HTTP range requests. When ``uv.lock`` gives no sha256 (an index that gives none), the tool downloads
+the wheel to the cache folder (default: a temporary folder) and writes the sha256 of the bytes. It refuses
+a URL that is not ``https`` and a downloaded file whose sha256 is not the sha256 of ``uv.lock``. It also
+writes ``ort_core`` (the ONNX Runtime pins of ``uv.lock``) and ``indexes`` (the indexes of ``pyproject.toml``).
 It also writes the path of the EP library in the pack, the folders of the Windows DLLs of the
 dependency wheels, and the Linux libraries to preload: the ``preload_own`` libraries of the plugin wheel,
 then the libraries of the dependency wheels. A ``preload_dependencies`` list of the pack replaces the second
@@ -51,9 +64,11 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import io
 import re
 import sys
 import tempfile
+import tomllib
 import urllib.parse
 import urllib.request
 import zipfile
@@ -62,12 +77,19 @@ from html.parser import HTMLParser
 from pathlib import Path
 
 import yaml
+from packaging.requirements import Requirement
+from packaging.utils import canonicalize_name
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 EPS = REPO_ROOT / "skellytracker" / "core" / "eps"
 PLATFORM_PATTERNS = {"win_amd64": r"win_amd64", "manylinux_x86_64": r"(?:manylinux[0-9_]+_x86_64\.)*manylinux_\d+_\d+_x86_64"}
 PYTHON_TAG = "cp313"  # the Python of `requires-python`; a page with one wheel for each Python gives this one
 EXACT_VERSION = r"\d+(\.\d+)+(\+[a-z0-9]+(\.[a-z0-9]+)*)?"
+PYPI = "https://pypi.org/simple/"
+VERSION_FIELDS = ("package", "version", "index", "dependency_wheels")  # of a pack row: they are only in pyproject.toml
+# The marker environment of each platform of the catalog, for the markers of the `ep-*` groups of pyproject.toml
+PLATFORM_ENVIRONMENTS = {"win_amd64": {"sys_platform": "win32", "platform_machine": "AMD64", "platform_system": "Windows"},
+                         "manylinux_x86_64": {"sys_platform": "linux", "platform_machine": "x86_64", "platform_system": "Linux"}}
 LOCK_HEADER = "# Written by `tools/ep_catalog.py --refresh`. Do not edit this file by hand.\n"
 
 
@@ -105,20 +127,33 @@ def pack_platforms(pack: dict, platforms: list[str]) -> list[str]:
     return [platform for platform in platforms if platform in pack.get("library", {})]
 
 
-def pack_wheels(pack: dict, platform: str) -> list[tuple[str, str, str]]:
-    """`(package, version, index)` of the plugin wheel and of each dependency wheel of a pack on a platform."""
-    wheels = [(pack["package"], pack["version"], pack["index"])]
-    for wheel in pack.get("dependency_wheels", ()):
-        version = wheel["version"].get(platform) if isinstance(wheel["version"], dict) else wheel["version"]
-        if version is not None:  # a version map names each platform that has the wheel
-            wheels.append((wheel["package"], version, wheel["index"]))
-    return wheels
+def group_pins(pack: dict, pyproject: dict, platform: str | None = None) -> list[tuple[str, str]]:
+    """`(package, version)` of each entry of the `group` of a pack, in the order of the group: the plugin wheel first.
+
+    With a platform, only the entries whose marker fits it. An entry that is not one exact pin raises `ValueError`.
+    """
+    found = []
+    for text in pyproject.get("dependency-groups", {}).get(pack.get("group"), ()):
+        requirement = Requirement(text) if isinstance(text, str) else None
+        pins = [] if requirement is None else list(requirement.specifier)
+        if len(pins) != 1 or pins[0].operator != "==" or not re.fullmatch(EXACT_VERSION, pins[0].version):
+            raise ValueError(f"the entry {text!r} of the group {pack.get('group')} is not one exact pin")
+        if platform is None or requirement.marker is None or requirement.marker.evaluate(PLATFORM_ENVIRONMENTS[platform]):
+            found.append((requirement.name, pins[0].version))
+    return found
+
+
+def index_names(pyproject: dict) -> dict[str, str]:
+    """The name and the URL of each index: PyPI and each `[[tool.uv.index]]` of pyproject.toml."""
+    return {"pypi": PYPI} | {row["name"]: row["url"] for row in pyproject.get("tool", {}).get("uv", {}).get("index", ())}
 
 
 def check(catalog: dict, lock: dict, catalog_text: str, pyproject_text: str, uv_lock_text: str) -> list[str]:
     """The problems of the catalog and its lock. An empty list is a pass."""
     problems: list[str] = []
-    core = catalog["ort_core"]
+    pyproject, uv_lock = tomllib.loads(pyproject_text), tomllib.loads(uv_lock_text)
+    problems += [f"ep_catalog.yaml: {name} is not a part of the catalog: the lock holds it" for name in ("ort_core", "indexes") if name in catalog]
+    core = lock.get("ort_core") or {}
     for row in (core, core.get("windows") or {}):
         package, version = re.escape(str(row.get("package"))), re.escape(str(row.get("version")))
         if not re.search(rf'"{package}=={version}[" ]', pyproject_text):
@@ -164,16 +199,23 @@ def check(catalog: dict, lock: dict, catalog_text: str, pyproject_text: str, uv_
                 problems.append(f"{key}: the values of {name} are not a list of strings or positive-int")
     for key, pack in pack_rows(catalog):
         name = f"{key}/{pack.get('id')}"
-        if not re.fullmatch(EXACT_VERSION, str(pack.get("version", ""))):
-            problems.append(f"{name}: no exact version")
-        dependencies = {wheel["package"] for wheel in pack.get("dependency_wheels", ())}
+        problems += [f"{name}: {field} is not a field of a pack row: the version is only in pyproject.toml" for field in VERSION_FIELDS if field in pack]
+        try:
+            pins = group_pins(pack, pyproject)
+        except ValueError as error:
+            problems.append(f"{name}: {error}")
+            continue
+        if not str(pack.get("group", "")).startswith("ep-") or not pins:
+            problems.append(f"{name}: the pack names no `ep-` dependency group of pyproject.toml")
+            continue
+        version, dependencies = pins[0][1], {package for package, _ in pins[1:]}
         for claim in pack.get("newer_versions") or ():
             claim = claim if isinstance(claim, dict) else {}
-            exact = [re.fullmatch(r"\d+(\.\d+)+", str(v)) and tuple(map(int, str(v).split("."))) for v in (claim.get("version"), pack.get("version"))]
+            exact = [re.fullmatch(r"\d+(\.\d+)+", str(v)) and tuple(map(int, str(v).split("."))) for v in (claim.get("version"), version)]
             pins = claim.get("dependency_wheels") or {}
             if not (exact[0] and exact[1] and exact[0] > exact[1] and isinstance(claim.get("ort"), dict) and isinstance(pins, dict)
                     and set(claim) <= {"version", "ort", "dependency_wheels"} and set(pins) <= dependencies):
-                problems.append(f"{name}: the newer_versions row {claim.get('version')} needs an exact version above {pack.get('version')}, "
+                problems.append(f"{name}: the newer_versions row {claim.get('version')} needs an exact version above {version}, "
                                 "an ort claim, and only dependency_wheels of the pack")
         group = pack.get("exclusive_group")
         if key != "components" and (not group or groups.setdefault(pack["ep_name"], group) != group):
@@ -194,8 +236,21 @@ def check(catalog: dict, lock: dict, catalog_text: str, pyproject_text: str, uv_
                     problems.append(f"{name} {platform}: {wheel.get('filename')} has no sha256")
                 if not (isinstance(wheel.get("download_bytes"), int) and isinstance(wheel.get("unpacked_bytes"), int)):
                     problems.append(f"{name} {platform}: {wheel.get('filename')} has no sizes")
-            if len(row.get("wheels", ())) != len(pack_wheels(pack, platform)):
-                problems.append(f"{name} {platform}: the lock does not hold each wheel of the pack")
+            try:
+                wanted = group_wheels(pack, platform, pyproject, uv_lock)
+            except LookupError as error:
+                problems.append(f"{name} {platform}: {error}: run `uv lock`")
+                continue
+            held = [tuple(wheel.get(field) for field in ("package", "version", "filename", "url", "index")) for wheel in row.get("wheels", ())]
+            shas = [(wheel.get("sha256"), sha) for wheel, (*_, sha, _) in zip(row.get("wheels", ()), wanted, strict=False) if sha is not None]
+            if held != [wheel[:5] for wheel in wanted] or any(mine != theirs for mine, theirs in shas):
+                problems.append(f"{name} {platform}: ep_lock.yaml does not agree with uv.lock: run `uv lock` and "
+                                "tools/ep_catalog.py --refresh (the skill change-ep-versions)")
+    used = {pack.get("group") for _, pack in pack_rows(catalog)}
+    problems += [f"pyproject.toml: the group {group} has no pack in ep_catalog.yaml"
+                 for group in pyproject.get("dependency-groups", {}) if group.startswith("ep-") and group not in used]
+    if lock.get("indexes") != index_names(pyproject):
+        problems.append("ep_lock.yaml: `indexes` is not the indexes of pyproject.toml: run tools/ep_catalog.py --refresh")
     usable = {key for key, row in catalog["eps"].items() if row["kind"] != "reserved"}
     ids: set[str] = set()
     for row in catalog.get("hardware_classes", ()):
@@ -226,39 +281,106 @@ def http_get(url: str) -> bytes:
         return response.read()
 
 
-def find_wheel(page: str, page_url: str, package: str, version: str, platform: str) -> tuple[str, str, str | None]:
-    """`(filename, URL, sha256 of the page or None)` of the wheel of a version and a platform on a PEP 503 page."""
+def pick_wheel(names: list[str], package: str, version: str, platform: str) -> int | None:
+    """The position in `names` of the wheel file name of a version and a platform (the `cp313` wheel first); else `None`."""
     wanted = re.compile(rf"{re.escape(package.replace('-', '_'))}-{re.escape(version)}-[^-]+-[^-]+-{PLATFORM_PATTERNS[platform]}\.whl", re.IGNORECASE)
-    found = [(href, text) for href, text in Anchors(page).found if wanted.fullmatch(text)]
-    found.sort(key=lambda item: f"-{PYTHON_TAG}-" not in item[1])  # stable: the first match when no wheel names the tag
-    if not found:
-        raise LookupError(f"{package}=={version} has no wheel for {platform} on {page_url}")
-    href, text = found[0]
-    url, _, fragment = urllib.parse.urljoin(page_url, href).partition("#")
+    found = [position for position, name in enumerate(names) if wanted.fullmatch(name)]
+    found.sort(key=lambda position: f"-{PYTHON_TAG}-" not in names[position])  # stable: the first match when no wheel names the tag
+    return found[0] if found else None
+
+
+def http_range(url: str, start: int, end: int) -> bytes:
+    """The bytes `start` to `end` (inclusive) of an https file. A server that ignores the range raises."""
     if not url.startswith("https://"):
-        raise ValueError(f"{text}: the URL is not https")
-    return text, url, fragment.removeprefix("sha256=") if fragment.startswith("sha256=") else None
+        raise ValueError(f"not an https URL: {url}")
+    request = urllib.request.Request(url, headers={"Range": f"bytes={start}-{end}", "User-Agent": "ep-catalog-tool"})  # noqa: S310 - https only
+    with urllib.request.urlopen(request, timeout=120) as response:  # noqa: S310 - https only, checked above
+        if response.status != 206:
+            raise ValueError(f"{url}: the server did not give a part of the file (HTTP {response.status})")
+        return response.read()
 
 
-def lock_row(pack: dict, platform: str, indexes: dict, cache: Path, get: Callable[[str], bytes]) -> dict:
+class RangeFile(io.RawIOBase):
+    """A read-only file over HTTP range requests, so that `zipfile` reads only the central directory of a wheel."""
+
+    def __init__(self, url: str, size: int, get_range: Callable[[str, int, int], bytes]) -> None:
+        super().__init__()
+        self.url, self.size, self.get_range, self.position = url, size, get_range, 0
+
+    def readable(self) -> bool:
+        return True
+
+    def seekable(self) -> bool:
+        return True
+
+    def tell(self) -> int:
+        return self.position
+
+    def seek(self, offset: int, whence: int = 0) -> int:
+        self.position = {0: 0, 1: self.position, 2: self.size}[whence] + offset
+        return self.position
+
+    def readinto(self, buffer) -> int:
+        end = min(self.position + len(buffer), self.size)
+        if end <= self.position:
+            return 0
+        data = self.get_range(self.url, self.position, end - 1)
+        buffer[:len(data)] = data
+        self.position += len(data)
+        return len(data)
+
+
+def group_wheels(pack: dict, platform: str, pyproject: dict, uv_lock: dict) -> list[tuple[str, str, str, str, str, str | None, int | None]]:
+    """`(package, version, filename, URL, index, sha256 or None, size or None)` of each wheel of a pack on a platform.
+
+    The `group` of the pack in pyproject.toml gives the entries and their order. uv.lock gives the file of each entry.
+    Only the entries of the group are in the pack: a dependency that only uv.lock holds (NVRTC) is not.
+    """
+    rows = []
+    indexes = {url.rstrip("/"): name for name, url in index_names(pyproject).items()}
+    for package, version in group_pins(pack, pyproject, platform):
+        entry = next((item for item in uv_lock.get("package", ())
+                      if canonicalize_name(item["name"]) == canonicalize_name(package) and item.get("version") == version), None)
+        files = [] if entry is None else entry.get("wheels", [])
+        names = [urllib.parse.unquote(wheel["url"].rsplit("/", 1)[1]) for wheel in files]
+        position = pick_wheel(names, package, version, platform)
+        if position is None:
+            raise LookupError(f"uv.lock has no wheel of {package}=={version} for {platform}")
+        wheel, index = files[position], indexes.get(str(entry.get("source", {}).get("registry", "")).rstrip("/"))
+        if index is None:
+            raise LookupError(f"uv.lock has {package} from a source that is not an index of pyproject.toml")
+        if not wheel["url"].startswith("https://"):
+            raise ValueError(f"{names[position]}: the URL is not https")
+        sha = wheel["hash"].removeprefix("sha256:") if str(wheel.get("hash", "")).startswith("sha256:") else None
+        rows.append((entry["name"], version, names[position], wheel["url"], index, sha, wheel.get("size")))
+    return rows
+
+
+def lock_row(pack: dict, platform: str, cache: Path, get: Callable[[str], bytes], pyproject: dict, uv_lock: dict,
+             get_range: Callable[[str, int, int], bytes] = http_range) -> dict:
     wheels, members, dependency_members = [], [], []
-    for position, (package, version, index) in enumerate(pack_wheels(pack, platform)):
-        page_url = indexes[index] + re.sub(r"[-_.]+", "-", package).lower() + "/"
-        filename, url, page_sha = find_wheel(get(page_url).decode("utf-8", "replace"), page_url, package, version, platform)
+    for position, (package, version, filename, url, index, page_sha, size) in enumerate(group_wheels(pack, platform, pyproject, uv_lock)):
         path = cache / filename
-        if not path.exists():
-            path.write_bytes(get(url))
-        sha256 = hashlib.sha256(path.read_bytes()).hexdigest()
-        if page_sha is not None and page_sha != sha256:
-            path.unlink()
-            raise ValueError(f"{filename}: the sha256 of the file is not the sha256 of the index page")
-        with zipfile.ZipFile(path) as archive:
-            infos = [info for info in archive.infolist() if not info.is_dir()]
+        if page_sha is not None and size is not None and not path.exists():
+            # uv.lock gives the sha256 and the size: read only the file list of the wheel, with no download
+            with zipfile.ZipFile(io.BufferedReader(RangeFile(url, size, get_range), 1 << 20)) as archive:
+                infos = [info for info in archive.infolist() if not info.is_dir()]
+            sha256, download_bytes = page_sha, size
+        else:
+            if not path.exists():
+                path.write_bytes(get(url))
+            sha256 = hashlib.sha256(path.read_bytes()).hexdigest()
+            if page_sha is not None and page_sha != sha256:
+                path.unlink()
+                raise ValueError(f"{filename}: the sha256 of the file is not the sha256 of uv.lock")
+            with zipfile.ZipFile(path) as archive:
+                infos = [info for info in archive.infolist() if not info.is_dir()]
+            download_bytes = path.stat().st_size
         names = [info.filename for info in infos]
         members += names
         dependency_members += names if position else []
-        wheels.append({"package": package, "version": version, "filename": filename, "url": url, "sha256": sha256,
-                       "index_hash": "sha256" if page_sha else "none", "download_bytes": path.stat().st_size,
+        wheels.append({"package": package, "version": version, "index": index, "filename": filename, "url": url, "sha256": sha256,
+                       "index_hash": "sha256" if page_sha else "none", "download_bytes": download_bytes,
                        "unpacked_bytes": sum(info.file_size for info in infos)})
     library_name = pack["library"][platform]
     library = next((name for name in members if name.rsplit("/", 1)[-1] == library_name), None)
@@ -290,12 +412,20 @@ def lock_row(pack: dict, platform: str, indexes: dict, cache: Path, get: Callabl
     return row
 
 
-def refresh(catalog: dict, catalog_text: str, cache: Path, get: Callable[[str], bytes] = http_get) -> dict:
-    """The lock of `catalog`: one row for each pack and each platform."""
-    packs = {pack["id"]: {platform: lock_row(pack, platform, catalog["indexes"], cache, get)
+def ort_core_of(uv_lock: dict) -> dict:
+    """The `ort_core` row from the ONNX Runtime pins of uv.lock, in the form of `ort_core` of the catalog."""
+    versions = {entry["name"]: entry.get("version") for entry in uv_lock["package"]}
+    return {"package": "onnxruntime", "version": versions["onnxruntime"],
+            "windows": {"package": "onnxruntime-windowsml", "version": versions["onnxruntime-windowsml"]}}
+
+
+def refresh(catalog: dict, catalog_text: str, cache: Path, pyproject: dict, uv_lock: dict, get: Callable[[str], bytes] = http_get,
+            get_range: Callable[[str, int, int], bytes] = http_range) -> dict:
+    """The lock of `catalog`: `ort_core`, `indexes`, and one row for each pack and each platform, from pyproject.toml and uv.lock."""
+    packs = {pack["id"]: {platform: lock_row(pack, platform, cache, get, pyproject, uv_lock, get_range)
                           for platform in pack_platforms(pack, catalog["platforms"])}
              for _, pack in pack_rows(catalog)}
-    return {"catalog_revision": revision_of(catalog_text), "packs": packs}
+    return {"catalog_revision": revision_of(catalog_text), "ort_core": ort_core_of(uv_lock), "indexes": index_names(pyproject), "packs": packs}
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -311,7 +441,8 @@ def main(argv: list[str] | None = None) -> int:
         with tempfile.TemporaryDirectory() as temporary:
             cache = args.cache or Path(temporary)
             cache.mkdir(parents=True, exist_ok=True)
-            lock = refresh(catalog, catalog_text, cache)
+            lock = refresh(catalog, catalog_text, cache, tomllib.loads((REPO_ROOT / "pyproject.toml").read_text(encoding="utf-8")),
+                           tomllib.loads((REPO_ROOT / "uv.lock").read_text(encoding="utf-8")))
         (EPS / "ep_lock.yaml").write_text(LOCK_HEADER + yaml.safe_dump(lock, sort_keys=False), encoding="utf-8", newline="\n")
         print("ep_lock.yaml: written")
         return 0

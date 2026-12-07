@@ -36,10 +36,9 @@ def migraphx_row():
 
 
 @pytest.mark.parametrize(("rocm", "pack_id", "state", "code"), [
-    ("10.2", "migraphx-rocm10.2", "field_test", "field-test"), ("10.1", "migraphx-rocm10.1", "field_test", "field-test"),
-    ("10.0", "migraphx-rocm10.0", "field_test", "field-test"), (None, "migraphx-rocm10.2", "unsupported", "rocm-missing"),
-    ("6.4", "migraphx-rocm10.2", "unsupported", "rocm-version")])
-def test_linux_takes_the_pack_of_the_rocm_release_of_the_host(monkeypatch, ep_store, rocm, pack_id, state, code):  # noqa: F811
+    ("10.2", "migraphx-rocm10.2", "field_test", "field-test"), (None, "migraphx-rocm10.2", "unsupported", "rocm-missing"),
+    ("10.1", "migraphx-rocm10.2", "unsupported", "rocm-version"), ("6.4", "migraphx-rocm10.2", "unsupported", "rocm-version")])
+def test_linux_has_one_pack_for_one_rocm_release_of_the_host(monkeypatch, ep_store, rocm, pack_id, state, code):  # noqa: F811
     on(monkeypatch, "manylinux_x86_64", host(RADEON, os_name="Linux"), rocm)
     catalog = eps.load_catalog()
     assert catalog.pack("migraphx")["id"] == pack_id and not catalog.windows_ml("migraphx")

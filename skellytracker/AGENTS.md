@@ -113,11 +113,12 @@ legacy path puts the old points in the raw names of `wholebody.keypoints` and ca
   this package to an exact commit of the working branch
   ([ADR-K8Q0](../decisions/entries/K8Q0-platform-rulings-of-2026-11-19.md) items 2 and 3).
 - freemocap and each exporter use the versions of the pins of `pyproject.toml`. The EP store compares the
-  installed ONNX Runtime distribution with `ort_core` of the EP catalog (`EpStatus.core_matches_pin`). Each GPU
+  installed ONNX Runtime distribution with `ort_core` of the EP lock (`EpStatus.core_matches_pin`). Each GPU
   pack uses CUDA 13 only, with the same pack versions on each OS. `trt-rtx` is the PyPI wheel
   `onnxruntime-ep-nv-tensorrt-rtx-cu13` on each OS, not the TensorRT RTX EP of the Windows ML catalog. No pack
-  holds NVRTC. `ep_catalog.yaml` pins each pack version and its driver floor
-  ([ADR-N6E8](../decisions/entries/N6E8-onnxruntime-1-30-on-each-os.md) items 1 to 3).
+  holds NVRTC. The `ep-` dependency groups of `pyproject.toml` pin each pack version, and `ep_catalog.yaml` gives
+  its driver floor ([ADR-N6E8](../decisions/entries/N6E8-onnxruntime-1-30-on-each-os.md) items 1 to 3;
+  [ADR-J6N5](../decisions/entries/J6N5-ep-wheel-versions-in-pyproject.md)).
 - New code takes the EP as `execution_provider`, a concrete key of the EP catalog: `trt-rtx`, `cuda`,
   `coreml`, `amdgpu`, `migraphx`, `directml` or `cpu`. No environment variable selects the EP or the
   device.
@@ -146,8 +147,11 @@ legacy path puts the old points in the raw names of `wholebody.keypoints` and ca
 - A GPU EP is a plugin EP pack in the EP store, `directml`, which is a part of the Windows ML
   build of ONNX Runtime, or an EP of the Windows ML catalog (`windows_ml` of the EP row). Only
   `core/eps/windows_ml.py` imports `windowsml`, in a function
-  ([ADR-XSE7](../decisions/entries/XSE7-amd-eps-in-the-field-test.md)). Do not add a GPU package to
-  `pyproject.toml`.
+  ([ADR-XSE7](../decisions/entries/XSE7-amd-eps-in-the-field-test.md)). A GPU package is only in an
+  `ep-` dependency group of `pyproject.toml`: the one place for the version of each EP wheel. Do not add a
+  GPU package to `dependencies` or to an extra. A default `uv sync` installs no `ep-` group, and a
+  developer installs a GPU EP into the EP store with `skellytracker-eps install`
+  ([ADR-J6N5](../decisions/entries/J6N5-ep-wheel-versions-in-pyproject.md) items 1 and 5).
 - A GPU package that two packs share is a component of the catalog (`components`), in its own store
   folder ([ADR-88ZB](../decisions/entries/88ZB-gpu-jpeg-decoder-component-of-the-ep-catalog.md)).
   An install of a pack also installs its component. A failed install of a component is a warning
@@ -158,10 +162,15 @@ legacy path puts the old points in the raw names of `wholebody.keypoints` and ca
   `cuda` and `trt-rtx` loads only in `prepare_jpeg_decoder()`, which gives the module and the CUDA
   runtime of the component for `cudaStreamSynchronize`. A plain `import skellytracker` loads no
   `nvidia` module.
-- `core/eps/ep_catalog.yaml` is written by hand. Only `uv run python tools/ep_catalog.py --refresh`
-  writes `ep_lock.yaml`, and it uses the network. Run it after each change of the catalog.
-  `ort_core` must equal the `onnxruntime` pin and the `onnxruntime-windowsml` pin: change the pins, the catalog, the lock and
-  `uv.lock` in one commit.
+- `core/eps/ep_catalog.yaml` is written by hand. It holds no version, no package name, no index and no
+  `ort_core`: a pack row names its `ep-` group with `group`, and the catalog loader fills these values from
+  `ep_lock.yaml`. Only `uv run python tools/ep_catalog.py --refresh` writes `ep_lock.yaml`, from
+  `pyproject.toml` and `uv.lock`, and it uses the network. Run `uv lock` and then `--refresh` after each change
+  of the catalog, of an `ep-` group or of an ONNX Runtime pin. Commit `pyproject.toml`, `uv.lock` and
+  `ep_lock.yaml` in one commit. The skill
+  [`change-ep-versions`](../.claude/skills/change-ep-versions/SKILL.md) gives the steps, and the pre-commit
+  hook `ep-lock` runs `tools/ep_catalog.py --check`
+  ([ADR-J6N5](../decisions/entries/J6N5-ep-wheel-versions-in-pyproject.md) items 2 to 4).
 - `eps` reads no sidecar. The caller fills `ModelRef`.
 - A plain `import skellytracker.core.eps` must load no `onnxruntime`. Import `onnxruntime` in the
   function that uses it. The probes of `core.system` and the sampler of `core.metrics` make no CUDA
