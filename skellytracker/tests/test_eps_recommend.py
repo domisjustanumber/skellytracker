@@ -74,7 +74,7 @@ CASES = [
     (host(GTX_1650), ("trt-rtx", "cuda"), "nvidia-cc75-r580", "cuda", (), ()),
     (host(gpu(cc="7.5", driver="566.36")), ("cuda",), "nvidia-cc75-pre580", "cpu", (), ("update-driver",)),
     (host(gpu(cc="6.1")), ("cuda",), "nvidia-pre-turing", "cpu", (), ("none-available",)),
-    (host(INTEL), (), "intel-gpu", "cpu", (), ()),
+    (host(INTEL), (), "intel-windows", "cpu", (), ()),
     (host(gpu("amd", cc=None, device_id=0x73BF)), (), "amd-windows", "cpu", (), ("none-available",)),  # `directml` is a field-test EP
     (host(gpu("amd", cc=None, device_id=0x73BF), os_name="Linux"), (), "amd-linux", "cpu", (), ("none-available",)),  # `migraphx` is a field-test EP
     (host(gpu("other", cc=None)), (), "unknown-gpu", "cpu", (), ()),

@@ -106,7 +106,12 @@ class RecommendationSource:
 
 @dataclass(frozen=True)
 class EpRecommendation:
-    """The result of `recommend()`: a concrete EP key with its options. `skipped` names each candidate before it."""
+    """The result of `recommend()`: a concrete EP key with its options. `skipped` names each candidate before it.
+
+    `field_test` is the field-test EP that an application can offer for a GPU of this host as an experiment, with
+    the state of its pack, or None. It is never `chosen`: an accepted offer is the opt-in, and only a pass of the
+    quick check makes the EP usable (ADR-X08T item 6).
+    """
 
     form: Literal["performance", "accuracy"]
     hardware_class: str
@@ -116,6 +121,7 @@ class EpRecommendation:
     options: Options = ()
     skipped: tuple[EpCandidate, ...] = ()
     offers: tuple[InstallOffer, ...] = ()
+    field_test: EpCandidate | None = None
 
 
 @dataclass(frozen=True)

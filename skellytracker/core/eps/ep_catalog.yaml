@@ -143,7 +143,7 @@ eps:
     precision_order: [fp16, fp32]
     l3_atol: 1.5e-2
     options: {allowed: {}, defaults: {}}
-    # The app offers DirectML for AMD GPUs only. A reviewed passing report of the certify suite moves it to `ready`.
+    # The app offers DirectML for Intel GPUs, and for an AMD GPU when `amdgpu` is not possible (ADR-X08T item 6). A reviewed passing report of the certify suite moves it to `ready`.
     status: field-test
   cpu:
     kind: builtin
@@ -213,8 +213,10 @@ hardware_classes:
      candidates: [cpu], offer: update-driver, note: "Update the NVIDIA driver to R580 or later. Then run `skellytracker-eps install cuda`.", ranking_evidence: single-ep}
   - {id: nvidia-pre-turing, match: {vendor: nvidia},
      candidates: [cpu], offer: none-available, note: "Use the CPU EP. CUDA 13 has no kernels for this GPU.", ranking_evidence: single-ep}
+  # `recommend()` never chooses `amdgpu`, `migraphx` or `directml` while they are `field-test` EPs. Their order is not
+  # measured. `EpRecommendation.field_test` gives the first of them that a GPU of the host can use (ADR-X08T item 6).
+  - {id: intel-windows, match: {vendor: intel, os: Windows}, candidates: [directml, cpu], ranking_evidence: single-ep}
   - {id: intel-gpu, match: {vendor: intel}, candidates: [cpu], ranking_evidence: single-ep}
-  # `recommend()` skips `amdgpu`, `migraphx` and `directml` while they are `field-test` EPs. Their order is not measured.
   - {id: amd-windows, match: {vendor: amd, os: Windows},
      candidates: [amdgpu, directml, cpu], offer: none-available, note: "Use the CPU EP. This release has no tested GPU EP for AMD GPUs.", ranking_evidence: none}
   - {id: amd-linux, match: {vendor: amd, os: Linux},

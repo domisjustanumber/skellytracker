@@ -120,7 +120,9 @@ def recommend(form: str, host: HostInfo | None = None) -> EpRecommendation:
     are skipped (`gate.py`, ADR-ER5X). An application offers the quick check for a skipped candidate
     with `needs_check`. A
     `field-test` EP is never a candidate, a skipped candidate or an offer, also after an opt-in
-    (ADR-Z5X7).
+    (ADR-Z5X7). For `performance`, `field_test` gives the first `field-test` EP of the hardware class whose state
+    is not `unsupported`, for example `amdgpu` for an AMD GPU on Windows, and `directml` when `amdgpu` is
+    `unsupported`. It does not change `chosen` (ADR-X08T item 6).
     """
     if form not in ("performance", "accuracy"):
         raise ValueError(f"the form must be 'performance' or 'accuracy', not {form!r}")
@@ -145,8 +147,9 @@ def recommend(form: str, host: HostInfo | None = None) -> EpRecommendation:
     if row.get("offer") in ("update-driver", "none-available"):
         offers.append(InstallOffer(row["offer"], note=row["note"]))  # each such row has a note (test_each_offer_has_a_note)
     precision = chosen.precision_order[0]
+    field_tests = (_candidate(catalog, key, host) for key in row["candidates"] if catalog.ep_status(key) == "field-test")
     return EpRecommendation(form, row["id"], chosen, precision, source, catalog.default_options(chosen.ep_key, precision),
-                            skipped, tuple(offers))
+                            skipped, tuple(offers), next((c for c in field_tests if c.status != "unsupported"), None))
 
 
 def select_precision(execution_provider: str, artifact_keys: Collection[str]) -> str:

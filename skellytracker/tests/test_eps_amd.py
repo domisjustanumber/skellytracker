@@ -475,3 +475,33 @@ def test_the_rocm_10_0_pack_loads_the_ort_core_first(tmp_path, monkeypatch):
     loaded.clear()
     registration.prepare_libraries(tmp_path / "pack", {"preload": []}, platform="linux")  # ROCm 10.1 and 10.2: RUNPATH only
     assert loaded == []
+
+
+INTEL = gpu("intel", cc=None, vram=None, bus="0000:00:02.0", device_id=0xA780, name="UHD 770")
+
+
+@pytest.mark.parametrize(("tag", "fake_host", "rocm", "hardware_class", "field_test"), [
+    ("win_amd64", host(RADEON), None, "amd-windows", "amdgpu"),
+    ("manylinux_x86_64", host(RADEON, os_name="Linux"), "10.2", "amd-linux", "migraphx"),
+    ("manylinux_x86_64", host(RADEON, os_name="Linux"), None, "amd-linux", None),  # `migraphx` is `unsupported` with no ROCm
+    ("win_amd64", host(INTEL), None, "intel-windows", "directml"),
+    ("manylinux_x86_64", host(INTEL, os_name="Linux"), None, "intel-gpu", None),
+    ("win_amd64", host(RTX), None, "nvidia-cc80-r580", None),
+], ids=["amd-windows", "amd-linux", "amd-linux-no-rocm", "intel-windows", "intel-linux", "nvidia"])
+def test_recommend_names_the_field_test_ep_of_the_gpu_and_never_chooses_it(monkeypatch, ep_store, tag, fake_host, rocm,  # noqa: F811
+                                                                          hardware_class, field_test):
+    """ADR-X08T item 6: `field_test` is the EP that an application offers as an experiment; `chosen` does not change."""
+    on(monkeypatch, tag, fake_host, rocm)
+    result = eps.recommend("performance")
+    assert (result.hardware_class, None if result.field_test is None else result.field_test.ep_key) == (hardware_class, field_test)
+    assert result.chosen.ep_key not in ("amdgpu", "migraphx", "directml")
+    if field_test is not None:
+        assert result.field_test.status == "field_test"  # no opt-in yet: the offer of the application is the opt-in
+    assert eps.recommend("accuracy").field_test is None
+
+
+def test_the_field_test_ep_of_amd_on_windows_is_directml_when_amdgpu_is_unsupported(monkeypatch, ep_store):  # noqa: F811
+    on(monkeypatch, "win_amd64", host(RADEON))
+    real = store.pack_state
+    monkeypatch.setattr(store, "pack_state", lambda catalog, key, *args: ("unsupported", "no-device", "fake") if key == "amdgpu" else real(catalog, key, *args))
+    assert eps.recommend("performance").field_test.ep_key == "directml"

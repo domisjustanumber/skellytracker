@@ -168,7 +168,7 @@ version can remove them. Do not use them in new code.
 | Signature | Result |
 |-----------|--------|
 | `status()` | `EpStatus`: the state of each EP key of this platform, the recommendations and the EP store. It loads no library. |
-| `recommend(form, host=None)` | `EpRecommendation` for the form `performance` or `accuracy`. |
+| `recommend(form, host=None)` | `EpRecommendation` for the form `performance` or `accuracy`. Its `field_test` is the field-test EP that an application can offer for a GPU of the host, or `None`. `recommend()` never chooses that EP. |
 | `suggest_execution_provider(saved_execution_provider)` | The EP key to use on this host for an EP key that a setting of an older release holds, or `None`. |
 | `check_start(execution_provider, ep_options=None, device=None)` | `tuple[RunDevice, ...]`: the GPUs of a run. It raises when the EP cannot start. |
 | `run_devices(execution_provider, device=None)` | `tuple[RunDevice, ...]`: the GPUs that a run on a GPU EP uses. |
