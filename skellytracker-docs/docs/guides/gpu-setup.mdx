@@ -65,8 +65,7 @@ uv run skellytracker-eps install directml --field-test
 ```
 
 - `directml` needs no download. `--field-test` only records the opt-in in the EP store.
-- For `amdgpu`, and for `migraphx` on Windows, give the key with `--field-test`, for example
-  `install amdgpu --field-test`. `install` asks one question. Then Windows downloads and installs the
+- For `amdgpu`, give the key with `--field-test`: `install amdgpu --field-test`. `install` asks one question. Then Windows downloads and installs the
   package of the Windows ML catalog.
 - On Linux, `install migraphx --field-test` downloads the pack for the ROCm release of the host.
 - An `install` of a field-test EP with no opt-in and no `--field-test` fails with exit code 3.

@@ -135,19 +135,22 @@ def test_windows_ml_eps_installs_each_offered_package(monkeypatch):
 
     monkeypatch.setattr(catalog_module, "platform_tag", lambda: "win_amd64")
     installed = []
-    monkeypatch.setattr(windows_ml, "find_eps", lambda: {"MIGraphXExecutionProvider": "NotReady"})
+    present = {"amdgpu": True}
+    monkeypatch.setattr(windows_ml, "find_eps", lambda: {"MIGraphXExecutionProvider": "NotReady"})  # not an EP of the catalog on Windows
     monkeypatch.setattr(windows_ml, "install", lambda key: installed.append(key) or {
-        "version": "1.8.65.0", "was_present": key == "migraphx", "package_family_name": "F_8wekyb3d8bbwe",
-        "packages_installed": [] if key == "migraphx" else ["F_1.0.0.0_x64__8wekyb3d8bbwe"]})
-    found = ce.windows_ml_eps(eps.load_catalog(), host(RADEON))
-    assert found == {"amdgpu": {"result": "not-run", "reason_code": "not-offered"},
-                     "migraphx": {"catalog_state": "NotReady", "package_version": "1.8.65.0", "was_present": True,
-                                  "package_family_name": "F_8wekyb3d8bbwe", "packages_installed": []}}
-    assert installed == ["migraphx"]
+        "version": "1.8.65.0", "was_present": present[key], "package_family_name": "F_8wekyb3d8bbwe",
+        "packages_installed": [] if present[key] else ["F_1.0.0.0_x64__8wekyb3d8bbwe"]})
+    assert ce.windows_ml_eps(eps.load_catalog(), host(RADEON)) == {"amdgpu": {"result": "not-run", "reason_code": "not-offered"}}
+    assert installed == []
+    monkeypatch.setattr(windows_ml, "find_eps", lambda: {"AMDGPUExecutionProvider": "NotReady"})
+    assert ce.windows_ml_eps(eps.load_catalog(), host(RADEON)) == {"amdgpu": {
+        "catalog_state": "NotReady", "package_version": "1.8.65.0", "was_present": True,
+        "package_family_name": "F_8wekyb3d8bbwe", "packages_installed": []}}
+    present["amdgpu"] = False
     monkeypatch.setattr(windows_ml, "find_eps", lambda: {"AMDGPUExecutionProvider": "NotPresent"})
     found = ce.windows_ml_eps(eps.load_catalog(), host(RADEON))["amdgpu"]
     assert (found["was_present"], found["packages_installed"]) == (False, ["F_1.0.0.0_x64__8wekyb3d8bbwe"])
-    assert installed == ["migraphx", "amdgpu"]  # ADR-XSE7: the suite installs a missing package, and the frame removes it
+    assert installed == ["amdgpu", "amdgpu"]  # ADR-XSE7: the suite installs a missing package, and the frame removes it
     assert ce.windows_ml_eps(eps.load_catalog(), host(RTX)) == {}  # no AMD GPU: no catalog call
 
 

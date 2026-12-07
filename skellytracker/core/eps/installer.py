@@ -21,7 +21,7 @@ from skellytracker.core.eps import _download, store, windows_ml
 from skellytracker.core.eps.catalog import EpCatalog, load_catalog, platform_tag
 from skellytracker.core.eps.recommendation import ep_gpus, install_hint, recommend
 from skellytracker.core.eps.records import GcResult, InstallPlan, InstallProgress, InstallResult, PlannedPack, RemoveResult, WheelRef
-from skellytracker.core.errors import EpUnavailableError
+from skellytracker.core.errors import EpRequestError, EpUnavailableError
 from skellytracker.core.system.host import probe_host
 
 REF_DAYS, UNUSED_DAYS, PARTIAL_DAYS = 90, 30, 7
@@ -326,11 +326,23 @@ def _trash(path: Path, deferred: list[str]) -> None:
 def remove(pack_id: str | None = None, *, consumer: str | None = None, execution_provider: str | None = None) -> RemoveResult:
     """Remove one pack, or each pack (`all`), from the store. `consumer` removes the ref files of that consumer kind.
 
-    `execution_provider` removes the Windows ML package of that EP key that this EP store installed
-    (`windows_ml.remove()`), and never a package that was on the PC before. The result holds only its rows.
+    `execution_provider` is an EP key. For an EP of the Windows ML catalog, it removes the Windows ML package that
+    this EP store installed (`windows_ml.remove()`), and never a package that was on the PC before. For each other
+    plugin EP, it removes the pack of that key from the store, and `removed` holds the pack id when the store had
+    it. The component of the pack stays: `gc()` deletes a component. A built-in EP and an unknown key raise
+    `EpRequestError`.
     """
-    result = RemoveResult() if execution_provider is None else windows_ml.remove(execution_provider)
-    root = store.store_root()
+    result, root = RemoveResult(), store.store_root()
+    if execution_provider is not None:
+        catalog = load_catalog()
+        if catalog.windows_ml(execution_provider):
+            result = windows_ml.remove(execution_provider)
+        else:
+            pack = catalog.pack(execution_provider)
+            if pack is None:
+                raise EpRequestError(f"The EP '{execution_provider}' has no pack and no Windows ML package to remove.")
+            pack_id = pack["id"]
+            result = RemoveResult(removed=(pack_id,) if (root / pack_id).is_dir() else ())
     with store.store_lock():
         if consumer is not None:
             for ref in (root / "refs").glob("*.json"):

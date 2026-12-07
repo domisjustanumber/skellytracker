@@ -107,10 +107,9 @@ eps:
     kind: plugin
     gpu: true
     display_name: AMD MIGraphX
-    description: "Runs on AMD GPUs: on Linux with ROCm 10.2, on Windows from Windows ML. It is in a field test."
+    description: "Runs on AMD GPUs on Linux with ROCm 10.2, and needs a pack download. It is in a field test."
     ep_name: MIGraphXExecutionProvider
-    # Windows: the EP of the Windows ML catalog. Windows ML 2 marks it as deprecated. Linux: the pack of the ROCm of the host.
-    windows_ml: [win_amd64]
+    # Linux only. On Windows, the EP of an AMD GPU is `amdgpu` (ADR-X08T item 3).
     requires: {vendor: amd}
     status: field-test
     precision_order: [fp16, fp32]
@@ -217,7 +216,7 @@ hardware_classes:
   - {id: intel-gpu, match: {vendor: intel}, candidates: [cpu], ranking_evidence: single-ep}
   # `recommend()` skips `amdgpu`, `migraphx` and `directml` while they are `field-test` EPs. Their order is not measured.
   - {id: amd-windows, match: {vendor: amd, os: Windows},
-     candidates: [amdgpu, migraphx, directml, cpu], offer: none-available, note: "Use the CPU EP. This release has no tested GPU EP for AMD GPUs.", ranking_evidence: none}
+     candidates: [amdgpu, directml, cpu], offer: none-available, note: "Use the CPU EP. This release has no tested GPU EP for AMD GPUs.", ranking_evidence: none}
   - {id: amd-linux, match: {vendor: amd, os: Linux},
      candidates: [migraphx, cpu], offer: none-available, note: "Use the CPU EP. This release has no tested GPU EP for AMD GPUs.", ranking_evidence: none}
   - {id: apple-silicon, match: {host: true, os: Darwin, arch: arm64}, candidates: [coreml, cpu], ranking_evidence: none}

@@ -22,7 +22,7 @@ store keeps one record for each such key in `windows-ml.json`.
   is not in `packages_before`. The certify suite calls it at the end of a run.
 - `remove(key)` calls `remove_installed()` with the record of the key in this EP store, and deletes
   the record when no row fails. `eps.remove(execution_provider=key)` and
-  `skellytracker-eps remove --windows-ml KEY` call it. Windows refuses to remove a package that a running process
+  `skellytracker-eps remove KEY` call it. Windows refuses to remove a package that a running process
   uses, also the process that called `install()`: the row then gets `package-in-use`.
 
 The catalog gives the package family and the version only after `ensure_ready`, and only on a new

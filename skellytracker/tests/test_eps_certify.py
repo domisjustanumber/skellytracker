@@ -21,7 +21,7 @@ def test_certified_needs_a_reviewed_row_of_the_version_set_of_this_release(monke
     monkeypatch.setattr(evidence, "load_evidence", lambda: ())
     hw_fakes.fake_pack("trt-rtx")
     status = eps.status()
-    assert {row.key: row.certified for row in status.eps} == {"trt-rtx": False, "cuda": False, "amdgpu": None, "migraphx": None, "directml": None, "cpu": None}
+    assert {row.key: row.certified for row in status.eps} == {"trt-rtx": False, "cuda": False, "amdgpu": None, "directml": None, "cpu": None}
     row = {"ep": "trt-rtx", "os": "Windows", "gpu": "10de:2484", "set": "s", "source": "maintainer", "result": "pass"}
     monkeypatch.setattr(evidence, "load_evidence", lambda: (row,))  # a row of an other version set is not reviewed
     assert eps.status().eps[0].certified is False and not evidence.certified("trt-rtx", gpu(), "Windows")

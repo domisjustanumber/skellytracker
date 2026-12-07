@@ -6,7 +6,7 @@
                               [--from-dir DIR] [--dry-run] [--yes] [--progress jsonl] [--cancel-file PATH] [--field-test]
     skellytracker-eps verify [KEY ... | --all] [--level L2|L3] [--force]
     skellytracker-eps certify KEY [--json]
-    skellytracker-eps remove PACK_ID | --all | --consumer KIND | --windows-ml KEY
+    skellytracker-eps remove KEY | PACK_ID | --all | --consumer KIND
     skellytracker-eps gc [--force] [--cache]
     skellytracker-eps download KEY ... --platform TAG --dest DIR
     skellytracker-eps selftest [--json] [--index-url URL]
@@ -18,10 +18,10 @@ no JSON parser. No environment variable selects the EP or the device.
 
 `install KEY --field-test` is the opt-in to a field-test EP, for example `directml` on Windows. The
 EP store keeps the opt-in. Without it, a request for such an EP fails with the state `field_test`
-(exit 3), and no recommendation gives it (ADR-Z5X7). For an EP of the Windows ML catalog (`amdgpu`,
-and `migraphx` on Windows), `install` asks, then Windows downloads and installs its package. Its
+(exit 3), and no recommendation gives it (ADR-Z5X7). For an EP of the Windows ML catalog (`amdgpu`),
+`install` asks, then Windows downloads and installs its package. Its
 progress events have `fraction` from Windows ML and no bytes, and `--cancel-file` asks Windows ML to
-stop the install. `remove --windows-ml KEY` removes that package only when the install of this EP
+stop the install. `remove KEY` removes that package only when the install of this EP
 store added it. It never removes a package that was on the PC before. It exits 1 when a package
 does not go (ADR-XSE7).
 
@@ -202,7 +202,7 @@ def cmd_install(args) -> int:
             print(f"{key}: opted in to the field test", file=text)
     for key in plan.windows_ml_keys:  # plan_install refused it with no opt-in or --field-test
         answer = "yes" if args.yes else ask(f"Windows downloads and installs the Windows ML package of the EP '{key}'. "
-                                            f"`skellytracker-eps remove --windows-ml {key}` removes it, only when this install "
+                                            f"`skellytracker-eps remove {key}` removes it, only when this install "
                                             "adds it. Continue? [y/N] ")
         if answer not in ("y", "yes"):
             print("The install needs a confirmation: use --yes." if answer is None else "Nothing installed.", file=sys.stderr)
@@ -304,19 +304,27 @@ def cmd_verify(args) -> int:
 
 
 def cmd_remove(args) -> int:
-    if not (args.pack_id or args.all or args.consumer or args.windows_ml):
-        print("remove needs a pack id, --all, --consumer KIND or --windows-ml KEY.", file=sys.stderr)
+    if not (args.target or args.all or args.consumer):
+        print("remove needs an EP key, a pack id, --all or --consumer KIND.", file=sys.stderr)
         return errors.EXIT_USAGE
-    result = installer.remove("all" if args.all else args.pack_id, consumer=args.consumer, execution_provider=args.windows_ml)
+    key = args.target if args.target in load_catalog().keys() else None  # an EP key, else a pack id of the store
+    if args.target and key is None and not (store.store_root() / args.target).is_dir():
+        print(f"{args.target} is not an EP key, and the EP store has no pack with this id.", file=sys.stderr)
+        return errors.EXIT_USAGE
+    try:
+        result = installer.remove("all" if args.all else None if key else args.target, consumer=args.consumer, execution_provider=key)
+    except errors.EpRequestError as error:
+        print(error, file=sys.stderr)
+        return errors.EXIT_USAGE
     for package in result.removed:
-        print(f"{args.windows_ml}: removed {package}")
+        print(f"{key}: removed {package}")
     for package, code in result.failed:
-        print(f"{args.windows_ml}: not removed" + (f" {package}" if package else "") + f" ({code})", file=sys.stderr)
+        print(f"{key}: not removed" + (f" {package}" if package else "") + f" ({code})", file=sys.stderr)
     if any(code == "package-in-use" for _, code in result.failed):
-        print(f"{args.windows_ml}: an application that is open uses the Windows ML package. Close the application, "
+        print(f"{key}: an application that is open uses the Windows ML package. Close the application, "
               f"then run the removal again.", file=sys.stderr)
     if result.was_present:
-        print(f"{args.windows_ml}: the Windows ML package was on this system before the install, so it stays.")
+        print(f"{key}: the Windows ML package was on this system before the install, so it stays.")
     return errors.EXIT_FAILURE if result.failed else errors.EXIT_OK
 
 
@@ -412,10 +420,10 @@ def parser() -> argparse.ArgumentParser:
     certify.add_argument("--json", action="store_true")
     certify.set_defaults(run=cmd_certify)
     remove = commands.add_parser("remove", help="remove packs or consumer refs from the store")
-    remove.add_argument("pack_id", nargs="?")
+    remove.add_argument("target", nargs="?", metavar="KEY|PACK_ID", help="an EP key: its pack, or its Windows ML package that an install "
+                        "of this store added; or a pack id of the store")
     remove.add_argument("--all", action="store_true")
     remove.add_argument("--consumer", metavar="KIND")
-    remove.add_argument("--windows-ml", metavar="KEY", help="remove the Windows ML package of this EP key that an install of this store added")
     remove.set_defaults(run=cmd_remove)
     collect = commands.add_parser("gc", help="delete the packs that no consumer needs")
     collect.add_argument("--force", action="store_true")

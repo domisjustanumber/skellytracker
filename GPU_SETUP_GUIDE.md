@@ -20,7 +20,7 @@ The pipelines of a later version use it.
 | `cuda` | NVIDIA CUDA, pack `onnxruntime-ep-cuda13` with cuBLAS and cuDNN | An NVIDIA GPU of the Turing generation or newer (compute capability 7.5), and a driver of R580 or later |
 | `coreml` | Apple Core ML, a part of ONNX Runtime | macOS on Apple Silicon |
 | `amdgpu` | AMD GPU EP of the Windows ML catalog | Windows, an AMD GPU, an AMD driver 24.12.1 or later, and the field-test opt-in |
-| `migraphx` | AMD MIGraphX. Linux: pack `onnxruntime-ep-migraphx` for the ROCm release of the host, with `migraphx-libs`. Windows: the EP of the Windows ML catalog | An AMD GPU and the field-test opt-in. Linux: ROCm 10.2 is installed. Windows: an RDNA 3 GPU or newer |
+| `migraphx` | AMD MIGraphX. Linux only: pack `onnxruntime-ep-migraphx` for ROCm 10.2, with `migraphx-libs` | An AMD GPU and the field-test opt-in. ROCm 10.2 is installed |
 | `directml` | Microsoft DirectML, a part of the Windows ML build of ONNX Runtime | Windows and a DirectX 12 GPU, and the field-test opt-in |
 | `cpu` | The CPU EP, a part of ONNX Runtime | – |
 
@@ -54,11 +54,12 @@ uv run poe setup-eps --recommended           # the same command as a poe task
 
 An EP in a field test has no reviewed certification report for the OS yet. Today these are
 `directml` on Windows ([ADR-Z5X7](decisions/entries/Z5X7-field-test-state-and-directml.md)),
-`amdgpu` on Windows and `migraphx` on Windows and Linux ([ADR-XSE7](decisions/entries/XSE7-amd-eps-in-the-field-test.md)).
+`amdgpu` on Windows and `migraphx` on Linux ([ADR-XSE7](decisions/entries/XSE7-amd-eps-in-the-field-test.md)).
 
 ```sh
 uv run skellytracker-eps install directml --field-test   # the opt-in; DirectML needs no download
-uv run skellytracker-eps install migraphx --field-test   # Linux: the pack; Windows: the Windows ML package
+uv run skellytracker-eps install migraphx --field-test   # Linux: the pack
+uv run skellytracker-eps install amdgpu --field-test     # Windows: the Windows ML package
 ```
 
 - The EP store keeps the opt-in. Without it, a request for the EP fails with exit code 3 and the
@@ -66,9 +67,9 @@ uv run skellytracker-eps install migraphx --field-test   # Linux: the pack; Wind
 - `status()` shows the EP with the state `field_test` and the `catalog_status` `field-test`.
   `recommend()` never gives the EP, also after the opt-in.
 - The app offers DirectML for AMD GPUs only. You can opt in on each GPU, for example to test it.
-- For `amdgpu`, and for `migraphx` on Windows, `install` asks one question. Then Windows downloads
-  and installs the package of the Windows ML catalog. No command of skellytracker removes it.
-  PowerShell removes it for your user with `Remove-AppxPackage <full name>`.
+- For `amdgpu`, `install` asks one question. Then Windows downloads and installs the package of
+  the Windows ML catalog. `skellytracker-eps remove amdgpu` removes that package only when this
+  install added it. It never removes a package that was on the system before.
 - The certify suite (`tools/certify_platform.py`) opts in to each field-test EP in its own store, and
   tests DirectML on each GPU of the host. On an AMD GPU it also tests the AMD EPs. On Windows, it
   installs the Windows ML package of each AMD EP that the catalog offers, and removes each package

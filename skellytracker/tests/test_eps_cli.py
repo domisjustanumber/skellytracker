@@ -98,28 +98,28 @@ def test_status_json(rtx_host, capsys):
     data = json.loads(capsys.readouterr().out)
     assert data["schema"] == "skellytracker.eps.status/1" and set(data) == {"schema", "core", "host", "recommended", "eps", "warnings"}
     assert data["core"]["ort_version"] == installer.installed_ort()[1] and data["core"]["core_matches_pin"] is True
-    assert [row["key"] for row in data["eps"]] == ["trt-rtx", "cuda", "amdgpu", "migraphx", "directml", "cpu"]
+    assert [row["key"] for row in data["eps"]] == ["trt-rtx", "cuda", "amdgpu", "directml", "cpu"]
     assert [(row["state"], row["reason_code"]) for row in data["eps"]] == [
-        ("not_installed", None), ("installed_unverified", None), ("unsupported", "no-device"), ("unsupported", "no-device"),
+        ("not_installed", None), ("installed_unverified", None), ("unsupported", "no-device"),
         ("field_test", "field-test"), ("builtin", None)]
     assert [(row["usable"], row["install_hint"], row["uses_gpu"]) for row in data["eps"]] == [
-        (False, "Run `skellytracker-eps install trt-rtx`.", True), (True, None, True), (False, None, True), (False, None, True),
+        (False, "Run `skellytracker-eps install trt-rtx`.", True), (True, None, True), (False, None, True),
         (False, None, True), (True, None, False)]
-    assert [row["catalog_status"] for row in data["eps"]] == ["ready", "ready", "field-test", "field-test", "field-test", "ready"]
-    assert [row["source"] for row in data["eps"]] == ["pypi", "azure", "windows-ml", "windows-ml", "builtin", "builtin"]
+    assert [row["catalog_status"] for row in data["eps"]] == ["ready", "ready", "field-test", "field-test", "ready"]
+    assert [row["source"] for row in data["eps"]] == ["pypi", "azure", "windows-ml", "builtin", "builtin"]
     assert [(row["jpeg_decoder"], row["jpeg_decoder_hint"]) for row in data["eps"]] == [
         ("missing", "Run `skellytracker-eps install trt-rtx`."), ("missing", "Run `skellytracker-eps install cuda`."), (None, None),
-        (None, None), (None, None), (None, None)]
+        (None, None), (None, None)]
     catalog = catalog_module.load_catalog()
     component = catalog.pack_lock("gpu-jpeg-cu13")
     assert data["eps"][0]["download_bytes"] == catalog.pack_lock("trt-rtx-cu13")["download_bytes"] + component["download_bytes"]
     store.write_json(store.pack_dir("gpu-jpeg-cu13", "0.10.0.9") / "pack.json", {"files": []})
-    assert [row.jpeg_decoder for row in eps.status().eps] == ["installed", "installed", None, None, None, None]  # one component of both packs
+    assert [row.jpeg_decoder for row in eps.status().eps] == ["installed", "installed", None, None, None]  # one component of both packs
     trt = eps.status().eps[0]  # an installed component is not downloaded again; it stays in the disk size
     assert trt.download_bytes == catalog.pack_lock("trt-rtx-cu13")["download_bytes"]
     assert trt.disk_bytes == catalog.pack_lock("trt-rtx-cu13")["unpacked_bytes"] + component["unpacked_bytes"]
     assert eps.status().eps[1].jpeg_decoder_hint is None and eps.status().eps[1].usable
-    assert [[device["device_key"] for device in row["devices"]] for row in data["eps"]] == [[], ["gpu:10de:2484:0"], [], [], [], []]
+    assert [[device["device_key"] for device in row["devices"]] for row in data["eps"]] == [[], ["gpu:10de:2484:0"], [], [], []]
     assert data["eps"][1]["devices"][0] == {"device_key": "gpu:10de:2484:0", "gpu_key": "0000:01:00.0", "name": "NVIDIA GeForce RTX 3070",
                                             "pci_bus_id": "0000:01:00.0", "vram_total_bytes": 8 * GIB}
     assert all(row["description"].startswith("Runs on ") and len(row["description"]) <= 120 for row in data["eps"])
@@ -136,7 +136,7 @@ def test_the_order_of_status_eps_is_the_catalog_order_and_each_hardware_class_ke
     hw_fakes.reviewed_rows_for_each_gpu(monkeypatch)  # the subject is not the check rule of `gate.py`
     catalog = catalog_module.load_catalog()
     assert catalog.keys() == ("trt-rtx", "cuda", "coreml", "amdgpu", "migraphx", "directml", "cpu")
-    assert [row.key for row in eps.status().eps] == ["trt-rtx", "cuda", "amdgpu", "migraphx", "directml", "cpu"]  # no `coreml` here
+    assert [row.key for row in eps.status().eps] == ["trt-rtx", "cuda", "amdgpu", "directml", "cpu"]  # no `coreml` here
     for row in catalog.data["hardware_classes"]:
         assert row["candidates"] == sorted(row["candidates"], key=catalog.keys().index), row["id"]
     large = gpu(vram=24 * GIB, bus="0000:02:00.0", device_id=0x2684, name="RTX 4090")
@@ -169,13 +169,13 @@ def test_status_ini_is_utf16_with_a_bom(rtx_host, tmp_path):
     raw = out.read_bytes()
     assert raw[:2] == b"\xff\xfe"
     lines = raw[2:].decode("utf-16-le").split("\r\n")
-    assert lines[0] == "[status]" and "schema=skellytracker.eps.status/1" in lines and "count=6" in lines
+    assert lines[0] == "[status]" and "schema=skellytracker.eps.status/1" in lines and "count=5" in lines
     # the pack and its GPU JPEG decoder: an install downloads both
     assert "recommended=trt-rtx" in lines and "recommended_download_mb=124" in lines and "recommended_row=nvidia-cc80-r580" in lines
-    assert lines.count("jpeg_decoder=missing") == 2 and lines[lines.index("[ep.2]"):].count("jpeg_decoder=") == 4
-    assert [line for line in lines if line.startswith("[ep.")] == [f"[ep.{n}]" for n in range(6)]
-    assert lines[lines.index("[ep.5]") + 1] == "key=cpu" and "builtin=1" in lines[lines.index("[ep.5]"):]
-    assert "state=field_test" in lines[lines.index("[ep.4]"):lines.index("[ep.5]")]  # `directml`
+    assert lines.count("jpeg_decoder=missing") == 2 and lines[lines.index("[ep.2]"):].count("jpeg_decoder=") == 3
+    assert [line for line in lines if line.startswith("[ep.")] == [f"[ep.{n}]" for n in range(5)]
+    assert lines[lines.index("[ep.4]") + 1] == "key=cpu" and "builtin=1" in lines[lines.index("[ep.4]"):]
+    assert "state=field_test" in lines[lines.index("[ep.3]"):lines.index("[ep.4]")]  # `directml`
     assert all(len(line.partition("=")[2]) < 1024 for line in lines)
 
 
@@ -265,6 +265,19 @@ def test_gc_remove_and_the_console_script(rtx_host, ep_store, capsys):  # noqa: 
     assert cli.main(["remove", "--consumer", "environment"]) == 0 and not list((ep_store / "refs").glob("*.json"))
     scripts = importlib.metadata.entry_points(group="console_scripts")
     assert scripts["skellytracker-eps"].value == "skellytracker.core.eps.cli:main"
+
+
+def test_remove_takes_an_ep_key_or_a_pack_id_and_refuses_each_other_word(rtx_host, ep_store, capsys):  # noqa: F811
+    """ADR-X08T: `remove KEY` removes the pack of an EP key; a word that is no key and no pack of the store is an error."""
+    for pack_id in ("cuda-cu13", "trt-rtx-cu13", "gpu-jpeg-cu13"):
+        (ep_store / pack_id / "1.0").mkdir(parents=True)
+    assert cli.main(["remove", "cuda"]) == 0 and "cuda: removed cuda-cu13" in capsys.readouterr().out
+    assert not (ep_store / "cuda-cu13").exists() and (ep_store / "gpu-jpeg-cu13").exists()  # the component stays
+    assert eps.remove(execution_provider="cuda") == eps.RemoveResult()  # the store has no such pack now
+    assert cli.main(["remove", "trt-rtx-cu13"]) == 0 and not (ep_store / "trt-rtx-cu13").exists()  # a pack id
+    assert cli.main(["remove", "no-such-word"]) == errors.EXIT_USAGE and "not an EP key" in capsys.readouterr().err
+    assert cli.main(["remove", "cpu"]) == errors.EXIT_USAGE and "has no pack" in capsys.readouterr().err
+    assert (ep_store / "gpu-jpeg-cu13").exists()
 
 
 def test_install_field_test_is_the_opt_in_of_directml(rtx_host, ep_store, capsys, monkeypatch):  # noqa: F811

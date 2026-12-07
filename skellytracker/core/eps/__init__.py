@@ -12,8 +12,7 @@ and takes its recommended and automatic choices from `recommend()`:
 - A `field-test` EP (`PackStatus.catalog_status`, today `directml`, `amdgpu` and `migraphx`) is
   usable only after an explicit opt-in: `skellytracker-eps install KEY --field-test`, the certify
   suite or a passed quick check of `skellytracker.certify()` (ADR-21BK). Without the opt-in its `state` is `field_test`. `recommend()` never gives it (ADR-Z5X7).
-- `migraphx` is a pack for the ROCm release of the host on Linux, and an EP of the Windows ML
-  catalog on Windows. `amdgpu` is an EP of the Windows ML catalog on Windows only. Windows installs
+- `migraphx` is a pack for ROCm 10.2 on Linux only (ADR-X08T). `amdgpu` is an EP of the Windows ML catalog on Windows only. Windows installs
   the package of a Windows ML EP: `PackStatus.source` is `windows-ml` (ADR-XSE7).
 - `install(plan_install([key]), progress=..., cancel=...)` is the one install call for a pack EP
   and for a Windows ML EP (`InstallPlan.windows_ml_keys`). For a Windows ML EP, `InstallProgress`

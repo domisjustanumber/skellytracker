@@ -63,14 +63,15 @@ def test_an_opted_in_rocm_pack_is_untested_ort_and_usable_but_never_recommended(
     assert (result.hardware_class, result.chosen.ep_key, result.skipped) == ("amd-linux", "cpu", ())
 
 
-def test_windows_takes_migraphx_and_amdgpu_from_the_windows_ml_catalog(monkeypatch, ep_store):  # noqa: F811
+def test_windows_takes_amdgpu_from_the_windows_ml_catalog_and_has_no_migraphx(monkeypatch, ep_store):  # noqa: F811
     hw_fakes.reviewed_rows_for_each_gpu(monkeypatch)  # the subject is not the check rule of `gate.py`
     on(monkeypatch, "win_amd64", host(RADEON))
     catalog = eps.load_catalog()
-    assert catalog.windows_ml("migraphx") and catalog.pack("migraphx") is None and catalog.device_row("amdgpu")["ep_name"] == "AMDGPUExecutionProvider"
+    assert catalog.windows_ml("amdgpu") and catalog.pack("amdgpu") is None and catalog.device_row("amdgpu")["ep_name"] == "AMDGPUExecutionProvider"
     rows = {row.key: row for row in eps.status().eps}
-    assert [(rows[k].state, rows[k].source, rows[k].catalog_status) for k in ("amdgpu", "migraphx")] == [
-        ("field_test", "windows-ml", "field-test")] * 2
+    assert not catalog.windows_ml("migraphx") and "migraphx" not in rows  # a Linux pack only (ADR-X08T item 3)
+    assert "migraphx" not in next(row for row in catalog.data["hardware_classes"] if row["id"] == "amd-windows")["candidates"]
+    assert (rows["amdgpu"].state, rows["amdgpu"].source, rows["amdgpu"].catalog_status) == ("field_test", "windows-ml", "field-test")
     store.opt_in_field_test("amdgpu")
     row = next(r for r in eps.status().eps if r.key == "amdgpu")
     assert (row.state, row.install_hint) == ("not_installed", "Run `skellytracker-eps install amdgpu --field-test`.")
@@ -151,6 +152,9 @@ class FakeOperation:
 
 @pytest.fixture
 def fake_windowsml(monkeypatch):
+    # The catalog has one Windows ML EP, `amdgpu`. The fake catalog also gives `migraphx` this route, so that a test
+    # can have one package that was on the PC and one package that the install adds.
+    monkeypatch.setitem(eps.load_catalog().data["eps"]["migraphx"], "windows_ml", ["win_amd64"])
     providers = {}
     PACKAGES.clear()
     PACKAGES["Other.App_1.0.0.0_x64__" + PUBLISHER] = "Other.App_" + PUBLISHER
@@ -239,7 +243,7 @@ def test_a_package_in_use_gives_package_in_use_and_the_cli_says_to_close_the_app
     assert eps.remove(execution_provider="amdgpu") == eps.RemoveResult(failed=((added.full_name, "package-in-use"),))
     assert len(scripts) == 1 and scripts[0][1] == {windows_ml.PACKAGE_VARIABLE: added.full_name}  # one try, no loop
     assert "amdgpu" in store.windows_ml_installs()  # the record stays: the removal can run again after the end of the process
-    assert cli.main(["remove", "--windows-ml", "amdgpu"]) == 1
+    assert cli.main(["remove", "amdgpu"]) == 1
     err = capsys.readouterr().err
     assert f"amdgpu: not removed {added.full_name} (package-in-use)" in err
     assert "Close the application, then run the removal again." in err
@@ -393,18 +397,18 @@ def test_cli_remove_of_a_windows_ml_ep_removes_only_the_package_that_the_install
     windows_ml.install("migraphx")
     windows_ml.install("amdgpu")
     monkeypatch.setattr(windows_ml, "_remove_appx", lambda name: REMOVED.append(name) or "package-not-removed")
-    assert cli.main(["remove", "--windows-ml", "amdgpu"]) == 1
+    assert cli.main(["remove", "amdgpu"]) == 1
     err = capsys.readouterr().err
     assert f"amdgpu: not removed {added.full_name} (package-not-removed)" in err and "Close the application" not in err
     assert "amdgpu" in store.windows_ml_installs()  # the record stays for a later try
     monkeypatch.setattr(windows_ml, "_remove_appx", remove_appx)
-    assert cli.main(["remove", "--windows-ml", "amdgpu"]) == 0
-    assert cli.main(["remove", "--windows-ml", "migraphx"]) == 0
+    assert cli.main(["remove", "amdgpu"]) == 0
+    assert cli.main(["remove", "migraphx"]) == 0
     out = capsys.readouterr().out
     assert f"amdgpu: removed {added.full_name}" in out and "migraphx: the Windows ML package was on this system before" in out
     assert REMOVED == [added.full_name] * 2 and present.full_name in PACKAGES and "Other.App_1.0.0.0_x64__" + PUBLISHER in PACKAGES
     assert store.windows_ml_installs() == {}
-    assert cli.main(["remove", "--windows-ml", "amdgpu"]) == 1
+    assert cli.main(["remove", "amdgpu"]) == 1
     assert "amdgpu: not removed (no-record)" in capsys.readouterr().err
     other = "Other.App_1.0.0.0_x64__" + PUBLISHER
     store.write_json(store.store_root() / "windows-ml.json", {"amdgpu": {

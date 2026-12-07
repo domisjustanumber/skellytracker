@@ -15,7 +15,7 @@ on Windows) gets that probe on each GPU of the host, as the check ``KEY@DEVICE_K
 counts, on each GPU. Each result records the ONNX Runtime version that it ran on (``ort_version``).
 
 The AMD EPs (ADR-XSE7). On Windows, the section asks the Windows ML catalog which EPs it offers for
-this PC (``windows_ml.find_eps()``). It tests each AMD EP key of the catalog (``amdgpu``, ``migraphx``)
+this PC (``windows_ml.find_eps()``). It tests each AMD EP key of the catalog with a ``windows_ml`` platform (``amdgpu``)
 that the catalog offers, on each AMD GPU, as a built-in EP that runs on one GPU. It installs the package
 with ``windows_ml.install()``: for a package that is not on the PC, Windows downloads and installs it.
 The record in the isolated EP store names each package that the install added, and the frame removes
