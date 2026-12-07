@@ -210,6 +210,11 @@ The [sidecar spec](../skellyspecs/model-sidecars/README.md) gives the contract o
 
 CI runs the lint and the fast tests on each push, and on each PR into `main` or `development`. It runs all tests on each PR into `main`.
 
+## Licence
+
+The licence is the GNU AGPL version 3: see [`LICENSE`](LICENSE).
+[`ADDITIONAL-PERMISSION.md`](ADDITIONAL-PERMISSION.md) gives an additional permission under section 7 for a combination with the named NVIDIA libraries.
+
 ---
 
 # GPU setup

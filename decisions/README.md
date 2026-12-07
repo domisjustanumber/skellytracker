@@ -46,6 +46,10 @@ These entries are `accepted`.
 | [G682](entries/G682-exporter-guide-rulings-of-2026-11-23.md) | Exporter guide: its parts, the path source, the YOLOX and RTMW test run, and the Python 3.13 route of the OpenMMLab conversion | accepted |
 | [Q1NY](entries/Q1NY-two-way-kit-sync-in-skellytracker.md) | The two-way kit sync with `kit_sync.py` and `kit.toml`; the kit is a hub; tool values in `kit.toml`; `commit-files`; supersedes P3NK and 2XW6 | accepted |
 | [Z8Q8](entries/Z8Q8-sources-and-research-module-in-the-kit.md) | The sources rules and the research module go into the kit; kit copies of the citation tools from freemocap/project; `research/` is a module here | accepted |
+| [J6N5](entries/J6N5-ep-wheel-versions-in-pyproject.md) | EP wheel versions only in `ep-` dependency groups of `pyproject.toml`; `ep_lock.yaml` made from `uv.lock`; the guards | accepted |
+| [S4T7](entries/S4T7-minimal-and-offline-installers.md) | Minimal installer with downloads at run time; `-offline` installers with `eps/` and `models/`; one download prompt | accepted |
+| [X08T](entries/X08T-amd-eps-rocm-wheels-and-field-test-offer.md) | AMD: ROCm 10.2 wheels in the `migraphx` pack; no Windows ML `migraphx`; field-test EPs in the prompt | accepted |
+| [1T7J](entries/1T7J-additional-permission-for-nvidia-libraries.md) | Additional permission under AGPL section 7 for the NVIDIA libraries of the `-nvidia-offline` installer | accepted |
 
 ### Proposed
 

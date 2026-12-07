@@ -1662,6 +1662,36 @@ the user decides if 2.0.0 ships with the old code ([ADR-6Z51](../decisions/entri
   the first package release that ships the spec: the skellytracker `2.0.0` release, after stage 2.4. It is the first
   release that loads `"2.0.0"`, thus the new loader of stage 1.4 comes before it (the item SemVer `schema_version` of 1.4). The parts of the former M7, M8, M9 and M11 that apply before `vNEXT` are moot. In the other text of this plan, `vNEXT` means the open target `2.0.0`.
 
+### 2.6 EP install from one source, and the offline installers
+
+**Status: NOT STARTED.** The decisions:
+[ADR-J6N5](../decisions/entries/J6N5-ep-wheel-versions-in-pyproject.md),
+[ADR-S4T7](../decisions/entries/S4T7-minimal-and-offline-installers.md),
+[ADR-X08T](../decisions/entries/X08T-amd-eps-rocm-wheels-and-field-test-offer.md) and
+[ADR-1T7J](../decisions/entries/1T7J-additional-permission-for-nvidia-libraries.md).
+
+1. The `ep-` dependency groups, the indexes and the override in `pyproject.toml`. `uv lock`.
+2. `tools/ep_catalog.py --refresh` from `uv.lock`. The catalog loader fills the versions from
+   `ep_lock.yaml`. Gate: each pack row whose wheels do not change is the same as before.
+3. The guards: the comment, the pre-commit hook, the skill `change-ep-versions` and the rule in
+   `AGENTS.md`. The test of the metadata of a built wheel.
+4. Remove the ROCm 10.0 and 10.1 packs and the Windows ML `migraphx`. `install amdgpu` and
+   `remove amdgpu` take the key with no `--windows-ml` flag.
+5. The second place: the call of an application for `eps/` and `models/`, the pack state and
+   `PackStatus`. Gate: the GPU tests pass, and `certify` passes on `trt-rtx` and on `cuda` from a
+   read-only folder.
+6. `model_sources.yaml`, the download of an ONNX file from it, and the hash check of the task
+   files of MediaPipe.
+7. The value of `recommend()` for the field-test EP of a GPU.
+8. The command that fills a folder for one installer kind.
+9. The ROCm wheels in the pack `migraphx`, and the choice of the device wheel. Add certify checks
+   for each fact of Linux and of AMD hardware. Do not write a script for an other system.
+10. The two DirectML checks.
+11. The weekly watch for the Windows wheel of AMD.
+12. The docs site and `AGENTS.md`.
+
+The installers, the prompt and the download page are work of freemocap.
+
 ### freemocap migration
 
 freemocap is outside this plan. It uses the old detectors and their keys, so it must not move to

@@ -37,3 +37,63 @@
   claim = {Explicit min, opt and max input shapes define a TensorRT optimization profile; shapes outside a cached profile cause engine rebuilding.},
   note = {Reviewed engine caching and explicit shape profile sections while reproducing partial-batch inference stalls.}
 }
+
+@misc{githubReleaseAssetLimit,
+  title = {About releases},
+  author = {{GitHub}},
+  url = {https://docs.github.com/en/repositories/releasing-projects-on-github/about-releases},
+  urldate = {2026-12-07},
+  review = {excerpt},
+  note = {Read the section "Storage and bandwidth quotas".},
+  claim = {Each file included in a release must be under 2 GiB.}
+}
+
+@misc{amdRocprofTraceDecoderLicense,
+  title = {{AMD} Software End User License Agreement},
+  author = {{Advanced Micro Devices}},
+  url = {https://github.com/ROCm/rocprof-trace-decoder/blob/amd-mainline/LICENSE},
+  urldate = {2026-12-07},
+  review = {excerpt},
+  note = {Read sections 1 to 3 of the file on the branch amd-mainline: the definitions, the licence grant and the restrictions.},
+  claim = {The licence of the ROCprof Trace Decoder binary does not permit a person to distribute the Software, and forbids a use that makes it subject to a Free Software License.}
+}
+
+@misc{amdRocmWheelIndex,
+  title = {{ROCm} wheel index},
+  author = {{Advanced Micro Devices}},
+  url = {https://stable.repo.amd.com/rocm/whl-next/},
+  urldate = {2026-12-07},
+  review = {metadata},
+  note = {Read the file lists of the wheels onnxruntime-ep-migraphx 1.0.0+rocm10.2.0 and migraphx-libs 2.19.0+rocm10.2.0, and the library search paths of their shared libraries. No library was run.},
+  claim = {The shared libraries of the MIGraphX wheels search the folders of the ROCm SDK wheels relative to their own folder.}
+}
+
+@misc{nvidiaCudaEula,
+  title = {License Agreement for {NVIDIA} Software Development Kits},
+  author = {{NVIDIA Corporation}},
+  url = {https://docs.nvidia.com/cuda/eula/index.html},
+  urldate = {2026-12-07},
+  review = {excerpt},
+  note = {Read the distribution requirements, the limitations and Attachment A of the CUDA supplement.},
+  claim = {An application can hold the distributable runtime files of the CUDA Toolkit, and the SDK must not become subject to an open source software license.}
+}
+
+@misc{nvidiaCudnnLicense,
+  title = {Software License Agreement, {NVIDIA} {cuDNN}},
+  author = {{NVIDIA Corporation}},
+  url = {https://docs.nvidia.com/deeplearning/cudnn/latest/reference/eula.html},
+  urldate = {2026-12-07},
+  review = {excerpt},
+  note = {Read the distribution requirements, the limitations and the cuDNN supplement.},
+  claim = {An application can hold the runtime files of cuDNN, and the SDK must not become subject to an open source software license.}
+}
+
+@misc{nvidiaTensorrtRtxLicense,
+  title = {{NVIDIA} Software License Agreement, {NVIDIA} {TensorRT} for {RTX}},
+  author = {{NVIDIA Corporation}},
+  url = {https://docs.nvidia.com/deeplearning/tensorrt-rtx/latest/reference/sla.html},
+  urldate = {2026-12-07},
+  review = {excerpt},
+  note = {Read the licence grant, the distribution terms and the limitations.},
+  claim = {An application can hold the runtime files of TensorRT for RTX, and the Software must not become subject to an open source software license.}
+}
