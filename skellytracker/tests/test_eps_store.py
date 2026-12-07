@@ -521,3 +521,26 @@ def test_a_new_version_of_the_decoder_component_keeps_the_verdict_key_of_its_ep(
     assert catalog.pack(ep_key)["component"] == "gpu-jpeg-cu13"
     assert key(new_component) == same
     assert key(lambda data, lock: data["eps"][ep_key]["packs"][0].update(version="0.3.0")) != same
+
+
+def test_a_pack_of_the_bundled_folder_is_used_first_and_never_changes(fake_pack, ep_store, tmp_path, monkeypatch):
+    """ADR-S4T7 item 6: `install`, `remove` and `gc` write nothing to the bundled folder, and `PackStatus.place` names it."""
+    installer.install(fake_pack(), verify=False)
+    bundle = tmp_path / "app" / "eps"
+    bundle.mkdir(parents=True)
+    (ep_store / "cuda-cu13").rename(bundle / "cuda-cu13")  # a folder that the fill command made: the form of the store
+    assert store.pack_place("cuda-cu13", "0.2.0") is None and store.pack_place("gpu-jpeg-cu13", "0.10.0.9") == "store"
+    store.use_bundled_resources(None)
+    assert store.bundle_root() is None
+    monkeypatch.setenv(store.BUNDLE_VARIABLE, "restored-after-the-test")
+    store.use_bundled_resources(bundle)  # it sets the variable, so a child process gets the folder
+    assert store.bundle_root() == bundle.resolve() and store.pack_dir("cuda-cu13", "0.2.0") == bundle.resolve() / "cuda-cu13" / "0.2.0"
+    assert store.pack_place("cuda-cu13", "0.2.0") == "bundled" and store.read_manifest("cuda-cu13", "0.2.0") is not None
+    assert store.pack_dir("gpu-jpeg-cu13", "0.10.0.9") == ep_store / "gpu-jpeg-cu13" / "0.10.0.9"  # not bundled: the store
+    before = sorted((path.relative_to(bundle).as_posix(), path.stat().st_mtime_ns) for path in bundle.rglob("*"))
+    result = installer.install(fake_pack(), verify=False)  # the pack is there: no download and no write
+    assert result.failed == () and not (ep_store / "cuda-cu13").exists()
+    assert installer.remove(execution_provider="cuda") == installer.RemoveResult() and installer.remove("all") == installer.RemoveResult()
+    installer.gc(force=True)
+    assert sorted((path.relative_to(bundle).as_posix(), path.stat().st_mtime_ns) for path in bundle.rglob("*")) == before
+    assert store.pack_place("cuda-cu13", "0.2.0") == "bundled" and not (ep_store / "gpu-jpeg-cu13").exists()

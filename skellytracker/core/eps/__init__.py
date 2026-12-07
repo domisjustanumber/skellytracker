@@ -76,7 +76,7 @@ from skellytracker.core.eps.registration import ensure_registered
 from skellytracker.core.eps.self_test import selftest
 from skellytracker.core.eps.session import build_session
 from skellytracker.core.eps.state import check_start, status, suggest_execution_provider
-from skellytracker.core.eps.store import store_root
+from skellytracker.core.eps.store import store_root, use_bundled_resources
 from skellytracker.core.eps.verification import verify
 
 __all__ = [
@@ -117,5 +117,6 @@ __all__ = [
     "status",
     "store_root",
     "suggest_execution_provider",
+    "use_bundled_resources",
     "verify",
 ]

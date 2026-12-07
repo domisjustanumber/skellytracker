@@ -171,6 +171,10 @@ legacy path puts the old points in the raw names of `wholebody.keypoints` and ca
   [`change-ep-versions`](../.claude/skills/change-ep-versions/SKILL.md) gives the steps, and the pre-commit
   hook `ep-lock` runs `tools/ep_catalog.py --check`
   ([ADR-J6N5](../decisions/entries/J6N5-ep-wheel-versions-in-pyproject.md) items 2 to 4).
+- The bundled folder is a second place for packs: `use_bundled_resources(eps_dir)` sets
+  `SKELLYTRACKER_EP_BUNDLE_DIR`. Only `store.pack_dir()` and `store.pack_place()` read it. Do not write to
+  that folder: `install()`, `remove()` and `gc()` change only the store
+  ([ADR-S4T7](../decisions/entries/S4T7-minimal-and-offline-installers.md) item 6).
 - `eps` reads no sidecar. The caller fills `ModelRef`.
 - A plain `import skellytracker.core.eps` must load no `onnxruntime`. Import `onnxruntime` in the
   function that uses it. The probes of `core.system` and the sampler of `core.metrics` make no CUDA

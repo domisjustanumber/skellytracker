@@ -18,6 +18,12 @@ a folder of the same form.
     <root>/.partial/                        downloads that are not complete, kept for a resume
     <root>/.staging/, <root>/.trash/        an install in progress, and deletes that wait
 
+The bundled folder is a second place for packs: the folder of `SKELLYTRACKER_EP_BUNDLE_DIR`, for example `eps/`
+of an offline installer (ADR-S4T7 item 6). It holds only pack folders `<pack_id>/<pack_ver>/`, in the form of the
+store. `pack_dir()` gives a pack of the bundled folder before a pack of the store. Nothing writes to the bundled
+folder: `install()` leaves a pack that it holds, and `remove()` and `gc()` read only the store. Each other file
+of the list above stays in the store. `use_bundled_resources()` sets the variable, so each child process gets it.
+
 A key of `verdicts.json` holds the ONNX Runtime distribution version, the pack id, the pack version,
 the driver version, the PCI ids of the GPU, the device key, the OS build and `entry_digest()`
 (ADR-YPH2). `entry_digest()` is the sha256 of the EP row with no `packs` and no `test_packs`, the
@@ -45,6 +51,7 @@ from skellytracker.core.eps.records import ComponentState, PackState
 PATH_LIMIT = 240  # a longer DLL path fails registration on Windows, also with long paths enabled
 STORE_VARIABLE = "SKELLYTRACKER_EP_STORE"
 CACHE_VARIABLE = "SKELLYTRACKER_EP_CACHE"
+BUNDLE_VARIABLE = "SKELLYTRACKER_EP_BUNDLE_DIR"
 logger = logging.getLogger(__name__)
 _warned: set[str] = set()
 
@@ -64,8 +71,35 @@ def cache_root() -> Path:
     return Path(override) if override else Path(platformdirs.user_cache_dir("skellytracker", appauthor=False)) / "ep-cache"
 
 
+def bundle_root() -> Path | None:
+    """The bundled folder of packs: the folder of `SKELLYTRACKER_EP_BUNDLE_DIR`, or `None`. It is read only."""
+    override = os.environ.get(BUNDLE_VARIABLE)
+    return Path(override) if override else None
+
+
+def use_bundled_resources(eps_dir: str | os.PathLike | None = None) -> None:
+    """Tell skellytracker the folders that an installed application holds. `eps_dir` is its folder of EP packs.
+
+    An application calls it one time at its start, before each other call of `eps`. It sets
+    `SKELLYTRACKER_EP_BUNDLE_DIR` of this process, so each child process gets the folder too. An application
+    can also set the variable itself. `None` changes nothing.
+    """
+    if eps_dir is not None:
+        os.environ[BUNDLE_VARIABLE] = str(Path(eps_dir).resolve())
+
+
+def pack_place(pack_id: str, version: str) -> str | None:
+    """Where a pack is: `bundled` (the bundled folder), `store`, or `None` when no place has its manifest."""
+    bundle = bundle_root()
+    if bundle is not None and (bundle / pack_id / version / "pack.json").is_file():
+        return "bundled"
+    return "store" if (store_root() / pack_id / version / "pack.json").is_file() else None
+
+
 def pack_dir(pack_id: str, version: str) -> Path:
-    return store_root() / pack_id / version
+    """The folder of a pack: in the bundled folder when it holds the pack, else in the store."""
+    bundle = bundle_root()
+    return (bundle if bundle is not None and pack_place(pack_id, version) == "bundled" else store_root()) / pack_id / version
 
 
 def read_json(path: Path) -> dict | None:

@@ -109,6 +109,9 @@ of the package.
   command. See [GPU Setup](../guides/gpu-setup).
 - The EP store is the folder `eps` in the user data folder of skellytracker.
   `SKELLYTRACKER_EP_STORE` sets a different folder. Each application of the user shares one store.
+- An installed application can hold packs in a folder of its own. `use_bundled_resources(eps_dir)`, or the
+  variable `SKELLYTRACKER_EP_BUNDLE_DIR`, names that folder. skellytracker uses a pack of that folder
+  before a pack of the store, and never changes the folder. `PackStatus.place` is then `bundled`.
 - `status()` gives one `PackStatus` for each EP of this platform. `PackStatus.usable` is true when a
   run can use the EP now. `PackStatus.install_hint` gives the command that installs or repairs the
   pack, or `None`.

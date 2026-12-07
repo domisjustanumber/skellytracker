@@ -125,7 +125,8 @@ def _pack_status(catalog, key: str, host) -> PackStatus | None:
         description=row["description"], devices=run_devices(key) if usable else (),  # `run_devices` reads only the cached host probe
         certified=None if gpu is None else evidence.certified(key, gpu, host.os_name), jpeg_decoder=decoder,
         jpeg_decoder_hint=install_hint(key) if decoder in ("missing", "other_version") and state != "unsupported" else None,
-        checks=_device_checks(catalog, key, host), installed=store.read_manifest(pack["id"], pack["version"]) is not None)
+        checks=_device_checks(catalog, key, host), installed=store.read_manifest(pack["id"], pack["version"]) is not None,
+        place=store.pack_place(pack["id"], pack["version"]))
 
 
 def _apply_check_rule(row: PackStatus | None, catalog, host) -> PackStatus | None:

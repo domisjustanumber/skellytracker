@@ -184,6 +184,7 @@ version can remove them. Do not use them in new code.
 | `ensure_registered(ep_key)` | `RegisteredEp`. |
 | `load_catalog()` | `EpCatalog`. |
 | `store_root()` | `Path` of the EP store. |
+| `use_bundled_resources(eps_dir=None)` | `None`. It tells skellytracker the read-only folder of EP packs of an installed application. Call it one time at the start. |
 
 The records are frozen dataclasses: `DeviceCheck`, `EpCandidate`, `EpCatalog`,
 `EpRecommendation`, `EpStatus`, `GcResult`, `InstallOffer`, `InstallPlan`, `InstallProgress`,

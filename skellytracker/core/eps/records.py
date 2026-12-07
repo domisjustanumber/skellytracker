@@ -292,6 +292,9 @@ class PackStatus:
       package that ended. False when it does not. None for an EP that needs no pack, for example `directml` and
       `cpu`. It does not depend on `state`: a `field-test` EP with no opt-in has the state `field_test`, and
       `installed` still tells an application if it offers the install or the removal.
+    - `place`: `bundled` when the bundled folder of an application holds the pack (`use_bundled_resources()`),
+      `store` when the EP store holds it, else None. `remove()` and `gc()` never change a `bundled` pack, so an
+      application offers no removal for it (ADR-S4T7 item 6).
     """
 
     key: str
@@ -317,6 +320,7 @@ class PackStatus:
     jpeg_decoder_hint: str | None = None
     checks: tuple[DeviceCheck, ...] = ()
     installed: bool | None = None
+    place: Literal["store", "bundled"] | None = None  # where the pack is: the EP store, or the bundled folder of an application
 
 
 @dataclass(frozen=True)

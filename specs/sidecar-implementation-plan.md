@@ -1664,8 +1664,11 @@ the user decides if 2.0.0 ships with the old code ([ADR-6Z51](../decisions/entri
 
 ### 2.6 EP install from one source, and the offline installers
 
-**Status: IN PROGRESS.** Steps 1 to 4 are done. Step 2 removed the ROCm 10.0 and 10.1 packs
-of step 4: one lock holds one version of a package. The decisions:
+**Status: IN PROGRESS.** Steps 1 to 5 are done. Step 2 removed the ROCm 10.0 and 10.1 packs
+of step 4: one lock holds one version of a package. Step 5 has the folder `eps/` only: the folder
+`models/` comes with step 6. The gate of step 5 passed on 2026-12-07 on Windows 11 with one RTX 3070:
+`certify("full")` on `trt-rtx` and `cuda` gave 88 `pass`, 18 `record-only` and no `fail`, with the three
+packs only in a read-only bundled folder and an empty EP store. Linux is not verified. The decisions:
 [ADR-J6N5](../decisions/entries/J6N5-ep-wheel-versions-in-pyproject.md),
 [ADR-S4T7](../decisions/entries/S4T7-minimal-and-offline-installers.md),
 [ADR-X08T](../decisions/entries/X08T-amd-eps-rocm-wheels-and-field-test-offer.md) and
