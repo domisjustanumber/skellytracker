@@ -16,6 +16,7 @@ from skellytracker.core.detectors import (
     source_refresh,
     sources,
 )
+from skellytracker.core.detectors import catalog
 from skellytracker.core.pipelines import list_pipelines
 from skellytracker.tests.detectors.test_catalog import BASES, DEMO, all_sections, onnx_entries, private_hash_cache, put  # noqa: F401, F811 - fixtures
 
@@ -173,3 +174,22 @@ def test_a_refresh_with_a_wrong_file_or_a_wrong_source_changes_nothing(root: Pat
             refresh_model_source(name, root, get=repository)
     with pytest.raises(ModelSourceError, match="not an address of Hugging Face"):
         source_refresh.http_get("https://example.org/api/models/owner/name/revision/main")
+
+
+def test_the_pin_of_prod_names_the_onnx_files_of_the_package_sidecars() -> None:
+    """ADR-T0C1 item 9: each ONNX file of a package sidecar is a row of `certification.models` at the commit `revision` of `prod`."""
+    from skellytracker.core.eps.catalog import load_catalog
+    from skellytracker.core.model_spec import load_sidecar
+
+    (prod,) = [source for source in sources.list_model_sources() if source.name == "prod"]
+    assert prod.revision is not None
+    rows = {row["path"]: row for row in load_catalog().data["certification"]["models"]}
+    expected = {}
+    for path, _, _ in catalog.discover_sidecars(catalog.PACKAGE_SIDECAR_ROOT):
+        model = load_sidecar(path, catalog.PACKAGE_SIDECAR_ROOT, None)
+        for size in model.sizes.values():
+            for artifact in size.onnx.precision_artifacts.values():
+                expected[(path.parent / artifact.filename).relative_to(catalog.PACKAGE_SIDECAR_ROOT).as_posix()] = artifact.sha256
+    assert {path: row["sha256"] for path, row in rows.items()} == expected
+    for path, row in rows.items():
+        assert row["url"] == f"{sources.HUGGING_FACE}{prod.repository}/resolve/{prod.revision}/{path}"
