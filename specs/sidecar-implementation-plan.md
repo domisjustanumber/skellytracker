@@ -1701,6 +1701,10 @@ packs only in a read-only bundled folder and an empty EP store. Linux is not ver
      is not verified.
    - The download plan and the download of a sidecar, a pipeline file and their ONNX files, with
      progress and cancel.
+   - The re-exported `yolox-person` and `rtmw-wholebody133` (bundle versions 6 and 8, size `m` only)
+     are in the package from 2026-12-08. `certification.models` of the EP catalog still names the files of
+     the export before. Thus the download of `tools/certify_platform.py` gives files that the new sidecars
+     refuse, until the next item is done.
    - After the re-exported models of OpenMMLab-Exporter are in `prod`: `certification.models` of the
      EP catalog reads these files from `prod`, and the four model files go out of the repository
      `skellytracker-certify-models`. That repository stays for the test data and the test images
