@@ -24,7 +24,6 @@ These entries are `accepted`.
 
 | # | Decision | Status |
 |---|----------|--------|
-| [AMJ8](entries/AMJ8-replace-package-onnx-detectors.md) | Replace the package ONNX detectors with exporter models; no legacy layer; shipped sidecars in `core/model_zoo/`; RTMPose replacements block v2.0.0 | accepted |
 | [0XW9](entries/0XW9-entry-points-layout-guard-test-and-session-code.md) | Entry points `detectors` and `pipelines`; `system/`, `metrics/`, `eps/` under an eager `core`; one `eps` guard test; new session code in `core/eps/` | accepted |
 | [NHM3](entries/NHM3-phases-to-the-exporter-checkpoint.md) | Phase 0 and phase 1 to the exporter checkpoint; pre-release at the checkpoint; new code beside old; supersedes EM74 | accepted |
 | [6Z51](entries/6Z51-working-branch-upstream-merge-and-old-tracker.md) | Working branch `dom/sidecars-pipelines-jpegs`; upstream `development` merged with `ours`; the old tracker stays, deletion stages on hold | accepted |

@@ -80,6 +80,26 @@ The sidecar paths are under `core/detectors/`.
   while a file imports its path.
 - All five package sidecars have `schema_version: "v2024.09.1019"`.
 
+The replacement of these detectors ([ADR-AMJ8](../decisions/entries/AMJ8-replace-package-onnx-detectors.md)):
+
+- skellytracker re-implements each ONNX detector of the package on a fixed-batch, spec-compliant model from the
+  exporters. The first models are `yolox-person` and `rtmw-wholebody133`. The old sidecars are not migrated to the spec.
+- There is no legacy layer: no `legacy/` folder, no frozen copy, no legacy reader and no legacy parameter of a shared
+  function. The spec has no legacy reading.
+- The old dynamic-batch detectors, their sidecars and their golden fixtures are to be deleted. The deletion is on
+  hold: no stage deletes this code until the user says so
+  ([ADR-6Z51](../decisions/entries/6Z51-working-branch-upstream-merge-and-old-tracker.md) item 3).
+- The spec is ONNX only. MediaPipe is outside the spec, and it must keep working.
+- The key of an exporter model is `<model_id>@<source.name>`, for example `yolox-person@openmmlab-exporter`. The key
+  of a model of skellytracker is `<detector_type>@skellytracker`.
+- The replacements of RTMPose body, hand and face come from OpenMMLab-Exporter: `rtmpose-body17`, `rtmpose-hand21`
+  and `rtmpose-face106`. They block v2.0.0. Until they pass the acceptance gate, the old RTMPose detectors stay, with
+  no change.
+- After the old loader is deleted, one `git mv` moves `core/model_spec/` to `core/sidecar/`. The `implemented_by`
+  front matter, `TRACEABILITY.md` and the trace tools name `core/sidecar/`.
+- freemocap must not move to 2.0.0 before it migrates from the old detectors and their keys.
+- Each release is built from a clean checkout. A check fails the build when a wheel or an sdist holds an `.onnx` file.
+
 ## ONNX Runtime
 
 - ONNX Runtime 1.30.0 is a base dependency. The distribution is `onnxruntime` on Linux and macOS, and

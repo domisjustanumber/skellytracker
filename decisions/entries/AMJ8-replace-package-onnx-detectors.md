@@ -1,6 +1,6 @@
 # AMJ8 — Replace the package ONNX detectors with exporter models; no legacy layer; `core/model_zoo/` holds the shipped sidecars
 
-**Status:** accepted, 2026-11-11 (user).
+**Status:** absorbed into [`skellytracker/AGENTS.md#detector-registries`](../../skellytracker/AGENTS.md#detector-registries), [`skellytracker/AGENTS.md#layout`](../../skellytracker/AGENTS.md#layout), 2026-12-08 (user; the absorb pass at 90% of the read path; PR: pending).
 
 ## Decision
 
