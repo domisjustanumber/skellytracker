@@ -48,6 +48,7 @@ These entries are `accepted`.
 | [Z8Q8](entries/Z8Q8-sources-and-research-module-in-the-kit.md) | The sources rules and the research module go into the kit; kit copies of the citation tools from freemocap/project; `research/` is a module here | accepted |
 | [S4T7](entries/S4T7-minimal-and-offline-installers.md) | Minimal installer with downloads at run time; `-offline` installers with `eps/` and `models/`; one download prompt | accepted |
 | [X08T](entries/X08T-amd-eps-rocm-wheels-and-field-test-offer.md) | AMD: ROCm 10.2 wheels in the `migraphx` pack; no Windows ML `migraphx`; field-test EPs in the prompt | accepted |
+| [T0C1](entries/T0C1-model-sources-and-user-sources.md) | Model sources: `prod` and `experimental` repositories, sources of the user, the list from the file-list API, channels, the pinned commit | accepted |
 | [1T7J](entries/1T7J-additional-permission-for-nvidia-libraries.md) | Additional permission under AGPL section 7 for the NVIDIA libraries of the `-nvidia-offline` installer | accepted |
 
 ### Proposed

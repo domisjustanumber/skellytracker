@@ -1672,8 +1672,9 @@ lookup of an ONNX file and of a task file of MediaPipe in `models/` is done. The
 packs only in a read-only bundled folder and an empty EP store. Linux is not verified. The decisions:
 [ADR-J6N5](../decisions/entries/J6N5-ep-wheel-versions-in-pyproject.md),
 [ADR-S4T7](../decisions/entries/S4T7-minimal-and-offline-installers.md),
-[ADR-X08T](../decisions/entries/X08T-amd-eps-rocm-wheels-and-field-test-offer.md) and
-[ADR-1T7J](../decisions/entries/1T7J-additional-permission-for-nvidia-libraries.md).
+[ADR-X08T](../decisions/entries/X08T-amd-eps-rocm-wheels-and-field-test-offer.md),
+[ADR-1T7J](../decisions/entries/1T7J-additional-permission-for-nvidia-libraries.md) and
+[ADR-T0C1](../decisions/entries/T0C1-model-sources-and-user-sources.md).
 
 1. The `ep-` dependency groups, the indexes and the override in `pyproject.toml`. `uv lock`.
 2. `tools/ep_catalog.py --refresh` from `uv.lock`. The catalog loader fills the versions from
@@ -1685,8 +1686,17 @@ packs only in a read-only bundled folder and an empty EP store. Linux is not ver
 5. The second place: the call of an application for `eps/` and `models/`, the pack state and
    `PackStatus`. Gate: the GPU tests pass, and `certify` passes on `trt-rtx` and on `cuda` from a
    read-only folder.
-6. `model_sources.yaml`, the download of an ONNX file from it, and the hash check of the task
-   files of MediaPipe.
+6. The model sources of [ADR-T0C1](../decisions/entries/T0C1-model-sources-and-user-sources.md).
+   Its parts, in order:
+   - `models/` in the lookup of an ONNX file and of a task file of MediaPipe. Done.
+   - The proposal for the pipeline spec: a node with `sidecar_sha256` uses the sidecar with that
+     hash. Then the code.
+   - `model_sources.yaml` with the two repositories and the pinned commit of `prod`, and the tool
+     that checks it. Open: the user gives the names of the two repositories.
+   - The sources of the user, and `source` and `channel` in each catalog entry.
+   - The refresh of a list from the file-list API, with the state "not fetched".
+   - The download plan and the download of a sidecar, a pipeline file and their ONNX files, with
+     progress and cancel.
 7. The value of `recommend()` for the field-test EP of a GPU.
 8. The command that fills a folder for one installer kind.
 9. The ROCm wheels in the pack `migraphx`, and the choice of the device wheel. Add certify checks
@@ -1694,6 +1704,9 @@ packs only in a read-only bundled folder and an empty EP store. Linux is not ver
 10. The two DirectML checks.
 11. The weekly watch for the Windows wheel of AMD.
 12. The docs site and `AGENTS.md`.
+
+Later work, not a step of this stage: an update of an installed application to newer models of `prod`,
+with no new release of the package (the user, 2026-12-08).
 
 Later work, not a step of this stage: the skill `change-ep-versions` grows into a general skill. It
 then checks that a version of an EP or of ONNX Runtime works on each platform before a change.
