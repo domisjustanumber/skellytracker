@@ -6,8 +6,8 @@ A refresh reads the head commit of the repository and the file list of that comm
 each `.yaml` file that the root of the source does not hold with the same content: the sidecars,
 their fragments and the pipeline files. It checks each file against the id of the list: the git
 blob id, or the SHA-256 of a file in LFS. It deletes a `.yaml` file of the root that the list no
-longer has. It downloads no ONNX file. It writes the commit and the time to `source.json` of the
-root: a repository source with no such file is "not fetched" (`ModelSource.commit` is None).
+longer has. It downloads no ONNX file. It writes the commit, the time and the size of each `.onnx`
+file of the list (`files`, for the download plan) to `source.json` of the root: a repository source with no such file is "not fetched" (`ModelSource.commit` is None).
 
 An application calls it only after its user accepts the refresh. Nothing else in the package calls
 it. The addresses are https only, and the module uses the standard library only.
@@ -63,16 +63,20 @@ def blob_id(data: bytes) -> str:
     return hashlib.sha1(b"blob %d\0" % len(data) + data, usedforsecurity=False).hexdigest()
 
 
-def _safe(path: object) -> bool:
-    if not isinstance(path, str) or not path.endswith(".yaml") or "\\" in path or ":" in path:
+def _safe(path: object, suffix: str = ".yaml") -> bool:
+    if not isinstance(path, str) or not path.endswith(suffix) or "\\" in path or ":" in path:
         return False
     parts = PurePosixPath(path).parts
     return bool(parts) and not PurePosixPath(path).is_absolute() and all(part not in ("", ".", "..") and not part.startswith(".") for part in parts)
 
 
-def _listed(repository: str, commit: str, get: Get) -> dict[str, tuple[int, str]]:
-    """Each safe `.yaml` path of the commit, with the length of its id (40: git blob id, 64: SHA-256 of LFS) and the id."""
+def _listed(repository: str, commit: str, get: Get) -> tuple[dict[str, tuple[int, str]], dict[str, int]]:
+    """Each safe `.yaml` path of the commit, with the length of its id (40: git blob id, 64: SHA-256 of LFS) and the id.
+
+    The second value is the size in bytes of each safe `.onnx` path of the commit.
+    """
     found: dict[str, tuple[int, str]] = {}
+    models: dict[str, int] = {}
     url: str | None = f"{sources.HUGGING_FACE}api/models/{repository}/tree/{commit}?recursive=true&limit=1000"
     while url is not None:
         body, url = get(url)
@@ -80,7 +84,11 @@ def _listed(repository: str, commit: str, get: Get) -> dict[str, tuple[int, str]
         if not isinstance(rows, list):
             raise ModelSourceError(f"the file list of {repository} is not a list")
         for row in rows:
-            if not isinstance(row, dict) or row.get("type") != "file" or not _safe(row.get("path")):
+            if not isinstance(row, dict) or row.get("type") != "file":
+                continue
+            if _safe(row.get("path"), ".onnx") and isinstance(row.get("size"), int) and len(models) < MAX_FILES:
+                models[row["path"]] = row["size"]
+            if not _safe(row.get("path")):
                 continue
             if not isinstance(row.get("size"), int) or row["size"] > MAX_FILE_BYTES:
                 raise ModelSourceError(f"the file {row['path']} of {repository} is larger than {MAX_FILE_BYTES} bytes")
@@ -91,7 +99,7 @@ def _listed(repository: str, commit: str, get: Get) -> dict[str, tuple[int, str]
             found[row["path"]] = (len(identity), identity)
         if len(found) > MAX_FILES:
             raise ModelSourceError(f"{repository} has more than {MAX_FILES} `.yaml` files")
-    return found
+    return found, models
 
 
 def _identity(data: bytes, length: int) -> str:
@@ -122,7 +130,7 @@ def refresh_model_source(name: str, user_root: Path | str | None = None, *, get:
     commit = head.get("sha") if isinstance(head, dict) else None
     if not isinstance(commit, str) or not _HEX[40].fullmatch(commit):
         raise ModelSourceError(f"{source.repository} gives no head commit")
-    listed = _listed(source.repository, commit, get)
+    listed, models = _listed(source.repository, commit, get)
 
     new: dict[str, bytes] = {}
     unchanged = 0
@@ -141,7 +149,7 @@ def refresh_model_source(name: str, user_root: Path | str | None = None, *, get:
         _write(source.root / path, data)
     for file in stale:
         file.unlink()
-    state = {"repository": source.repository, "commit": commit, "fetched_at": datetime.now(timezone.utc).isoformat(timespec="seconds")}
+    state = {"repository": source.repository, "commit": commit, "fetched_at": datetime.now(timezone.utc).isoformat(timespec="seconds"), "files": models}
     _write(source.root / sources.STATE_FILE, json.dumps(state, indent=2).encode())
     return SourceRefreshResult(name, commit, tuple(sorted(new)), tuple(sorted(file.relative_to(source.root).as_posix() for file in stale)), unchanged)
 

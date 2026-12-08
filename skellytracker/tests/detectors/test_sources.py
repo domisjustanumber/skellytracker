@@ -193,3 +193,57 @@ def test_the_pin_of_prod_names_the_onnx_files_of_the_package_sidecars() -> None:
     assert {path: row["sha256"] for path, row in rows.items()} == expected
     for path, row in rows.items():
         assert row["url"] == f"{sources.HUGGING_FACE}{prod.repository}/resolve/{prod.revision}/{path}"
+
+
+# ---------------------------------------------------------------------------------------------
+# The download plan and the download (decision T0C1 items 8 and 9)
+# ---------------------------------------------------------------------------------------------
+
+
+def test_the_plan_names_the_files_of_a_fetched_source_and_the_download_makes_the_model_available(
+    root: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, all_sections: None  # noqa: F811
+) -> None:
+    from skellytracker.core.detectors import download_models, plan_model_download
+    from skellytracker.core.detectors.generic import download
+    from skellytracker.core.model_spec import artifacts
+    from skellytracker.tests.detectors.test_catalog import KEY, ONNX
+    from skellytracker.tests.detectors.test_generic_download import fake_fetch
+
+    monkeypatch.setattr(artifacts, "download_root", lambda: tmp_path / "cache" / "models")
+    made = put(tmp_path / "made", BASES["nms"]())
+    name = "detectors/object_detectors/demo/demo-n_b3_fp32.onnx"
+    repository = FakeRepository({DEMO: made.read_bytes(), name: ONNX})
+    add_model_source("lab-hf", repository="owner/name", user_root=root)
+    refresh_model_source("lab-hf", root, get=repository)
+
+    plan = plan_model_download([KEY], root)  # no network: the fake repository gets no call
+    (item,) = plan.items
+    file = tmp_path / "cache" / "models" / KEY / "0.1.0" / "demo-n_b3_fp32.onnx"
+    assert (item.url, item.bytes, item.path) == (f"https://huggingface.co/owner/name/resolve/{COMMIT}/{name}", len(ONNX), file)
+    assert (plan.total_bytes, plan.hosts, plan.no_address) == (len(ONNX), ("huggingface.co",), ())
+    assert [key for key, _ in plan.licenses] == [KEY]
+    assert plan_model_download([(KEY, "n", "fp16")], root).items == ()  # no such precision: nothing to download
+
+    calls, seen = [], []
+    monkeypatch.setattr(download, "fetch", fake_fetch(ONNX, calls))
+    assert download_models(plan, progress=lambda item, have: seen.append((item.filename, have))) == (file,)
+    assert calls == [item.url] and seen == [("demo-n_b3_fp32.onnx", len(ONNX))] and file.read_bytes() == ONNX
+    (entry,) = onnx_entries(root)
+    assert entry.available and entry.artifact("n", "fp32").downloaded
+    assert plan_model_download([KEY], root).items == ()
+    assert download_models(plan) == (file,) and len(calls) == 1  # a present file has no second download
+
+
+def test_the_plan_gives_no_address_for_a_folder_and_the_pinned_commit_of_prod_for_the_package(root: Path, all_sections: None) -> None:  # noqa: F811
+    from skellytracker.core.detectors import model_download, plan_model_download
+    from skellytracker.core.eps.catalog import load_catalog
+    from skellytracker.tests.detectors.test_catalog import KEY
+
+    put(root, BASES["nms"](), files=False)
+    plan = plan_model_download([KEY], root)
+    assert (plan.items, plan.total_bytes, plan.no_address) == ((), 0, (f"{KEY}:demo-n_b3_fp32.onnx",))
+
+    (builtin,) = [entry for entry in list_detectors(root) if entry.key == "charuco@skellytracker"]  # an entry of the source `skellytracker`
+    address, sizes = model_download._place(builtin, {source.name: source for source in list_model_sources(root)})
+    rows = load_catalog().data["certification"]["models"]
+    assert rows and all(row["url"] == address + row["path"] and sizes[row["path"]] == row["bytes"] for row in rows)

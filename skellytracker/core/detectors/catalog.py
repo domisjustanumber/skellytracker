@@ -349,8 +349,9 @@ def _artifacts(found: _Sidecar, cache: HashCache) -> tuple[ArtifactEntry, ...]:
     """Return the capability of each artifact. A user can copy only some sizes or precisions.
 
     The file of an artifact is beside its sidecar. With no file there, it is the file of the bundled
-    folder (`artifacts.bundled_path`). With no file there, the file of a `url` artifact is in the
-    download folder (`artifacts.download_path`).
+    folder (`artifacts.bundled_path`). With no file there, it is the file of the download folder
+    (`artifacts.download_path`): the host writes a `url` artifact there, and `download_models` writes
+    each file there.
     """
     entries = []
     for size, size_spec in found.model.sizes.items():
@@ -359,7 +360,7 @@ def _artifacts(found: _Sidecar, cache: HashCache) -> tuple[ArtifactEntry, ...]:
             beside = file.is_file()
             if not beside and (bundled := artifacts.bundled_path(found.key, found.version, artifact.filename)) is not None:
                 file, root, beside = bundled, artifacts.bundled_root(), True  # read only, as a file beside the sidecar
-            elif not beside and artifact.url is not None:
+            elif not beside:
                 file, root = artifacts.download_path(found.key, found.version, artifact.filename), artifacts.download_root()
             reason, downloaded = found.reason, False
             if reason is not None:
@@ -367,7 +368,7 @@ def _artifacts(found: _Sidecar, cache: HashCache) -> tuple[ArtifactEntry, ...]:
             elif file.is_file():
                 failure = check_artifact_hash(file, root, artifact.sha256, cache)
                 downloaded = failure is None
-                if beside and failure is not None:  # the host downloads a bad file of the download folder again
+                if failure is not None and (beside or artifact.url is None):  # the host downloads a bad file of a `url` artifact again
                     reason = str(failure)
             elif artifact.url is None:
                 reason = f"the ONNX file {artifact.filename} is not present, and the sidecar gives no `url`"

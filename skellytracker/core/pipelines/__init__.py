@@ -37,7 +37,7 @@ from skellytracker.core.pipelines.catalog import (
     list_pipelines,
 )
 from skellytracker.core.pipelines.config import PipelineConfig
-from skellytracker.core.pipelines.loading import PipelineCheck, check_pipeline, describe_port, export_pipeline, load_pipeline
+from skellytracker.core.pipelines.loading import PipelineCheck, check_pipeline, describe_port, export_pipeline, load_pipeline, plan_pipeline_download
 from skellytracker.core.pipelines.nodes import list_node_types
 from skellytracker.core.pipelines.run import Frame, PipelineRun, start_pipeline
 from skellytracker.core.pipelines.values import InstanceBoxes, InstanceKeypoints, OutputBoxes
@@ -69,6 +69,7 @@ __all__ = [
     "list_node_types",
     "list_pipelines",
     "load_pipeline",
+    "plan_pipeline_download",
     "start_pipeline",
     "to_canonical",
 ]

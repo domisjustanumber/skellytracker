@@ -65,3 +65,16 @@ def test_a_built_in_is_its_spec_example_with_the_sidecar_hashes(name: str) -> No
 def test_the_schema_file_of_the_package_is_the_schema_of_the_model() -> None:
     schema = json.loads(Path(config_module.__file__).with_name("pipeline.schema.json").read_text(encoding="utf-8"))
     assert schema == PipelineConfig.model_json_schema()
+
+
+def test_the_download_plan_of_the_built_in_onnx_pipeline_uses_the_pinned_commit_of_prod() -> None:
+    """Decision T0C1 items 8 and 9. With each ONNX file on this system, the plan has no item."""
+    from skellytracker.core.detectors import get_detector, list_model_sources
+    from skellytracker.core.pipelines import plan_pipeline_download
+
+    plan = plan_pipeline_download("yolox-rtmw-wholebody@skellytracker")
+    (prod,) = [source for source in list_model_sources() if source.name == "prod"]
+    assert plan.no_address == ()
+    assert all(item.url.startswith(f"https://huggingface.co/{prod.repository}/resolve/{prod.revision}/detectors/") and item.bytes and item.size == "m" for item in plan.items)
+    present = sum(artifact.downloaded for key in ("yolox-person@openmmlab-exporter", "rtmw-wholebody133@openmmlab-exporter") for artifact in get_detector(key).artifacts)
+    assert len(plan.items) + present == 4

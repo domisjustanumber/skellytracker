@@ -1698,8 +1698,11 @@ packs only in a read-only bundled folder and an empty EP store. Linux is not ver
    - The refresh of a list from the file-list API, with the state "not fetched". Done: one live
      refresh of the empty repository `prod` passed on 2026-12-08. A refresh of a repository with files
      is not verified.
-   - The download plan and the download of a sidecar, a pipeline file and their ONNX files, with
-     progress and cancel.
+   - The download plan and the download of the ONNX files of a model or of a pipeline, with progress
+     and cancel: `plan_model_download`, `plan_pipeline_download` and `download_models`. A refresh gets
+     each sidecar and each pipeline file. Done on fake responses. A download through this API from
+     `prod` is not verified. Until the spec change of the pinned node lands, the plan of a pipeline
+     selects each sidecar by its key.
    - The re-exported `yolox-person` and `rtmw-wholebody133` (bundle versions 6 and 8, size `m` only)
      are in the package and in `prod` from 2026-12-08. `model_sources.yaml` pins the commit of `prod`,
      and `certification.models` of the EP catalog names the four files at that commit. Done.

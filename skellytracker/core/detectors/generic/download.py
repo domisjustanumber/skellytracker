@@ -81,7 +81,7 @@ def _extract_onnx(archive: Path, target: Path) -> str:
     return digest.hexdigest()
 
 
-def download_artifact(artifact: ArtifactSpec, destination: Path, *, opener: Any = None) -> Path:
+def download_artifact(artifact: ArtifactSpec, destination: Path, *, opener: Any = None, cancel: Any = None, progress: Any = None) -> Path:
     """Download the ONNX file of `artifact` to `destination`, a file under the download folder.
 
     Implements: common.sizes_and_artifacts
@@ -90,13 +90,14 @@ def download_artifact(artifact: ArtifactSpec, destination: Path, *, opener: Any 
     it extracts the one ONNX file of the archive, with the name `filename`. Then it checks the ONNX
     file against `sha256` (V-common.sizes_and_artifacts-10) and writes the record of the file to
     the hash check cache. A reader never sees a partial file at `destination`. The function raises
-    `ArtifactDownloadError` when a step fails, and then `destination` does not change.
+    `ArtifactDownloadError` when a step fails, and then `destination` does not change. `cancel` and
+    `progress` go to `fetch`: a set `cancel` raises its `CancelledError`, and the partial file stays.
     """
     if artifact.url is None or artifact.url_sha256 is None:
         raise ArtifactDownloadError(f"the artifact {artifact.filename} has no `url`")
     part = destination.with_name(destination.name + ".part")
     try:
-        fetch(artifact.url, artifact.url_sha256, part, opener=opener)
+        fetch(artifact.url, artifact.url_sha256, part, opener=opener, cancel=cancel, progress=progress)
     except DownloadError as exc:
         raise ArtifactDownloadError(f"the download of {artifact.filename} failed ({exc.code}): {exc}") from exc
     extracted = destination.with_name(destination.name + ".tmp")

@@ -392,7 +392,7 @@ def test_two_threads_that_need_one_url_artifact_download_it_one_time(tmp_path: P
     calls: list[str] = []
     fetch = fake_fetch(model, calls)
 
-    def slow_fetch(url, sha256, part, *, opener=None):
+    def slow_fetch(url, sha256, part, *, opener=None, **_):
         time.sleep(0.3)  # the second thread must wait at the lock in this time
         return fetch(url, sha256, part, opener=opener)
 

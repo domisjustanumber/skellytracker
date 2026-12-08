@@ -123,6 +123,22 @@ def load_pipeline(source: str | Path | Mapping[str, Any], *, user_root: Path | s
     return config
 
 
+def plan_pipeline_download(pipeline: str | Path | Mapping[str, Any] | PipelineConfig, *, user_root: Path | str | None = None) -> Any:
+    """Return the download plan for the ONNX files of the `onnx_model` nodes of a pipeline. It uses no network.
+
+    `pipeline` is a config, or a source of `load_pipeline`. The result is the `ModelDownloadPlan` of
+    `skellytracker.core.detectors.plan_model_download`: the file of the `size` of each node, with
+    its `precision`, or with each precision of the size when the node gives none. An application
+    shows the plan, and calls `download_models` after its user accepts it (decision T0C1 item 8).
+    """
+    from skellytracker.core.detectors.model_download import plan_model_download
+
+    config = pipeline if isinstance(pipeline, PipelineConfig) else load_pipeline(pipeline, user_root=user_root)
+    # shortcut: the key selects the sidecar, not `sidecar_sha256`; use the hash when the pipeline spec has that rule (decision T0C1 item 7)
+    nodes = [node.params for node in config.nodes if node.type == "onnx_model"]
+    return plan_model_download([(params.key, params.size, params.precision) for params in nodes], user_root)
+
+
 @dataclass(frozen=True)
 class PipelineCheck:
     """The load result of a config: the warnings that are known before a start, and the output schema."""
@@ -198,5 +214,6 @@ __all__ = [
     "export_pipeline",
     "load_pipeline",
     "load_pipeline_file",
+    "plan_pipeline_download",
     "read_pipeline_file",
 ]

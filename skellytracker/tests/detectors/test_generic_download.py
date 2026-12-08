@@ -22,12 +22,14 @@ URL = "https://example.org/demo.bin"
 def fake_fetch(content: bytes, calls: list[str] | None = None) -> Any:
     """Return a `fetch` that serves `content` and checks its hash, with no network."""
 
-    def fetch(url: str, sha256: str, part: Path, *, opener: Any = None) -> Path:
+    def fetch(url: str, sha256: str, part: Path, *, opener: Any = None, cancel: Any = None, progress: Any = None) -> Path:
         if calls is not None:
             calls.append(url)
         if hashlib.sha256(content).hexdigest() != sha256:
             raise DownloadError("hash-mismatch", "the sha256 is not the sha256 of the sidecar")
         part.write_bytes(content)
+        if progress is not None:
+            progress(len(content))
         return part
 
     return fetch
