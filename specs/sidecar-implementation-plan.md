@@ -1048,6 +1048,9 @@ Done:
   | `l-384` | `rtmw-dw-x-l_simcc-cocktail14_270e-384x288-20231122` | `rtmw-x-l_384x288` |
   | `x-384` | `rtmw-x_simcc-cocktail14_pt-ucoco_270e-384x288-f840f204_20231122` | none |
 
+  From the re-export of 2026-12-08, each of the two package sidecars has only the size `m`. The other
+  sizes of this list are not in the package.
+
   The size key names the student model. `rtmw-dw-l-m` is the `m` model with the `l` model as its
   distillation teacher. The source of the table is `rtmw/identity.py` of OpenMMLab-Exporter and
   the `url` values of the old package sidecar.
@@ -1717,7 +1720,9 @@ packs only in a read-only bundled folder and an empty EP store. Linux is not ver
    system.
 9. The ROCm wheels in the pack `migraphx`, and the choice of the device wheel. Add certify checks
    for each fact of Linux and of AMD hardware. Do not write a script for an other system.
-10. The two DirectML checks.
+10. The two DirectML checks. The PyInstaller test asserts that a frozen application on Windows holds
+    `DirectML.dll`. Done. Open: the certify report records the `DirectML.dll` that the process loaded.
+    It needs a field of the report format.
 11. The weekly watch for the Windows wheel of AMD.
 12. The docs site and `AGENTS.md`.
 
