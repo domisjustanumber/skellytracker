@@ -394,3 +394,20 @@ def test_linux_is_integrated_is_none_when_no_driver_states_it(tmp_path, monkeypa
     (device / "drm/renderD129").mkdir()
     assert linux.integrated(device, "amdgpu", tmp_path, never) is None  # not one render node
     assert linux._drm_ioctl(tmp_path / "dev/dri/renderD128", linux.AMDGPU_INFO, linux._AmdgpuInfo()) is False  # no such node
+
+
+def test_the_rocm_target_of_an_amd_gpu_comes_from_the_kfd_topology(tmp_path):
+    """Step 9 of stage 2.6: `gfx_target_version` is `major * 10000 + minor * 100 + stepping`; a node with no SIMD is a CPU."""
+    root = linux_root(tmp_path)
+    assert linux.gfx_targets(root) == {} and linux.gpus(root)[0].amd_gfx_target is None  # no KFD topology
+    nodes = root / "sys/class/kfd/kfd/topology/nodes"
+    for node, lines in {
+        "0": ["cpu_cores_count 16", "simd_count 0", "gfx_target_version 0", "device_id 0"],
+        "1": ["cpu_cores_count 0", "simd_count 80", "gfx_target_version 100300", f"device_id {0x73BF}"],
+        "2": ["simd_count 2", "gfx_target_version 90010", f"device_id {0x7408}", "sdma_fw_version 8"],
+        "3": ["simd_count 2", "gfx_target_version 110501", f"device_id {0x1586}"],
+    }.items():
+        (nodes / node).mkdir(parents=True)
+        (nodes / node / "properties").write_text("".join(line + chr(10) for line in lines), encoding="utf-8")
+    assert linux.gfx_targets(root) == {0x73BF: "gfx1030", 0x7408: "gfx90a", 0x1586: "gfx1151"}
+    assert linux.gpus(root)[0].amd_gfx_target == "gfx1030"

@@ -171,12 +171,32 @@ def integrated(device: Path, driver: str | None, root: Path = ROOT, ioctl=_drm_i
     return not int.from_bytes(raw[16:24], sys.byteorder) & 0x1
 
 
+def gfx_targets(root: Path = ROOT) -> dict[int, str]:
+    """PCI device id -> the ROCm target of each AMD GPU, for example `gfx1100`, from the KFD topology of the kernel driver.
+
+    The driver `amdgpu` writes `/sys/class/kfd/kfd/topology/nodes/<n>/properties` with the mode 0444, so the read needs
+    no ROCm and no root. `gfx_target_version` is `major * 10000 + minor * 100 + stepping`, and the target name is
+    `gfx<major><minor><stepping>` with the minor and the stepping as hex digits: 110000 is `gfx1100`, 90010 is `gfx90a`.
+    A node with `simd_count` 0 is not a GPU. This is the rule of the tool `rocm-bootstrap` of AMD. No test ran it on
+    a system with an AMD GPU.
+    """
+    found: dict[int, str] = {}
+    for node in sorted((root / "sys/class/kfd/kfd/topology/nodes").glob("*/properties")):
+        pairs = (line.split() for line in (_read(node) or "").splitlines())
+        values = {pair[0]: int(pair[1]) for pair in pairs if len(pair) == 2 and pair[1].isdigit()}
+        version = values.get("gfx_target_version", 0)
+        major, minor, stepping = version // 10000, version % 10000 // 100, version % 100
+        if values.get("simd_count", 0) and "device_id" in values and major and minor < 16 and stepping < 16:
+            found[values["device_id"]] = f"gfx{major}{minor:x}{stepping:x}"
+    return found
+
+
 def gpus(root: Path = ROOT, ioctl=_drm_ioctl) -> list[GpuInfo]:
     """The GPUs of `/sys/class/drm`. `name` is the amdgpu `product_name`, else the device name of `pci.ids`.
 
     The function reads the first `pci.ids` file that exists one time. No test ran it on Linux.
     """
-    result, pci_ids = {}, None
+    result, pci_ids, targets = {}, None, gfx_targets(root)
     for card in sorted((root / "sys/class/drm").glob("card*")):
         device = card / "device"
         if "-" in card.name or not (device / "vendor").exists():
@@ -198,6 +218,7 @@ def gpus(root: Path = ROOT, ioctl=_drm_ioctl) -> list[GpuInfo]:
             is_integrated=integrated(device, driver, root, ioctl),
             driver_version=_read(root / "sys/module" / driver / "version") if driver else None,
             vram_total_bytes=int(vram) if vram and vram.isdigit() else None,
+            amd_gfx_target=targets.get(device_id) if driver == "amdgpu" else None,
         )
         result[gpu.key] = gpu
     return list(result.values())

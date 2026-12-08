@@ -29,7 +29,8 @@ class GpuInfo:
     `shared_memory_bytes` is the shared system memory that the GPU can use: `SharedSystemMemory` of DXGI on Windows.
     It is `None` on Linux and macOS. `is_integrated` is the DXCore adapter property `IsIntegrated` on Windows, or
     `None` when DXCore does not give it. On Linux it is the fact that the kernel driver states (`amdgpu`, `i915`, `xe`),
-    and `None` for each other driver. On macOS it is `None`.
+    and `None` for each other driver. On macOS it is `None`. `amd_gfx_target` is the ROCm target of an AMD GPU on Linux,
+    for example `gfx1100`, from the value `gfx_target_version` of the kernel driver. It is `None` when the driver gives none.
     """
 
     key: str
@@ -45,6 +46,7 @@ class GpuInfo:
     driver_version: str | None = None
     vram_total_bytes: int | None = None
     shared_memory_bytes: int | None = None
+    amd_gfx_target: str | None = None
     nvidia: NvidiaGpuInfo | None = None
 
 
