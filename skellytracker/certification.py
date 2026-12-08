@@ -1193,6 +1193,8 @@ def _video(report: dict, label: str, key: str, device_key: str | None, settings:
                           **({"cpu_nodes": run.get("cpu_nodes")} if partial else {}),
                           **({} if full else {"speed_against_cpu": certification.speed_against_cpu(run["ms"], reference["cpu_ms"])})}
         details.update(models=run["models"], warnings=run["warnings"])
+        if run.get("directml_library"):  # the `DirectML.dll` that the child loaded: its version and its place, no path
+            details["directml_library"] = run["directml_library"]
     _took(row, started)
     if problem:
         _add_exit(report, row["name"], problem)

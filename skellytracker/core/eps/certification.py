@@ -231,12 +231,35 @@ def timing_run(key: str, settings: dict, cameras: int, device_key: str | None = 
     return verification.spawn_child(_timing_child, (key, settings, cameras, device_key), timeout=timeout, cancel=cancel)
 
 
+def loaded_directml() -> dict | None:
+    """The `DirectML.dll` that this process loaded: its file version and its place, with no path. None when it loaded none.
+
+    `place` is `onnxruntime` for the copy of the ONNX Runtime distribution, `system` for the copy of Windows, else `other`.
+    The copy of Windows changes with the system, so a report must show which copy ran.
+    """
+    from skellytracker.core._hardware import libraries
+
+    try:
+        path = next((path for path in libraries.loaded_module_paths() if libraries.library_name(path) == "directml.dll"), None)
+        if path is None:
+            return None
+        import onnxruntime
+
+        folder = os.path.normcase(os.path.abspath(path))
+        inside = lambda root: bool(root) and folder.startswith(os.path.normcase(os.path.abspath(root)) + os.sep)  # noqa: E731
+        place = "onnxruntime" if inside(os.path.dirname(onnxruntime.__file__)) else "system" if inside(os.environ.get("SystemRoot", "")) else "other"
+        return {"version": libraries.library_version(path)[0], "place": place}
+    except Exception:  # noqa: BLE001 - a record only: a failed read must not fail the check
+        return None
+
+
 def session_frames(pipeline, execution_provider: str, images: list, running_mode: str, device: str | None = None) -> dict:
     """Start the pipeline on one camera in the running mode `video` or `live`, and run each image of `images` in order.
 
     `images` are the decoded test frames (`quick_frames()`). A frame of `live` has a rising `timestamp_ms`. `frames` holds, for each frame, the outputs that `compare_results()`
     reads, as plain arrays, so that a child can send them. `ms` is the fastest call after the first: a rough figure,
     a record only. `cpu_nodes` is the count of the nodes on the CPU EP of each warning `ep_partial_placement`.
+    On `directml`, `directml_library` is `loaded_directml()`, read while the sessions are open.
     """
     import numpy as np
 
@@ -254,11 +277,12 @@ def session_frames(pipeline, execution_provider: str, images: list, running_mode
             frames.append({"boxes": SimpleNamespace(present=np.array(boxes.present), xyxy=np.array(boxes.xyxy)),
                            "wholebody": SimpleNamespace(present=np.array(body.present), score=np.array(body.score), xy=np.array(body.xy))})
         models, warnings = run.models, sorted({warning.code for warning in run.warnings})
+        library = loaded_directml() if execution_provider == "directml" else None
         cpu_nodes = sum(int(((getattr(warning, "details", None) or {}).get("nodes_by_ep") or {}).get("CPUExecutionProvider", 0))
                         for warning in run.warnings if warning.code == PARTIAL_PLACEMENT)
     return {"frames": frames, "ms": round(min(times[1:]), 1), "warnings": warnings, "cpu_nodes": cpu_nodes,
             "models": [{field: model[field] for field in ("key", "version", "size", "precision", "execution_provider", "device")}
-                       for _, model in sorted(models.items())]}
+                       for _, model in sorted(models.items())], **({"directml_library": library} if library else {})}
 
 
 def _session_child(key: str, settings: dict, device_key: str | None, modes: tuple, connection) -> None:

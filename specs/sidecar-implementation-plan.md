@@ -1721,8 +1721,9 @@ packs only in a read-only bundled folder and an empty EP store. Linux is not ver
 9. The ROCm wheels in the pack `migraphx`, and the choice of the device wheel. Add certify checks
    for each fact of Linux and of AMD hardware. Do not write a script for an other system.
 10. The two DirectML checks. The PyInstaller test asserts that a frozen application on Windows holds
-    `DirectML.dll`. Done. Open: the certify report records the `DirectML.dll` that the process loaded.
-    It needs a field of the report format.
+    `DirectML.dll`. Done. The certify report records the version and the place of the `DirectML.dll` that the child of
+    `<ep>:video` loaded, in `details.eps.<label>.directml_library` (the user, 2026-12-08). Done. The
+    text of section 3.6 of the report format of skellycertify is with the skellycertify session.
 11. The weekly watch for the Windows wheel of AMD.
 12. The docs site and `AGENTS.md`.
 

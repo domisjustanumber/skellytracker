@@ -1454,3 +1454,30 @@ def test_the_jpeg_tables_of_reason_codes_md_agree_with_the_check_list_and_with_r
     for cells in rows("Checks of the JPEG certification"):
         rule = check_list.jpeg_entries()[cells[0].strip("`")]["rule"]
         assert (cells[2] == "record-only") == (rule == "record-only"), cells
+
+
+def test_the_report_records_the_directml_library_that_the_child_loaded(quick_host, monkeypatch):
+    """Step 10 of stage 2.6: the version and the place of `DirectML.dll`, with no path, in `details.eps.<label>` of `directml` only."""
+    fake_probe(monkeypatch)
+    library = {"version": "1.15.4.0", "place": "onnxruntime"}
+    fake_sessions(monkeypatch, video={"directml_library": library})
+    report = skellytracker.certify("quick", execution_providers=["directml"])
+    assert problems_of(report) == []
+    assert report["details"]["eps"]["directml@10de-2484-0"]["directml_library"] == library
+
+
+def test_loaded_directml_gives_the_version_and_the_place_and_no_path(monkeypatch, tmp_path):
+    from pathlib import Path
+
+    import onnxruntime
+
+    from skellytracker.core._hardware import libraries
+
+    assert certification.loaded_directml() is None or set(certification.loaded_directml()) == {"version", "place"}
+    monkeypatch.setattr(libraries, "library_version", lambda path: ("1.15.4.0", "file-version:DirectML.dll"))
+    monkeypatch.setenv("SystemRoot", str(tmp_path / "Windows"))
+    for folder, place in ((Path(onnxruntime.__file__).parent / "capi", "onnxruntime"), (tmp_path / "Windows" / "System32", "system"), (tmp_path / "x", "other")):
+        monkeypatch.setattr(libraries, "loaded_module_paths", lambda folder=folder: ["C:/a/kernel32.dll", str(folder / "DirectML.dll")])
+        assert certification.loaded_directml() == {"version": "1.15.4.0", "place": place}
+    monkeypatch.setattr(libraries, "loaded_module_paths", lambda: ["C:/a/kernel32.dll"])
+    assert certification.loaded_directml() is None
