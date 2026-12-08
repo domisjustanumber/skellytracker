@@ -15,6 +15,26 @@ pipeline files. The root of a `folder` source is that folder. The root of a `rep
 (`refresh_model_source` of `source_refresh.py` writes its `.yaml` files).
 The detector catalog and the pipeline catalog scan each root that exists. `channel` is `prod`,
 `experimental` or `user`. The catalogs give `builtin` for the package root and `user` for the user root.
+
+The rules of the sources (decision T0C1):
+
+- The package holds only the sidecars and the pipeline files of the built-in pipelines. Each other
+  sidecar, pipeline file and ONNX file is in a repository.
+- A source is a local folder or a Hugging Face repository. No other web address is a source.
+- A repository holds no index file and no hash file: its list comes from the file-list API, at one
+  commit. The package does not use `huggingface_hub`.
+- The start of an application uses no network.
+- The place of a file gives its channel. A sidecar has no channel field.
+- A source holds pipeline files in the same way as sidecars. A refresh gets each sidecar that a
+  pipeline of the source pins, and the download plan of the pipeline gives the ONNX files of these
+  sidecars.
+- `model_sources.yaml` gives one commit of `prod`, as `revision`. The ONNX files of the built-in
+  pipelines download from that commit. The list of each repository reads the head commit. The
+  history of `prod` must not be squashed.
+- The landmark schema registry does not read the root of a source. For now, a sidecar of a source
+  can use only a landmark schema of the package. A sidecar with an other schema is not usable.
+- The model manager of MediaPipe downloads a task file as before, with no hash check, no prompt and
+  no row in `model_sources.yaml`. It reads `mediapipe/` of the bundled folder `models/` first.
 """
 from __future__ import annotations
 

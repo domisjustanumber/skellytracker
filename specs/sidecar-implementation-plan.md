@@ -1692,23 +1692,28 @@ packs only in a read-only bundled folder and an empty EP store. Linux is not ver
 6. The model sources of [ADR-T0C1](../decisions/entries/T0C1-model-sources-and-user-sources.md).
    Its parts, in order:
    - `models/` in the lookup of an ONNX file and of a task file of MediaPipe. Done.
-   - The proposal for the pipeline spec: a node with `sidecar_sha256` uses the sidecar with that
-     hash. Then the code.
+   - A node with `sidecar_sha256` uses the sidecar with that hash, in each version and each channel.
+     Done: the rule is in [Selection](../../skellyspecs/model-sidecars/format/file-layout.md#selection)
+     step 1, and `_select` of `core/detectors/catalog.py` applies it.
    - `model_sources.yaml` with the two repositories and the pinned commit of `prod`. Done.
    - The sources of the user, and `source` and `channel` in each catalog entry. Done.
-   - The proposal for the two specs: a `builtin` or `prod` entry wins over an `experimental` or `user`
-     entry for a key with no version. Then the code.
+   - A key with no version gives the newest version of the channels `builtin` and `prod` only. A
+     sidecar or a pipeline file of the channel `experimental` or `user` needs a pin or a hash. Done:
+     Selection steps 2 and 3, in the two catalogs.
    - The refresh of a list from the file-list API, with the state "not fetched". Done: one live
      refresh of the empty repository `prod` passed on 2026-12-08. A refresh of a repository with files
      is not verified.
    - The download plan and the download of the ONNX files of a model or of a pipeline, with progress
      and cancel: `plan_model_download`, `plan_pipeline_download` and `download_models`. A refresh gets
      each sidecar and each pipeline file. Done on fake responses. A download through this API from
-     `prod` is not verified. Until the spec change of the pinned node lands, the plan of a pipeline
-     selects each sidecar by its key.
+     `prod` is not verified. The plan of a pipeline selects the sidecar of each node as the run does.
    - The re-exported `yolox-person` and `rtmw-wholebody133` (bundle versions 6 and 8, size `m` only)
      are in the package and in `prod` from 2026-12-08. `model_sources.yaml` pins the commit of `prod`,
      and `certification.models` of the EP catalog names the four files at that commit. Done.
+   - The default pipeline `yolox-rtmw-wholebody` moves to the RTMW model `rtmw-x-l_256x192`, the
+     default of freemocap before, and a new "High Res" pipeline uses `rtmw-x-l_384x288` (the user,
+     2026-12-08). The two models are requested from OpenMMLab-Exporter. The two pipeline changes wait
+     for their bundles.
    - The four model files of the export before are removed from the head of the repository
      `skellytracker-certify-models` (the user, 2026-12-08). An address that pins its older commit still
      gives them. That repository stays for the test data and the test images. Done.
@@ -1718,7 +1723,9 @@ packs only in a read-only bundled folder and an empty EP store. Linux is not ver
    built-in pipelines, for the OS of the build. `--no-models` writes no `models`. A run with the
    real packs and a real download is not verified: the tests use fake wheels and files of this
    system.
-9. The ROCm wheels in the pack `migraphx`, and the choice of the device wheel. Add certify checks
+9. The ROCm wheels in the pack `migraphx`, and the choice of the device wheel. The reader of the
+   ROCm target of an AMD GPU on Linux is done (`GpuInfo.amd_gfx_target`, from the KFD topology). It
+   is not verified on an AMD system. Add certify checks
    for each fact of Linux and of AMD hardware. Do not write a script for an other system.
 10. The two DirectML checks. The PyInstaller test asserts that a frozen application on Windows holds
     `DirectML.dll`. Done. The certify report records the version and the place of the `DirectML.dll` that the child of

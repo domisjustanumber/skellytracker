@@ -25,6 +25,7 @@ from skellytracker.tests.detectors.onnx_models import object_model  # noqa: E402
 from skellytracker.tests.detectors.test_generic_download import fake_fetch  # noqa: E402
 from skellytracker.tests.pipelines.pipeline_models import (  # noqa: E402
     OBJECT_KEY,
+    OBJECT_NAME,
     detector_pipeline,
     image,
     isolate,
@@ -201,7 +202,7 @@ def test_two_nodes_with_the_same_artifact_share_one_session_in_a_run_and_two_run
     headers: list[dict] = []
     first = start(root, two_detectors(), camera_ids=["a", "b"], timing_sink=headers.append)
     # One session for `person` and `again`, one for `body`. The batch conversion gives the batch of the run: 2 cameras.
-    assert [(call["key"], call["batch"]) for call in calls] == [(OBJECT_KEY, 2), ("demo-body@demo-exporter", 2)]
+    assert [(call["key"], call["batch"]) for call in calls] == [(OBJECT_NAME, 2), ("demo-body@demo-exporter", 2)]
     opened = first._executor.sessions.opened
     assert sorted(item.node_ids for item in opened.values()) == [["body"], ["person", "again"]]
     assert first._executor.models["person"].detectors[0].session is first._executor.models["again"].detectors[0].session

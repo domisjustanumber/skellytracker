@@ -128,15 +128,19 @@ def plan_pipeline_download(pipeline: str | Path | Mapping[str, Any] | PipelineCo
 
     `pipeline` is a config, or a source of `load_pipeline`. The result is the `ModelDownloadPlan` of
     `skellytracker.core.detectors.plan_model_download`: the file of the `size` of each node, with
-    its `precision`, or with each precision of the size when the node gives none. An application
+    its `precision`, or with each precision of the size when the node gives none. The sidecar of a
+    node is the one that the run uses: `sidecar_sha256` selects it when the node has one. An application
     shows the plan, and calls `download_models` after its user accepts it (decision T0C1 item 8).
     """
+    from skellytracker.core.detectors.catalog import _select, scan_sidecar_roots
     from skellytracker.core.detectors.model_download import plan_model_download
 
     config = pipeline if isinstance(pipeline, PipelineConfig) else load_pipeline(pipeline, user_root=user_root)
-    # shortcut: the key selects the sidecar, not `sidecar_sha256`; use the hash when the pipeline spec has that rule (decision T0C1 item 7)
-    nodes = [node.params for node in config.nodes if node.type == "onnx_model"]
-    return plan_model_download([(params.key, params.size, params.precision) for params in nodes], user_root)
+    sidecars, requests = scan_sidecar_roots(user_root), []
+    for params in (node.params for node in config.nodes if node.type == "onnx_model"):
+        found = _select(params.key, sidecars, params.sidecar_sha256)  # the sidecar of the node: `sidecar_sha256` first (format.file_layout, Selection)
+        requests += [(f"{found.key}=={found.version}", params.size, params.precision)]
+    return plan_model_download(requests, user_root)
 
 
 @dataclass(frozen=True)

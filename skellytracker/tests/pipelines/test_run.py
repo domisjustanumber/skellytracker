@@ -12,8 +12,8 @@ import skellytracker.core.pipelines as pipelines  # noqa: E402
 from skellytracker.core.errors import CallRefusedError, RunClosedError, SetParamsRefusedError, VRAMExhaustionError  # noqa: E402
 from skellytracker.core.pipelines import Frame, PipelineRun, load_pipeline, start_pipeline  # noqa: E402
 from skellytracker.tests.pipelines.pipeline_models import (  # noqa: E402
-    KEYPOINT_KEY,
-    OBJECT_KEY,
+    KEYPOINT_NAME,
+    OBJECT_NAME,
     detector_pipeline,
     image,
     isolate,
@@ -71,7 +71,7 @@ def test_a_run_gives_the_output_schema_before_frame_0_the_run_metadata_and_the_r
         assert [(item["size"], item["precision"], item["execution_provider"], item["device"]) for item in models.values()] == [
             ("n", "fp32", "cpu", None), ("m", "fp32", "cpu", None),
         ]
-        assert (models["person"]["key"], models["body"]["key"], models["person"]["version"]) == (OBJECT_KEY, KEYPOINT_KEY, "0.1.0")
+        assert (models["person"]["key"], models["body"]["key"], models["person"]["version"]) == (OBJECT_NAME, KEYPOINT_NAME, "0.1.0")
         assert len(models["person"]["sidecar_sha256"]) == 64
         result = run.process(Frame(image(1, 24, 40), 4))
     assert set(result) == {"wholebody", "boxes", "frame_index", "image_width", "image_height", "timestamp_ms", "node_ran"}

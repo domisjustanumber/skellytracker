@@ -465,7 +465,7 @@ def test_the_timing_file_starts_with_the_header_and_holds_one_event_for_each_spa
     nodes = {item["id"]: item for item in header["nodes"]}
     assert list(nodes) == [node["id"] for node in tracking_pipeline()["nodes"]]  # one item for each node
     person = nodes["person"]
-    assert (person["key"], person["size"], person["precision"], person["batching"]) == ("demo@demo-exporter", "n", "fp32", 1)
+    assert (person["key"], person["size"], person["precision"], person["batching"]) == ("demo@demo-exporter==0.1.0", "n", "fp32", 1)
     assert len(person["sidecar_sha256"]) == 64 and len(person["artifact_sha256"]) == 64
     assert tuple(person["execution"]) == timing.EXECUTION_FIELDS
     assert (person["execution"]["requested_ep"], person["execution"]["used_ep"]) == ("cpu", "cpu")
@@ -568,7 +568,7 @@ def test_a_rotated_box_that_is_not_an_output_and_the_upright_input_of_boxes_from
     load_pipeline(data, user_root=root)
     # The keypoints of `points_box` come from a node that reads a rotated box: only the params of `boxes_from_points` rotate its box.
     data["nodes"].append({"id": "turned_points", "type": "onnx_model", "inputs": {"image": "frame.image", "boxes": "turned.boxes"},
-                          "params": {"key": "demo-body@demo-exporter", "size": "m", "execution_provider": "cpu"}})
+                          "params": {"key": "demo-body@demo-exporter==0.1.0", "size": "m", "execution_provider": "cpu"}})
     next(node for node in data["nodes"] if node["id"] == "points_box")["inputs"]["keypoints"] = "turned_points.keypoints@prev"
     load_pipeline(data, user_root=root)
     # The condition of `gate` does not reach its output: an upright value with a rotated-box condition loads.

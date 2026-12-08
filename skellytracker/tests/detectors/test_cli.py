@@ -32,10 +32,10 @@ def test_detectors_prints_one_line_for_each_entry(tmp_path: Path, capsys: pytest
 
 def test_describe_prints_one_entry_and_exits_with_1_for_an_unknown_key(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
     put(tmp_path / "user", BASES["nms"]())
-    assert main(["describe", KEY, "--user-root", str(tmp_path / "user")]) == 0
+    assert main(["describe", f"{KEY}==0.1.0", "--user-root", str(tmp_path / "user")]) == 0
     text = capsys.readouterr().out
     assert "sidecar_sha256: " in text and "port boxes: output, boxes" in text and "param size: \"n\"" in text
-    assert main(["describe", KEY, "--json", "--user-root", str(tmp_path / "user")]) == 0
+    assert main(["describe", f"{KEY}==0.1.0", "--json", "--user-root", str(tmp_path / "user")]) == 0
     description = json.loads(capsys.readouterr().out)
     assert description["sizes"] == {"n": ["fp32"]} and description["params"]["object_decode"]["selection"] == "nms"
     assert main(["describe", "nothing@nowhere", "--user-root", str(tmp_path / "user")]) == 1

@@ -31,6 +31,7 @@ from skellytracker.core.detectors import sources
 from skellytracker.core.detectors.catalog import (
     RESERVED_SOURCE,
     DetectorNotFoundError,
+    DEFAULT_CHANNELS,
     _select,
     _text,
     resolve_user_root,
@@ -144,12 +145,14 @@ def list_pipelines(user_root: Path | str | None = None) -> list[PipelineEntry]:
     result: list[PipelineEntry] = []
     for key in sorted(by_key):
         versions = sorted(by_key[key], key=_version_order, reverse=True)  # a stable sort: the package root is first
-        result += [replace(entry, superseded=_version_order(entry) != _version_order(versions[0])) for entry in versions]
+        default = next((entry for entry in versions if entry.channel in DEFAULT_CHANNELS), versions[0])  # pipeline.file, Behaviour item 6
+        # two files of the selected version both show, so that a load by the key names both paths
+        result.extend(replace(entry, superseded=_version_order(entry) != _version_order(default)) for entry in versions)
     return result
 
 
 def get_pipeline(key: str, user_root: Path | str | None = None) -> PipelineEntry:
-    """Return the entry of `<key>` (the newest version) or of the pin `<key>==<version>`.
+    """Return the entry of `<key>` (the newest version of the channels `builtin` and `prod`) or of the pin `<key>==<version>`.
 
     Raise `PipelineNotFoundError` when the catalog does not have it. Raise
     `PipelineUnavailableError` when two files have the key and the version, or when the file does

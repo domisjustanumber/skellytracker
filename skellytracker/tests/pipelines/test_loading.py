@@ -54,7 +54,8 @@ def test_a_mapping_a_yaml_file_and_a_json_file_give_the_same_config(tmp_path: Pa
 
 def test_a_string_with_no_file_suffix_is_a_key_of_the_catalog(tmp_path: Path) -> None:
     write(tmp_path / "pipelines", BASE)
-    assert load_pipeline("demo@demo-source", user_root=tmp_path) == load_pipeline(BASE)
+    with pytest.raises(KeyError, match="Pin a version"):  # a file of the user root needs a pin (pipeline.file, Behaviour item 6)
+        load_pipeline("demo@demo-source", user_root=tmp_path)
     assert load_pipeline("demo@demo-source==1.0.0", user_root=tmp_path) == load_pipeline(BASE)
 
 

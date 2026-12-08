@@ -30,8 +30,8 @@ from skellytracker.tests.detectors.onnx_models import keypoint_model, object_mod
 from skellytracker.tests.detectors.test_generic_download import fake_fetch, zipped  # noqa: E402
 from skellytracker.tests.model_spec.sidecars import BASES, SCORE_MAP, _size, write_yaml  # noqa: E402
 
-OBJECT_KEY = "demo@demo-exporter"
-KEYPOINT_KEY = "demo-body@demo-exporter"
+OBJECT_KEY = "demo@demo-exporter==0.1.0"
+KEYPOINT_KEY = "demo-body@demo-exporter==0.1.0"
 
 
 @pytest.fixture(autouse=True)
@@ -250,7 +250,7 @@ def test_a_session_downloads_a_url_artifact_that_is_not_present(root: Path, tmp_
     assert before.available and not before.artifact("n", "fp32").downloaded
 
     detector = create_detector(OBJECT_KEY, execution_provider="cpu", user_root=root)
-    file = tmp_path / "cache" / "models" / OBJECT_KEY / "0.1.0" / "demo-n_b3_fp32.onnx"
+    file = tmp_path / "cache" / "models" / OBJECT_KEY.partition("==")[0] / "0.1.0" / "demo-n_b3_fp32.onnx"
     assert file.read_bytes() == model and [item.name for item in file.parent.iterdir()] == [file.name]
     assert len(detector.detect([frame(1)])[0].scores) == 2
 

@@ -27,8 +27,11 @@ from skellytracker.core.detectors import catalog
 from skellytracker.core.model_spec import artifacts
 from skellytracker.tests.model_spec.sidecars import BASES, SCORE_MAP, _size, write_yaml
 
-OBJECT_KEY = "demo@demo-exporter"
-KEYPOINT_KEY = "demo-body@demo-exporter"
+OBJECT_NAME = "demo@demo-exporter"
+KEYPOINT_NAME = "demo-body@demo-exporter"
+OBJECT_KEY = f"{OBJECT_NAME}==0.1.0"
+KEYPOINT_KEY = f"{KEYPOINT_NAME}==0.1.0"
+"""The two keys have a pin: a key with no version selects no sidecar of a user root (format.file_layout, Selection step 3)."""
 KEYPOINT_SCORES = [1 / (1 + math.exp(-3.0)), 1 / (1 + math.exp(-2.0)), 0.0]
 """The mapped scores of `a`, `b` and `c`: `1 / (1 + exp(-raw))` of the raw scores 3 and 2, and 0 for a missing point."""
 KEYPOINT_RAW_SCORES = [3.0, 2.0, 0.0]

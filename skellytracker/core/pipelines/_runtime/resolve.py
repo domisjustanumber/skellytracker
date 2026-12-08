@@ -279,17 +279,14 @@ class _Resolver:
         if self._sidecars is None:
             self._sidecars = scan_sidecar_roots(self.user_root)
         try:
-            found = _select(params.key, self._sidecars)
+            found = _select(params.key, self._sidecars, params.sidecar_sha256)
         except DetectorNotFoundError as exc:
-            raise ValueError(f"{node.id}: key {params.key!r}: {exc.args[0]}") from None
+            pinned = f"{rule}1: " if params.sidecar_sha256 is not None and "SHA-256" in exc.args[0] else ""
+            raise ValueError(f"{pinned}{node.id}: key {params.key!r}: {exc.args[0]}") from None
         if found.model is None:
             raise ValueError(f"{node.id}: the sidecar of {params.key!r} does not load: {found.reason}")
         if params.sidecar_sha256 is None:
             logger.info("%s: the sidecar file of %s has the SHA-256 %s; the node gives no sidecar_sha256", node.id, params.key, found.sha256)
-        elif params.sidecar_sha256 != found.sha256:
-            raise ValueError(
-                f"{rule}1: {node.id}: sidecar_sha256 is {params.sidecar_sha256}, but the sidecar file of {params.key} has {found.sha256}"
-            )
         sidecar: SidecarModel = found.model
         if found.reason is not None:
             raise ValueError(f"{node.id}: this release does not run {params.key!r}: {found.reason}")
@@ -590,7 +587,7 @@ def sidecar_hashes(config: PipelineConfig, user_root: Path | str | None = None) 
     found: dict[str, str] = {}
     for node in nodes:
         try:
-            found[node.id] = _select(node.params.key, sidecars).sha256
+            found[node.id] = _select(node.params.key, sidecars, node.params.sidecar_sha256).sha256
         except DetectorNotFoundError as exc:
             raise ValueError(f"{node.id}: key {node.params.key!r}: {exc.args[0]}") from None
     return found

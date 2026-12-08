@@ -22,6 +22,7 @@ from skellytracker.tests.model_spec.sidecars import BASES
 from skellytracker.tests.pipelines.pipeline_models import (
     KEYPOINT_KEY,
     OBJECT_KEY,
+    OBJECT_NAME,
     detector_pipeline,
     isolate,
     keypoint_sidecar,
@@ -93,7 +94,7 @@ def test_the_output_schema_of_two_models_comes_from_the_sidecars(root: Path) -> 
         "boxes": {"port_type": "boxes", "class_names": ["person"], "max_instances": 2, "tracked": False, "instance_source": "person"},
     }
     person, body = resolved.nodes["person"], resolved.nodes["body"]
-    assert (person.model.kind, person.model.key, person.model.version, person.model.precisions) == ("object", OBJECT_KEY, "0.1.0", ("fp32",))
+    assert (person.model.kind, person.model.key, person.model.version, person.model.precisions) == ("object", OBJECT_NAME, "0.1.0", ("fp32",))
     assert person.model.decode.nms.iou_threshold == 0.5 and person.model.entry.artifact("n", "fp32").available
     assert (body.model.kind, body.model.decode, body.model.size) == ("top_down", None, "m")
     assert [(item.name, item.node, item.port, item.prev) for item in body.inputs] == [("image", "frame", "image", False), ("boxes", "person", "boxes", False)]
@@ -210,8 +211,26 @@ def test_v_node_onnx_model_1_the_sidecar_hash_must_be_the_hash_of_the_file(root:
         found = resolve(config_of(detector_pipeline()), root).nodes["person"].model.sidecar_sha256
     assert any(found in record.getMessage() for record in caplog.records)  # the loader logs the hash that it resolves
     resolve(config_of(detector_pipeline(sidecar_sha256=found)), root)
-    with pytest.raises(ValueError, match=f"^V-node.onnx_model-1: person: .*{'0' * 64}.*{found}"):
+    with pytest.raises(ValueError, match=f"^V-node.onnx_model-1: person: .*{'0' * 64}.*the versions .'0.1.0'"):  # the hash and each version
         resolve(config_of(detector_pipeline(sidecar_sha256="0" * 64)), root)
+
+
+def test_the_sidecar_hash_selects_its_version_before_the_pin_and_a_key_with_no_version_selects_no_file_of_the_user_root(root: Path) -> None:
+    """Selection of format.file_layout: step 1 the hash, in each version; step 3 only the channels `builtin` and `prod`."""
+    from skellytracker.tests.model_spec.sidecars import write_yaml
+
+    older = object_sidecar()
+    older["source"]["version"] = "0.0.9"
+    for size in older["sizes"].values():
+        for artifact in size["onnx"]["precision_artifacts"].values():
+            artifact["sha256"] = "1" * 64  # no file: the node gets the warning `missing_dependency`
+    old_hash = write_yaml(root / "detectors" / "object_detectors" / "demo-old" / "demo.yaml", older)
+    by_hash = resolve(config_of(detector_pipeline(key=OBJECT_NAME, sidecar_sha256=old_hash)), root).nodes["person"].model
+    assert (by_hash.version, by_hash.sidecar_sha256) == ("0.0.9", old_hash)
+    with pytest.raises(ValueError, match="^V-node.onnx_model-1: person: .*0.1.0"):  # the hash is not in the pinned version
+        resolve(config_of(detector_pipeline(sidecar_sha256=old_hash)), root)
+    with pytest.raises(ValueError, match=r"^person: key 'demo@demo-exporter': .*0\.1\.0 \(user\).*Pin a version"):
+        resolve(config_of(detector_pipeline(key=OBJECT_NAME)), root)
 
 
 def test_v_node_onnx_model_2_the_role_must_match_the_boxes_input_and_the_used_ports(root: Path) -> None:
@@ -288,8 +307,8 @@ def test_a_key_that_the_catalog_does_not_have_is_an_error_that_names_the_node_an
     with pytest.raises(ValueError, match="^person: key 'other@demo-exporter': the catalog has no entry"):
         resolve(config_of(detector_pipeline(key="other@demo-exporter")), root)
     with pytest.raises(ValueError, match="^person: key 'demo@demo-exporter==9.0': the catalog has no version"):
-        resolve(config_of(detector_pipeline(key=f"{OBJECT_KEY}==9.0")), root)
-    resolve(config_of(detector_pipeline(key=f"{OBJECT_KEY}==0.1.0")), root)
+        resolve(config_of(detector_pipeline(key=f"{OBJECT_NAME}==9.0")), root)
+    resolve(config_of(detector_pipeline(key=f"{OBJECT_NAME}==0.1.0")), root)
 
 
 def test_a_model_that_the_generic_detectors_do_not_run_is_an_error_that_names_the_node(tmp_path: Path) -> None:
@@ -317,7 +336,7 @@ def test_a_model_with_both_roles_is_an_error_that_names_the_node(root: Path, mon
     def both_roles(user_root: Any) -> list[Any]:
         found = scan(user_root)
         for sidecar in found:
-            if sidecar.key == OBJECT_KEY:
+            if sidecar.key == OBJECT_NAME:
                 sidecar.model = sidecar.model.model_copy(update={"role": ["object_detector", "keypoint_detector"]})
         return found
 
@@ -460,7 +479,7 @@ def write_pipeline(root: Path, data: dict[str, Any]) -> Path:
 def test_an_onnx_file_that_is_absent_gives_the_warning_missing_dependency_and_the_pipeline_loads(tmp_path: Path) -> None:
     root = write_models(tmp_path / "user", files=False)
     write_pipeline(root, detector_pipeline())
-    config = load_pipeline("demo-models@demo-source", user_root=root)  # a load gives the warning; it is not an error
+    config = load_pipeline("demo-models@demo-source==1.0.0", user_root=root)  # a load gives the warning; it is not an error
     check = check_pipeline(config, user_root=root)
     assert [(warning.code, warning.node_ids, warning.details["files"]) for warning in check.warnings] == [
         ("missing_dependency", ("person",), ["demo-n_b3_fp32.onnx"]),
@@ -469,14 +488,14 @@ def test_an_onnx_file_that_is_absent_gives_the_warning_missing_dependency_and_th
     assert "is not present" in check.warnings[0].message and check.output_schema["wholebody"]["max_instances"] == 1
     (entry,) = [entry for entry in list_pipelines(root) if entry.key == "demo-models@demo-source"]
     assert not entry.available and "demo-n_b3_fp32.onnx" in entry.unavailable_reason and entry.warnings == check.warnings
-    assert get_pipeline("demo-models@demo-source", root) == entry and entry.needs_execution_provider is False
+    assert get_pipeline("demo-models@demo-source==1.0.0", root) == entry and entry.needs_execution_provider is False
 
 
 def test_an_onnx_file_with_a_different_hash_gives_the_warning_missing_dependency(tmp_path: Path) -> None:
     root = write_models(tmp_path / "user")
     (root / "detectors" / "object_detectors" / "demo" / "demo-n_b3_fp32.onnx").write_bytes(b"other bytes")
     (warning,) = resolve(config_of(detector_pipeline()), root).warnings
-    assert (warning.code, warning.node_ids, warning.details) == ("missing_dependency", ("person",), {"files": ["demo-n_b3_fp32.onnx"], "key": OBJECT_KEY})
+    assert (warning.code, warning.node_ids, warning.details) == ("missing_dependency", ("person",), {"files": ["demo-n_b3_fp32.onnx"], "key": OBJECT_NAME})
 
 
 def test_an_extra_that_is_not_installed_gives_the_warning_missing_dependency(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:

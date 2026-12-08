@@ -9,8 +9,10 @@ system that ignores the case. The catalog finds the sidecars of a root with the 
 the spec. It does not follow a symlink out of a root, so a Hugging Face snapshot folder is a root.
 
 The key of a sidecar is `<model_id>@<source.name>`. A model with no sidecar has the key
-`<detector_type>@skellytracker`. When a key has more than one `source.version`, the newest version
-in PEP 440 order wins, and the other versions are superseded. `<key>==<version>` pins a version.
+`<detector_type>@skellytracker`. `<key>==<version>` pins a version, in each channel. A key with no
+version gives the newest version, in PEP 440 order, of the channels `builtin` and `prod` only: a
+sidecar of the channel `experimental` or `user` needs a pin, or the `sidecar_sha256` of a pipeline
+node. The other versions are superseded (format.file_layout, Selection; decision T0C1 items 6 and 7).
 
 An artifact of a sidecar is available when its ONNX file is present with the `sha256` of the
 sidecar, and also when it has a `url` and no file: the host downloads it when a session needs it.
@@ -332,8 +334,9 @@ def scan_sidecar_roots(
     result: list[_Sidecar] = []
     for key in sorted(by_key):
         versions = sorted(by_key[key], key=_version_order, reverse=True)
-        for found in versions[1:]:
-            found.superseded = True
+        default = next((found for found in versions if found.channel in DEFAULT_CHANNELS), versions[0])
+        for found in versions:
+            found.superseded = found is not default
         if len({found.root for group_key, group in by_version.items() if group_key[0] == key for found in group}) > 1:
             logger.info("the key %s is in more than one sidecar root; the catalog uses %s", key, versions[0].path)
         result.extend(versions)
@@ -427,22 +430,46 @@ def _same_version(left: str, right: str) -> bool:
         return left == right
 
 
-def _select(key: str, candidates: Sequence[Any]) -> Any:
-    """Return the item of `candidates` (objects with `key`, `version` and `superseded`) that a key names."""
+DEFAULT_CHANNELS = ("builtin", "prod")
+"""The channels of a reference with no version and no hash (format.file_layout, Selection step 3)."""
+
+
+def _select(key: str, candidates: Sequence[Any], sha256: str | None = None) -> Any:
+    """Return the item of `candidates` that a reference names (format.file_layout, Selection).
+
+    An item has `key`, `version` and `channel`, and the items of one key are in the order newest
+    version first. `sha256` is the hash of a reference, for example `sidecar_sha256` of a pipeline
+    node: an item gives its hash as `sha256` or `sidecar_sha256`. The order is: the hash, in each
+    version and each channel, or in the pinned version; else the pinned version, in each channel;
+    else the newest version of the channels `builtin` and `prod`. Raise `DetectorNotFoundError`
+    when no item is selected.
+    """
     name, pin = split_key(key)
     with_key = [item for item in candidates if item.key == name]
     if not with_key:
         raise DetectorNotFoundError(f"the catalog has no entry {name!r}; it has {sorted({item.key for item in candidates})}")
-    if pin is None:
-        return next(item for item in with_key if not item.superseded)
+    pool = with_key if pin is None else [item for item in with_key if item.version is not None and _same_version(item.version, pin)]
+    if sha256 is not None:
+        for item in pool:
+            if sha256 in (getattr(item, "sha256", None), getattr(item, "sidecar_sha256", None)):
+                return item
+        raise DetectorNotFoundError(f"no sidecar of {key!r} has the SHA-256 {sha256}; the catalog has the versions {[item.version for item in with_key]}")
+    if pin is not None:
+        if pool:
+            return pool[0]
+        raise DetectorNotFoundError(f"the catalog has no version {pin!r} of {name!r}; it has {[item.version for item in with_key]}")
     for item in with_key:
-        if item.version is not None and _same_version(item.version, pin):
+        if getattr(item, "channel", "builtin") in DEFAULT_CHANNELS:
             return item
-    raise DetectorNotFoundError(f"the catalog has no version {pin!r} of {name!r}; it has {[item.version for item in with_key]}")
+    found = [f"{item.version} ({item.channel})" for item in with_key]
+    raise DetectorNotFoundError(
+        f"the catalog has no version of {name!r} in the channels `builtin` and `prod`; it has {found}. "
+        f"Pin a version, for example {name}=={with_key[0].version}"
+    )
 
 
 def get_detector(key: str, user_root: Path | str | None = None, *, full_hash: bool = False) -> DetectorEntry:
-    """Return the entry of `<key>` (the newest version) or of the pin `<key>==<version>`.
+    """Return the entry of `<key>` (the newest version of the channels `builtin` and `prod`) or of the pin `<key>==<version>`.
 
     Raise `DetectorNotFoundError` when the catalog does not have it.
     """

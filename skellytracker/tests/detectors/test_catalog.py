@@ -31,6 +31,8 @@ from skellytracker.tests.model_spec.sidecars import BASES, changed, write_yaml
 
 DEMO = "detectors/object_detectors/demo/demo.yaml"
 KEY = "demo@demo-exporter"
+PIN = f"{KEY}==0.1.0"
+"""A reference with no version selects no sidecar of a user root (format.file_layout, Selection step 3)."""
 ONNX = b"not a real graph"
 
 
@@ -150,7 +152,7 @@ def test_a_sidecar_that_uses_a_section_that_the_package_does_not_run_is_unavaila
     assert "post.object.selection.top_k" in entry.unavailable_reason and "pre.resize.stretch" not in entry.unavailable_reason
     assert "common.identity" not in entry.unavailable_reason
     with pytest.raises(DetectorUnavailableError, match="post.object.selection.top_k"):
-        load_detector_sidecar(KEY, root)
+        load_detector_sidecar(PIN, root)
 
 
 def test_the_capability_check_is_for_each_artifact(root: Path, all_sections: None) -> None:
@@ -173,7 +175,7 @@ def test_a_model_with_no_onnx_file_is_unavailable(root: Path, all_sections: None
     (entry,) = onnx_entries(root)
     assert not entry.available and "is not present" in entry.unavailable_reason
     assert not entry.artifact("n", "fp32").downloaded
-    assert load_detector_sidecar(KEY, root).model_id == "demo"  # the sidecar itself loads
+    assert load_detector_sidecar(PIN, root).model_id == "demo"  # the sidecar itself loads
 
 
 def test_a_url_artifact_that_is_not_downloaded_is_available_and_not_downloaded(root: Path, tmp_path: Path, all_sections: None, monkeypatch: pytest.MonkeyPatch) -> None:
@@ -232,7 +234,7 @@ def test_a_schema_version_that_the_release_does_not_implement_names_the_version(
     (entry,) = onnx_entries(root)
     assert not entry.available and "'9.9.9'" in entry.unavailable_reason
     with pytest.raises(DetectorUnavailableError, match="9.9.9"):
-        load_detector_sidecar(KEY, root)
+        load_detector_sidecar(PIN, root)
 
 
 def test_a_yaml_file_that_is_not_a_sidecar_is_not_in_the_list(root: Path) -> None:
@@ -249,9 +251,14 @@ def test_a_yaml_file_that_is_not_a_sidecar_is_not_in_the_list(root: Path) -> Non
 # ---------------------------------------------------------------------------------------------
 
 
-def test_the_newest_version_wins_in_pep_440_order_and_a_pin_gets_the_other(root: Path, all_sections: None) -> None:
-    put(root, changed(BASES["nms"](), {"source.version": "0.9.0"}), "detectors/object_detectors/demo-old/demo.yaml")
-    put(root, changed(BASES["nms"](), {"source.version": "0.10.0"}))
+def test_the_newest_version_wins_in_pep_440_order_and_a_pin_gets_the_other(
+    root: Path, all_sections: None, tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """`root` is the package root here: only the channels `builtin` and `prod` give a version to a key with no pin."""
+    monkeypatch.setattr(catalog, "scan_sidecar_roots", functools.partial(scan_sidecar_roots, package_root=root))
+    package, root = root, tmp_path / "empty-user-root"
+    put(package, changed(BASES["nms"](), {"source.version": "0.9.0"}), "detectors/object_detectors/demo-old/demo.yaml")
+    put(package, changed(BASES["nms"](), {"source.version": "0.10.0"}))
     assert [(entry.version, entry.superseded) for entry in onnx_entries(root)] == [("0.10.0", False), ("0.9.0", True)]
     assert get_detector(KEY, root).version == "0.10.0"
     assert get_detector(f"{KEY}==0.9.0", root).version == "0.9.0"
@@ -260,6 +267,9 @@ def test_the_newest_version_wins_in_pep_440_order_and_a_pin_gets_the_other(root:
         get_detector(f"{KEY}==1.0", root)
     with pytest.raises(DetectorNotFoundError, match="no entry 'other@demo-exporter'"):
         get_detector("other@demo-exporter", root)
+    put(root, changed(BASES["nms"](), {"source.version": "0.11.0"}))  # a newer file of the user root is not the default
+    assert get_detector(KEY, root).version == "0.10.0" and get_detector(f"{KEY}==0.11.0", root).channel == "user"
+    assert [(entry.version, entry.superseded) for entry in onnx_entries(root)] == [("0.11.0", True), ("0.10.0", False), ("0.9.0", True)]
 
 
 def test_a_version_that_is_not_pep_440_is_unavailable(root: Path, all_sections: None) -> None:
@@ -343,7 +353,7 @@ def test_a_long_path_with_non_ascii_characters_works_with_onnx_runtime(tmp_path:
 
 def test_describe_gives_the_sizes_the_ports_and_the_params_of_an_object_detector(root: Path, all_sections: None) -> None:
     path = put(root, BASES["nms"]())
-    description = describe_detector(KEY, root)
+    description = describe_detector(PIN, root)
     assert description.entry.sidecar_sha256 == hashlib.sha256(path.read_bytes()).hexdigest()
     assert description.sizes == {"n": ("fp32",)} and description.point_names == ()
     assert [(port.name, port.direction, port.port_type) for port in description.ports] == [
@@ -359,13 +369,13 @@ def test_describe_gives_the_point_names_and_the_ports_of_a_keypoint_model(root: 
     points_17 = BASES["packed"]()["keypoint"]["point_names"]
     write_yaml(root / "landmark_schemas" / "Demo3.yaml", {"name": "Demo3", "source": "test", "groups": [{"name": "body", "points": ["a", "b", "c"]}]})
     put(root, BASES["simcc"](), "detectors/keypoint_detectors/demo/body/demo-body.yaml")
-    top_down = describe_detector("demo-body@demo-exporter", root)
+    top_down = describe_detector("demo-body@demo-exporter==0.1.0", root)
     assert top_down.point_names == ("a", "b", "c") and top_down.params == {"size": "m"}
     assert [(port.name, port.direction) for port in top_down.ports] == [("image", "input"), ("boxes", "input"), ("keypoints", "output")]
     second = root.with_name("second")
     write_yaml(second / "landmark_schemas" / "Demo17.yaml", {"name": "Demo17", "source": "test", "groups": [{"name": "body", "points": points_17}]})
     put(second, BASES["packed"](), "detectors/keypoint_detectors/demo/body/demo-body.yaml")
-    one_stage = describe_detector("demo-body@demo-exporter", second)
+    one_stage = describe_detector("demo-body@demo-exporter==0.1.0", second)
     assert [port.name for port in one_stage.ports] == ["image", "boxes", "keypoints"], one_stage.entry.unavailable_reason
     assert len(one_stage.point_names) == 17
 
@@ -374,7 +384,7 @@ def test_describe_of_an_entry_with_no_sidecar_or_with_a_bad_sidecar_has_only_the
     calibration = describe_detector("charuco@skellytracker", root)
     assert calibration.entry.category == "calibration" and calibration.sizes == {} and calibration.ports == ()
     put(root, changed(BASES["nms"](), {"schema_version": "9.9.9"}))
-    bad = describe_detector(KEY, root)
+    bad = describe_detector(PIN, root)
     assert not bad.entry.available and bad.sizes == {} and bad.params == {}
     with pytest.raises(DetectorNotFoundError, match="charuco@skellytracker"):
         describe_detector("nothing@nowhere", root)

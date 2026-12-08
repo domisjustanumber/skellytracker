@@ -312,7 +312,7 @@ def test_validate_prints_the_rule_id_of_a_file_that_is_not_valid_and_exits_with_
     data["nodes"][0]["params"]["sidecar_sha256"] = "0" * 64
     assert cli.main(["validate", pipeline_file(tmp_path, data=data), "--user-root", str(root)]) == 2
     captured = capsys.readouterr()
-    assert captured.err.startswith("ValueError: V-node.onnx_model-1: person: sidecar_sha256 is") and captured.out == ""
+    assert captured.err.startswith("ValueError: V-node.onnx_model-1: person: key ") and captured.out == ""
     data = detector_pipeline()
     data["outputs"]["holistic"] = "nobody.keypoints"
     assert cli.main(["validate", pipeline_file(tmp_path, data=data), "--user-root", str(root)]) == 2
