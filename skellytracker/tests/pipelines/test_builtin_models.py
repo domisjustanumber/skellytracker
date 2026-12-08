@@ -90,9 +90,9 @@ def check_schema(run: Any) -> None:
     assert set(run.models) == {"person", "wholebody"}
 
 
-def video_run(test_video_path: Path, execution_provider: str, precision: str) -> None:
+def video_run(test_video_path: Path, execution_provider: str, precision: str, key: str = BUILT_IN) -> None:
     frames = read_frames(test_video_path, FRAMES)
-    with start_or_skip("video", execution_provider) as run:
+    with start_or_skip("video", execution_provider, key) as run:
         check_schema(run)
         plans = run._executor.plans  # noqa: SLF001
         codes = [warning.code for warning in run.warnings]
@@ -131,6 +131,7 @@ def test_the_built_in_runs_a_video_on_the_cpu_ep(test_video_path: Path) -> None:
 
 
 @pytest.mark.gpu
+@pytest.mark.parametrize("key", [BUILT_IN, HIGH_RES])
 @pytest.mark.parametrize("execution_provider", ["cuda", "trt-rtx"])
-def test_the_built_in_runs_a_video_on_a_gpu_ep(test_video_path: Path, execution_provider: str) -> None:
-    video_run(test_video_path, execution_provider, "fp16")  # with no `precision`, a GPU EP takes the fp16 artifact
+def test_the_built_in_runs_a_video_on_a_gpu_ep(test_video_path: Path, execution_provider: str, key: str) -> None:
+    video_run(test_video_path, execution_provider, "fp16", key)  # with no `precision`, a GPU EP takes the fp16 artifact

@@ -247,6 +247,11 @@ MODULE = {"checks": [{"name": "cpu:pipeline-1", "result": "record-only", "reason
                      {"name": "cuda@10de-2484-0", "result": "fail", "reason": "probe-l3-failed"}]}
 
 
+def test_the_model_files_of_the_tool_are_the_sizes_of_the_certify_pipeline():
+    names = sorted(Path(row["path"]).name for row in ce.pipeline_models())  # the catalog list also has the sizes that no certify run uses
+    assert names == ["rtmw-wholebody133-l-256_b3_fp16.onnx", "rtmw-wholebody133-l-256_b3_fp32.onnx", "yolox-person-m_b3_fp16.onnx", "yolox-person-m_b3_fp32.onnx"]
+
+
 def test_section_4_fetches_the_models_and_returns_the_module_report_of_certify_full(work, monkeypatch, capsys):
     fetched, called = [], []
     monkeypatch.setattr(ce, "fetch_models", lambda models, root, work: fetched.append((len(models), root)) or [{"path": "m.onnx"}])
@@ -259,7 +264,7 @@ def test_section_4_fetches_the_models_and_returns_the_module_report_of_certify_f
 
     monkeypatch.setattr(skellytracker, "certify", certify)
     found = ce.section_full(work)
-    assert called == [("full", {})] and fetched == [(8, cp.MODEL_ROOT)]  # the default selection; the eight model files of the catalog
+    assert called == [("full", {})] and fetched == [(4, cp.MODEL_ROOT)]  # the default selection; the four model files of the certify pipeline
     assert (found["result"], found["reason_code"], found["checks"]) == ("fail", "probe-l3-failed", [])
     assert found["report"] is MODULE and found["details"] == {"models": [{"path": "m.onnx"}]}
     assert found["summary"] == "3 checks of certify('full'): 2 fail, 1 record-only"

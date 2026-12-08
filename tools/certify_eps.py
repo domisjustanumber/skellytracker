@@ -271,12 +271,25 @@ def fetch_models(models, root: Path, work: Path) -> list[dict]:
     return found
 
 
-def pipeline_downloads(options: dict) -> tuple[tuple[str, int], ...]:
-    sys.path.insert(0, str(REPO_ROOT))
-    from skellytracker.core.eps.catalog import load_catalog
+def pipeline_models() -> list[dict]:
+    """The rows of `certification.models` that the certify pipeline uses: each precision of the size of each `onnx_model` node.
 
-    settings = load_catalog().data["certification"]  # `certify()` downloads nothing: its test frames are a file of the package
-    return tuple((Path(m["path"]).name, m["bytes"]) for m in settings.get("models") or () if not (MODEL_ROOT / m["path"]).is_file())
+    The catalog list holds each size of the package sidecars. A size that the pipeline does not run is no download of this tool.
+    """
+    sys.path.insert(0, str(REPO_ROOT))
+    from skellytracker.core.detectors import get_detector
+    from skellytracker.core.eps.catalog import load_catalog
+    from skellytracker.core.pipelines import load_pipeline
+
+    settings = load_catalog().data["certification"]
+    nodes = [node.params for node in load_pipeline(settings["pipeline"]).nodes if node.type == "onnx_model"]
+    names = {artifact.filename for params in nodes for artifact in get_detector(params.key).artifacts if artifact.size == params.size}
+    return [row for row in settings.get("models") or () if Path(row["path"]).name in names]
+
+
+def pipeline_downloads(options: dict) -> tuple[tuple[str, int], ...]:
+    # `certify()` downloads nothing: its test frames are a file of the package
+    return tuple((Path(m["path"]).name, m["bytes"]) for m in pipeline_models() if not (MODEL_ROOT / m["path"]).is_file())
 
 
 def time_run(pipeline: str, execution_provider: str, cameras: int, image, device: str | None = None) -> dict:
@@ -288,14 +301,13 @@ def time_run(pipeline: str, execution_provider: str, cameras: int, image, device
 
 
 def section_full(work: Path) -> dict:
-    """Section 4: the model files of the `certification` block, then `skellytracker.certify("full")` with the default selection."""
+    """Section 4: the model files of the certify pipeline, then `skellytracker.certify("full")` with the default selection."""
     sys.path.insert(0, str(REPO_ROOT))
     if not isolated():
         return not_isolated()
     import skellytracker
-    from skellytracker.core.eps.catalog import load_catalog
 
-    details = {"models": fetch_models(load_catalog().data["certification"].get("models") or (), MODEL_ROOT, work)}
+    details = {"models": fetch_models(pipeline_models(), MODEL_ROOT, work)}
 
     def show(message: dict) -> None:
         if message["step"]:

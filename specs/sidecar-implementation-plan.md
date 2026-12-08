@@ -1718,12 +1718,20 @@ packs only in a read-only bundled folder and an empty EP store. Linux is not ver
      `yolox-rtmw-wholebody-high-res` is the same graph with the size `l-384`. The four new ONNX
      files are in `prod`, `model_sources.yaml` pins the new commit of `prod`, and
      `certification.models` names the eight files of the two package sidecars at that commit. Both
-     pipelines run one image on the CPU EP with the real models, and the default pipeline runs on
-     `cuda` and `trt-rtx` on one RTX 3070. Not verified: the pipeline `yolox-rtmw-wholebody-high-res`
-     on a GPU EP. The checks of `certify()` run the default pipeline, thus the size `l-256`:
-     `certification.seconds` and `certification.thresholds` of the EP catalog were measured with the
-     size `m`, and they are not measured again. The package-side parity gate on the reference files is
-     still open.
+     pipelines run one image on the CPU EP with the real models, and both run a video on `cuda` and
+     `trt-rtx` on one RTX 3070 (the local GPU gate). The checks of `certify()` keep the default
+     pipeline, thus the size `l-256` (the user, 2026-12-08). The reviewed rows of `ep_evidence.yaml`
+     stay valid: a row is for the EP version set on a GPU, not for a model (the user, 2026-12-08).
+     One run of `certify("full")` on that system on 2026-12-08, with a private EP store and an empty
+     EP cache, passed with the size `l-256`: 102 checks `pass`, 50 `record-only`, none failed. The
+     check `video` took 11.2 s on `trt-rtx` and 4.6 s on `cuda`, so `certification.seconds` (15 and
+     8) does not change. Against the CPU EP, the box IoU was 0.985 on both, and
+     `keypoint_box_fraction_max` was 0.0058 on `trt-rtx` and 0.0074 on `cuda`, so
+     `certification.thresholds` does not change. One run of `certify("quick")` took 32 s there, with
+     the two reviewed pairs skipped. `tools/certify_eps.py` fetches only the model files of the
+     certify pipeline. An offline installer holds the RTMW files of the two pipelines, and the size
+     `m` stays in the sidecar and in `prod` (the user, 2026-12-08). The package-side parity gate on
+     the reference files is still open.
    - The four model files of the export before are removed from the head of the repository
      `skellytracker-certify-models` (the user, 2026-12-08). An address that pins its older commit still
      gives them. That repository stays for the test data and the test images. Done.
