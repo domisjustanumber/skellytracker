@@ -49,6 +49,7 @@ STAYING_TESTS = {
     "test_certify_hardware.py",
     "test_certify_platform.py",
     "test_check_ai_attribution.py",
+    "test_check_amd_wheel.py",
     "test_check_dist_onnx.py",
     "test_decision_log.py",
     "test_dependency_pins.py",

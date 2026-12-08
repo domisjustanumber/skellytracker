@@ -1,0 +1,48 @@
+name: AMD Windows wheel watch
+
+# The weekly watch for a Windows wheel of the AMD GPU EP (decision X08T item 7).
+# It runs `tools/check_amd_wheel.py` with the code of `development`. When the tool finds a
+# `win_amd64` wheel, the job opens one issue in the upstream repository. An issue with the same
+# title, open or closed, stops a second issue.
+# GitHub starts a scheduled workflow only from the default branch, and only in the upstream repository here.
+
+on:
+  schedule:
+    - cron: "17 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  watch:
+    if: github.repository == 'freemocap/skellytracker'
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TITLE: A Windows wheel of onnxruntime-ep-amdgpu exists
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: development
+      - uses: astral-sh/setup-uv@v10.0.0
+        with:
+          python-version: "3.13.18"
+      - id: check
+        shell: bash  # with pipefail: an exit 2 of the tool fails the step
+        run: uv run --no-project python -I tools/check_amd_wheel.py | tee wheels.txt
+      - if: steps.check.outputs.found == 'true'
+        run: |
+          if [ -n "$(gh issue list --repo "$GITHUB_REPOSITORY" --state all --search "in:title \"$TITLE\"" --json number --jq '.[].number')" ]; then
+            echo "The issue exists."
+            exit 0
+          fi
+          {
+            echo "The weekly watch found a \`win_amd64\` wheel of \`onnxruntime-ep-amdgpu\`:"
+            echo
+            sed 's/^/- `/; s/$/`/' wheels.txt
+            echo
+            echo "An AMD pack and an offline installer for Windows are now possible (decision X08T item 7)."
+          } > body.md
+          gh issue create --repo "$GITHUB_REPOSITORY" --title "$TITLE" --body-file body.md
