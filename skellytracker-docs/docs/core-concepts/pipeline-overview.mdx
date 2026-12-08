@@ -125,14 +125,19 @@ print([warning.code for warning in check.warnings])
 
 ## Where the catalog finds pipeline files
 
-The catalog reads each `*.pipeline.yaml` file in two folders:
+The catalog reads each `*.pipeline.yaml` file in these folders:
 
 - the package folder `skellytracker/core/model_zoo/pipelines/`;
 - `<user root>/pipelines/`. The user root is the argument `user_root`, else the environment
   variable `SKELLYTRACKER_USER_ROOT`, else the folder `models` in the user data folder of skellytracker.
 
-The source name `skellytracker` is reserved for the package folder. When the catalog has two
-versions of one key, the newest `source.version` wins.
+- `pipelines/` of each model source (`list_model_sources`).
+
+The source name `skellytracker` is reserved for the package folder. Each entry has a `channel`:
+`builtin` for the package folder, `prod` or `experimental` for a repository of the project, and
+`user` for the user root and for a source of the user. A key with no version gives the newest
+`source.version` of the channels `builtin` and `prod` only. A file of the channel `user` or
+`experimental` needs a pin: `<key>==<version>`.
 
 ## See also
 

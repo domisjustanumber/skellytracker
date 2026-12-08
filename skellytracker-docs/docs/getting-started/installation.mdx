@@ -51,10 +51,26 @@ This step needs network access.
 ## ONNX model files
 
 The package holds no ONNX model file. The pipeline `yolox-rtmw-wholebody@skellytracker` needs the
-ONNX files of its two models, size `m`. The package sidecars of these models give no download URL,
-so skellytracker does not download these files. Put each file by hand beside its sidecar, in
-`skellytracker/core/model_zoo/detectors/` of the install. The sidecar gives the file name of each
-size and precision, for example `yolox-person-m_b3_fp32.onnx`. A file with a different SHA-256 is not
+ONNX files of its two models. The files are in the Hugging Face repository `prod` of the project,
+and the package file `model_sources.yaml` pins one commit of it. skellytracker never starts a
+download by itself. Make a download plan, look at it, and then download:
+
+```python
+from skellytracker.core.detectors import download_models
+from skellytracker.core.pipelines import plan_pipeline_download
+
+plan = plan_pipeline_download("yolox-rtmw-wholebody@skellytracker")  # no network
+for item in plan.items:
+    print(item.filename, item.bytes, item.url.split("/")[2])
+print(plan.total_bytes, plan.hosts, plan.no_address)
+
+download_models(plan)  # network; it checks the SHA-256 of each file
+```
+
+The plan holds only the files that are not on this system. `download_models` writes each file to
+the download folder of skellytracker. skellytracker looks for an ONNX file in three places, in
+this order: beside its sidecar, in the model folder of an installed application
+(`use_bundled_resources`), and in the download folder. A file with a different SHA-256 is not
 available. When a file is missing, the pipeline catalog shows the pipeline as not available, with
 the reason:
 

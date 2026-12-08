@@ -43,7 +43,8 @@ with start_pipeline(config, camera_ids=[0], running_mode="video", execution_prov
     print(sorted(result))
 ```
 
-The pipeline `yolox-rtmw-wholebody` needs its ONNX files beside its sidecars. If a file is
+The pipeline `yolox-rtmw-wholebody` needs the ONNX files of its models on this system
+([Installation](../getting-started/installation#onnx-model-files)). If a file is
 absent, `check_pipeline` gives the warning `missing_dependency` and `start_pipeline` raises
 `MissingDependencyError`.
 

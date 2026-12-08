@@ -1743,7 +1743,9 @@ packs only in a read-only bundled folder and an empty EP store. Linux is not ver
     `<ep>:video` loaded, in `details.eps.<label>.directml_library` (the user, 2026-12-08). Done. The
     text of section 3.6 of the report format of skellycertify is with the skellycertify session.
 11. The weekly watch for the Windows wheel of AMD.
-12. The docs site and `AGENTS.md`.
+12. The docs site and `AGENTS.md`. Done: the pages give the download plan of the model files, the channels,
+    the pin of a file of a user root, and the pack `migraphx` that holds ROCm. The download call of the
+    example of the installation page is not run.
 
 Later work, not a step of this stage: an update of an installed application to newer models of `prod`,
 with no new release of the package (the user, 2026-12-08).

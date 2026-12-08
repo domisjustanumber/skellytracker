@@ -39,11 +39,19 @@ model family: the input tensor, the normalization, the resize, the batch, the ou
 the decode. One sidecar lists each size of the model, and each precision of each size.
 
 - The key of a sidecar is `<model_id>@<source.name>`. `<key>==<version>` pins a version.
-- The catalog reads the sidecars of the package folder `skellytracker/core/model_zoo/` and of the
-  user root. The user root is the argument `user_root`, else `SKELLYTRACKER_USER_ROOT`, else the
-  folder `models` in the user data folder of skellytracker.
-- An ONNX file is available when it is present with the `sha256` of its sidecar. A file with a
-  different SHA-256 is unavailable.
+- The catalog reads the sidecars of the package folder `skellytracker/core/model_zoo/`, of the
+  user root and of each model source (`list_model_sources`). The user root is the argument
+  `user_root`, else `SKELLYTRACKER_USER_ROOT`, else the folder `models` in the user data folder of
+  skellytracker.
+- Each entry has a `channel`: `builtin`, `prod`, `experimental` or `user`. A key with no version
+  gives the newest version of the channels `builtin` and `prod` only. A sidecar of the user root, of
+  a source of the user or of the channel `experimental` needs a pin, or the `sidecar_sha256` of a
+  pipeline node.
+- An ONNX file is available when it is present with the `sha256` of its sidecar: beside the
+  sidecar, in the model folder of an installed application, or in the download folder. A file with
+  a different SHA-256 is unavailable.
+- `plan_model_download` gives the files of a model that are not on this system, with no network.
+  `download_models` downloads them. skellytracker never starts this download by itself.
 - An artifact with a `url` and no file is also available. skellytracker downloads it when a
   session needs it.
 
