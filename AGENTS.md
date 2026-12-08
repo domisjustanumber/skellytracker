@@ -76,6 +76,25 @@ A spec change must land before the stage of phase 1 that implements it. There is
   A spec change lands in `skellyspecs` first. Then the pin moves here
   ([ADR-2DJ8](decisions/entries/2DJ8-spec-tools-with-no-package-import.md);
   [ADR-S008](decisions/entries/S008-specs-pin-and-links-to-skellyspecs.md)).
+- A spec tool of `skellyspecs` imports no `skellytracker`, no `onnx` and no `onnxruntime`, also in a
+  function body. Its bundle tool requires `--root`, and it names no path of the package. The parts
+  that need the package stay here
+  ([ADR-2DJ8](decisions/entries/2DJ8-spec-tools-with-no-package-import.md)):
+  - `tools/intake_gate.py` holds `batch` and the load findings. Its `verify` is `verify` of the bundle
+    tool plus the load findings. It gives the package sidecar root to the bundle tool.
+  - `tools/sidecar_trace_package.py` gives the trace tool the sidecar resolver and the package root.
+    Each command of the trace tool runs through it here.
+  - `tools/tests/test_package_verified_against.py` checks that each `verified_against` entry of the
+    form `skellytracker/<path>.py::<function>` names a function of the package. The vector tool
+    checks only the form of such an entry.
+  - The selector code has its lead copy in the spec, `model-sidecars/reference/sidecar_normalize.py`.
+    The package keeps its copy `skellytracker/core/model_spec/sidecar_normalize.py`.
+    `tools/tests/test_sidecar_normalize.py` fails when the code of the two copies differs. It
+    ignores the docstrings.
+  - The byte copy of the `parity/` files of a `model` bundle is in
+    `skellytracker/tests/sidecar/fixtures/parity/<model_id>/`. The format and the gate of these
+    reference files are in the spec.
+  - The spec version stays the skellytracker version.
 - The root [decision log](decisions/README.md) is in `decisions/`. The sidecar spec has its own
   [log](../skellyspecs/model-sidecars/decisions/README.md) in `model-sidecars/decisions/` of
   `../skellyspecs` ([section 5](#5-decision-log)).

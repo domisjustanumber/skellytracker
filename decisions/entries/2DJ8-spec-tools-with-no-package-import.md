@@ -1,6 +1,6 @@
 # 2DJ8 — The spec tools import no package code, and the specs move to the repository `skellyspecs`
 
-**Status:** accepted, 2026-11-23 (user).
+**Status:** absorbed into [`AGENTS.md#1-purpose`](../../AGENTS.md#1-purpose), 2026-12-08 (user; the absorb pass at 90% of the read path; PR: pending).
 
 ## Decision
 
