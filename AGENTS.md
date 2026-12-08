@@ -155,6 +155,10 @@ uv run ruff check skellytracker/ tools/ decisions/scripts/  # lint
 - Report each new test or CI failure to the user. Fix the failures of one root cause in one PR. Do
   not put other changes in that PR
   ([ADR-R39S](decisions/entries/R39S-test-fix-on-the-working-branch.md)).
+- CI runs no real model before the 2.0.0 pre-release. The gate on the reference files of a model
+  bundle runs on a developer system, and its result is evidence.
+- Send no report to NVIDIA for the nvImageCodec hang, and no report to ONNX Runtime for the exit
+  hang of the CUDA EP plugin.
 - graphify is an optional local tool ([ADR-87B2](decisions/entries/87B2-local-graphify-code-graph.md)).
   It keeps a code graph in `graphify-out/` in the root of a checkout. Git ignores this folder.
   Do not commit a file from it. Git hooks update the graph after each commit, checkout, merge and
@@ -442,6 +446,22 @@ The private-data rules of this repository, after the kit block above:
 
 - This repository is public
   ([ADR-FDTD](decisions/entries/FDTD-evidence-sources-and-exporter-permalinks.md)).
+- The still frames that the project chooses from the freemocap recording go into this repository,
+  in a golden folder. freemocap states their licence and the name to credit. Each person in a
+  frame agrees in writing to the public, permanent use.
+- The certify model files stay on the personal Hugging Face account until the 2.0.0 release. Before
+  that release, they move to an account of the freemocap organisation.
+- The `-nvidia-offline` installer holds the NVIDIA libraries of the packs `cuda` and `trt-rtx` and
+  of the component `gpu-jpeg-cu13`, with a notice and the licence texts of NVIDIA.
+  [`ADDITIONAL-PERMISSION.md`](ADDITIONAL-PERMISSION.md) beside `LICENSE` holds the additional
+  permission under section 7 of the GNU AGPL version 3 for a combination with the NVIDIA CUDA
+  runtime, cuBLAS, cuDNN, nvJPEG and TensorRT for RTX. The user approved its text, and the user can
+  grant it for skellytracker and for freemocap. `README.md` names the file. A library that the text
+  does not name has no permission: a new NVIDIA library in a pack needs a change of the text and a
+  new decision entry. freemocap adds the same text in its own repository before its first
+  `-nvidia-offline` installer.
+- The user accepts the licences of the dependencies. Do not scan the repositories or their
+  dependencies for third-party GPL or AGPL code.
 - `kit.toml` holds the values of the private-data check and of the camera-media check:
   `allowed_emails` and `allowed_term_urls` in `[check_private_data]`, and `golden_paths` in
   `[check_camera_media]`. The one golden folder is the test frames of the package

@@ -1,6 +1,6 @@
 # 1T7J — Additional permission under AGPL section 7 for the NVIDIA libraries
 
-**Status:** accepted, 2026-12-07 (user).
+**Status:** absorbed into [`AGENTS.md#8-private-data`](../../AGENTS.md#8-private-data), 2026-12-08 (user; the absorb pass at 90% of the read path; PR: pending).
 
 ## Decision
 

@@ -1,6 +1,6 @@
 # XM9C — Rulings of 2026-11-23: no real model in CI before the pre-release, public reference frames, the certify model account, no upstream reports
 
-**Status:** accepted, 2026-11-23 (user).
+**Status:** absorbed into [`AGENTS.md#3-install-and-test`](../../AGENTS.md#3-install-and-test), [`AGENTS.md#8-private-data`](../../AGENTS.md#8-private-data), 2026-12-08 (user; the absorb pass at 90% of the read path; PR: pending).
 
 ## Decision
 

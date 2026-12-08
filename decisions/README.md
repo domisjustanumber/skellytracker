@@ -38,7 +38,6 @@ These entries are `accepted`.
 | [4RWX](entries/4RWX-sessions-and-errors-consolidation.md) | Consolidation of D8DH: `core/errors.py`, the exit-code table, the ready rule, `build_session()` and no EP variables | accepted |
 | [J4SH](entries/J4SH-pipeline-api-second-consolidation.md) | Second consolidation of the pipeline entries: links to the pipeline spec and the package docstrings, and the Python API text that they do not state | accepted |
 | [4JAW](entries/4JAW-rulings-of-2026-11-23-on-sessions-the-certify-prompt-and-linux.md) | Thread counts and optimization level as session attributes; freemocap stores "do not ask again"; catalog sets `enable_cuda_graph`; Linux only through certify | accepted |
-| [XM9C](entries/XM9C-rulings-of-2026-11-23-on-ci-models-frames-and-upstream-reports.md) | No real model in CI before the pre-release; public reference frames with a stated licence; certify model files move before 2.0.0; no upstream reports | accepted |
 | [2DJ8](entries/2DJ8-spec-tools-with-no-package-import.md) | The spec tools import no package code; the specs move to `skellyspecs`; the reference files of a model are tracked in the package test fixtures | accepted |
 | [0GHT](entries/0GHT-python-3-13-in-each-environment.md) | Python 3.13 in each environment; `fill` requires `--root` and refuses the hand-over folder | accepted |
 | [7F3E](entries/7F3E-older-python-only-in-the-export-environment-of-an-exporter.md) | An older Python only in the isolated export environment of an exporter; judge an ONNX file by its content, not by its export stack | accepted |
@@ -47,7 +46,6 @@ These entries are `accepted`.
 | [Z8Q8](entries/Z8Q8-sources-and-research-module-in-the-kit.md) | The sources rules and the research module go into the kit; kit copies of the citation tools from freemocap/project; `research/` is a module here | accepted |
 | [S4T7](entries/S4T7-minimal-and-offline-installers.md) | Minimal installer with downloads at run time; `-offline` installers with `eps/` and `models/`; one download prompt | accepted |
 | [X08T](entries/X08T-amd-eps-rocm-wheels-and-field-test-offer.md) | AMD: ROCm 10.2 wheels in the `migraphx` pack; no Windows ML `migraphx`; field-test EPs in the prompt | accepted |
-| [1T7J](entries/1T7J-additional-permission-for-nvidia-libraries.md) | Additional permission under AGPL section 7 for the NVIDIA libraries of the `-nvidia-offline` installer | accepted |
 
 ### Proposed
 
