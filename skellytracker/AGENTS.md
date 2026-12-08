@@ -195,6 +195,30 @@ legacy path puts the old points in the raw names of `wholebody.keypoints` and ca
   into `FOLDER/eps` with no verification, and it never writes to the EP store of the user. `fill_models_folder` of
   `core/pipelines/bundle.py` writes `FOLDER/models`: the ONNX files of the built-in pipelines, from this system or from
   the pinned commit of `prod`, and the task files of MediaPipe. Only this command calls it.
+- The installers of an application ([ADR-S4T7](../decisions/entries/S4T7-minimal-and-offline-installers.md)):
+  - The minimal installer is the CPU build of the application. It holds ONNX Runtime and MediaPipe. It holds no EP
+    pack and no model file, and no installer has an EP page. The application downloads each EP pack and each model
+    file at run time. This is the primary way for a user.
+  - MediaPipe is always in the frozen application. It is never a download.
+  - An offline installer is the same frozen application with two read-only folders: `eps/` with unpacked packs, and
+    `models/` with model files. It needs no network. The build freezes the application one time for each OS. For now,
+    an offline installer has no automatic update, and a change of installer kind is an uninstall and a new install.
+  - The file name of an offline installer ends in `-offline`. Each OS has the minimal installer and `-offline` (no
+    pack). Windows and Linux have `-nvidia-offline`, with the packs `cuda` and `trt-rtx` and the component
+    `gpu-jpeg-cu13`. Linux has `-amd-offline`. No installer is split for its size. A file that is too large for a
+    release asset goes to the other download host of the project.
+  - `models/` of an offline installer holds the ONNX files that the built-in pipelines use with their default sizes,
+    as fp16 and fp32, and the task files of MediaPipe that the built-in pipelines use.
+  - An application gives the two folders with one call at its start (`use_bundled_resources`). The EP registration
+    and the pack state look in `eps/` first, then in the EP store. `PackStatus` gives the place of a pack. The model
+    lookups download only a file that is in neither place.
+  - The sidecar keeps the sha256 of each ONNX file, and each download of an ONNX file checks it.
+  - skellytracker never starts a download by itself. At its first start, the application shows one prompt. It lists
+    the EP and the model files of the default setup: the name, the size, the source host and the licence of each
+    item. The user can select each item. A declined prompt does not come back by itself: the application stores the
+    decline. The prompt comes back when the GPU or the release changes. After an EP install, the quick check runs.
+  - The install route, the prompt and the installer kinds are work of the application: freemocap needs its own
+    decision entries for them.
 - `eps` reads no sidecar. The caller fills `ModelRef`.
 - A plain `import skellytracker.core.eps` must load no `onnxruntime`. Import `onnxruntime` in the
   function that uses it. The probes of `core.system` and the sampler of `core.metrics` make no CUDA

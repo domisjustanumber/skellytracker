@@ -1,6 +1,6 @@
 # S4T7 — A minimal installer that downloads at run time; offline installers with packs and model files
 
-**Status:** accepted, 2026-12-07 (user).
+**Status:** absorbed into [`skellytracker/AGENTS.md#onnx-runtime`](../../skellytracker/AGENTS.md#onnx-runtime), [`core/detectors/sources.py`](../../skellytracker/core/detectors/sources.py), 2026-12-08 (user; the absorb pass at 90% of the read path; PR: pending).
 
 This entry replaces item 10 (the installer flows) of
 [ADR-1N9Y](1N9Y-ep-store-install-and-certification-consolidation.md). Each other part of that
