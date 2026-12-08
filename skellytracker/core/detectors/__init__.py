@@ -10,6 +10,7 @@ from skellytracker.core.detectors.catalog import (
     load_detector_sidecar,
 )
 from skellytracker.core.detectors.factory import create_detector
+from skellytracker.core.detectors.source_refresh import SourceRefreshResult, refresh_model_source
 from skellytracker.core.detectors.sources import (
     ModelSource,
     ModelSourceError,
@@ -50,6 +51,7 @@ __all__ = [
     "DetectorUnavailableError",
     "ModelSource",
     "ModelSourceError",
+    "SourceRefreshResult",
     "add_model_source",
     "create_detector",
     "describe_detector",
@@ -57,6 +59,7 @@ __all__ = [
     "list_detectors",
     "list_model_sources",
     "load_detector_sidecar",
+    "refresh_model_source",
     "remove_model_source",
     "build_keypoint_detector",
     "build_object_detector",

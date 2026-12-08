@@ -1,13 +1,23 @@
 """The model sources and the `source` and `channel` of a catalog entry (decision T0C1), with no network."""
 from __future__ import annotations
 
+import json
 from pathlib import Path
 
 import pytest
 
-from skellytracker.core.detectors import ModelSourceError, add_model_source, list_detectors, list_model_sources, remove_model_source, sources
+from skellytracker.core.detectors import (
+    ModelSourceError,
+    add_model_source,
+    list_detectors,
+    list_model_sources,
+    refresh_model_source,
+    remove_model_source,
+    source_refresh,
+    sources,
+)
 from skellytracker.core.pipelines import list_pipelines
-from skellytracker.tests.detectors.test_catalog import BASES, all_sections, onnx_entries, private_hash_cache, put  # noqa: F401, F811 - fixtures
+from skellytracker.tests.detectors.test_catalog import BASES, DEMO, all_sections, onnx_entries, private_hash_cache, put  # noqa: F401, F811 - fixtures
 
 
 @pytest.fixture
@@ -83,3 +93,83 @@ def test_each_entry_gives_the_source_and_the_channel_of_its_root(root: Path, tmp
 
     pipelines = list_pipelines(root)
     assert pipelines and {(entry.source, entry.channel) for entry in pipelines} == {("skellytracker", "builtin")}
+
+
+# ---------------------------------------------------------------------------------------------
+# The refresh of a repository source, on a fake repository
+# ---------------------------------------------------------------------------------------------
+
+COMMIT = "c" * 40
+
+
+class FakeRepository:
+    """The three addresses of a Hugging Face repository that a refresh reads, with a file list of two pages."""
+
+    def __init__(self, files: dict[str, bytes]) -> None:
+        self.files, self.calls, self.oids = dict(files), [], {}
+
+    def __call__(self, url: str) -> tuple[bytes, str | None]:
+        self.calls.append(url)
+        base = "https://huggingface.co/"
+        if url == f"{base}api/models/owner/name/revision/main":
+            return json.dumps({"sha": COMMIT}).encode(), None
+        tree = f"{base}api/models/owner/name/tree/{COMMIT}?recursive=true&limit=1000"
+        if url.startswith(tree):
+            rows = [{"type": "directory", "path": "detectors", "oid": "0" * 40}]
+            rows += [{"type": "file", "path": path, "size": len(data), "oid": self.oids.get(path, source_refresh.blob_id(data))} for path, data in self.files.items()]
+            half = len(rows) // 2
+            return (json.dumps(rows[half:]).encode(), None) if url.endswith("&page=2") else (json.dumps(rows[:half]).encode(), tree + "&page=2")
+        prefix = f"{base}owner/name/resolve/{COMMIT}/"
+        assert url.startswith(prefix), url
+        return self.files[url[len(prefix) :]], None
+
+
+def test_a_refresh_writes_the_yaml_files_of_the_head_commit_and_nothing_else(root: Path, tmp_path: Path, all_sections: None) -> None:  # noqa: F811
+    made = put(tmp_path / "made", BASES["nms"]())
+    pipeline = b"pipeline_id: remote\n"
+    repository = FakeRepository({
+        DEMO: made.read_bytes(),
+        "pipelines/remote.pipeline.yaml": pipeline,
+        "detectors/object_detectors/demo/demo-n_b3_fp32.onnx": b"an ONNX file",
+        "../escape.yaml": b"a: 1\n",
+        ".hidden/x.yaml": b"a: 1\n",
+        "README.md": b"text",
+    })
+    source = add_model_source("lab-hf", repository="owner/name", user_root=root)
+    assert (source.commit, source.fetched_at) == (None, None)  # not fetched
+
+    result = refresh_model_source("lab-hf", root, get=repository)
+    assert (result.commit, result.downloaded, result.deleted, result.unchanged) == (COMMIT, (DEMO, "pipelines/remote.pipeline.yaml"), (), 0)
+    assert sorted(path.relative_to(source.root).as_posix() for path in source.root.rglob("*") if path.is_file()) == [DEMO, "pipelines/remote.pipeline.yaml", "source.json"]
+    assert not (tmp_path / "sources" / "escape.yaml").exists()
+    (fetched,) = [found for found in list_model_sources(root) if found.name == "lab-hf"]
+    assert fetched.commit == COMMIT and fetched.fetched_at is not None
+    (entry,) = onnx_entries(root)  # the sidecar is in the catalog; its ONNX file is not downloaded
+    assert (entry.source, entry.channel, entry.available) == ("lab-hf", "user", False) and "is not present" in entry.unavailable_reason
+
+    del repository.files["pipelines/remote.pipeline.yaml"]
+    repository.calls.clear()
+    again = refresh_model_source("lab-hf", root, get=repository)
+    assert (again.downloaded, again.deleted, again.unchanged) == ((), ("pipelines/remote.pipeline.yaml",), 1)
+    assert not any("/resolve/" in url for url in repository.calls)  # a file with the same content has no download
+
+
+def test_a_refresh_with_a_wrong_file_or_a_wrong_source_changes_nothing(root: Path, tmp_path: Path) -> None:
+    repository = FakeRepository({"a.yaml": b"a: 1\n", "b.yaml": b"b: 2\n"})
+    repository.oids["b.yaml"] = "1" * 40  # the list gives an other content id
+    source = add_model_source("lab-hf", repository="owner/name", user_root=root)
+    with pytest.raises(ModelSourceError, match="content id"):
+        refresh_model_source("lab-hf", root, get=repository)
+    assert not source.root.exists()
+
+    repository.oids["b.yaml"] = "not an id"
+    with pytest.raises(ModelSourceError, match="no content id"):
+        refresh_model_source("lab-hf", root, get=repository)
+    folder = tmp_path / "lab"
+    folder.mkdir()
+    add_model_source("lab", folder=folder, user_root=root)
+    for name in ("lab", "nothing"):
+        with pytest.raises(ModelSourceError, match="not a repository source"):
+            refresh_model_source(name, root, get=repository)
+    with pytest.raises(ModelSourceError, match="not an address of Hugging Face"):
+        source_refresh.http_get("https://example.org/api/models/owner/name/revision/main")

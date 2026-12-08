@@ -1696,7 +1696,9 @@ packs only in a read-only bundled folder and an empty EP store. Linux is not ver
    - The sources of the user, and `source` and `channel` in each catalog entry. Done.
    - The proposal for the two specs: a `builtin` or `prod` entry wins over an `experimental` or `user`
      entry for a key with no version. Then the code.
-   - The refresh of a list from the file-list API, with the state "not fetched".
+   - The refresh of a list from the file-list API, with the state "not fetched". Done: one live
+     refresh of the empty repository `prod` passed on 2026-12-08. A refresh of a repository with files
+     is not verified.
    - The download plan and the download of a sidecar, a pipeline file and their ONNX files, with
      progress and cancel.
    - After the re-exported models of OpenMMLab-Exporter are in `prod`: `certification.models` of the

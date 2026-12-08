@@ -11,12 +11,14 @@ can also edit that file. These functions use no network.
 
 Each source has a root: a local folder in the storage layout, with a folder `pipelines/` for its
 pipeline files. The root of a `folder` source is that folder. The root of a `repository` source is
-`sources/<name>/` beside the user root: it holds the files of the repository that a download wrote.
+`sources/<name>/` beside the user root: it holds the files of the repository that a download wrote
+(`refresh_model_source` of `source_refresh.py` writes its `.yaml` files).
 The detector catalog and the pipeline catalog scan each root that exists. `channel` is `prod`,
 `experimental` or `user`. The catalogs give `builtin` for the package root and `user` for the user root.
 """
 from __future__ import annotations
 
+import json
 import os
 import re
 import tempfile
@@ -32,6 +34,7 @@ from skellytracker.core.model_spec.resolution import lexical_path
 PROJECT_SOURCES_FILE = PACKAGE_SIDECAR_ROOT / "model_sources.yaml"
 USER_SOURCES_FILE = "sources.yaml"
 SOURCES_FOLDER = "sources"
+STATE_FILE = "source.json"
 HUGGING_FACE = "https://huggingface.co/"
 BUILTIN_SOURCE = "skellytracker"
 USER_SOURCE = "user"
@@ -50,6 +53,8 @@ class ModelSource:
 
     `revision` is the pinned commit of a repository, or None. `root` is the local folder that the
     catalogs scan. It can be absent: a repository with no download has no root folder yet.
+    `commit` and `fetched_at` are the commit and the UTC time of the last refresh of a repository
+    (`refresh_model_source`). They are None for a folder, and for a repository that is not fetched.
     """
 
     name: str
@@ -58,6 +63,8 @@ class ModelSource:
     folder: Path | None = None
     repository: str | None = None
     revision: str | None = None
+    commit: str | None = None
+    fetched_at: str | None = None
 
 
 def _beside_user_root(user_root: Path | str | None) -> Path:
@@ -94,7 +101,13 @@ def _source(name: str, row: dict[str, Any], channel: str, beside: Path) -> Model
             raise ModelSourceError(f"the repository of the source {name!r} must be `<owner>/<name>` of Hugging Face; it is {repository!r}")
         if revision is not None and not (isinstance(revision, str) and _REVISION.fullmatch(revision)):
             raise ModelSourceError(f"the revision of the source {name!r} must be a full commit id of 40 hex digits")
-        return ModelSource(name, channel, beside / SOURCES_FOLDER / name, None, repository, revision)
+        root = beside / SOURCES_FOLDER / name
+        try:
+            state = json.loads((root / STATE_FILE).read_text(encoding="utf-8"))
+            commit, fetched_at = str(state["commit"]), str(state["fetched_at"])
+        except (OSError, ValueError, KeyError, TypeError):
+            commit = fetched_at = None  # not fetched
+        return ModelSource(name, channel, root, None, repository, revision, commit, fetched_at)
     if not isinstance(folder, str) or not Path(folder).is_absolute() or revision is not None:
         raise ModelSourceError(f"the folder of the source {name!r} must be an absolute path, with no `revision`; it is {folder!r}")
     return ModelSource(name, channel, lexical_path(folder), lexical_path(folder))
