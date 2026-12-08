@@ -1,6 +1,6 @@
-"""The term check of ``check_private_data.py`` lets one reviewed address through (ADR-Y14H item 12).
+"""The term check of ``check_private_data.py`` lets each reviewed address through (ADR-Y14H item 12; ADR-T0C1 item 1).
 
-The address is the one item of ``allowed_term_urls`` in the table ``[check_private_data]`` of
+The addresses are the items of ``allowed_term_urls`` in the table ``[check_private_data]`` of
 ``kit.toml`` (ADR-Q1NY). The kit does not copy this file: the address belongs only to this
 repository. The tests use a fake term and a fake address, so that they do not depend on the local
 file ``.private-terms``.
@@ -43,8 +43,11 @@ def test_allowed_url_is_taken_out_of_the_term_check_only(
 
 
 def test_allowed_url_is_one_repository_of_one_public_host() -> None:
-    assert len(cpd.ALLOWED_TERM_URLS) == 1
-    url = urlsplit(cpd.ALLOWED_TERM_URLS[0])
-    assert (url.scheme, url.netloc, url.query, url.fragment) == ("https", "huggingface.co", "", "")
-    assert url.path.endswith("/")
-    assert url.path.strip("/").split("/")[1:] == ["skellytracker-certify-models"]
+    """Each allowed address is one repository of the public host. A new address needs the approval of the user."""
+    repositories = []
+    for allowed in cpd.ALLOWED_TERM_URLS:
+        url = urlsplit(allowed)
+        assert (url.scheme, url.netloc, url.query, url.fragment) == ("https", "huggingface.co", "", "")
+        assert url.path.endswith("/") and len(url.path.strip("/").split("/")) == 2
+        repositories.append(url.path.strip("/").split("/")[1])
+    assert repositories == ["skellytracker-certify-models", "freemocap", "freemocap-experimental"]

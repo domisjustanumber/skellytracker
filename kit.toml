@@ -37,7 +37,12 @@ entry_limit = 6_500
 [check_private_data]
 allowed_emails = ["info@freemocap.org"]  # The public contact address of the project.
 # The user allowed the address of the public model repository of the certify suite, 2026-11-18 (ADR-Y14H item 12).
-allowed_term_urls = ["https://huggingface.co/domscott/skellytracker-certify-models/"]
+# The user allowed the addresses of the two public model repositories of the project, 2026-12-08 (ADR-T0C1 item 1).
+allowed_term_urls = [
+    "https://huggingface.co/domscott/skellytracker-certify-models/",
+    "https://huggingface.co/domscott/freemocap/",
+    "https://huggingface.co/domscott/freemocap-experimental/",
+]
 
 # The pin of the sibling checkout ../skellyspecs, which holds the sidecar spec, the pipeline spec and the
 # exporter guide (ADR-2DJ8; ADR-S008). `repository` is the address that tools/skellyspecs_pin.py clones.

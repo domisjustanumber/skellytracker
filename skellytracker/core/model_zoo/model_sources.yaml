@@ -1,0 +1,10 @@
+# The model sources of the project (decision T0C1). Written by hand.
+# `repository` is a Hugging Face model repository: its address, or `<owner>/<name>`. `revision` is the commit of `prod` that holds the
+# ONNX files of the built-in pipelines: a release must give it. It is null until these files are
+# in the repository.
+sources:
+  prod:
+    repository: https://huggingface.co/domscott/freemocap/
+    revision: null
+  experimental:
+    repository: https://huggingface.co/domscott/freemocap-experimental/

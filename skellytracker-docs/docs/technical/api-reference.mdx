@@ -140,6 +140,9 @@ session code. They are different classes. See [The Legacy Tracker](../guides/leg
 | Signature | Result |
 |-----------|--------|
 | `list_detectors(user_root=None, *, full_hash=False)` | `list[DetectorEntry]`: the sidecars of the roots, then the entries with no sidecar. |
+| `list_model_sources(user_root=None)` | `list[ModelSource]`: the model sources of the project (`prod`, `experimental`), then the sources of the user. Each `ModelSource` has `name`, `channel`, `root`, `folder`, `repository` and `revision`. It uses no network. |
+| `add_model_source(name, *, folder=None, repository=None, user_root=None)` | `ModelSource`. It adds a source of the user: a local folder, or a Hugging Face model repository. It raises `ModelSourceError` for a source that is not valid. |
+| `remove_model_source(name, user_root=None)` | `None`. It removes a source of the user. It deletes no model file. |
 | `get_detector(key, user_root=None, *, full_hash=False)` | `DetectorEntry` of `<key>` or of the pin `<key>==<version>`. |
 | `describe_detector(key, user_root=None, *, full_hash=False)` | `DetectorDescription`: the sizes, the precisions, the ports, the params and the point names of one entry. |
 | `load_detector_sidecar(key, user_root=None)` | The spec model of the sidecar of an `onnx` entry. It reads no ONNX file. |

@@ -34,6 +34,7 @@ import platformdirs
 import yaml
 from packaging.version import InvalidVersion, Version
 
+from skellytracker.core.detectors import sources
 from skellytracker.core.model_spec import artifacts
 from skellytracker.core.model_spec.artifacts import HashCache, check_artifact_hash
 from skellytracker.core.model_spec.errors import SidecarError
@@ -104,6 +105,10 @@ class DetectorEntry:
     sidecar_root: Path | None = None
     sidecar_sha256: str | None = None
     artifacts: tuple[ArtifactEntry, ...] = ()
+    source: str = sources.BUILTIN_SOURCE
+    """The name of the model source that holds the sidecar: `skellytracker` (the package), `user` (the user root) or a name of `list_model_sources`."""
+    channel: str = "builtin"
+    """`builtin`, `prod`, `experimental` or `user`: the kind of the source. The place of the file gives it, not the sidecar."""
 
     def artifact(self, size: str, precision: str) -> ArtifactEntry:
         """Return the artifact of one size and one precision. An unknown size is an error, not a fallback."""
@@ -242,6 +247,8 @@ class _Sidecar:
     sections: tuple[str, ...] = ()
     reason: str | None = None
     superseded: bool = False
+    source: str = sources.BUILTIN_SOURCE
+    channel: str = "builtin"
 
 
 def _text(value: Any, default: str) -> str:
@@ -291,16 +298,25 @@ def scan_sidecar_roots(
 ) -> list[_Sidecar]:
     """Return each sidecar of the roots, sorted by key, with the newest version of a key first.
 
-    The root order is the package root, the user root, then `other_roots`. An item of `other_roots`
-    is a local folder or the top folder of a Hugging Face snapshot.
+    The root order is the package root, the user root, the root of each model source
+    (`sources.list_model_sources`), then `other_roots`. An item of `other_roots` is a local folder or
+    the top folder of a Hugging Face snapshot. Each sidecar gets the `source` and the `channel` of
+    its root: `skellytracker` and `builtin` for the package root, `user` and `user` for the user root
+    and for an item of `other_roots`.
     """
     user = resolve_user_root(user_root)
+    places = {lexical_path(package_root): (sources.BUILTIN_SOURCE, "builtin"), user: (sources.USER_SOURCE, "user")}
+    for source in sources.list_model_sources(user_root):
+        places.setdefault(source.root, (source.name, source.channel))
+    for other in other_roots:
+        places.setdefault(lexical_path(other), (sources.USER_SOURCE, "user"))
     by_version: dict[tuple[str, str], list[_Sidecar]] = {}
-    for root in dict.fromkeys(lexical_path(root) for root in (package_root, user, *other_roots)):
+    for root, (source_name, channel) in places.items():
         if not root.is_dir():
             continue
         for path, top, data in discover_sidecars(root):
             found = _read_sidecar(path, top, data, root, user, is_package_root=root == lexical_path(package_root))
+            found.source, found.channel = source_name, channel
             by_version.setdefault((found.key, found.version), []).append(found)
 
     by_key: dict[str, list[_Sidecar]] = {}
@@ -379,6 +395,8 @@ def _entry(found: _Sidecar, cache: HashCache) -> DetectorEntry:
         sidecar_root=found.root,
         sidecar_sha256=found.sha256,
         artifacts=artifacts,
+        source=found.source,
+        channel=found.channel,
     )
 
 

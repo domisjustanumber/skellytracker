@@ -1691,12 +1691,18 @@ packs only in a read-only bundled folder and an empty EP store. Linux is not ver
    - `models/` in the lookup of an ONNX file and of a task file of MediaPipe. Done.
    - The proposal for the pipeline spec: a node with `sidecar_sha256` uses the sidecar with that
      hash. Then the code.
-   - `model_sources.yaml` with the two repositories and the pinned commit of `prod`, and the tool
-     that checks it. Open: the user gives the names of the two repositories.
-   - The sources of the user, and `source` and `channel` in each catalog entry.
+   - `model_sources.yaml` with the two repositories. Done. The pinned commit of `prod` and the tool
+     that checks it wait for the upload of the re-exported models.
+   - The sources of the user, and `source` and `channel` in each catalog entry. Done.
+   - The proposal for the two specs: a `builtin` or `prod` entry wins over an `experimental` or `user`
+     entry for a key with no version. Then the code.
    - The refresh of a list from the file-list API, with the state "not fetched".
    - The download plan and the download of a sidecar, a pipeline file and their ONNX files, with
      progress and cancel.
+   - After the re-exported models of OpenMMLab-Exporter are in `prod`: `certification.models` of the
+     EP catalog reads these files from `prod`, and the four model files go out of the repository
+     `skellytracker-certify-models`. That repository stays for the test data and the test images
+     (the user, 2026-12-08).
 7. The value of `recommend()` for the field-test EP of a GPU.
 8. The command that fills a folder for one installer kind.
 9. The ROCm wheels in the pack `migraphx`, and the choice of the device wheel. Add certify checks

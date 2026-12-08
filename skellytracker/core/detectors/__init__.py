@@ -10,6 +10,13 @@ from skellytracker.core.detectors.catalog import (
     load_detector_sidecar,
 )
 from skellytracker.core.detectors.factory import create_detector
+from skellytracker.core.detectors.sources import (
+    ModelSource,
+    ModelSourceError,
+    add_model_source,
+    list_model_sources,
+    remove_model_source,
+)
 from skellytracker.core.detectors.detector_base_classes import (
     KEYPOINT_DETECTOR_REGISTRY,
     OBJECT_DETECTOR_REGISTRY,
@@ -41,11 +48,16 @@ __all__ = [
     "DetectorEntry",
     "DetectorNotFoundError",
     "DetectorUnavailableError",
+    "ModelSource",
+    "ModelSourceError",
+    "add_model_source",
     "create_detector",
     "describe_detector",
     "get_detector",
     "list_detectors",
+    "list_model_sources",
     "load_detector_sidecar",
+    "remove_model_source",
     "build_keypoint_detector",
     "build_object_detector",
     "KeypointDetector",

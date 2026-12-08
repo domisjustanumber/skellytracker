@@ -3,7 +3,8 @@
     list_pipelines()      # each pipeline file of the two roots
     get_pipeline(key)    # the entry of `<key>` or of the pin `<key>==<version>`
 
-The roots are the package root `core/model_zoo/pipelines/` and `<user root>/pipelines/`. The user
+The roots are the package root `core/model_zoo/pipelines/`, `<user root>/pipelines/` and the folder
+`pipelines/` of the root of each model source (`list_model_sources` of the detector catalog). The user
 root is the user root of the detector catalog. The catalog takes each file `*.pipeline.yaml`
 directly in a root. It does not read a sub-folder.
 
@@ -26,6 +27,7 @@ from typing import Any
 import yaml
 from packaging.version import InvalidVersion, Version
 
+from skellytracker.core.detectors import sources
 from skellytracker.core.detectors.catalog import (
     RESERVED_SOURCE,
     DetectorNotFoundError,
@@ -72,6 +74,10 @@ class PipelineEntry:
     unavailable_reason: str | None = None
     superseded: bool = False
     warnings: tuple[PipelineWarning, ...] = ()
+    source: str = sources.BUILTIN_SOURCE
+    """The name of the model source that holds the file: `skellytracker` (the package), `user` (the user root) or a name of `list_model_sources`."""
+    channel: str = "builtin"
+    """`builtin`, `prod`, `experimental` or `user`: the kind of the source."""
     needs_execution_provider: bool | None = None
     """True when a run must give `execution_provider` (`V-pipeline.running-8`): an `onnx_model` node of the file has none.
 
@@ -121,17 +127,20 @@ def _read(path: Path, is_package_root: bool, user_root: Path) -> PipelineEntry |
 
 
 def list_pipelines(user_root: Path | str | None = None) -> list[PipelineEntry]:
-    """Return each pipeline file of the two roots, sorted by key, with the newest version of a key first.
+    """Return each pipeline file of the roots, sorted by key, with the newest version of a key first.
 
     `user_root` is the user root, as for `list_detectors`. An older version of a key is in the list,
     with `superseded=True`.
     """
     package_root, user = lexical_path(PACKAGE_PIPELINE_ROOT), resolve_user_root(user_root)
+    places = {package_root: (sources.BUILTIN_SOURCE, "builtin"), user / PIPELINES_FOLDER: (sources.USER_SOURCE, "user")}
+    for source in sources.list_model_sources(user_root):
+        places.setdefault(source.root / PIPELINES_FOLDER, (source.name, source.channel))
     by_key: dict[str, list[PipelineEntry]] = {}
-    for root in dict.fromkeys((package_root, user / PIPELINES_FOLDER)):
+    for root, (source_name, channel) in places.items():
         for path in sorted(root.glob(PATTERN)) if root.is_dir() else ():
             if (entry := _read(path, is_package_root=root == package_root, user_root=user)) is not None:
-                by_key.setdefault(entry.key, []).append(entry)
+                by_key.setdefault(entry.key, []).append(replace(entry, source=source_name, channel=channel))
     result: list[PipelineEntry] = []
     for key in sorted(by_key):
         versions = sorted(by_key[key], key=_version_order, reverse=True)  # a stable sort: the package root is first
