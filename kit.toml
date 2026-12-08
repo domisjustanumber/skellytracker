@@ -49,7 +49,7 @@ allowed_term_urls = [
 # It becomes the address of the freemocap organization when the repository is published there.
 [skellyspecs_pin]
 repository = "https://github.com/domisjustanumber/skellyspecs"
-commit = "c0d858ec5e2503ec6a54488ee78d53131a47e496"
+commit = "804c61a5662c68c519322dabdbd0600d7ef255ab"
 
 [check_links]
 doc_paths = ["specs/", "notes/"]
