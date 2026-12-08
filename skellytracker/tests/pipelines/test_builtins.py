@@ -13,7 +13,7 @@ from skellytracker.core.pipelines.catalog import PACKAGE_PIPELINE_ROOT, list_pip
 from skellytracker.core.pipelines.config import PipelineConfig
 from skellytracker.core.pipelines.loading import export_pipeline, load_pipeline
 
-BUILT_INS = ("mediapipe-hands-tasks", "mediapipe-holistic-tasks", "yolox-rtmw-wholebody")
+BUILT_INS = ("mediapipe-hands-tasks", "mediapipe-holistic-tasks", "yolox-rtmw-wholebody-high-res", "yolox-rtmw-wholebody")
 EXAMPLES = Path(__file__).resolve().parents[4] / "skellyspecs" / "tracker-pipelines" / "examples"  # the sibling checkout
 HASH_LINE = "sidecar_sha256:"
 
@@ -48,7 +48,7 @@ def test_each_sidecar_sha256_of_a_built_in_is_the_hash_of_its_package_sidecar(tm
         for node in load_pipeline(PACKAGE_PIPELINE_ROOT / f"{name}.pipeline.yaml").nodes
         if node.type == "onnx_model"
     ]
-    assert len(nodes) == 2
+    assert len(nodes) == 4
     for node in nodes:  # a shipped file must give the hash (ADR-7NY2 item 10)
         assert node.params.sidecar_sha256 == sidecars[node.params.key], node.id
 
@@ -67,16 +67,18 @@ def test_the_schema_file_of_the_package_is_the_schema_of_the_model() -> None:
     assert schema == PipelineConfig.model_json_schema()
 
 
-def test_the_download_plan_of_the_built_in_onnx_pipeline_uses_the_pinned_commit_of_prod() -> None:
-    """Decision T0C1 items 8 and 9. With each ONNX file on this system, the plan has no item."""
+@pytest.mark.parametrize(("name", "size"), [("yolox-rtmw-wholebody", "l-256"), ("yolox-rtmw-wholebody-high-res", "l-384")])
+def test_the_download_plan_of_a_built_in_onnx_pipeline_uses_the_pinned_commit_of_prod(name: str, size: str) -> None:
+    """Decision T0C1 items 8 and 9. The plan has only the files of the sizes of the pipeline. With each of them on this system, it has no item."""
     from skellytracker.core.detectors import get_detector, list_model_sources
     from skellytracker.core.pipelines import plan_pipeline_download
 
-    plan = plan_pipeline_download("yolox-rtmw-wholebody@skellytracker")
+    plan = plan_pipeline_download(f"{name}@skellytracker")
     (prod,) = [source for source in list_model_sources() if source.name == "prod"]
     assert plan.no_address == ()
-    assert all(item.url.startswith(f"https://huggingface.co/{prod.repository}/resolve/{prod.revision}/detectors/") and item.bytes and item.size == "m" for item in plan.items)
-    present = sum(artifact.downloaded for key in ("yolox-person@openmmlab-exporter", "rtmw-wholebody133@openmmlab-exporter") for artifact in get_detector(key).artifacts)
+    assert all(item.url.startswith(f"https://huggingface.co/{prod.repository}/resolve/{prod.revision}/detectors/") and item.bytes and item.size in ("m", size) for item in plan.items)
+    wanted = (("yolox-person@openmmlab-exporter", "m"), ("rtmw-wholebody133@openmmlab-exporter", size))
+    present = sum(artifact.downloaded for key, model_size in wanted for artifact in get_detector(key).artifacts if artifact.size == model_size)
     assert len(plan.items) + present == 4
 
 

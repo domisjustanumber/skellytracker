@@ -1712,8 +1712,18 @@ packs only in a read-only bundled folder and an empty EP store. Linux is not ver
      and `certification.models` of the EP catalog names the four files at that commit. Done.
    - The default pipeline `yolox-rtmw-wholebody` moves to the RTMW model `rtmw-x-l_256x192`, the
      default of freemocap before, and a new "High Res" pipeline uses `rtmw-x-l_384x288` (the user,
-     2026-12-08). The two models are requested from OpenMMLab-Exporter. The two pipeline changes wait
-     for their bundles.
+     2026-12-08). Done: bundle version 9 of `rtmw-wholebody133` (`source.version` 1.1.0) adds the
+     sizes `l-256` and `l-384` to the size `m`. The package holds its sidecar and its parity files.
+     `yolox-rtmw-wholebody` uses the size `l-256`, and the new built-in pipeline
+     `yolox-rtmw-wholebody-high-res` is the same graph with the size `l-384`. The four new ONNX
+     files are in `prod`, `model_sources.yaml` pins the new commit of `prod`, and
+     `certification.models` names the eight files of the two package sidecars at that commit. Both
+     pipelines run one image on the CPU EP with the real models, and the default pipeline runs on
+     `cuda` and `trt-rtx` on one RTX 3070. Not verified: the pipeline `yolox-rtmw-wholebody-high-res`
+     on a GPU EP. The checks of `certify()` run the default pipeline, thus the size `l-256`:
+     `certification.seconds` and `certification.thresholds` of the EP catalog were measured with the
+     size `m`, and they are not measured again. The package-side parity gate on the reference files is
+     still open.
    - The four model files of the export before are removed from the head of the repository
      `skellytracker-certify-models` (the user, 2026-12-08). An address that pins its older commit still
      gives them. That repository stays for the test data and the test images. Done.

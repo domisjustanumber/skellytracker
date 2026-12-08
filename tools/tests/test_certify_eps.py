@@ -259,7 +259,7 @@ def test_section_4_fetches_the_models_and_returns_the_module_report_of_certify_f
 
     monkeypatch.setattr(skellytracker, "certify", certify)
     found = ce.section_full(work)
-    assert called == [("full", {})] and fetched == [(4, cp.MODEL_ROOT)]  # the default selection; the four model files of the catalog
+    assert called == [("full", {})] and fetched == [(8, cp.MODEL_ROOT)]  # the default selection; the eight model files of the catalog
     assert (found["result"], found["reason_code"], found["checks"]) == ("fail", "probe-l3-failed", [])
     assert found["report"] is MODULE and found["details"] == {"models": [{"path": "m.onnx"}]}
     assert found["summary"] == "3 checks of certify('full'): 2 fail, 1 record-only"

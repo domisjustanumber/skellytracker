@@ -88,7 +88,7 @@ The result of a camera has one key for each output of the pipeline file:
 - `hands` holds a `HandKeypoints` value: a `CanonicalKeypoints` value with `side` and `track_ids`.
 - `boxes` holds an `OutputBoxes` value. `xyxy[0]` is NaN when `present[0]` is false.
 
-The pipelines `yolox-rtmw-wholebody` and `mediapipe-holistic-tasks` track one person, so read row 0. `mediapipe-hands-tasks` can give up to 4 present rows. The result also has `frame_index`,
+The pipelines `yolox-rtmw-wholebody`, `yolox-rtmw-wholebody-high-res` and `mediapipe-holistic-tasks` track one person, so read row 0. `mediapipe-hands-tasks` can give up to 4 present rows. The result also has `frame_index`,
 `image_width`, `image_height`, `timestamp_ms` and `node_ran`.
 [Outputs and Keypoints](../core-concepts/outputs-and-keypoints) gives the full data model.
 

@@ -178,7 +178,7 @@ pipeline. See [Timing and Taps](../technical/timing-and-taps) for the spans of a
 | Box between detections | The box comes from the points, expanded by `keypoint_bbox_expansion`, or the last detected box when that value is `None`. When `bbox_smoothing` is set, an EMA with its `alpha` (default 0.5) smooths the box. With no `bbox_smoothing` (the default), there is no EMA. | The box comes from the points of the previous frame. A One Euro filter smooths the box. |
 | No person found | RTMW runs on the full frame and gives 133 points. | RTMW does not run. The output has one padding row: `present[0]` is false and `xy` is NaN. |
 | People | One person: `max_detections` is 1 by default, and the stage uses the first box. | One person: `post_nms_top_k` is 1. |
-| Model | RTMW `rtmw-x-l_256x192`, fp32, from the cache folder. | RTMW `rtmw-wholebody133` size `m` of the model catalog. |
+| Model | RTMW `rtmw-x-l_256x192`, fp32, from the cache folder. | RTMW `rtmw-wholebody133` size `l-256` of the model catalog. |
 | Output | An `Observation` for each camera. `stages[<name>]` holds `bounding_boxes`, `keypoints` and `detector_ran`. `keypoints` has `names` (the 133 raw names), `xyz` with z = 0, and `visibility`. | `CanonicalKeypoints` with 137 canonical names, and `OutputBoxes`. See [Outputs and Keypoints](../core-concepts/outputs-and-keypoints). |
 
 The scores of the two sides have different scales. A threshold of one side does not apply to the

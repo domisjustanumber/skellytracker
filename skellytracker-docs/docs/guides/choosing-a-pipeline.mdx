@@ -9,11 +9,12 @@ import { AiGeneratedBanner } from '@freemocap/skellydocs';
 
 # Choosing a Pipeline
 
-skellytracker has three built-in pipelines. Two track one person. `mediapipe-hands-tasks` tracks up to 4 hands.
+skellytracker has four built-in pipelines. Three track one person. `mediapipe-hands-tasks` tracks up to 4 hands.
 
 | Pipeline key | Models | Output | Points | Runs on |
 |---|---|---|---|---|
-| `yolox-rtmw-wholebody@skellytracker` | YOLOX person detector, then RTMW | `wholebody` (`2d`) and `boxes` | 137 canonical points | An EP of ONNX Runtime: `cpu`, or a GPU EP |
+| `yolox-rtmw-wholebody@skellytracker` | YOLOX person detector, then RTMW with an input of 256 x 192 pixels | `wholebody` (`2d`) and `boxes` | 137 canonical points | An EP of ONNX Runtime: `cpu`, or a GPU EP |
+| `yolox-rtmw-wholebody-high-res@skellytracker` | YOLOX person detector, then RTMW with an input of 384 x 288 pixels | `wholebody` (`2d`) and `boxes` | 137 canonical points | An EP of ONNX Runtime: `cpu`, or a GPU EP |
 | `mediapipe-holistic-tasks@skellytracker` | MediaPipe Holistic landmarker | `holistic` (`3d`, `depth_unit` `pixel`) | The groups `body`, `right_hand`, `left_hand` and `face` | MediaPipe. It takes no EP. |
 | `mediapipe-hands-tasks@skellytracker` | MediaPipe Hand Landmarker | `hands` (`3d`, `depth_unit` `pixel`) | One group of hand points, with a side and a track id for each hand | MediaPipe. It takes no EP. |
 
@@ -27,6 +28,16 @@ skellytracker has three built-in pipelines. Two track one person. `mediapipe-han
 - The ONNX files of the two models must be in the sidecar folders. Else the catalog shows the
   pipeline as unavailable, and a start raises `MissingDependencyError`.
 - The pipeline is stateful. In `video`, it runs at batch = camera count.
+- RTMW is the size `l-256` of the model `rtmw-wholebody133@openmmlab-exporter`: the large model with an
+  input of 256 x 192 pixels.
+
+## `yolox-rtmw-wholebody-high-res`
+
+- It is the pipeline `yolox-rtmw-wholebody` with one change: RTMW is the size `l-384`, the large model
+  with an input of 384 x 288 pixels.
+- The outputs, the point names and the run parameters are the same. An application can offer the two
+  pipelines as two choices.
+- It needs its own RTMW files. The person detector files are the same.
 
 ## `mediapipe-holistic-tasks`
 

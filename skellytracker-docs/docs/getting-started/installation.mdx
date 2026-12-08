@@ -50,8 +50,9 @@ This step needs network access.
 
 ## ONNX model files
 
-The package holds no ONNX model file. The pipeline `yolox-rtmw-wholebody@skellytracker` needs the
-ONNX files of its two models. The files are in the Hugging Face repository `prod` of the project,
+The package holds no ONNX model file. The pipelines `yolox-rtmw-wholebody@skellytracker` and
+`yolox-rtmw-wholebody-high-res@skellytracker` each need the ONNX files of their two models. A plan
+holds only the files of the model sizes of its pipeline. The files are in the Hugging Face repository `prod` of the project,
 and the package file `model_sources.yaml` pins one commit of it. skellytracker never starts a
 download by itself. Make a download plan, look at it, and then download:
 

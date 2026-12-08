@@ -1,4 +1,4 @@
-"""The built-in `yolox-rtmw-wholebody` with the real models of `core/model_zoo/`, through `start_pipeline`.
+"""The built-in `yolox-rtmw-wholebody` and its high-resolution form with the real models of `core/model_zoo/`, through `start_pipeline`.
 
 Git does not track the ONNX files. A test skips when an ONNX file of its run is not present. The
 tests with the marker `gpu` are opt-in (`pytest -m gpu`): they need an NVIDIA GPU and the EP packs
@@ -19,6 +19,7 @@ from skellytracker.core.model_spec import artifacts
 from skellytracker.core.pipelines import Frame, annotate, load_pipeline, start_pipeline, to_canonical
 
 BUILT_IN = "yolox-rtmw-wholebody@skellytracker"
+HIGH_RES = "yolox-rtmw-wholebody-high-res@skellytracker"  # the same graph with the RTMW size `l-384`
 FRAMES = 3
 
 
@@ -30,9 +31,9 @@ def private_folders(tmp_path_factory: pytest.TempPathFactory, monkeypatch: pytes
     monkeypatch.delenv(catalog.USER_ROOT_VARIABLE, raising=False)
 
 
-def start_or_skip(running_mode: str, execution_provider: str):  # noqa: ANN201
+def start_or_skip(running_mode: str, execution_provider: str, key: str = BUILT_IN):  # noqa: ANN201
     try:
-        return start_pipeline(load_pipeline(BUILT_IN), camera_ids=[0], running_mode=running_mode, execution_provider=execution_provider)
+        return start_pipeline(load_pipeline(key), camera_ids=[0], running_mode=running_mode, execution_provider=execution_provider)
     except MissingDependencyError as error:  # only an absent ONNX file: each other start error is a failure
         pytest.skip(f"an ONNX file is not in core/model_zoo/: {error}")
 
@@ -110,10 +111,12 @@ def video_run(test_video_path: Path, execution_provider: str, precision: str) ->
     assert [result["timestamp_ms"] for result in results] == [index * 1000.0 / 30.0 for index in range(FRAMES)]
 
 
-def test_the_built_in_runs_one_image_on_the_cpu_ep(test_image: np.ndarray) -> None:
+@pytest.mark.parametrize(("key", "size"), [(BUILT_IN, "l-256"), (HIGH_RES, "l-384")])
+def test_the_built_in_runs_one_image_on_the_cpu_ep(test_image: np.ndarray, key: str, size: str) -> None:
     results = []
-    with start_or_skip("image", "cpu") as run:
+    with start_or_skip("image", "cpu", key) as run:
         check_schema(run)
+        assert {name: model["size"] for name, model in run.models.items()} == {"person": "m", "wholebody": size}
         for index in range(2):
             results.append(run.process(Frame(test_image, index)))
             check_result(run, results[-1], test_image)

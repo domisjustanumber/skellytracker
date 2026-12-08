@@ -6,6 +6,6 @@
 sources:
   prod:
     repository: https://huggingface.co/domscott/freemocap/
-    revision: 6613c741f851bbdb5c128b9b4e70d47213a0ebf7
+    revision: 58033a2802cc270a796f7f3dda9d536ddb3cd723
   experimental:
     repository: https://huggingface.co/domscott/freemocap-experimental/
