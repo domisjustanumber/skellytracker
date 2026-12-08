@@ -1,6 +1,6 @@
 # 8N03 — The certify report obeys format 1.10.0: fewer rows, error numbers, the check list and the end of each record-only check
 
-**Status:** accepted, 2026-11-23 (user).
+**Status:** absorbed into [`skellytracker/AGENTS.md#layout`](../../skellytracker/AGENTS.md#layout), [`skellytracker/certification.py`](../../skellytracker/certification.py), [`core/eps/certify_checks.yaml`](../../skellytracker/core/eps/certify_checks.yaml), 2026-12-08 (user; the absorb pass at 90% of the read path; PR: pending).
 
 ## Decision
 

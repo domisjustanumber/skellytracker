@@ -1,6 +1,6 @@
 # T0C1 — Model sources: two Hugging Face repositories, sources of the user, and the list from the file-list API
 
-**Status:** accepted, 2026-12-08 (user).
+**Status:** absorbed into [`skellytracker/AGENTS.md#layout`](../../skellytracker/AGENTS.md#layout), [`core/detectors/sources.py`](../../skellytracker/core/detectors/sources.py), [`core/detectors/source_refresh.py`](../../skellytracker/core/detectors/source_refresh.py), [`core/detectors/model_download.py`](../../skellytracker/core/detectors/model_download.py), [`file-layout.md#selection`](../../../skellyspecs/model-sidecars/format/file-layout.md#selection), [`tracker-pipelines/file.md#behaviour`](../../../skellyspecs/tracker-pipelines/file.md#behaviour), 2026-12-08 (user; the absorb pass at 90% of the read path; PR: pending).
 
 This entry changes item 7 of [ADR-S4T7](S4T7-minimal-and-offline-installers.md) and its consequence
 "The model manager of MediaPipe gets a hash check". Each other part of that entry stays.

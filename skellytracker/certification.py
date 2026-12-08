@@ -317,7 +317,11 @@ def certify(level: str, progress: Callable[[dict], object] | None = None, cancel
       gives no row, and a check of the CPU paths only (`CPU_ONLY`) is only under `cpu:jpeg` (rules 1 and 2 of
       section 5.8 of the contract). A check of `DEDICATED_ONLY` runs only on a GPU that is not integrated: a GPU with
       `GpuInfo.is_integrated` True (DXCore `IsIntegrated` on Windows) has no row of it, and a GPU with None (not known)
-      has the row (rule 8). A check `preprocess_graph_amd_ep.*` or `pipeline_amd_ep.*` with a pass rule is
+      has the row (rule 8). These checks ask if the EP keeps a decoded or preprocessed frame on the GPU, with no copy
+      between the CPU and the GPU. On Linux, `is_integrated` is a fact of the kernel driver (`integrated()` of
+      `core/_hardware/linux.py`): the file `board_info` or the flag `AMDGPU_IDS_FLAGS_FUSION` for `amdgpu`, the memory
+      query of the driver for `i915` and `xe`, and None for each other driver. The reader makes no guess. The filter
+      stays on `directml` until a Linux system with an AMD GPU has run the reader (ADR-8N03 item 7). A check `preprocess_graph_amd_ep.*` or `pipeline_amd_ep.*` with a pass rule is
       judged only when a reviewed pass row of `ep_evidence.yaml` is for the EP, the OS and the GPU model of the
       pair (`evidence.certified()`). Else it is `record-only`, also for an exception (ADR-8N03 item 8). A number
       that is the same in each row of a check (`JPEG_CONSTANTS`) is in `details.jpeg` one time. It starts only
@@ -331,7 +335,8 @@ def certify(level: str, progress: Callable[[dict], object] | None = None, cancel
     The report: `id` is a version 4 UUID. It is also the name of the report file and the id of the hand-in
     list. The package writes it after the scrub of private words. `seconds` is the length of the whole run (section
     3.1 of the contract). `host.memory_bytes` and the memory of each GPU are in bytes, rounded down to a whole MiB
-    (section 3.3). Each float of `numbers` has 4 significant digits. A check that catches an exception writes
+    (section 3.3). Each float of `numbers` has 4 significant digits. A flag is a boolean, and "no value" is null. A report
+    holds no message text. A check that catches an exception writes
     `error_numbers()` of `core/errors.py` in `numbers`: `error`, the class name, and the error number when it has one.
     Each check that starts a child has `seconds`. `details.versions` gives `python` (`<major>.<minor>`), the ONNX
     Runtime versions, `mediapipe` when the report has `mediapipe:smoke`, and at the level `full` `numpy` and `opencv`

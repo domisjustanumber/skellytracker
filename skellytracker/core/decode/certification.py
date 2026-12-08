@@ -103,7 +103,7 @@ def certify_names(ep_key: str | None, integrated: bool | None = None) -> tuple[s
     cpu = ep_key in (None, "cpu")
     found = []
     for name in CHECK_NAMES:
-        if integrated is True and ep_key == "directml" and name in DEDICATED_ONLY:  # only DXCore states the flag; Linux guesses it
+        if integrated is True and ep_key == "directml" and name in DEDICATED_ONLY:  # the filter stays on `directml` until a Linux system with an AMD GPU has run the reader (decision 8N03 item 7)
             keep = False
         elif name.startswith(CPU_ONLY):
             keep = cpu
