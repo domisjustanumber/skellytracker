@@ -28,8 +28,11 @@ The pipelines of a later version use it.
 - An NVIDIA GPU older than Turing runs on the CPU only. No driver gives it CUDA 13.
 - Classic TensorRT (`trt`), OpenVINO, QNN and Vitis AI are reserved keys. A request for one fails
   with the reason.
-- The `migraphx` pack installs no ROCm. Without ROCm, the state is `unsupported` with the reason
-  code `rocm-missing`. AMD tested the packs with ONNX Runtime 1.29 only, so their state is
+- The `migraphx` pack holds ROCm 10.2: the system needs only the kernel driver of the GPU, and no
+  ROCm install. The install takes the ROCm device files of the GPU architecture. For a GPU with no
+  such files in the pack, the state is `unsupported` with the reason code `gfx-target-unsupported`,
+  or `gfx-target-unknown` when the kernel driver does not give the architecture. This is not
+  verified on an AMD system. AMD tested the pack with ONNX Runtime 1.29 only, so its state is
   `untested-ort`.
 - You do not need a CUDA toolkit. The packs hold their libraries.
 

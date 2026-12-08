@@ -107,7 +107,7 @@ eps:
     kind: plugin
     gpu: true
     display_name: AMD MIGraphX
-    description: "Runs on AMD GPUs on Linux with ROCm 10.2, and needs a pack download. It is in a field test."
+    description: "Runs on AMD GPUs on Linux, and needs a pack download that holds ROCm 10.2. The system needs only the kernel driver. It is in a field test."
     ep_name: MIGraphXExecutionProvider
     # Linux only. On Windows, the EP of an AMD GPU is `amdgpu` (ADR-X08T item 3).
     requires: {vendor: amd}
@@ -118,15 +118,22 @@ eps:
     packs:
       # One ROCm release has a pack (ADR-X08T item 1). AMD tested the pack with ONNX Runtime 1.29 only
       # (`Requires-Dist: onnxruntime~=1.29.0`). On 1.30.0 it is `untested-ort`.
-      # The EP library finds `libmigraphx_c.so.3` through its RUNPATH `$ORIGIN/../migraphx_libs`, and the
-      # ROCm libraries in `/opt/rocm/lib`. The pack installs no ROCm: the host must have it.
+      # The EP library finds `libmigraphx_c.so.3` through its RUNPATH `$ORIGIN/../migraphx_libs`. The pack holds
+      # ROCm 10.2 from the wheels of AMD: `rocm-sdk-core`, `rocm-sdk-libraries` and one device wheel for each GPU
+      # architecture (ADR-S4T7). An install takes the device wheel of the GPU, from `GpuInfo.amd_gfx_target`. A GPU
+      # with no device wheel in the pack is `unsupported`. The host needs only the kernel driver. Not verified on
+      # an AMD system: that the libraries of the pack folder load with no ROCm on the host.
       - id: migraphx-rocm10.2
         group: ep-migraphx
         ep_name: MIGraphXExecutionProvider
         library: {manylinux_x86_64: libmigraphx-ep.so}
         preload_dependencies: []
         exclusive_group: MIGraphXExecutionProvider
-        requires: {vendor: amd, rocm: "10.2"}
+        requires: {vendor: amd}
+        # No install writes the debugger ROCgdb (GPL v3) or the trace decoder of the profiler (a licence of AMD that
+        # permits no redistribution in an installer). Only the profiler tools of `rocm-sdk-core` name the decoder.
+        # Not verified on an AMD system: that MIGraphX runs without them.
+        unpack_excludes: ["_rocm_sdk_core/bin/rocgdb*", "_rocm_sdk_core/share/rocgdb/*", "_rocm_sdk_core/lib/librocprof-trace-decoder.so*"]
         ort: {vendor_tested: ["1.29", "1.29"]}
         licences:
           - {name: ONNX Runtime MIGraphX EP, url: "https://github.com/onnxruntime/onnxruntime-ep-amdgpu"}

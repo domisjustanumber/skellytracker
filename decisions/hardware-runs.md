@@ -49,11 +49,12 @@ and changes the note of its hardware class (`amd-windows` or `amd-linux`).
 
 ### An AMD GPU on Linux with ROCm
 
-- [ ] Linux with an AMD GPU and ROCm 10.0, 10.1 or 10.2: the pack choice, the install, the
-  registration with the RUNPATH of 10.1 and 10.2, the preload of 10.0 (the second ONNX Runtime
-  core), the probe on ONNX Runtime 1.30.0, and the second environment on 1.29.0 (`uv export`, the
-  install in hash-checking mode, the editable install with the build constraint, the child run, the
-  sizes). A system with no ROCm: `rocm-missing` and the CPU only.
+- [ ] Linux with an AMD GPU and no ROCm on the system: the ROCm target of the GPU from the KFD
+  topology (`GpuInfo.amd_gfx_target`), the install of the pack `migraphx` with the two ROCm base
+  wheels and the one device wheel, the load of the ROCm libraries from the pack folder with no
+  debugger and no trace decoder, the registration with the RUNPATH, and the probe on ONNX Runtime
+  1.30.0. A GPU with no device wheel: `gfx-target-unsupported` and the CPU only. Each fact comes from
+  a certify report.
 - [ ] **Measurement.** AMD JPEG decode with rocJPEG: the measurement before a build of the research
   note [gpu-jpeg-decode-amd-rocjpeg.md](../research/gpu-jpeg-decode-amd-rocjpeg.md).
 

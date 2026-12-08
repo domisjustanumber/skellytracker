@@ -118,6 +118,26 @@ ep-gpu-jpeg = [
 ep-migraphx = [
     "onnxruntime-ep-migraphx==1.0.0+rocm10.2.0 ; sys_platform == 'linux'",
     "migraphx-libs==2.19.0+rocm10.2.0 ; sys_platform == 'linux'",
+    # The ROCm libraries of the pack: the host needs only the kernel driver. An install takes the two base wheels
+    # and the one device wheel of the GPU (`GpuInfo.amd_gfx_target`). The 15 device wheels are the GPUs of the
+    # support list of AMD for ROCm 10.2.
+    "rocm-sdk-core==10.2.0 ; sys_platform == 'linux'",
+    "rocm-sdk-libraries==10.2.0 ; sys_platform == 'linux'",
+    "rocm-sdk-device-gfx1200==10.2.0 ; sys_platform == 'linux'",
+    "rocm-sdk-device-gfx1201==10.2.0 ; sys_platform == 'linux'",
+    "rocm-sdk-device-gfx1100==10.2.0 ; sys_platform == 'linux'",
+    "rocm-sdk-device-gfx1101==10.2.0 ; sys_platform == 'linux'",
+    "rocm-sdk-device-gfx1102==10.2.0 ; sys_platform == 'linux'",
+    "rocm-sdk-device-gfx1103==10.2.0 ; sys_platform == 'linux'",
+    "rocm-sdk-device-gfx1150==10.2.0 ; sys_platform == 'linux'",
+    "rocm-sdk-device-gfx1151==10.2.0 ; sys_platform == 'linux'",
+    "rocm-sdk-device-gfx1152==10.2.0 ; sys_platform == 'linux'",
+    "rocm-sdk-device-gfx1153==10.2.0 ; sys_platform == 'linux'",
+    "rocm-sdk-device-gfx1030==10.2.0 ; sys_platform == 'linux'",
+    "rocm-sdk-device-gfx908==10.2.0 ; sys_platform == 'linux'",
+    "rocm-sdk-device-gfx90a==10.2.0 ; sys_platform == 'linux'",
+    "rocm-sdk-device-gfx942==10.2.0 ; sys_platform == 'linux'",
+    "rocm-sdk-device-gfx950==10.2.0 ; sys_platform == 'linux'",
 ]
 # The test pack of `selftest` in CI. It is never offered to a user.
 ep-openvino = ["onnxruntime-ep-openvino==1.8.1 ; sys_platform != 'darwin'"]
@@ -138,6 +158,11 @@ explicit = true
 [[tool.uv.index]]
 name = "amd-migraphx"
 url = "https://stable.repo.amd.com/rocm/migraphx/whl-next/"
+explicit = true
+
+[[tool.uv.index]]
+name = "amd-rocm"
+url = "https://stable.repo.amd.com/rocm/whl-next/"
 explicit = true
 
 [tool.uv]
@@ -199,6 +224,23 @@ skellytracker-rust = { path = "skellytracker-rust" }
 onnxruntime-ep-cuda13 = { index = "ort-cuda-13" }
 onnxruntime-ep-migraphx = { index = "amd-ort" }
 migraphx-libs = { index = "amd-migraphx" }
+rocm-sdk-core = { index = "amd-rocm" }
+rocm-sdk-libraries = { index = "amd-rocm" }
+rocm-sdk-device-gfx1200 = { index = "amd-rocm" }
+rocm-sdk-device-gfx1201 = { index = "amd-rocm" }
+rocm-sdk-device-gfx1100 = { index = "amd-rocm" }
+rocm-sdk-device-gfx1101 = { index = "amd-rocm" }
+rocm-sdk-device-gfx1102 = { index = "amd-rocm" }
+rocm-sdk-device-gfx1103 = { index = "amd-rocm" }
+rocm-sdk-device-gfx1150 = { index = "amd-rocm" }
+rocm-sdk-device-gfx1151 = { index = "amd-rocm" }
+rocm-sdk-device-gfx1152 = { index = "amd-rocm" }
+rocm-sdk-device-gfx1153 = { index = "amd-rocm" }
+rocm-sdk-device-gfx1030 = { index = "amd-rocm" }
+rocm-sdk-device-gfx908 = { index = "amd-rocm" }
+rocm-sdk-device-gfx90a = { index = "amd-rocm" }
+rocm-sdk-device-gfx942 = { index = "amd-rocm" }
+rocm-sdk-device-gfx950 = { index = "amd-rocm" }
 
 # =============================================================================
 # Task runner (poethepoet)

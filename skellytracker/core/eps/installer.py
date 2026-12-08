@@ -5,6 +5,7 @@ function here starts one in the background. An EP flow has no licence accept ste
 plan shows a plain licence link.
 """
 
+import fnmatch
 import hashlib
 import importlib.metadata
 import multiprocessing
@@ -52,20 +53,28 @@ def core_mismatch(catalog: EpCatalog) -> str | None:
             "Run `uv sync`.")
 
 
-def planned_pack(catalog: EpCatalog, pack_id: str, tag: str | None = None, index_url: str | None = None) -> PlannedPack | None:
-    """The plan of one pack for a platform tag; `None` when the platform has no such pack."""
+def planned_pack(catalog: EpCatalog, pack_id: str, tag: str | None = None, index_url: str | None = None,
+                 devices: Sequence[str] | None = None) -> PlannedPack | None:
+    """The plan of one pack for a platform tag; `None` when the platform has no such pack.
+
+    A wheel row of the lock with `device` is for one GPU architecture. With `devices`, the plan holds only the device
+    wheels of these architectures, for example `("gfx1100",)`. With None, it holds each device wheel: the folder of
+    an offline installer.
+    """
     key, pack = catalog.pack_by_id(pack_id)
     lock = catalog.pack_lock(pack_id, tag)
     if lock is None:
         return None
+    rows = [w for w in lock["wheels"] if devices is None or w.get("device") is None or w["device"] in devices]
     wheels = tuple(WheelRef(w["package"], w["version"], w["filename"], w["url"] if index_url is None else index_url + w["filename"],
-                            w["sha256"], w["download_bytes"], w["unpacked_bytes"]) for w in lock["wheels"])
+                            w["sha256"], w["download_bytes"], w["unpacked_bytes"]) for w in rows)
     licence = (pack.get("licences") or [{}])[0]
-    return PlannedPack(key, pack_id, pack["version"], wheels, lock["download_bytes"], lock["unpacked_bytes"],
+    return PlannedPack(key, pack_id, pack["version"], wheels, sum(w.download_bytes for w in wheels), sum(w.unpacked_bytes for w in wheels),
                        licence.get("name"), licence.get("url"))
 
 
-def plan_install(selection: str | Sequence[str], index_url: str | None = None, *, field_test: bool = False) -> InstallPlan:
+def plan_install(selection: str | Sequence[str], index_url: str | None = None, *, field_test: bool = False,
+                 each_device: bool = False) -> InstallPlan:
     """The packs to install for a selection, with the download bytes and the disk bytes.
 
     `selection` is `all-compatible` (each pack EP key that a GPU of this host can run), `recommended`
@@ -78,6 +87,10 @@ def plan_install(selection: str | Sequence[str], index_url: str | None = None, *
     A `field-test` EP key of the list with no opt-in in the EP store raises `EpUnavailableError`,
     unless `field_test` is true: the caller then records the opt-in with the user action
     (`skellytracker-eps install KEY --field-test`). `all-compatible` holds no such key (ADR-Z5X7).
+
+    A pack with device wheels (`EpCatalog.pack_devices()`, today the ROCm wheels of `migraphx`) gets only the device
+    wheel of each GPU of this host that the EP can run on (`GpuInfo.amd_gfx_target`). `each_device` gives each device
+    wheel: the build of an offline installer.
     """
     catalog, host, warnings, windows_ml_keys = load_catalog(), probe_host(), [], []
     if selection == "cpu-only":
@@ -98,7 +111,9 @@ def plan_install(selection: str | Sequence[str], index_url: str | None = None, *
         refused = None if field_test else store.field_test_reason(catalog, key)
         if refused:
             raise EpUnavailableError(f"The EP '{key}' is not available: {refused}.", install_hint(key))
-        planned = None if pack is None else planned_pack(catalog, pack["id"], index_url=index_url)
+        targets = None if each_device or pack is None or not catalog.pack_devices(pack["id"]) else sorted(
+            {gpu.amd_gfx_target for _, gpu in ep_gpus(catalog, key, host) if gpu.amd_gfx_target})
+        planned = None if pack is None else planned_pack(catalog, pack["id"], index_url=index_url, devices=targets)
         if catalog.windows_ml(key):
             windows_ml_keys.append(key)
             warnings.append(f"The EP '{key}' comes from the Windows ML catalog: Windows downloads and installs its package.")
@@ -123,12 +138,15 @@ def plan_install(selection: str | Sequence[str], index_url: str | None = None, *
                        tuple(windows_ml_keys))
 
 
-def _unpack(wheel: Path, filename: str, staging: Path, files: list) -> None:
-    """Unpack a wheel into `staging`, and copy its licence and notice files to `licenses/`. A member that leaves the folder is refused."""
+def _unpack(wheel: Path, filename: str, staging: Path, files: list, excludes: Sequence[str] = ()) -> None:
+    """Unpack a wheel into `staging`, and copy its licence and notice files to `licenses/`. A member that leaves the folder is refused.
+
+    `excludes` are the patterns of `unpack_excludes` of the pack row: a member whose path matches one is not written.
+    """
     with zipfile.ZipFile(wheel) as archive:
         for info in archive.infolist():
             name = PurePosixPath(info.filename)
-            if info.is_dir():
+            if info.is_dir() or any(fnmatch.fnmatchcase(info.filename, pattern) for pattern in excludes):
                 continue
             if name.is_absolute() or ".." in name.parts or ":" in info.filename or "\\" in info.filename:
                 raise ValueError(f"the wheel {filename} has the unsafe member {info.filename}")
@@ -187,7 +205,7 @@ def _install_pack(catalog: EpCatalog, planned: PlannedPack, progress, cancel, fr
                 raise _download.CancelledError(planned.pack_id)
             if progress is not None:
                 progress(InstallProgress(planned.ep_key, "unpack", position, len(wheels)))
-            _unpack(path, planned.wheels[position].filename, staging, files)
+            _unpack(path, planned.wheels[position].filename, staging, files, catalog.pack_by_id(planned.pack_id)[1].get("unpack_excludes", ()))
         _, pack = catalog.pack_by_id(planned.pack_id)
         store.write_json(staging / "pack.json", {
             "format": 1, "source": "wheel", "pack_id": planned.pack_id, "ep_key": planned.ep_key, "ep_name": pack.get("ep_name"),

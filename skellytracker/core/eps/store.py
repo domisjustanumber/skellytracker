@@ -139,6 +139,10 @@ def installed_pack_facts(catalog: EpCatalog, key: str) -> dict:
         return {}
     recorded = sorted(str(wheel[1]) for wheel in manifest.get("wheels") or () if isinstance(wheel, list) and len(wheel) == 2)
     locked = sorted(wheel["sha256"] for wheel in (catalog.pack_lock(pack["id"]) or {}).get("wheels", ()))
+    if catalog.pack_devices(pack["id"]):  # an install takes the device wheels of the GPUs of the host only
+        wheels = (catalog.pack_lock(pack["id"]) or {}).get("wheels", ())
+        base = {wheel["sha256"] for wheel in wheels if "device" not in wheel}
+        return {"installed_pack_version": manifest.get("version"), "wheels_match_lock": base <= set(recorded) <= set(locked)}
     return {"installed_pack_version": manifest.get("version"), "wheels_match_lock": bool(locked) and recorded == locked}
 
 

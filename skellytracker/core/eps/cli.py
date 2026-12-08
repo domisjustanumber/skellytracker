@@ -347,7 +347,7 @@ def cmd_bundle(args) -> int:
         saved = os.environ.get(store.STORE_VARIABLE)
         os.environ[store.STORE_VARIABLE] = str(out / "eps")  # the install writes the pack folders there, not to the store of the user
         try:
-            plan = installer.plan_install(args.keys, field_test=True)
+            plan = installer.plan_install(args.keys, field_test=True, each_device=True)  # an installer holds each device wheel
             result = installer.install(plan, verify=False)  # the build system can have no GPU of the EP
         finally:
             if saved is None:

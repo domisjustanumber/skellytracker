@@ -3,6 +3,7 @@
 Fakes only: no GPU, no network, no `windowsml` call and no ONNX Runtime session.
 """
 
+import dataclasses
 import json
 import subprocess
 import sys
@@ -21,7 +22,8 @@ from skellytracker.tests.hw_fakes import GIB, gpu, host
 from skellytracker.tests.test_eps_cli import set_host
 from skellytracker.tests.test_eps_store import ep_store  # noqa: F401 - fixture
 
-RADEON = gpu("amd", cc=None, vram=16 * GIB, bus="0000:03:00.0", device_id=0x744C, name="Radeon RX 7900 XTX")
+RADEON = dataclasses.replace(gpu("amd", cc=None, vram=16 * GIB, bus="0000:03:00.0", device_id=0x744C, name="Radeon RX 7900 XTX"),
+                             amd_gfx_target="gfx1100")  # the ROCm target that the Linux reader gives; None on Windows
 RTX = gpu()
 
 
@@ -35,17 +37,59 @@ def migraphx_row():
     return next(row for row in eps.status().eps if row.key == "migraphx")
 
 
-@pytest.mark.parametrize(("rocm", "pack_id", "state", "code"), [
-    ("10.2", "migraphx-rocm10.2", "field_test", "field-test"), (None, "migraphx-rocm10.2", "unsupported", "rocm-missing"),
-    ("10.1", "migraphx-rocm10.2", "unsupported", "rocm-version"), ("6.4", "migraphx-rocm10.2", "unsupported", "rocm-version")])
-def test_linux_has_one_pack_for_one_rocm_release_of_the_host(monkeypatch, ep_store, rocm, pack_id, state, code):  # noqa: F811
-    on(monkeypatch, "manylinux_x86_64", host(RADEON, os_name="Linux"), rocm)
+@pytest.mark.parametrize(("target", "pack_id", "state", "code"), [
+    ("gfx1100", "migraphx-rocm10.2", "field_test", "field-test"), (None, "migraphx-rocm10.2", "unsupported", "gfx-target-unknown"),
+    ("gfx1031", "migraphx-rocm10.2", "unsupported", "gfx-target-unsupported")])
+def test_the_linux_pack_holds_rocm_and_fits_a_gpu_with_a_device_wheel(monkeypatch, ep_store, target, pack_id, state, code):  # noqa: F811
+    """The host needs no ROCm: the pack holds it. A GPU with no device wheel in the pack is `unsupported` (ADR-S4T7)."""
+    on(monkeypatch, "manylinux_x86_64", host(dataclasses.replace(RADEON, amd_gfx_target=target), os_name="Linux"))
     catalog = eps.load_catalog()
     assert catalog.pack("migraphx")["id"] == pack_id and not catalog.windows_ml("migraphx")
     row = migraphx_row()
     assert (row.pack_id, row.state, row.reason_code, row.source, row.usable) == (pack_id, state, code, "amd", False)
     assert "amdgpu" not in {r.key for r in eps.status().eps}  # a Windows ML EP only
     assert eps.recommend("performance").chosen.ep_key == "cpu"
+
+
+def test_an_install_takes_the_base_wheels_and_the_device_wheel_of_the_gpu_and_an_installer_takes_each_one(monkeypatch, ep_store):  # noqa: F811
+    """The pack `migraphx` holds ROCm: 4 wheels for each GPU and one device wheel for each of 15 GPU architectures."""
+    from skellytracker.core.eps import installer
+
+    on(monkeypatch, "manylinux_x86_64", host(RADEON, os_name="Linux"))
+    catalog = eps.load_catalog()
+    assert len(catalog.pack_devices("migraphx-rocm10.2")) == 15 and catalog.pack_devices("cuda-cu13") == ()
+    (planned,) = installer.plan_install(["migraphx"], field_test=True).packs
+    names = [wheel.filename.split("-")[0] for wheel in planned.wheels]
+    assert names == ["onnxruntime_ep_migraphx", "migraphx_libs", "rocm_sdk_core", "rocm_sdk_libraries", "rocm_sdk_device_gfx1100"]
+    assert planned.download_bytes == sum(wheel.download_bytes for wheel in planned.wheels)
+    (each,) = installer.plan_install(["migraphx"], field_test=True, each_device=True).packs  # the build of an offline installer
+    assert len(each.wheels) == 4 + 15 and each.download_bytes > planned.download_bytes
+    assert len(installer.planned_pack(catalog, "migraphx-rocm10.2", devices=()).wheels) == 4
+
+    # the manifest of an install holds the base wheels and a part of the device wheels
+    locked = [wheel["sha256"] for wheel in catalog.pack_lock("migraphx-rocm10.2")["wheels"]]
+    monkeypatch.setattr(store, "read_manifest", lambda *_: {"version": "1", "wheels": [["w", sha] for sha in locked[:5]]})
+    assert store.installed_pack_facts(catalog, "migraphx")["wheels_match_lock"] is True
+    monkeypatch.setattr(store, "read_manifest", lambda *_: {"version": "1", "wheels": [["w", sha] for sha in locked[1:5]]})
+    assert store.installed_pack_facts(catalog, "migraphx")["wheels_match_lock"] is False  # a base wheel is absent
+
+
+def test_no_install_writes_the_debugger_or_the_trace_decoder_of_the_rocm_wheel(tmp_path):
+    import zipfile
+
+    from skellytracker.core.eps import installer
+
+    excludes = eps.load_catalog().pack_by_id("migraphx-rocm10.2")[1]["unpack_excludes"]
+    wheel = tmp_path / "rocm_sdk_core-10.2.0-py3-none-linux_x86_64.whl"
+    members = ["_rocm_sdk_core/bin/rocgdb", "_rocm_sdk_core/bin/rocgdb-py3.13", "_rocm_sdk_core/share/rocgdb/python/gdb/types.py",
+               "_rocm_sdk_core/lib/librocprof-trace-decoder.so.0.2", "_rocm_sdk_core/lib/libamdhip64.so.7"]
+    with zipfile.ZipFile(wheel, "w") as archive:
+        for member in members:
+            archive.writestr(member, b"x")
+    files: list = []
+    installer._unpack(wheel, wheel.name, tmp_path / "out", files, excludes)  # noqa: SLF001
+    assert [row[0] for row in files] == ["_rocm_sdk_core/lib/libamdhip64.so.7"]
+    assert sorted(path.name for path in (tmp_path / "out").rglob("*") if path.is_file()) == ["libamdhip64.so.7"]
 
 
 def test_an_opted_in_rocm_pack_is_untested_ort_and_usable_but_never_recommended(monkeypatch, ep_store):  # noqa: F811
@@ -429,8 +473,9 @@ def test_doctor_checks_each_index_also_an_index_of_dependency_wheels_only(monkey
 
     monkeypatch.setattr(cli.urllib.request, "build_opener", opener)
     assert cli.main(["doctor"]) == 1
-    assert pages[-2:] == ["https://stable.repo.amd.com/rocm/onnxruntime/whl-next/onnxruntime-ep-migraphx/",
-                          "https://stable.repo.amd.com/rocm/migraphx/whl-next/migraphx-libs/"]
+    assert pages[-3:] == ["https://stable.repo.amd.com/rocm/onnxruntime/whl-next/onnxruntime-ep-migraphx/",
+                          "https://stable.repo.amd.com/rocm/migraphx/whl-next/migraphx-libs/",
+                          "https://stable.repo.amd.com/rocm/whl-next/rocm-sdk-core/"]
     assert "Index amd-migraphx: not reachable" in capsys.readouterr().out
 
 
@@ -483,11 +528,12 @@ INTEL = gpu("intel", cc=None, vram=None, bus="0000:00:02.0", device_id=0xA780, n
 @pytest.mark.parametrize(("tag", "fake_host", "rocm", "hardware_class", "field_test"), [
     ("win_amd64", host(RADEON), None, "amd-windows", "amdgpu"),
     ("manylinux_x86_64", host(RADEON, os_name="Linux"), "10.2", "amd-linux", "migraphx"),
-    ("manylinux_x86_64", host(RADEON, os_name="Linux"), None, "amd-linux", None),  # `migraphx` is `unsupported` with no ROCm
+    ("manylinux_x86_64", host(RADEON, os_name="Linux"), None, "amd-linux", "migraphx"),  # the pack holds ROCm: the host needs none
+    ("manylinux_x86_64", host(dataclasses.replace(RADEON, amd_gfx_target="gfx1031"), os_name="Linux"), None, "amd-linux", None),  # no device wheel
     ("win_amd64", host(INTEL), None, "intel-windows", "directml"),
     ("manylinux_x86_64", host(INTEL, os_name="Linux"), None, "intel-gpu", None),
     ("win_amd64", host(RTX), None, "nvidia-cc80-r580", None),
-], ids=["amd-windows", "amd-linux", "amd-linux-no-rocm", "intel-windows", "intel-linux", "nvidia"])
+], ids=["amd-windows", "amd-linux", "amd-linux-no-rocm", "amd-linux-no-device-wheel", "intel-windows", "intel-linux", "nvidia"])
 def test_recommend_names_the_field_test_ep_of_the_gpu_and_never_chooses_it(monkeypatch, ep_store, tag, fake_host, rocm,  # noqa: F811
                                                                           hardware_class, field_test):
     """ADR-X08T item 6: `field_test` is the EP that an application offers as an experiment; `chosen` does not change."""

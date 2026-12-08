@@ -21,8 +21,8 @@ with ``windows_ml.install()``: for a package that is not on the PC, Windows down
 The record in the isolated EP store names each package that the install added, and the frame removes
 exactly those at the end (``remove_windows_packages`` of ``certify_platform.py``), never a package
 that was on the PC before. An EP that the catalog does not offer is ``not-run`` with ``not-offered``.
-On Linux, ``migraphx`` is the pack of the ROCm release of the host: no ROCm is ``not-run`` with
-``rocm-missing``, and an other release ``rocm-version``. The details give ``rocm_version``.
+On Linux, the pack ``migraphx`` holds ROCm: a GPU with no device wheel in the pack is ``not-run`` with
+``gfx-target-unsupported`` or ``gfx-target-unknown``. The details give ``rocm_version``, the ROCm of the host, if any.
 
 Section 4. It takes the model files of the ``models`` list of the ``certification`` block of the EP
 catalog (``fetch_models``). The frame deletes each file that the section downloads, at the end of the

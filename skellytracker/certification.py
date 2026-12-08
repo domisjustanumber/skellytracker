@@ -340,7 +340,8 @@ def certify(level: str, progress: Callable[[dict], object] | None = None, cancel
     `error_numbers()` of `core/errors.py` in `numbers`: `error`, the class name, and the error number when it has one.
     Each check that starts a child has `seconds`. `details.versions` gives `python` (`<major>.<minor>`), the ONNX
     Runtime versions, `mediapipe` when the report has `mediapipe:smoke`, and at the level `full` `numpy` and `opencv`
-    of the JPEG child. `details.thresholds` holds the thresholds of `certification` of the EP catalog, and
+    of the JPEG child. `details.eps.<label>.amd_gfx_target` gives the ROCm target of an AMD GPU on Linux
+    (`GpuInfo.amd_gfx_target`), when the reader gave one. `details.thresholds` holds the thresholds of `certification` of the EP catalog, and
     `probe_max_abs_diff`: for each EP key with a probe, the limit of `max_abs_diff` of `<ep>:probe` (`l3_atol` of the
     EP row, `verification.l3_limit()`). `details.frames` holds the count of the test frames of each session check. `details.models` gives `key`, `version` and
     `size` of each model one time, and `details.eps.<ep>.models` gives, for each model key, only the fields that
@@ -920,6 +921,8 @@ def _quick(report: dict, selected: list[tuple], catalog, host, sender: _Progress
         names = _names(label, key, device_key, full)
         details["eps"][label] = {"gpu": None if gpu is None else evidence.gpu_id(gpu), "device": device_key,
                                  "pack_version": gate.pack_version(catalog, key), **store.installed_pack_facts(catalog, key)}
+        if getattr(gpu, "amd_gfx_target", None):  # the ROCm target that the Linux reader gave: the device wheel of `migraphx` follows it
+            details["eps"][label]["amd_gfx_target"] = gpu.amd_gfx_target
         if setup is not None:
             for name in names:
                 rows[name].update(result="not-run", reason=setup)

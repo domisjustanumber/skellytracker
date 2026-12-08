@@ -82,7 +82,9 @@ from packaging.utils import canonicalize_name
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 EPS = REPO_ROOT / "skellytracker" / "core" / "eps"
-PLATFORM_PATTERNS = {"win_amd64": r"win_amd64", "manylinux_x86_64": r"(?:manylinux[0-9_]+_x86_64\.)*manylinux_\d+_\d+_x86_64"}
+PLATFORM_PATTERNS = {"win_amd64": r"win_amd64", "manylinux_x86_64": r"(?:(?:manylinux[0-9_]+_x86_64\.)*manylinux_\d+_\d+_x86_64|linux_x86_64)"}
+# A wheel of this package name is for one GPU architecture of AMD: its lock row gets `device`, and an install takes only one of them
+DEVICE_WHEEL = re.compile(r"rocm-sdk-device-(gfx[0-9a-z]+)")
 PYTHON_TAG = "cp313"  # the Python of `requires-python`; a page with one wheel for each Python gives this one
 EXACT_VERSION = r"\d+(\.\d+)+(\+[a-z0-9]+(\.[a-z0-9]+)*)?"
 PYPI = "https://pypi.org/simple/"
@@ -382,6 +384,8 @@ def lock_row(pack: dict, platform: str, cache: Path, get: Callable[[str], bytes]
         wheels.append({"package": package, "version": version, "index": index, "filename": filename, "url": url, "sha256": sha256,
                        "index_hash": "sha256" if page_sha else "none", "download_bytes": download_bytes,
                        "unpacked_bytes": sum(info.file_size for info in infos)})
+        if (device := DEVICE_WHEEL.fullmatch(canonicalize_name(package))) is not None:
+            wheels[-1]["device"] = device.group(1)
     library_name = pack["library"][platform]
     library = next((name for name in members if name.rsplit("/", 1)[-1] == library_name), None)
     if library is None:

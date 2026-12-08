@@ -1723,10 +1723,21 @@ packs only in a read-only bundled folder and an empty EP store. Linux is not ver
    built-in pipelines, for the OS of the build. `--no-models` writes no `models`. A run with the
    real packs and a real download is not verified: the tests use fake wheels and files of this
    system.
-9. The ROCm wheels in the pack `migraphx`, and the choice of the device wheel. The reader of the
-   ROCm target of an AMD GPU on Linux is done (`GpuInfo.amd_gfx_target`, from the KFD topology). It
-   is not verified on an AMD system. Add certify checks
-   for each fact of Linux and of AMD hardware. Do not write a script for an other system.
+9. The ROCm wheels in the pack `migraphx`, and the choice of the device wheel. Done in the code, and
+   not verified on an AMD system:
+   - The group `ep-migraphx` holds `rocm-sdk-core`, `rocm-sdk-libraries` and 15 device wheels of ROCm
+     10.2.0, from the index `amd-rocm`. The 17 wheels resolve in one group (`uv lock`).
+   - The reader of the ROCm target of an AMD GPU on Linux (`GpuInfo.amd_gfx_target`, from the KFD
+     topology). `plan_install()` takes the two base wheels and the device wheel of each GPU of the
+     host. `skellytracker-eps bundle` takes each device wheel. A GPU with no device wheel is
+     `unsupported`. The host needs no ROCm.
+   - No install writes the debugger ROCgdb or the trace decoder of the profiler (`unpack_excludes`
+     of the pack row).
+   - The certify facts: the reason codes `gfx-target-unknown` and `gfx-target-unsupported`, the
+     checks `<ep>:probe`, `<ep>:video` and `<ep>:live` of `migraphx`, and
+     `details.eps.<label>.amd_gfx_target`. A certify report from a Linux system with an AMD GPU
+     verifies the reader, the load of the ROCm libraries from the pack folder, and the run with no
+     debugger and no trace decoder ([hardware-runs.md](../decisions/hardware-runs.md)).
 10. The two DirectML checks. The PyInstaller test asserts that a frozen application on Windows holds
     `DirectML.dll`. Done. The certify report records the version and the place of the `DirectML.dll` that the child of
     `<ep>:video` loaded, in `details.eps.<label>.directml_library` (the user, 2026-12-08). Done. The

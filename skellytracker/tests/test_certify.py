@@ -1466,6 +1466,19 @@ def test_the_report_records_the_directml_library_that_the_child_loaded(quick_hos
     assert report["details"]["eps"]["directml@10de-2484-0"]["directml_library"] == library
 
 
+def test_the_report_records_the_rocm_target_of_a_gpu_when_the_reader_gave_one(quick_host, monkeypatch):
+    """Step 9 of stage 2.6: a report from a Linux system with an AMD GPU shows what the KFD reader gave."""
+    fake_probe(monkeypatch)
+    report = skellytracker.certify("quick", execution_providers=["directml"])
+    assert "amd_gfx_target" not in report["details"]["eps"]["directml@10de-2484-0"]
+    fake_host = dataclasses.replace(host(dataclasses.replace(gpu(), amd_gfx_target="gfx1100")), os_label="Windows 11 Home 26H2")
+    for module in (state, recommendation, installer, verification, host_module):
+        monkeypatch.setattr(module, "probe_host", lambda: fake_host)
+    report = skellytracker.certify("quick", execution_providers=["directml"])
+    assert problems_of(report) == []
+    assert report["details"]["eps"]["directml@10de-2484-0"]["amd_gfx_target"] == "gfx1100"
+
+
 def test_loaded_directml_gives_the_version_and_the_place_and_no_path(monkeypatch, tmp_path):
     from pathlib import Path
 

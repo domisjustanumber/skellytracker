@@ -128,6 +128,11 @@ class EpCatalog:
         """The lock row of a pack for a platform tag; `None` when the platform has no such pack."""
         return self.lock.get("packs", {}).get(pack_id, {}).get(tag or platform_tag())
 
+    def pack_devices(self, pack_id: str, tag: str | None = None) -> tuple[str, ...]:
+        """The GPU architectures that the pack has a device wheel for, for example `gfx1100`; empty for a pack with no such wheel."""
+        wheels = (self.pack_lock(pack_id, tag) or {}).get("wheels", ())
+        return tuple(sorted({wheel["device"] for wheel in wheels if "device" in wheel}))
+
     def check_options(self, key: str, options: Mapping | None) -> Options:
         """The options as a sorted tuple. A name or a value that the catalog does not list raises `EpRequestError`."""
         allowed = self.ep(key)["options"]["allowed"]
@@ -170,7 +175,12 @@ class EpCatalog:
         if floor is not None and (branch is None or branch < floor):
             return "driver-too-old", (f"the pack needs an NVIDIA driver of R{floor} or later, "
                                       f"the driver is {gpu.driver_version}")
-        if "rocm" in requires:  # a host fact; the pack installs no ROCm (ADR-XSE7)
+        devices = self.pack_devices(pack.get("id", ""))
+        if devices and gpu.amd_gfx_target not in devices:  # the pack holds ROCm: one device wheel for each GPU architecture
+            if gpu.amd_gfx_target is None:
+                return "gfx-target-unknown", "the pack needs the ROCm target of the GPU, and the kernel driver does not give it"
+            return "gfx-target-unsupported", f"the pack has no ROCm wheel for the GPU architecture {gpu.amd_gfx_target}"
+        if "rocm" in requires:  # a host fact, for a pack that installs no ROCm (ADR-XSE7)
             rocm = system_host.rocm_version()
             if rocm is None:
                 return "rocm-missing", f"the pack needs ROCm {requires['rocm']}, and this host has no ROCm"
