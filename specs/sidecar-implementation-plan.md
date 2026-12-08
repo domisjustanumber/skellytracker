@@ -1703,8 +1703,9 @@ packs only in a read-only bundled folder and an empty EP store. Linux is not ver
    - The re-exported `yolox-person` and `rtmw-wholebody133` (bundle versions 6 and 8, size `m` only)
      are in the package and in `prod` from 2026-12-08. `model_sources.yaml` pins the commit of `prod`,
      and `certification.models` of the EP catalog names the four files at that commit. Done.
-   - Open (the user, 2026-12-08): remove the four model files of the export before from the repository
-     `skellytracker-certify-models`. That repository stays for the test data and the test images.
+   - The four model files of the export before are removed from the head of the repository
+     `skellytracker-certify-models` (the user, 2026-12-08). An address that pins its older commit still
+     gives them. That repository stays for the test data and the test images. Done.
 7. The value of `recommend()` for the field-test EP of a GPU.
 8. The command that fills a folder for one installer kind.
 9. The ROCm wheels in the pack `migraphx`, and the choice of the device wheel. Add certify checks
