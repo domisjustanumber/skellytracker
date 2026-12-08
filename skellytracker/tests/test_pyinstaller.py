@@ -74,3 +74,5 @@ def test_frozen_smoke_app(tmp_path):
     assert "frozen=True" in run.stdout and "used_ep=cpu" in run.stdout
     bundled = [path.name.lower() for path in app.parent.rglob("*") if path.is_file()]
     assert not [name for name in bundled if any(mark in name for mark in GPU_MARKS)]
+    if sys.platform == "win32":  # without its own copy, the application loads the DirectML of Windows, and the version changes with the system
+        assert "directml.dll" in bundled
