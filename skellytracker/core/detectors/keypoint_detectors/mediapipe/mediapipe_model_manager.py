@@ -7,6 +7,8 @@ from pathlib import Path
 
 import requests
 
+from skellytracker.core.model_spec import artifacts
+
 logger = logging.getLogger(__name__)
 
 CACHE_DIR = Path.home() / ".freemocap" / "skellytracker-models"
@@ -57,8 +59,12 @@ def _filename_from_url(url: str) -> str:
 
 
 def cached_model_path(url: str) -> Path:
-    """Return the path of a model in the cache. It downloads nothing, and the file can be absent."""
-    return CACHE_DIR / _filename_from_url(url)
+    """Return the path of a model: in `mediapipe/` of the bundled folder when it holds the file, else in the cache.
+
+    It downloads nothing, and the file can be absent. The bundled folder is `artifacts.bundled_root()`.
+    """
+    name = _filename_from_url(url)
+    return artifacts.bundled_path(artifacts.MEDIAPIPE_FOLDER, name) or CACHE_DIR / name
 
 
 def get_model_path(url: str) -> Path:

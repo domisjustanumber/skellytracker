@@ -332,15 +332,18 @@ def scan_sidecar_roots(
 def _artifacts(found: _Sidecar, cache: HashCache) -> tuple[ArtifactEntry, ...]:
     """Return the capability of each artifact. A user can copy only some sizes or precisions.
 
-    The file of an artifact is beside its sidecar. The file of a `url` artifact with no file there
-    is in the download folder (`artifacts.download_path`).
+    The file of an artifact is beside its sidecar. With no file there, it is the file of the bundled
+    folder (`artifacts.bundled_path`). With no file there, the file of a `url` artifact is in the
+    download folder (`artifacts.download_path`).
     """
     entries = []
     for size, size_spec in found.model.sizes.items():
         for precision, artifact in size_spec.onnx.precision_artifacts.items():
             file, root = found.path.parent / artifact.filename, found.root
             beside = file.is_file()
-            if not beside and artifact.url is not None:
+            if not beside and (bundled := artifacts.bundled_path(found.key, found.version, artifact.filename)) is not None:
+                file, root, beside = bundled, artifacts.bundled_root(), True  # read only, as a file beside the sidecar
+            elif not beside and artifact.url is not None:
                 file, root = artifacts.download_path(found.key, found.version, artifact.filename), artifacts.download_root()
             reason, downloaded = found.reason, False
             if reason is not None:

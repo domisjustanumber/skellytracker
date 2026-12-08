@@ -77,15 +77,19 @@ def bundle_root() -> Path | None:
     return Path(override) if override else None
 
 
-def use_bundled_resources(eps_dir: str | os.PathLike | None = None) -> None:
-    """Tell skellytracker the folders that an installed application holds. `eps_dir` is its folder of EP packs.
+def use_bundled_resources(eps_dir: str | os.PathLike | None = None, models_dir: str | os.PathLike | None = None) -> None:
+    """Tell skellytracker the folders that an installed application holds: its folder of EP packs and its folder of model files.
 
-    An application calls it one time at its start, before each other call of `eps`. It sets
-    `SKELLYTRACKER_EP_BUNDLE_DIR` of this process, so each child process gets the folder too. An application
-    can also set the variable itself. `None` changes nothing.
+    An application calls it one time at its start, before each other call of `eps` and of the catalogs. It sets
+    `SKELLYTRACKER_EP_BUNDLE_DIR` and `SKELLYTRACKER_MODELS_DIR` of this process, so each child process gets the
+    folders too. An application can also set the variables itself. `None` changes nothing.
     """
+    from skellytracker.core.model_spec import artifacts  # not at import: `eps` must load without the spec loader
+
     if eps_dir is not None:
         os.environ[BUNDLE_VARIABLE] = str(Path(eps_dir).resolve())
+    if models_dir is not None:
+        os.environ[artifacts.BUNDLE_VARIABLE] = str(Path(models_dir).resolve())
 
 
 def pack_place(pack_id: str, version: str) -> str | None:

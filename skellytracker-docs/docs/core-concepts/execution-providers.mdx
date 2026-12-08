@@ -112,6 +112,9 @@ of the package.
 - An installed application can hold packs in a folder of its own. `use_bundled_resources(eps_dir)`, or the
   variable `SKELLYTRACKER_EP_BUNDLE_DIR`, names that folder. skellytracker uses a pack of that folder
   before a pack of the store, and never changes the folder. `PackStatus.place` is then `bundled`.
+- An installed application can also hold model files in a folder of its own.
+  `use_bundled_resources(models_dir=...)`, or the variable `SKELLYTRACKER_MODELS_DIR`, names that folder.
+  skellytracker uses an ONNX file beside its sidecar first, then a file of that folder, and never changes the folder.
 - `status()` gives one `PackStatus` for each EP of this platform. `PackStatus.usable` is true when a
   run can use the EP now. `PackStatus.install_hint` gives the command that installs or repairs the
   pack, or `None`.

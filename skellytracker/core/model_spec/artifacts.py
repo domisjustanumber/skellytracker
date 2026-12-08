@@ -57,6 +57,30 @@ def download_path(key: str, version: str, filename: str) -> Path:
     return download_root() / key / version / filename
 
 
+BUNDLE_VARIABLE = "SKELLYTRACKER_MODELS_DIR"
+"""The bundled folder of model files, for example `models/` of an offline installer (decision S4T7 item 6)."""
+
+MEDIAPIPE_FOLDER = "mediapipe"
+"""The folder of the bundled folder that holds the task files of MediaPipe, with their names of the MediaPipe cache."""
+
+
+def bundled_root() -> Path | None:
+    """Return the bundled folder of model files: the folder of `SKELLYTRACKER_MODELS_DIR`, or `None`. It is read only.
+
+    It has the form of the download folder, `<key>/<version>/<filename>`, and the folder `mediapipe/`.
+    `eps.use_bundled_resources()` sets the variable.
+    """
+    override = os.environ.get(BUNDLE_VARIABLE)
+    return Path(override) if override else None
+
+
+def bundled_path(*parts: str) -> Path | None:
+    """Return the file `<bundled folder>/<parts>` when the bundled folder holds it, else `None`."""
+    root = bundled_root()
+    file = None if root is None else root.joinpath(*parts)
+    return file if file is not None and file.is_file() else None
+
+
 def file_sha256(path: Path) -> str:
     """Return the SHA-256 of a file in lowercase hex. The function reads the file in chunks."""
     digest = hashlib.sha256()

@@ -378,3 +378,50 @@ def test_describe_of_an_entry_with_no_sidecar_or_with_a_bad_sidecar_has_only_the
     assert not bad.entry.available and bad.sizes == {} and bad.params == {}
     with pytest.raises(DetectorNotFoundError, match="charuco@skellytracker"):
         describe_detector("nothing@nowhere", root)
+
+
+# ---------------------------------------------------------------------------------------------
+# The bundled folder of model files
+# ---------------------------------------------------------------------------------------------
+
+
+def test_an_onnx_file_of_the_bundled_folder_is_used_when_no_file_is_beside_the_sidecar(
+    root: Path, all_sections: None, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """ADR-S4T7 item 6: `models/` of an installer has the form `<key>/<version>/<filename>`, and nothing writes to it."""
+    from skellytracker.core import eps
+
+    put(root, BASES["nms"](), files=False)
+    (entry,) = onnx_entries(root)
+    artifact = entry.artifact("n", "fp32")
+    assert not artifact.available and artifacts.bundled_root() is None
+
+    bundle = tmp_path / "models"
+    file = bundle / entry.key / entry.version / artifact.filename
+    file.parent.mkdir(parents=True)
+    file.write_bytes(ONNX)
+    monkeypatch.setenv(artifacts.BUNDLE_VARIABLE, "")  # so that monkeypatch removes the value of the call below
+    eps.use_bundled_resources(models_dir=bundle)
+    artifact = onnx_entries(root)[0].artifact("n", "fp32")
+    assert artifact.available and artifact.downloaded and artifact.path == bundle.resolve() / entry.key / entry.version / artifact.filename
+    assert sorted(path.name for path in bundle.rglob("*") if path.is_file()) == [artifact.filename]
+
+    file.write_bytes(b"other bytes")  # a wrong file of the bundled folder is a fault, as a wrong file beside the sidecar
+    artifact = onnx_entries(root)[0].artifact("n", "fp32")
+    assert not artifact.available and "the sidecar has" in artifact.unavailable_reason
+
+
+def test_a_task_file_of_mediapipe_is_read_from_the_bundled_folder_first(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    pytest.importorskip("mediapipe")
+    from skellytracker.core.detectors.keypoint_detectors.mediapipe import mediapipe_model_manager as assets
+
+    monkeypatch.setattr(assets, "CACHE_DIR", tmp_path / "cache")
+    monkeypatch.setattr(assets, "_download_model", lambda **k: pytest.fail("a bundled file needs no download"))
+    cached = assets.cached_model_path(assets.HAND_MODEL_URL)
+    assert cached.parent == tmp_path / "cache"
+    bundled = tmp_path / "models" / artifacts.MEDIAPIPE_FOLDER / cached.name
+    bundled.parent.mkdir(parents=True)
+    bundled.write_bytes(b"task")
+    monkeypatch.setenv(artifacts.BUNDLE_VARIABLE, str(tmp_path / "models"))
+    assert assets.get_model_path(assets.HAND_MODEL_URL) == bundled
+    assert assets.cached_model_path(assets.FACE_MODEL_URL).parent == tmp_path / "cache"  # not bundled: the cache
