@@ -1710,7 +1710,11 @@ packs only in a read-only bundled folder and an empty EP store. Linux is not ver
      `skellytracker-certify-models` (the user, 2026-12-08). An address that pins its older commit still
      gives them. That repository stays for the test data and the test images. Done.
 7. The value of `recommend()` for the field-test EP of a GPU.
-8. The command that fills a folder for one installer kind.
+8. The command that fills a folder for one installer kind. Done: `skellytracker-eps bundle KEY... --out FOLDER`
+   writes `FOLDER/eps` with the packs of the EP keys and `FOLDER/models` with the model files of the
+   built-in pipelines, for the OS of the build. `--no-models` writes no `models`. A run with the
+   real packs and a real download is not verified: the tests use fake wheels and files of this
+   system.
 9. The ROCm wheels in the pack `migraphx`, and the choice of the device wheel. Add certify checks
    for each fact of Linux and of AMD hardware. Do not write a script for an other system.
 10. The two DirectML checks.

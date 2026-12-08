@@ -97,6 +97,16 @@ The platform tags are `win_amd64` and `manylinux_x86_64`. The sha256 of each whe
 the EP catalog. `skellytracker-eps doctor` shows the proxy, the trust store and if each index is
 reachable.
 
+An application build fills the folders of an offline installer with one command, on the OS of the
+installer:
+
+```sh
+uv run skellytracker-eps bundle cuda trt-rtx --out build   # writes build/eps and build/models
+```
+
+`build/eps` holds the packs of the EP keys. `build/models` holds the model files of the built-in
+pipelines. The application gives both folders to `eps.use_bundled_resources()` at its start.
+
 ## The EP store
 
 - The store is the folder `eps` in the user data folder of skellytracker.

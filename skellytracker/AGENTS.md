@@ -181,6 +181,11 @@ legacy path puts the old points in the raw names of `wholebody.keypoints` and ca
   MediaPipe with their names of the MediaPipe cache. Only `artifacts.bundled_root()` and `artifacts.bundled_path()` of
   `core/model_spec/` read it. The catalog uses an ONNX file beside its sidecar first, then the bundled file, then the
   download folder. Do not write to the bundled folder.
+- The build of an application fills the two bundled folders with `skellytracker-eps bundle KEY... --out FOLDER`
+  ([ADR-S4T7](../decisions/entries/S4T7-minimal-and-offline-installers.md) item 9). It installs the packs of the EP keys
+  into `FOLDER/eps` with no verification, and it never writes to the EP store of the user. `fill_models_folder` of
+  `core/pipelines/bundle.py` writes `FOLDER/models`: the ONNX files of the built-in pipelines, from this system or from
+  the pinned commit of `prod`, and the task files of MediaPipe. Only this command calls it.
 - `eps` reads no sidecar. The caller fills `ModelRef`.
 - A plain `import skellytracker.core.eps` must load no `onnxruntime`. Import `onnxruntime` in the
   function that uses it. The probes of `core.system` and the sampler of `core.metrics` make no CUDA

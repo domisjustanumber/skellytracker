@@ -293,3 +293,17 @@ def test_install_field_test_is_the_opt_in_of_directml(rtx_host, ep_store, capsys
     assert (rows["directml"].state, rows["directml"].usable, rows["directml"].catalog_status) == ("builtin", True, "field-test")
     assert [d.device_key for d in rows["directml"].devices] == ["gpu:10de:1b06:0", "gpu:10de:2484:0"]
     assert eps.recommend("performance").chosen.ep_key != "directml"
+
+
+def test_bundle_fills_a_folder_of_packs_and_leaves_the_store_of_the_user(fake_pack, server, ep_store, tmp_path, monkeypatch, capsys):  # noqa: F811
+    """Decision S4T7 item 9: the folder `eps/` has the form of the bundled folder of packs."""
+    lock_urls_to(server, monkeypatch)
+    monkeypatch.setenv(store.BUNDLE_VARIABLE, "")  # before the call below sets it: the teardown then removes the value
+    out = tmp_path / "out"
+    assert cli.main(["bundle", "cuda", "--out", str(out), "--no-models"]) == errors.EXIT_OK
+    assert os.environ[store.STORE_VARIABLE] == str(ep_store) and not list(ep_store.glob("*/*/pack.json"))
+    assert sorted(path.parent.parent.name for path in (out / "eps").glob("*/*/pack.json")) == ["cuda-cu13", "gpu-jpeg-cu13"]
+    assert not (out / "models").exists()
+    store.use_bundled_resources(eps_dir=out / "eps")
+    (version,) = [path.parent.name for path in (out / "eps" / "cuda-cu13").glob("*/pack.json")]
+    assert store.pack_place("cuda-cu13", version) == "bundled"

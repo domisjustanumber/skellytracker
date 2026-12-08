@@ -340,6 +340,32 @@ def cmd_download(args) -> int:
     return errors.EXIT_OK
 
 
+def cmd_bundle(args) -> int:
+    """Fill `<out>/eps` with the packs of the EP keys, and `<out>/models` with the model files of the built-in pipelines."""
+    out = Path(args.out).resolve()
+    if args.keys:
+        saved = os.environ.get(store.STORE_VARIABLE)
+        os.environ[store.STORE_VARIABLE] = str(out / "eps")  # the install writes the pack folders there, not to the store of the user
+        try:
+            plan = installer.plan_install(args.keys, field_test=True)
+            result = installer.install(plan, verify=False)  # the build system can have no GPU of the EP
+        finally:
+            if saved is None:
+                del os.environ[store.STORE_VARIABLE]
+            else:
+                os.environ[store.STORE_VARIABLE] = saved
+        for key, code, message in result.failed + result.warnings:
+            print(f"{key}: {code}: {message}", file=sys.stderr)
+        if result.failed or result.warnings or result.cancelled:
+            return errors.EXIT_FAILURE
+    if not args.no_models:
+        from skellytracker.core.pipelines.bundle import fill_models_folder  # `eps` reads no sidecar: only this build command does
+
+        for file in fill_models_folder(out / "models"):
+            print(file.relative_to(out).as_posix())
+    return errors.EXIT_OK
+
+
 def cmd_selftest(args) -> int:
     result = self_test.selftest(args.index_url)
     if args.json:
@@ -434,6 +460,11 @@ def parser() -> argparse.ArgumentParser:
     download.add_argument("--platform", required=True)
     download.add_argument("--dest", required=True)
     download.set_defaults(run=cmd_download)
+    bundle = commands.add_parser("bundle", help="fill a folder with `eps/` and `models/` for an offline installer of this OS; it uses the network")
+    bundle.add_argument("keys", nargs="*", metavar="KEY", help="the EP keys of the installer kind; none for an installer with no EP pack")
+    bundle.add_argument("--out", required=True)
+    bundle.add_argument("--no-models", action="store_true")
+    bundle.set_defaults(run=cmd_bundle)
     selftest = commands.add_parser("selftest", help="the EP pack test of CI")
     selftest.add_argument("--json", action="store_true")
     selftest.add_argument("--index-url")

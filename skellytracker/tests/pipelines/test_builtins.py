@@ -78,3 +78,26 @@ def test_the_download_plan_of_the_built_in_onnx_pipeline_uses_the_pinned_commit_
     assert all(item.url.startswith(f"https://huggingface.co/{prod.repository}/resolve/{prod.revision}/detectors/") and item.bytes and item.size == "m" for item in plan.items)
     present = sum(artifact.downloaded for key in ("yolox-person@openmmlab-exporter", "rtmw-wholebody133@openmmlab-exporter") for artifact in get_detector(key).artifacts)
     assert len(plan.items) + present == 4
+
+
+def test_the_models_folder_of_an_installer_gets_the_files_of_the_built_in_pipelines(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Decision S4T7 item 9. The ONNX part runs only with each ONNX file on this system: the test uses no network."""
+    from skellytracker.core.detectors import get_detector
+    from skellytracker.core.model_spec import artifacts
+    from skellytracker.core.pipelines import bundle, catalog, plan_pipeline_download
+
+    task = tmp_path / "abcd1234_demo.task"
+    task.write_bytes(b"a task file")
+    monkeypatch.setattr(bundle, "_task_file", lambda params: task)
+    if plan_pipeline_download("yolox-rtmw-wholebody@skellytracker").items:  # an ONNX file is not here: only the MediaPipe pipelines
+        entries = [entry for entry in catalog.list_pipelines() if entry.key.startswith("mediapipe-")]
+        monkeypatch.setattr(catalog, "list_pipelines", lambda: entries)
+    dest = tmp_path / "models"
+    files = bundle.fill_models_folder(dest)
+    assert dest / "mediapipe" / task.name in files and (dest / "mediapipe" / task.name).read_bytes() == b"a task file"
+    assert bundle.fill_models_folder(dest) == files  # a second run writes the same files
+    monkeypatch.setenv(artifacts.BUNDLE_VARIABLE, str(dest))
+    for file in files:
+        if file.suffix == ".onnx":
+            key, version = file.relative_to(dest).parts[:2]
+            assert artifacts.bundled_path(key, version, file.name) == file and get_detector(key).version == version
