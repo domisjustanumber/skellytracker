@@ -124,7 +124,6 @@ On a GPU model with no such row, the check is `record-only`, also for an excepti
 | `cpu_decode.progressive` | `cpu` | judged |
 | `cpu_decode.grayscale` | `cpu` | judged |
 | `cpu_decode.no_dht` | `cpu` | judged |
-| `cpu_decode.rotation_0` | `cpu` | judged |
 | `cpu_decode.rotation_90` | `cpu` | judged |
 | `cpu_decode.rotation_180` | `cpu` | judged |
 | `cpu_decode.rotation_270` | `cpu` | judged |
@@ -133,7 +132,6 @@ On a GPU model with no such row, the check is `record-only`, also for an excepti
 | `cpu_decode.size_1280x720` | `cpu` | judged |
 | `cpu_decode.size_1920x1080` | `cpu` | judged |
 | `cpu_decode.size_720x1280` | `cpu` | judged |
-| `cpu_decode.no_soi_refused` | `cpu` | judged |
 | `cpu_decode.truncated` | `cpu` | record-only |
 | `gpu_decode.baseline_420` | `cuda`, `trt-rtx` | judged |
 | `gpu_decode.baseline_422` | `cuda`, `trt-rtx` | judged |
@@ -153,21 +151,14 @@ On a GPU model with no such row, the check is `record-only`, also for an excepti
 | `gpu_decode.batch_3` | `cuda`, `trt-rtx` | judged |
 | `gpu_decode.batch_6` | `cuda`, `trt-rtx` | judged |
 | `gpu_decode.no_dht_refused` | `cuda`, `trt-rtx` | judged |
-| `gpu_decode.no_soi_refused` | `cuda`, `trt-rtx` | judged |
 | `gpu_decode.truncated_420` | `cuda`, `trt-rtx` | record-only |
 | `gpu_decode.truncated_422` | `cuda`, `trt-rtx` | record-only |
-| `preprocess_graph.yolox_person` | `cpu` | judged |
-| `preprocess_graph.yolox_person_mixed_sizes` | `cpu` | judged |
-| `preprocess_graph.rtmw_wholebody133` | `cpu` | judged |
-| `preprocess_graph.rtmw_wholebody133_mixed_sizes` | `cpu` | judged |
 | `preprocess_graph_ep.yolox_person` | `cuda`, `trt-rtx` | judged |
 | `preprocess_graph_ep.yolox_person_mixed_sizes` | `cuda`, `trt-rtx` | judged |
 | `preprocess_graph_ep.rtmw_wholebody133` | `cuda`, `trt-rtx` | judged |
 | `preprocess_graph_ep.rtmw_wholebody133_mixed_sizes` | `cuda`, `trt-rtx` | judged |
 | `preprocess_graph_ep.node_placement` | `cuda`, `trt-rtx` | record-only |
 | `preprocess_graph_ep.device_handover` | `cuda`, `trt-rtx` | judged |
-| `pipeline.cpu_preprocess_no_frame_warning` | `cpu`, `cuda`, `trt-rtx`, `directml`, `amdgpu`, `migraphx` | judged |
-| `pipeline.cpu_ep_auto_no_frame_warning` | `cpu` | judged |
 | `pipeline.gpu_auto_vs_cpu` | `cuda`, `trt-rtx` | record-only |
 | `pipeline.repeat_equal` | `cpu`, `cuda`, `trt-rtx`, `directml`, `amdgpu`, `migraphx` | judged |
 | `preprocess_graph_amd_ep.yolox_person` | `directml`, `amdgpu`, `migraphx` | judged only with a reviewed row, else record-only |

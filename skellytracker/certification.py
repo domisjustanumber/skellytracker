@@ -1511,11 +1511,17 @@ def _jpeg_full(report: dict, label: str, key: str | None, device_key: str | None
     def stored(results: dict, names: dict, fallback: str) -> dict:
         return {name: results.get(source, fallback) for source, name in names.items()} if key in JPEG_EPS else {}
 
+    def no_rows(code: str) -> None:
+        """A row `not-run` for each check of the group, with the code of `<label>:jpeg`: the plan counted each one (ADR-EY9R)."""
+        index = report["checks"].index(row)
+        report["checks"][index + 1:index + 1] = [{"name": f"{label}:jpeg:{name}", "result": "not-run", "reason": code} for name in names]
+
     not_run = {name: name for name in JPEG_CHECKS}
     if cancel is not None and cancel.is_set():
         reason = "cancelled"
     if reason is not None:
         row.update(result="not-run", reason=reason)
+        no_rows(reason)
         return stored({}, not_run, "not-run")
     sender.send("running", row["name"], report["checks"])
     started = time.monotonic()
@@ -1524,11 +1530,13 @@ def _jpeg_full(report: dict, label: str, key: str | None, device_key: str | None
         code = found["error"] if found else problem
         if code == "cancelled":
             row.update(result="not-run", reason="cancelled")
+            no_rows("cancelled")
             return stored({}, not_run, "not-run")
         row.update(result="fail", reason=CHILD_FAILURES.get(code, code), **_error_of(found))
         if code in CHILD_FAILURES:
             row["numbers"] = {"exit_code": exit_code}
         _took(row, started)
+        no_rows(row["reason"])  # a child that crashed or did not return gave no result of a check
         return stored({}, not_run, "fail")
     if shared is not None:
         shared["versions"].update({name: value for name, value in (found.get("versions") or {}).items() if value is not None})

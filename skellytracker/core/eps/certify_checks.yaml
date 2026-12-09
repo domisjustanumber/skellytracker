@@ -153,11 +153,6 @@ checks:
     numbers: {mean_abs_diff: pixel value, max_abs_diff: pixel value}
     details: [jpeg.limit_mean]
     runs_on: [cpu]
-  - name: "<label>:jpeg:cpu_decode.rotation_0"
-    level: [full]
-    rule: "pass when the turned CPU decode equals the turn of the decode; else fail with mismatch"
-    numbers: {height: px, width: px}
-    runs_on: [cpu]
   - name: "<label>:jpeg:cpu_decode.rotation_90"
     level: [full]
     rule: "pass when the turned CPU decode equals the turn of the decode; else fail with mismatch"
@@ -202,11 +197,6 @@ checks:
     rule: "pass when the mean abs difference of the CPU decode against the source image is at most jpeg.limit_mean; else fail with over_limit or mismatch"
     numbers: {mean_abs_diff: pixel value, max_abs_diff: pixel value}
     details: [jpeg.limit_mean]
-    runs_on: [cpu]
-  - name: "<label>:jpeg:cpu_decode.no_soi_refused"
-    level: [full]
-    rule: "pass when the CPU decoder refuses a buffer with no SOI marker; else fail with not_refused"
-    numbers: {}
     runs_on: [cpu]
   - name: "<label>:jpeg:cpu_decode.truncated"
     level: [full]
@@ -324,11 +314,6 @@ checks:
     rule: "pass when the GPU decoder refuses a JPEG with no DHT segment; else fail with not_refused"
     numbers: {}
     runs_on: *nvidia
-  - name: "<label>:jpeg:gpu_decode.no_soi_refused"
-    level: [full]
-    rule: "pass when the GPU decoder refuses a buffer with no SOI marker; else fail with not_refused"
-    numbers: {}
-    runs_on: *nvidia
   - name: "<label>:jpeg:gpu_decode.truncated_420"
     level: [full]
     rule: record-only
@@ -347,35 +332,11 @@ checks:
     question: "Does the decoder refuse a JPEG that is cut at half, or return a frame?"
     source: "the rulings of the user of 2026-11-23 (ADR-8N03)"
     end: "The pipeline spec states what a run must do with a cut JPEG. The check then passes when the decoder does that."
-  - name: "<label>:jpeg:preprocess_graph.yolox_person"
+  - name: "<label>:jpeg:preprocess_graph_ep.yolox_person"
     level: [full]
     rule: &graph_rule "pass when the pixels of the preprocess graph are within the resize limit of the CPU resize (details.jpeg.max_difference_limit: 1 for the compute dtype uint8, 0.05 for float32) and the tensor has the shape and the dtype of the CPU preprocess; else fail with over_limit or mismatch"
     numbers: &graph_numbers {max_difference: pixel value, cpu_nodes: count}
     details: &graph_details [jpeg.items, jpeg.max_difference_limit]
-    runs_on: [cpu]
-  - name: "<label>:jpeg:preprocess_graph.yolox_person_mixed_sizes"
-    level: [full]
-    rule: *graph_rule
-    numbers: *graph_numbers
-    details: *graph_details
-    runs_on: [cpu]
-  - name: "<label>:jpeg:preprocess_graph.rtmw_wholebody133"
-    level: [full]
-    rule: *graph_rule
-    numbers: *graph_numbers
-    details: *graph_details
-    runs_on: [cpu]
-  - name: "<label>:jpeg:preprocess_graph.rtmw_wholebody133_mixed_sizes"
-    level: [full]
-    rule: *graph_rule
-    numbers: *graph_numbers
-    details: *graph_details
-    runs_on: [cpu]
-  - name: "<label>:jpeg:preprocess_graph_ep.yolox_person"
-    level: [full]
-    rule: *graph_rule
-    numbers: *graph_numbers
-    details: *graph_details
     runs_on: *nvidia
   - name: "<label>:jpeg:preprocess_graph_ep.yolox_person_mixed_sizes"
     level: [full]
@@ -409,18 +370,6 @@ checks:
     numbers: {unequal: count}
     details: [jpeg.repeats]
     runs_on: *nvidia
-  - name: "<label>:jpeg:pipeline.cpu_preprocess_no_frame_warning"
-    level: [full]
-    rule: "pass when the built-in pipeline with the preprocess place cpu on the EP of the label gives no warning preprocessed_on_cpu or jpeg_decoded_on_cpu; else fail with warning_given"
-    numbers: {}
-    details: [jpeg.frames]
-    runs_on: &each_jpeg_ep [cpu, cuda, trt-rtx, directml, amdgpu, migraphx]
-  - name: "<label>:jpeg:pipeline.cpu_ep_auto_no_frame_warning"
-    level: [full]
-    rule: "pass when the built-in pipeline with the preprocess place auto on the CPU EP gives no warning preprocessed_on_cpu or jpeg_decoded_on_cpu; else fail with warning_given"
-    numbers: {}
-    details: [jpeg.frames]
-    runs_on: [cpu]
   - name: "<label>:jpeg:pipeline.gpu_auto_vs_cpu"
     level: [full]
     rule: record-only
@@ -434,7 +383,7 @@ checks:
     rule: "pass when two runs of the built-in pipeline with the preprocess place auto on the EP of the label give equal outputs bit for bit; else fail with mismatch"
     numbers: {unequal: count}
     details: [jpeg.frames]
-    runs_on: *each_jpeg_ep
+    runs_on: &each_jpeg_ep [cpu, cuda, trt-rtx, directml, amdgpu, migraphx]
   - name: "<label>:jpeg:preprocess_graph_amd_ep.yolox_person"
     level: [full]
     rule: &amd_graph "the pass rule of preprocess_graph.*, only on a GPU model with a reviewed pass row of ep_evidence.yaml for the EP and the OS; else record-only, also for an exception (ADR-8N03 item 8)"

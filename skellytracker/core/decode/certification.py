@@ -67,14 +67,14 @@ _SOURCES = ("baseline_420", "baseline_422", "baseline_444", "progressive", "gray
 _GRAPHS = tuple(f"{name}{mixed}" for name in SIDECARS for mixed in ("", "_mixed_sizes"))
 # Each check name of `run_jpeg_certification()`, in the order of the run. `_certify()` refuses a check list that differs.
 CHECK_NAMES = (
-    *(f"cpu_decode.{n}" for n in _SOURCES), "cpu_decode.no_dht", *(f"cpu_decode.rotation_{r}" for r in ROTATIONS),
-    *(f"cpu_decode.size_{w}x{h}" for w, h in SIZES), "cpu_decode.no_soi_refused", "cpu_decode.truncated",
+    *(f"cpu_decode.{n}" for n in _SOURCES), "cpu_decode.no_dht", *(f"cpu_decode.rotation_{r}" for r in ROTATIONS if r),
+    *(f"cpu_decode.size_{w}x{h}" for w, h in SIZES), "cpu_decode.truncated",
     *(f"gpu_decode.{n}" for n in _SOURCES), *(f"gpu_decode.rotation_{r}" for r in ROTATIONS),
     *(f"gpu_decode.size_{w}x{h}" for w, h in SIZES), *(f"gpu_decode.batch_{c}" for c in (1, 3, 6)),
-    "gpu_decode.no_dht_refused", "gpu_decode.no_soi_refused", "gpu_decode.truncated_420", "gpu_decode.truncated_422",
-    *(f"preprocess_graph.{n}" for n in _GRAPHS), *(f"preprocess_graph_ep.{n}" for n in _GRAPHS),
+    "gpu_decode.no_dht_refused", "gpu_decode.truncated_420", "gpu_decode.truncated_422",
+    *(f"preprocess_graph_ep.{n}" for n in _GRAPHS),
     "preprocess_graph_ep.node_placement", "preprocess_graph_ep.device_handover",
-    "pipeline.cpu_preprocess_no_frame_warning", "pipeline.cpu_ep_auto_no_frame_warning", "pipeline.gpu_auto_vs_cpu", "pipeline.repeat_equal",
+    "pipeline.gpu_auto_vs_cpu", "pipeline.repeat_equal",
     *(f"preprocess_graph_amd_ep.{n}" for n in _GRAPHS), "preprocess_graph_amd_ep.rtmw_wholebody133_far_corner_roi",
     "preprocess_graph_amd_ep.node_placement", "preprocess_graph_amd_ep.frame_upload", "preprocess_graph_amd_ep.device_handover",
     "preprocess_graph_amd_ep.output_binding_forms", "preprocess_graph_amd_ep.device_mapping",
@@ -82,7 +82,8 @@ CHECK_NAMES = (
     "pipeline_amd_ep.auto_cpu_preprocess_no_warning", "pipeline_amd_ep.repeat_equal",
 )
 # The check groups of `certify_names()`: a name starts with one of these prefixes, or it is one of these names.
-CPU_ONLY = ("cpu_decode.", "preprocess_graph.", "pipeline.cpu_ep_auto_no_frame_warning")  # their EP is always the CPU EP
+# A check whose answer is the same on each system is a test of the package, not a check of this list (ADR-EY9R).
+CPU_ONLY = ("cpu_decode.",)  # their EP is always the CPU EP
 GPU_FRAME_ONLY = ("gpu_decode.", "preprocess_graph_ep.", "pipeline.gpu_auto_vs_cpu")  # only `GPU_FRAME_EPS`
 AMD_ONLY = ("preprocess_graph_amd_ep.", "pipeline_amd_ep.")  # only `AMD_EPS`
 # the checks that run only on a dedicated GPU (rule 8 of section 5.8 of the format of `skellycertify`): their question is
@@ -93,8 +94,8 @@ DEDICATED_ONLY = ("preprocess_graph_amd_ep.frame_upload", "preprocess_graph_amd_
 def certify_names(ep_key: str | None, integrated: bool | None = None) -> tuple[str, ...]:
     """The names of `CHECK_NAMES` that `skellytracker.certify()` asks for on `ep_key`: each name that the EP can have.
 
-    With None or `cpu` (the label `cpu`): the checks of `CPU_ONLY`, and each check that runs on the EP of the label
-    (`pipeline.cpu_preprocess_no_frame_warning`, `pipeline.repeat_equal`). With an EP of `GPU_FRAME_EPS`: the checks of
+    With None or `cpu` (the label `cpu`): the checks of `CPU_ONLY`, and the check that runs on the EP of the label
+    (`pipeline.repeat_equal`). With an EP of `GPU_FRAME_EPS`: the checks of
     `GPU_FRAME_ONLY` and the checks of the EP. With an EP of `AMD_EPS`: the checks of `AMD_ONLY` and the checks of the
     EP. A check of `CPU_ONLY` gives the same result on each label of a run, so it runs one time, under the label `cpu`.
     `integrated` is `GpuInfo.is_integrated` of the GPU of the label. With True on `directml`, the checks of `DEDICATED_ONLY` are not
@@ -276,14 +277,6 @@ def _certify(ep_key: str | None, device_key: str | None, progress: Callable[[str
         found = cpu.decode_jpeg(data, rotation)
         same = found.shape == expected.shape and np.array_equal(found, expected)
         return _passed(same, {"height": int(found.shape[0]), "width": int(found.shape[1])}, "mismatch")
-
-    def cpu_no_soi() -> dict:
-        _, data = source("baseline_420")
-        try:
-            cpu.decode_jpeg(data[2:])
-        except ValueError:
-            return _passed(True, {})
-        return {"result": "fail", "reason": "not_refused", "detail": "a buffer with no SOI marker decoded"}
 
     def cpu_truncated() -> dict:
         _, data = source("baseline_420")
@@ -663,11 +656,6 @@ def _certify(ep_key: str | None, device_key: str | None, progress: Callable[[str
                       "medians_ms": {k: round(statistics.median(v), 3) for k, v in spans.items()}}
         return state[key]
 
-    def no_frame_warning(execution_provider: str, preprocess: str) -> dict:
-        found = pipeline_run(execution_provider, preprocess)
-        bad = [w for w in found["warnings"] if w["code"] in PIPELINE_WARNINGS]
-        return {**_passed(not bad, {"frames": PIPELINE_FRAMES}, "warning_given"), "warnings": found["warnings"]}
-
     def gpu_auto_vs_cpu() -> dict:
         gpu_report()
         auto, host = pipeline_run(gpu_ep, "auto"), pipeline_run(gpu_ep, "cpu")
@@ -717,9 +705,8 @@ def _certify(ep_key: str | None, device_key: str | None, progress: Callable[[str
     checks: list[tuple[str, Callable[[], dict]]] = [
         *[(f"cpu_decode.{n}", lambda n=n: cpu_close(n)) for n in ("baseline_420", "baseline_422", "baseline_444", "progressive", "grayscale")],
         ("cpu_decode.no_dht", cpu_no_dht),
-        *[(f"cpu_decode.rotation_{r}", lambda r=r: cpu_rotation(r)) for r in ROTATIONS],
+        *[(f"cpu_decode.rotation_{r}", lambda r=r: cpu_rotation(r)) for r in ROTATIONS if r],
         *[(f"cpu_decode.size_{w}x{h}", lambda n=f"size_{w}x{h}": cpu_close(n)) for w, h in SIZES],
-        ("cpu_decode.no_soi_refused", cpu_no_soi),
         ("cpu_decode.truncated", cpu_truncated),
         *[(f"gpu_decode.{n}", lambda n=n: gpu_compare([source(n)[1]], [0]))
           for n in ("baseline_420", "baseline_422", "baseline_444", "progressive", "grayscale")],
@@ -727,15 +714,11 @@ def _certify(ep_key: str | None, device_key: str | None, progress: Callable[[str
         *[(f"gpu_decode.size_{w}x{h}", lambda n=f"size_{w}x{h}": gpu_compare([source(n)[1]], [0])) for w, h in SIZES],
         *[(f"gpu_decode.batch_{c}", lambda c=c: gpu_batch(c)) for c in (1, 3, 6)],
         ("gpu_decode.no_dht_refused", lambda: gpu_must_refuse(without_dht(source("baseline_420")[1]))),
-        ("gpu_decode.no_soi_refused", lambda: gpu_must_refuse(source("baseline_420")[1][2:])),
         ("gpu_decode.truncated_420", lambda: gpu_truncated("420")),
         ("gpu_decode.truncated_422", lambda: gpu_truncated("422")),
-        *[(f"preprocess_graph.{n}{m}", lambda n=n, m=m: graph_check(n, bool(m), "cpu")) for n in SIDECARS for m in ("", "_mixed_sizes")],
         *[(f"preprocess_graph_ep.{n}{m}", lambda n=n, m=m: graph_check(n, bool(m), None)) for n in SIDECARS for m in ("", "_mixed_sizes")],
         ("preprocess_graph_ep.node_placement", lambda: node_placement(gpu_report)),
         ("preprocess_graph_ep.device_handover", handover),
-        ("pipeline.cpu_preprocess_no_frame_warning", lambda: no_frame_warning(ep_key or "cpu", "cpu")),
-        ("pipeline.cpu_ep_auto_no_frame_warning", lambda: no_frame_warning("cpu", "auto")),
         ("pipeline.gpu_auto_vs_cpu", gpu_auto_vs_cpu),
         ("pipeline.repeat_equal", repeat_equal),
         *[(f"preprocess_graph_amd_ep.{n}{m}", amd_scored(lambda n=n, m=m: graph_check(n, bool(m), amd_report().requested_ep)))

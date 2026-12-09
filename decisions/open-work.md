@@ -38,9 +38,9 @@ The implementation-stage work is in the stages of phase 1 and phase 2 of the
   - The instructions page `CERTIFY.md` is a draft. Its clone address names the fork of the user. A
     report goes to an issue of the repository `skellycertify`.
   - The audit against section 5.6 of the format
-    ([ADR-899A](entries/899A-certify-checks-against-section-5-6.md)): 9 JPEG checks fail rule 1 or
-    rule 3, and the doubts of the entry are open. The user decides each change of a check. No real
-    run made a report in the format 1.6.0 or later yet.
+    ([ADR-899A](entries/899A-certify-checks-against-section-5-6.md)): the 9 JPEG checks that fail a rule are gone
+    ([ADR-EY9R](entries/EY9R-nine-jpeg-checks-removed-and-a-row-for-each-planned-check.md)). The doubts of the audit are open: the user decides each change of
+    a check. No real run made a report in the format 1.6.0 or later yet.
 - **EP certification.** Two items of [ADR-MF2R](entries/MF2R-ep-store-install-and-certification.md)
   stay open:
   - Check the `thresholds` of the `certification` block of `ep_catalog.yaml` on more systems and

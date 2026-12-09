@@ -605,7 +605,7 @@ def test_the_plan_gives_the_time_the_total_and_each_ep_that_will_not_run_and_dow
     from skellytracker.core.decode.certification import certify_names
 
     jpeg_rows = len(certify_names(None)) + len(certify_names("trt-rtx")) + len(certify_names("directml"))  # each `<label>:jpeg:<name>`
-    assert full["downloads"] == [] and full["risks"] == [] and full["total"] == 6 + 2 * 8 + jpeg_rows == 22 + 24 + 30 + 16
+    assert full["downloads"] == [] and full["risks"] == [] and full["total"] == 6 + 2 * 8 + jpeg_rows == 22 + 16 + 28 + 15
     cpu = (len(pc.CAMERA_COUNTS) * pc.PIPELINE_SECONDS + pc.JPEG_FULL_SECONDS)
     assert full["seconds_estimate"] == 3 * cpu + pc.CPU_REFERENCE_SECONDS + 2 * (pc.PROBE_SECONDS + pc.LIVE_SECONDS) + sum(
         load_catalog().data["certification"]["seconds"].get(key, pc.VIDEO_SECONDS) for key in ("trt-rtx", "directml"))
@@ -819,8 +819,13 @@ def test_the_full_level_keeps_the_ep_checks_when_a_child_ends_or_the_video_check
     assert found["cpu:pipeline-1"] == ("fail", "crashed") and found["cpu:jpeg"] == ("fail", "timed-out")
     assert found[f"{ep}:pipeline-1"] == ("not-run", "video-not-passed") and found[f"{ep}:jpeg"] == ("fail", "timed-out")
     assert found[f"{ep}:pair"] == ("fail", "box-differs") and "cpu" not in found and "cpu:probe" not in found  # a named `cpu` adds no row and no second timing
-    assert [name for name in found if name.startswith("cpu")] == ["cpu:video", "cpu:live", "cpu:pipeline-1", "cpu:pipeline-3",
-                                                                  "cpu:pipeline-6", "cpu:jpeg"]
+    assert [name for name in found if name.startswith("cpu") and ":jpeg:" not in name] == ["cpu:video", "cpu:live", "cpu:pipeline-1", "cpu:pipeline-3",
+                                                                                           "cpu:pipeline-6", "cpu:jpeg"]
+    from skellytracker.core.decode.certification import certify_names
+
+    for label, key in (("cpu", None), (ep, "trt-rtx")):  # a child with no result: each planned check has a row `not-run` (ADR-EY9R)
+        assert {name: found[name] for name in found if name.startswith(f"{label}:jpeg:")} == {
+            f"{label}:jpeg:{name}": ("not-run", "timed-out") for name in certify_names(key)}
 
 
 def test_a_version_that_is_not_semver_gives_no_version(monkeypatch):

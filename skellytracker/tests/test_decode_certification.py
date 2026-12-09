@@ -25,20 +25,18 @@ from skellytracker.core.detectors.processing.pre.resize_interpolation import RES
 NAMES = [
     "cpu_decode.baseline_420", "cpu_decode.baseline_422", "cpu_decode.baseline_444", "cpu_decode.progressive", "cpu_decode.grayscale",
     "cpu_decode.no_dht",
-    "cpu_decode.rotation_0", "cpu_decode.rotation_90", "cpu_decode.rotation_180", "cpu_decode.rotation_270",
+    "cpu_decode.rotation_90", "cpu_decode.rotation_180", "cpu_decode.rotation_270",
     "cpu_decode.size_320x240", "cpu_decode.size_640x480", "cpu_decode.size_1280x720", "cpu_decode.size_1920x1080", "cpu_decode.size_720x1280",
-    "cpu_decode.no_soi_refused", "cpu_decode.truncated",
+    "cpu_decode.truncated",
     "gpu_decode.baseline_420", "gpu_decode.baseline_422", "gpu_decode.baseline_444", "gpu_decode.progressive", "gpu_decode.grayscale",
     "gpu_decode.rotation_0", "gpu_decode.rotation_90", "gpu_decode.rotation_180", "gpu_decode.rotation_270",
     "gpu_decode.size_320x240", "gpu_decode.size_640x480", "gpu_decode.size_1280x720", "gpu_decode.size_1920x1080", "gpu_decode.size_720x1280",
     "gpu_decode.batch_1", "gpu_decode.batch_3", "gpu_decode.batch_6",
-    "gpu_decode.no_dht_refused", "gpu_decode.no_soi_refused", "gpu_decode.truncated_420", "gpu_decode.truncated_422",
-    "preprocess_graph.yolox_person", "preprocess_graph.yolox_person_mixed_sizes",
-    "preprocess_graph.rtmw_wholebody133", "preprocess_graph.rtmw_wholebody133_mixed_sizes",
+    "gpu_decode.no_dht_refused", "gpu_decode.truncated_420", "gpu_decode.truncated_422",
     "preprocess_graph_ep.yolox_person", "preprocess_graph_ep.yolox_person_mixed_sizes",
     "preprocess_graph_ep.rtmw_wholebody133", "preprocess_graph_ep.rtmw_wholebody133_mixed_sizes",
     "preprocess_graph_ep.node_placement", "preprocess_graph_ep.device_handover",
-    "pipeline.cpu_preprocess_no_frame_warning", "pipeline.cpu_ep_auto_no_frame_warning", "pipeline.gpu_auto_vs_cpu", "pipeline.repeat_equal",
+    "pipeline.gpu_auto_vs_cpu", "pipeline.repeat_equal",
     "preprocess_graph_amd_ep.yolox_person", "preprocess_graph_amd_ep.yolox_person_mixed_sizes",
     "preprocess_graph_amd_ep.rtmw_wholebody133", "preprocess_graph_amd_ep.rtmw_wholebody133_mixed_sizes",
     "preprocess_graph_amd_ep.rtmw_wholebody133_far_corner_roi", "preprocess_graph_amd_ep.node_placement",
@@ -109,22 +107,22 @@ def test_a_check_that_raises_fails_with_no_path_and_the_next_checks_run(monkeypa
     assert (failed["result"], failed["reason"]) == ("fail", "raised")
     assert failed["detail"] == "OSError: cannot read <path> or <path>"
     assert failed["numbers"]["error"] == "OSError"  # the class name in `numbers`; `certify()` drops `detail`
-    assert by_name["preprocess_graph.yolox_person"]["result"] == "pass"
+    assert list(by_name) == NAMES and by_name["pipeline.repeat_equal"]["result"] in RESULTS  # each later check still ran
 
 
 def test_the_check_names_are_the_frozen_names_and_certify_asks_only_for_the_groups_of_the_ep() -> None:
     assert list(certification.CHECK_NAMES) == NAMES
     cpu_only = [name for name in NAMES if name.startswith(certification.CPU_ONLY)]
-    on_the_ep = ["pipeline.cpu_preprocess_no_frame_warning", "pipeline.repeat_equal"]
+    on_the_ep = ["pipeline.repeat_equal"]
     nvidia = [name for name in NAMES if name.startswith(certification.GPU_FRAME_ONLY)]
     amd = [name for name in NAMES if name.startswith(certification.AMD_ONLY)]
-    assert len(cpu_only) + len(on_the_ep) + len(nvidia) + len(amd) == len(NAMES) == 66
+    assert len(cpu_only) + len(on_the_ep) + len(nvidia) + len(amd) == len(NAMES) == 57
     assert set(certification.certify_names(None)) == set(certification.certify_names("cpu")) == {*cpu_only, *on_the_ep}
     for key in ("cuda", "trt-rtx"):
         assert set(certification.certify_names(key)) == {*nvidia, *on_the_ep}
     for key in ("directml", "amdgpu", "migraphx"):
         assert set(certification.certify_names(key)) == {*amd, *on_the_ep}
-    assert [len(certification.certify_names(key)) for key in (None, "cuda", "directml")] == [24, 30, 16]
+    assert [len(certification.certify_names(key)) for key in (None, "cuda", "directml")] == [16, 28, 15]
     assert set(certification.QUICK_CHECKS) <= set(certification.certify_names("cuda"))
     # the checks of a dedicated GPU: not on an integrated GPU; with False or None (not known) they run
     assert certification.DEDICATED_ONLY == ("preprocess_graph_amd_ep.frame_upload", "preprocess_graph_amd_ep.output_binding_forms")
@@ -184,7 +182,7 @@ def test_a_device_that_the_ep_cannot_use_gives_not_run_and_each_ep_session_gets_
         reason = "no_gpu_decode_on_ep" if name.startswith("gpu_decode.") else "ep_not_present"
         assert (by_name[name]["result"], by_name[name]["reason"]) == ("not-run", reason), by_name[name]
     assert {call["device_key"] for call in calls if call["execution_provider"] == "directml"} == {"gpu:ffff:ffff:0"}
-    assert {call["device_key"] for call in calls if call["execution_provider"] == "cpu"} == {None}
+    assert not [call for call in calls if call["execution_provider"] == "cpu"]  # no check runs the graph on the CPU EP (ADR-EY9R)
     assert result["facts"]["device"] is None
 
 
