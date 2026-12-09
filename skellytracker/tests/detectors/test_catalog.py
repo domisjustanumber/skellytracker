@@ -167,13 +167,13 @@ def test_the_capability_check_is_for_each_artifact(root: Path, all_sections: Non
     assert entry.available, entry.unavailable_reason
     assert entry.artifact("n", "fp32").available
     missing = entry.artifact("n", "fp16")
-    assert not missing.available and "demo-n_b3_fp16.onnx is not present" in missing.unavailable_reason
+    assert not missing.available and "demo-n_b3_fp16.onnx is not on this system" in missing.unavailable_reason
 
 
 def test_a_model_with_no_onnx_file_is_unavailable(root: Path, all_sections: None) -> None:
     put(root, BASES["nms"](), files=False)
     (entry,) = onnx_entries(root)
-    assert not entry.available and "is not present" in entry.unavailable_reason
+    assert not entry.available and "is not on this system" in entry.unavailable_reason
     assert not entry.artifact("n", "fp32").downloaded
     assert load_detector_sidecar(PIN, root).model_id == "demo"  # the sidecar itself loads
 

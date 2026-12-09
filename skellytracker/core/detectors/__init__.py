@@ -10,7 +10,14 @@ from skellytracker.core.detectors.catalog import (
     load_detector_sidecar,
 )
 from skellytracker.core.detectors.factory import create_detector
-from skellytracker.core.detectors.model_download import ModelDownloadItem, ModelDownloadPlan, download_models, plan_model_download
+from skellytracker.core.detectors.model_download import (
+    ArtifactDownloadError,
+    DownloadCancelledError,
+    ModelDownloadItem,
+    ModelDownloadPlan,
+    download_models,
+    plan_model_download,
+)
 from skellytracker.core.detectors.source_refresh import SourceRefreshResult, refresh_model_source
 from skellytracker.core.detectors.sources import (
     ModelSource,
@@ -45,11 +52,13 @@ from skellytracker.core.detectors.object_detectors.keypoint_bbox import (
 #   KEYPOINT_DETECTOR_REGISTRY["rtmpose"] = RTMPoseKeypointDetector
 
 __all__ = [
+    "ArtifactDownloadError",
     "ArtifactEntry",
     "DetectorDescription",
     "DetectorEntry",
     "DetectorNotFoundError",
     "DetectorUnavailableError",
+    "DownloadCancelledError",
     "ModelDownloadItem",
     "ModelDownloadPlan",
     "ModelSource",

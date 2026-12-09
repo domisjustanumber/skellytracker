@@ -374,7 +374,8 @@ def _artifacts(found: _Sidecar, cache: HashCache) -> tuple[ArtifactEntry, ...]:
                 if failure is not None and (beside or artifact.url is None):  # the host downloads a bad file of a `url` artifact again
                     reason = str(failure)
             elif artifact.url is None:
-                reason = f"the ONNX file {artifact.filename} is not present, and the sidecar gives no `url`"
+                reason = (f"the ONNX file {artifact.filename} is not on this system. `plan_model_download` gives its address "
+                          "when a model source has the file")
             entries.append(ArtifactEntry(size, precision, artifact.filename, artifact.sha256, file, reason is None, reason, downloaded))
     return tuple(entries)
 

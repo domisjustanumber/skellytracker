@@ -157,6 +157,41 @@ def test_cancel_keeps_the_partial_file_and_a_later_call_resumes(server, tmp_path
     assert server.requests[-1] == (f"bytes={size}-", '"v1"')
 
 
+def test_a_full_disk_is_disk_full_with_no_new_attempt(tmp_path, monkeypatch):
+    import errno
+
+    calls, waits = [], []
+
+    def attempt(*args):
+        calls.append(args[1])
+        raise OSError(errno.ENOSPC, "No space left on device")
+
+    monkeypatch.setattr(_download, "_attempt", attempt)
+    with pytest.raises(_download.DownloadError) as caught:
+        _download.fetch("https://files.example/a.bin", SHA, tmp_path / "a.part", sleep=waits.append)
+    assert caught.value.code == "disk-full" and len(calls) == 1 and waits == []  # not `offline` after 5 waits
+
+
+def test_cancel_stops_the_wait_before_a_new_attempt_and_the_hash_check(tmp_path, monkeypatch):
+    cancel, waits = threading.Event(), []
+
+    def attempt(*args):
+        raise ConnectionError("down")
+
+    def sleep(seconds):
+        waits.append(seconds)
+        if len(waits) == 3:
+            cancel.set()
+
+    monkeypatch.setattr(_download, "_attempt", attempt)
+    with pytest.raises(_download.CancelledError):
+        _download.fetch("https://files.example/a.bin", SHA, tmp_path / "a.part", cancel=cancel, sleep=sleep)
+    assert waits == [0.1, 0.1, 0.1]  # the wait of 1 s runs in steps, and the set event ends it
+    (tmp_path / "b.bin").write_bytes(b"content")
+    with pytest.raises(_download.CancelledError):
+        _download.sha256_of(tmp_path / "b.bin", cancel)
+
+
 def test_retry_status_and_no_retry_for_404(server, tmp_path):
     server.statuses = [503, 429]
     assert fetch(server, tmp_path / "x.part").read_bytes() == DATA and len(server.requests) == 3

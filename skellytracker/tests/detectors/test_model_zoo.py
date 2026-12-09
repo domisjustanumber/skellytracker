@@ -1,6 +1,6 @@
 """The package sidecars of `core/model_zoo/`: their catalog entries, and one frame on each model.
 
-Git does not track the ONNX files. A test that runs a model skips when its file is not present.
+Git does not track the ONNX files. A test that runs a model skips when its file is not on this system.
 """
 from __future__ import annotations
 
@@ -43,7 +43,7 @@ def test_a_package_sidecar_loads_and_is_in_the_catalog(key: str, tmp_path: Path)
     assert entry.sidecar_root == PACKAGE_SIDECAR_ROOT
     assert sidecar.batching.batch == 3
     for artifact in entry.artifacts:  # a file that is present has the hash of the sidecar
-        assert artifact.downloaded or "is not present" in artifact.unavailable_reason, artifact
+        assert artifact.downloaded or "is not on this system" in artifact.unavailable_reason, artifact
 
 
 def test_yolox_person_runs_one_frame_by_its_catalog_key(test_image: np.ndarray, tmp_path: Path) -> None:

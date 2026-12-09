@@ -485,7 +485,7 @@ def test_an_onnx_file_that_is_absent_gives_the_warning_missing_dependency_and_th
         ("missing_dependency", ("person",), ["demo-n_b3_fp32.onnx"]),
         ("missing_dependency", ("body",), ["demo-body-m_b3_fp32.onnx"]),
     ]
-    assert "is not present" in check.warnings[0].message and check.output_schema["wholebody"]["max_instances"] == 1
+    assert "is not on this system" in check.warnings[0].message and check.output_schema["wholebody"]["max_instances"] == 1
     (entry,) = [entry for entry in list_pipelines(root) if entry.key == "demo-models@demo-source"]
     assert not entry.available and "demo-n_b3_fp32.onnx" in entry.unavailable_reason and entry.warnings == check.warnings
     assert get_pipeline("demo-models@demo-source==1.0.0", root) == entry and entry.needs_execution_provider is False

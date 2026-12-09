@@ -3,12 +3,15 @@
 - Only `https`. `http` is accepted only for the loopback host, for a local index of a test. A
   redirect obeys the same rule, and a redirect from `https` to an other scheme is an error.
 - The sha256 of the lock is the gate. A file with a different sha256 is deleted.
+- A full disk is `disk-full`, with no new attempt.
+- A set `cancel` also stops a wait before a new attempt and the sha256 check.
 - A download that stops keeps its partial file. The next call resumes it with a byte range. If the
   server does not resume, the download starts again from byte 0.
 - TLS uses `SSL_CERT_FILE` or `SSL_CERT_DIR`, else the system trust store. There is no `certifi`.
 - The proxy is the system proxy setting that `urllib` reads. There is no PAC file support.
 """
 
+import errno
 import hashlib
 import http.client
 import os
@@ -31,7 +34,7 @@ LINUX_BUNDLES = ("/etc/ssl/cert.pem", "/etc/ssl/certs/ca-certificates.crt", "/et
 
 
 class DownloadError(Exception):
-    """A download that failed. `code` is `offline`, `http-error` or `hash-mismatch`."""
+    """A download that failed. `code` is `offline`, `http-error`, `hash-mismatch` or `disk-full`."""
 
     def __init__(self, code: str, message: str) -> None:
         super().__init__(message)
@@ -77,12 +80,29 @@ class HttpsRedirectHandler(urllib.request.HTTPRedirectHandler):
         return super().redirect_request(req, fp, code, msg, headers, newurl)
 
 
-def sha256_of(path: Path) -> str:
+def sha256_of(path: Path, cancel=None) -> str:
+    """The sha256 of a file. A set `cancel` raises `CancelledError` between two chunks."""
     digest = hashlib.sha256()
     with open(path, "rb") as handle:
         for chunk in iter(lambda: handle.read(1 << 20), b""):
+            if cancel is not None and cancel.is_set():
+                raise CancelledError(Path(path).name)
             digest.update(chunk)
     return digest.hexdigest()
+
+
+def _wait(seconds: float | int, cancel, sleep, url: str) -> None:
+    """Wait before a new attempt. With `cancel`, it waits in steps of 0.1 s and raises `CancelledError` when the event is set."""
+    if cancel is None:
+        sleep(seconds)
+        return
+    remaining = float(seconds)
+    while remaining > 0 and not cancel.is_set():
+        step = min(0.1, remaining)
+        sleep(step)
+        remaining -= step
+    if cancel.is_set():
+        raise CancelledError(url)
 
 
 def _attempt(opener, url: str, part: Path, cancel, progress, timeout: float) -> None:
@@ -144,16 +164,18 @@ def fetch(url: str, sha256: str, part: Path, *, cancel=None,
             if error.code not in RETRY_STATUS or failures >= len(WAITS):
                 raise DownloadError("http-error", f"HTTP {error.code} for {urllib.parse.urlsplit(url).hostname}") from error
             retry_after = error.headers.get("Retry-After", "") if error.headers else ""
-            sleep(min(60, int(retry_after)) if retry_after.isdigit() else WAITS[failures])
+            _wait(min(60, int(retry_after)) if retry_after.isdigit() else WAITS[failures], cancel, sleep, url)
             failures += 1
             continue
         except (urllib.error.URLError, http.client.HTTPException, OSError) as error:  # a connection error or a timeout: the partial file stays
+            if getattr(error, "errno", None) == errno.ENOSPC:  # a new attempt cannot help: the partial file stays for a resume
+                raise DownloadError("disk-full", f"the disk has no space for {Path(urllib.parse.urlsplit(url).path).name}") from error
             if failures >= len(WAITS):
                 raise DownloadError("offline", f"no connection to {urllib.parse.urlsplit(url).hostname}: {error}") from error
-            sleep(WAITS[failures])
+            _wait(WAITS[failures], cancel, sleep, url)
             failures += 1
             continue
-        if sha256_of(part) == sha256:
+        if sha256_of(part, cancel) == sha256:
             part.with_name(part.name + ".json").unlink(missing_ok=True)
             return part
         part.unlink()

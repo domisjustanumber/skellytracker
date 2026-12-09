@@ -227,7 +227,7 @@ def test_a_sidecar_with_a_section_that_the_package_does_not_run_gives_no_detecto
 
 def test_a_missing_file_with_no_url_gives_no_detector(root: Path) -> None:
     put(root, object_sidecar(), object_model(), files=False)
-    with pytest.raises(DetectorUnavailableError, match="is not present"):
+    with pytest.raises(DetectorUnavailableError, match="is not on this system"):
         create_detector(OBJECT_KEY, execution_provider="cpu", user_root=root)
 
 

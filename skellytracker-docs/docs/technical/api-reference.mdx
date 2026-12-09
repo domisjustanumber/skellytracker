@@ -146,7 +146,7 @@ session code. They are different classes. See [The Legacy Tracker](../guides/leg
 | `remove_model_source(name, user_root=None)` | `None`. It removes a source of the user. It deletes no model file. |
 | `refresh_model_source(name, user_root=None)` | `SourceRefreshResult`, with `source`, `commit`, `downloaded`, `deleted` and `unchanged`. It reads the file list of the head commit of a Hugging Face repository source, and downloads its sidecars and its pipeline files. It downloads no ONNX file. It is the only call of the catalogs that uses the network: call it only after the user accepts it. `ModelSource.commit` is `None` for a repository that is not fetched. |
 | `plan_model_download(models, user_root=None)` | `ModelDownloadPlan`: the ONNX files of the named models that are not on this system and that have an address. An item of `models` is a key, or `(key, size, precision)`. The plan has `items`, `total_bytes`, `hosts`, `licenses` and `no_address`. It uses no network. `skellytracker.core.pipelines.plan_pipeline_download(pipeline)` gives the plan for the `onnx_model` nodes of a pipeline. |
-| `download_models(plan, *, progress=None, cancel=None)` | The downloaded files. It downloads each item of the plan to the download folder and checks it against the `sha256` of its sidecar. `progress(item, bytes)` runs after each chunk. A set `cancel` (an object with `is_set()`) stops the download, and the partial file stays for the next call. Call it only after the user accepts the plan. |
+| `download_models(plan, *, progress=None, cancel=None)` | The downloaded files. It downloads each item of the plan to the download folder and checks it against the `sha256` of its sidecar. `progress(item, bytes)` runs after each chunk. A set `cancel` (an object with `is_set()`) stops the download with `DownloadCancelledError`, and the partial file stays for the next call. A failed download raises `ArtifactDownloadError`. It reads only `plan.items`: a copy of a plan with some of its items downloads those. Call it only after the user accepts the plan. |
 | `get_detector(key, user_root=None, *, full_hash=False)` | `DetectorEntry` of `<key>` (the newest version of the channels `builtin` and `prod`) or of the pin `<key>==<version>`. A sidecar of a user root or of the channel `experimental` needs the pin. |
 | `describe_detector(key, user_root=None, *, full_hash=False)` | `DetectorDescription`: the sizes, the precisions, the ports, the params and the point names of one entry. |
 | `load_detector_sidecar(key, user_root=None)` | The spec model of the sidecar of an `onnx` entry. It reads no ONNX file. |
@@ -164,6 +164,8 @@ session code. They are different classes. See [The Legacy Tracker](../guides/leg
 |-------|------|-------------|
 | `DetectorNotFoundError` | `KeyError` | The catalog has no entry with the key, or no entry with the pinned version. |
 | `DetectorUnavailableError` | `RuntimeError` | The entry cannot load. The message names the cause. |
+| `ArtifactDownloadError` | `RuntimeError` | A download of `download_models` failed. `code` is `offline`, `http-error`, `hash-mismatch` or `disk-full` (no space on the disk), or `None` for an other cause. |
+| `DownloadCancelledError` | `RuntimeError` | The `cancel` of `download_models` was set. The partial file stays. |
 
 The module also exports the old detector contract: `KeypointDetector`, `ObjectDetector`,
 `KEYPOINT_DETECTOR_REGISTRY`, `OBJECT_DETECTOR_REGISTRY`, `build_keypoint_detector`,

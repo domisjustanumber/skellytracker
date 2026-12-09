@@ -146,7 +146,7 @@ def test_a_refresh_writes_the_yaml_files_of_the_head_commit_and_nothing_else(roo
     (fetched,) = [found for found in list_model_sources(root) if found.name == "lab-hf"]
     assert fetched.commit == COMMIT and fetched.fetched_at is not None
     (entry,) = onnx_entries(root)  # the sidecar is in the catalog; its ONNX file is not downloaded
-    assert (entry.source, entry.channel, entry.available) == ("lab-hf", "user", False) and "is not present" in entry.unavailable_reason
+    assert (entry.source, entry.channel, entry.available) == ("lab-hf", "user", False) and "is not on this system" in entry.unavailable_reason
 
     del repository.files["pipelines/remote.pipeline.yaml"]
     repository.calls.clear()
@@ -232,6 +232,33 @@ def test_the_plan_names_the_files_of_a_fetched_source_and_the_download_makes_the
     assert entry.available and entry.artifact("n", "fp32").downloaded
     assert plan_model_download([PIN], root).items == ()
     assert download_models(plan) == (file,) and len(calls) == 1  # a present file has no second download
+
+
+def test_download_models_raises_the_public_errors_for_a_cancel_and_for_a_full_disk(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    import threading
+
+    from skellytracker.core.detectors import ArtifactDownloadError, DownloadCancelledError, ModelDownloadItem, ModelDownloadPlan, download_models
+    from skellytracker.core.detectors.generic import download
+    from skellytracker.core.eps import _download
+    from skellytracker.core.model_spec import artifacts
+
+    monkeypatch.setattr(artifacts, "download_root", lambda: tmp_path / "models")
+    file = tmp_path / "models" / "demo@lab" / "1.0.0" / "demo.onnx"
+    item = ModelDownloadItem(key="demo@lab", version="1.0.0", size="n", precision="fp32", filename="demo.onnx",
+                             url="https://files.example/demo.onnx", url_sha256="1" * 64, sha256="1" * 64, bytes=4, path=file)
+    plan = ModelDownloadPlan(items=(item,), total_bytes=4, hosts=("files.example",), licenses=(), no_address=())
+    cancel = threading.Event()
+    cancel.set()
+    with download.download_lock(file), pytest.raises(DownloadCancelledError):  # an other download holds the target: the wait ends
+        download_models(plan, cancel=cancel)
+
+    def full_disk(*args: object, **options: object) -> None:
+        raise _download.DownloadError("disk-full", "the disk has no space for demo.onnx")
+
+    monkeypatch.setattr(download, "fetch", full_disk)
+    with pytest.raises(ArtifactDownloadError, match="disk-full") as caught:
+        download_models(plan)
+    assert caught.value.code == "disk-full" and not file.exists()
 
 
 def test_the_plan_gives_no_address_for_a_folder_and_the_pinned_commit_of_prod_for_the_package(root: Path, all_sections: None) -> None:  # noqa: F811

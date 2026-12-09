@@ -24,6 +24,24 @@ from typing import Any
 from skellytracker.core.detectors import sources
 from skellytracker.core.detectors.catalog import DetectorEntry, get_detector, load_detector_sidecar
 
+
+
+class ArtifactDownloadError(RuntimeError):
+    """The download of an ONNX artifact failed, or its bytes do not have the hash of the sidecar.
+
+    `code` is the code of the failed download (`offline`, `http-error`, `hash-mismatch` or `disk-full`), or None
+    for an other cause, for example an archive with no ONNX file.
+    """
+
+    def __init__(self, message: str, code: str | None = None) -> None:
+        super().__init__(message)
+        self.code = code
+
+
+class DownloadCancelledError(RuntimeError):
+    """The caller set the `cancel` of `download_models`. The partial file stays, and the next call resumes it."""
+
+
 ModelRequest = str | tuple[str, str | None, str | None]
 """A key or a pin `<key>==<version>`: each file of the model. Or `(key, size, precision)`, where None is each one."""
 
@@ -130,23 +148,30 @@ def download_models(
     """Download each item of `plan`. Return the files. Call it only after the user of the application accepts the plan.
 
     `progress(item, bytes_of_the_item)` runs after each chunk. `cancel` is an object with `is_set()`,
-    for example a `threading.Event`: when it is set, the download raises `CancelledError` of
-    `skellytracker.core.eps._download`, and the partial file stays for the next call. A failure
-    raises `ArtifactDownloadError`. Each file before the failure stays. A file that an other
-    process downloaded is not downloaded again.
+    for example a `threading.Event`: when it is set, the download raises `DownloadCancelledError`,
+    and the partial file stays for the next call. The download checks `cancel` between two chunks,
+    in a wait before a new attempt, in the hash check of the downloaded bytes and in the wait for a
+    download of an other thread or process. A failure raises `ArtifactDownloadError`: its `code` is
+    `offline`, `http-error`, `hash-mismatch` or `disk-full`, or None. Each file before the failure
+    stays. A file that an other process downloaded is not downloaded again. `plan.items` is the
+    only part of the plan that it reads: a copy of a plan with some of its items downloads those.
     """
     from skellytracker.core.detectors.generic.download import download_artifact, download_lock
+    from skellytracker.core.eps._download import CancelledError
     from skellytracker.core.model_spec import artifacts
     from skellytracker.core.model_spec.model import ArtifactSpec
 
     done = []
     for item in plan.items:
-        with download_lock(item.path):
-            if not (item.path.is_file() and artifacts.file_sha256(item.path) == item.sha256):
-                spec = ArtifactSpec(filename=item.filename, sha256=item.sha256, url=item.url, url_sha256=item.url_sha256)
-                download_artifact(spec, item.path, opener=opener, cancel=cancel, progress=None if progress is None else lambda have, item=item: progress(item, have))
+        try:
+            with download_lock(item.path, cancel):
+                if not (item.path.is_file() and artifacts.file_sha256(item.path) == item.sha256):
+                    spec = ArtifactSpec(filename=item.filename, sha256=item.sha256, url=item.url, url_sha256=item.url_sha256)
+                    download_artifact(spec, item.path, opener=opener, cancel=cancel, progress=None if progress is None else lambda have, item=item: progress(item, have))
+        except CancelledError as error:
+            raise DownloadCancelledError(f"the download of {item.filename} was cancelled") from error
         done.append(item.path)
     return tuple(done)
 
 
-__all__ = ["ModelDownloadItem", "ModelDownloadPlan", "ModelRequest", "download_models", "plan_model_download"]
+__all__ = ["ArtifactDownloadError", "DownloadCancelledError", "ModelDownloadItem", "ModelDownloadPlan", "ModelRequest", "download_models", "plan_model_download"]
