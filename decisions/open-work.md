@@ -29,10 +29,11 @@ The implementation-stage work is in the stages of phase 1 and phase 2 of the
   - Section 4 does not measure the VRAM of an integrated GPU: the PDH counter of `LiveSampler` reads
     dedicated memory only.
   - The model list `models` (path, URL, sha256, bytes) is in the `certification` block of
-    `ep_catalog.yaml` (item 12). The files are in the public model repository of the certify suite,
-    on a personal Hugging Face account, not of the freemocap organisation. The term check of
-    `tools/check_private_data.py` allows that one address (user, 2026-11-18). The files move before
-    the 2.0.0 release ([ADR-XM9C](entries/XM9C-rulings-of-2026-11-23-on-ci-models-frames-and-upstream-reports.md) item 3).
+    `ep_catalog.yaml` (item 12). The files are in the model repository `prod` of
+    `core/model_zoo/model_sources.yaml`, at its pinned commit. That repository is on a personal
+    Hugging Face account, not of the freemocap organisation. The term check of
+    `tools/check_private_data.py` allows its address (`allowed_term_urls` of `kit.toml`). The files
+    move before the 2.0.0 release ([ADR-XM9C](entries/XM9C-rulings-of-2026-11-23-on-ci-models-frames-and-upstream-reports.md) item 3).
   - A leak that the suite cannot stop: the cache of `uv`. It belongs to the tool of the volunteer.
   - The instructions page `CERTIFY.md` is a draft. Its clone address names the fork of the user. A
     report goes to an issue of the repository `skellycertify`.

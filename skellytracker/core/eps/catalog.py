@@ -19,7 +19,6 @@ import yaml
 
 from skellytracker.core.eps.records import Options
 from skellytracker.core.errors import EpRequestError
-from skellytracker.core.system import host as system_host
 
 POSITIVE_INT = "positive-int"
 
@@ -88,17 +87,13 @@ class EpCatalog:
     def pack(self, key: str) -> dict | None:
         """The pack row of a plugin EP key on this platform; `None` for a built-in EP and for an EP of the Windows ML catalog.
 
-        Of the packs whose `library` map names this platform, it is the pack whose `requires.rocm` is the ROCm release
-        of the host, else the first of them. With no such pack, it is the first pack: the lock has no row for it.
+        It is the first pack whose `library` map names this platform. With no such pack, it is the first pack: the
+        lock has no row for it.
         """
         packs = self.ep(key).get("packs")
         if not packs or self.windows_ml(key):
             return None
-        fitting = [pack for pack in packs if platform_tag() in pack.get("library", {})] or packs
-        if len(fitting) > 1 and any("rocm" in pack.get("requires", {}) for pack in fitting):
-            rocm = system_host.rocm_version()
-            return next((pack for pack in fitting if pack.get("requires", {}).get("rocm") == rocm), fitting[0])
-        return fitting[0]
+        return next((pack for pack in packs if platform_tag() in pack.get("library", {})), packs[0])
 
     def ep_status(self, key: str) -> str:
         """The catalog status of an EP key: `ready`, `test` or `field-test`, from its pack row or else its EP row."""
@@ -180,12 +175,6 @@ class EpCatalog:
             if gpu.amd_gfx_target is None:
                 return "gfx-target-unknown", "the pack needs the ROCm target of the GPU, and the kernel driver does not give it"
             return "gfx-target-unsupported", f"the pack has no ROCm wheel for the GPU architecture {gpu.amd_gfx_target}"
-        if "rocm" in requires:  # a host fact, for a pack that installs no ROCm (ADR-XSE7)
-            rocm = system_host.rocm_version()
-            if rocm is None:
-                return "rocm-missing", f"the pack needs ROCm {requires['rocm']}, and this host has no ROCm"
-            if rocm != requires["rocm"]:
-                return "rocm-version", f"the pack needs ROCm {requires['rocm']}, and this host has ROCm {rocm}"
         return None
 
 

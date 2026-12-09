@@ -14,8 +14,6 @@ platforms: [win_amd64, manylinux_x86_64]
 # platform to a branch. `preload_dependencies` replaces the Linux preload of each library of the dependency wheels with
 # only the libraries that it names, in order. `preload_ort_core: true` makes Linux load the ONNX Runtime core library
 # (`onnxruntime/capi/libonnxruntime.so.*`) first, for an EP library that needs `libonnxruntime.so.1`.
-# `requires.rocm` is the ROCm release (`major.minor`) that the host must have. An EP key with more than one pack for a
-# platform uses the pack of the ROCm release of the host, else its first pack.
 # `windows_ml` names the platforms where the EP comes from the Windows ML catalog under the `ep_name` of the EP row,
 # with the GPU floors of `requires` of the EP row. Windows installs that package. The EP has no pack there (ADR-XSE7).
 # An option value is a list of the allowed strings, or `positive-int`.
