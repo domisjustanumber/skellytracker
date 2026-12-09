@@ -2,7 +2,7 @@
 
 > **Decisions.** The decisions behind this plan are recorded in the decision log, [`decisions/`](../decisions/README.md). The phases and their order follow [ADR-NHM3](../decisions/entries/NHM3-phases-to-the-exporter-checkpoint.md). The dependency pins and the GPU EP packs follow [ADR-N6E8](../decisions/entries/N6E8-onnxruntime-1-30-on-each-os.md). The implementation-stage work follows [ADR-AMJ8](../decisions/entries/AMJ8-replace-package-onnx-detectors.md) (replace the package ONNX detectors) and [ADR-0XW9](../decisions/entries/0XW9-entry-points-layout-guard-test-and-session-code.md) (the entry points and the layout). The pipeline design is in [ADR-7NY2](../decisions/entries/7NY2-pipeline-form-graph-and-nodes.md), [ADR-ZYS9](../decisions/entries/ZYS9-pipeline-outputs-running-sharing-inside-one-run.md), [ADR-V7GZ](../decisions/entries/V7GZ-pipeline-api-device-and-vram-reserve.md), [ADR-3SF2](../decisions/entries/3SF2-pipeline-spec-and-node-workflow.md), [ADR-0WTV](../decisions/entries/0WTV-system-metrics-and-pipeline-timing-helper.md) and the [pipeline log](../../skellyspecs/tracker-pipelines/decisions/README.md). The sidecar names follow [ADR-88WQ](../decisions/entries/88WQ-sidecar-vocabulary.md) and [ADR-GKD1](../decisions/entries/GKD1-estimator-type-says-the-crop.md). Entries 0002 to 0007 record the decisions of M1 to M5 ([History](https://github.com/domisjustanumber/skellytracker/blob/38ccc3d8693f4e9c5188cc6f2c66bbc68b04cb59/specs/sidecar-implementation-plan.md#history)). This plan stays until the user decides to delete it ([ADR-5WKW](../decisions/entries/5WKW-implementation-work-in-the-plan.md)). Record a new decision as a decision entry, not in this plan.
 
-> Status: **M1 to M5 are done. Phase 0 is done. Phase 1 started on 2026-11-12, and stages 1.1, 1.2 and 1.4 to 1.10 are done. Stage 1.3 is started, and its gate is open. Stage 1.11 is started. Stage 2.6 is in progress.** Phase 0 is in the spec-build stage, and phase 1 is in the implementation stage ([Stages](../../skellyspecs/model-sidecars/model-addition-workflow/README.md#stages)). The [stage order](#stage-order) gives each stage. The "Status" line of each stage gives its state.
+> Status: **M1 to M5 are done. Phase 0 is done. Phase 1 started on 2026-11-12, and stages 1.1 to 1.10 are done. Stage 1.11 is started. Stage 2.6 is in progress.** Phase 0 is in the spec-build stage, and phase 1 is in the implementation stage ([Stages](../../skellyspecs/model-sidecars/model-addition-workflow/README.md#stages)). The [stage order](#stage-order) gives each stage. The "Status" line of each stage gives its state.
 
 ## Context
 
@@ -36,7 +36,7 @@ build the exporters again ([phase 2](#phase-2--after-the-checkpoint)).
 
 ## Stage order
 
-**Status: phase 0 is done. Stages 1.1, 1.2, 1.4, 1.5, 1.6, 1.7, 1.8, 1.9 and 1.10 are done. Stage 1.3 is started, and its gate is open. Stage 1.11 is started.**
+**Status: phase 0 is done. Stages 1.1 to 1.10 are done. Stage 1.11 is started.**
 
 Each stage of phase 1 and phase 2 changes package code. The gate of phase 0 is met
 ([ADR-V6G2](../decisions/entries/V6G2-implementation-stage.md)). The stages give the order of the
@@ -160,8 +160,8 @@ declares the implementation stage. The working branch goes to upstream `developm
 
 ### 1.3 Hardware and EP API
 
-**Status: STARTED.** Stage 0.4 (Merge `hw-and-ep-work`) wrote this stage on 2026-11-12. Steps 1 to 18
-are done (2026-11-16). The gate is open:
+**Status: DONE (2026-12-09), except the items below.** Stage 0.4 (Merge `hw-and-ep-work`) wrote this
+stage on 2026-11-12. Steps 1 to 18 were done on 2026-11-16. Each part of the gate is met:
 
 - The default suite passes locally on Windows. The `ep_pack` test and the frozen smoke test pass
   locally on Windows.
@@ -171,7 +171,8 @@ are done (2026-11-16). The gate is open:
   runners with an AMD CPU: the OpenVINO test pack registers and lists no device.
   [ADR-FQ9A](../decisions/entries/FQ9A-selftest-test-pack-on-a-host-with-no-intel-device.md) gives
   the rule for such a host.
-- The default suite did not run with the network off. This gate part is open.
+- The default suite passes with the network off
+  ([ADR-1VCF](../decisions/entries/1VCF-default-suite-with-the-network-off.md)). This gate part is met.
 - The local GPU gate ran on an RTX 3070 ([ADR-73Q4](../decisions/entries/73Q4-local-gpu-gate-of-the-ep-api.md)).
   Each part passes. The 4 fp16 files of the package sidecars have 0 nodes on the CPU EP with `cuda`
   and with `trt-rtx` ([ADR-E5PE](../decisions/entries/E5PE-fp16-placement-of-the-prod-files.md)). This
@@ -1390,7 +1391,7 @@ that a run with TF32 failed the confidence tolerance.
 
 ## Resuming this plan in a fresh session
 
-Phase 0 and the stages 1.1, 1.2 and 1.4 to 1.10 are done. The open stages are 1.3, 1.11, 2.2, 2.5
+Phase 0 and the stages 1.1 to 1.10 are done. The open stages are 1.11, 2.2, 2.5
 and 2.6, and stages 2.1, 2.3 and 2.4 are on hold ([Stage order](#stage-order)). The Open items of
 each done stage stay under its heading. Before you start, read [ADR-NHM3](../decisions/entries/NHM3-phases-to-the-exporter-checkpoint.md), [ADR-N6E8](../decisions/entries/N6E8-onnxruntime-1-30-on-each-os.md), [ADR-AMJ8](../decisions/entries/AMJ8-replace-package-onnx-detectors.md) and [ADR-0XW9](../decisions/entries/0XW9-entry-points-layout-guard-test-and-session-code.md). For pipeline work, read the [pipeline spec](../../skellyspecs/tracker-pipelines/README.md) and its [decision log](../../skellyspecs/tracker-pipelines/decisions/README.md). Use the skill `implement-sidecar-section` for each sidecar section, and the skill `implement-pipeline-node` for each node type.
 
