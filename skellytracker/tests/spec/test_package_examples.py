@@ -170,7 +170,7 @@ def test_example_follows_the_storage_layout(path: Path) -> None:
         assert int(keypoint_set.group(1)) == len(points), (group, len(points))
 
 
-REPO_ROOT = Path(__file__).resolve().parents[2]
+REPO_ROOT = Path(__file__).resolve().parents[3]
 PACKAGE = (str(REPO_ROOT / "skellytracker"),)  # an absolute folder: the scan helper joins it to the specs root
 
 

@@ -28,7 +28,7 @@ from test_vectors import exact_unless_fractional, load, vector_paths
 import make_vectors as mv
 from vector_form import agrees
 
-REPO_ROOT = Path(__file__).resolve().parents[2]
+REPO_ROOT = Path(__file__).resolve().parents[3]
 
 def resolve_function(reference: str) -> Any:
     """Return the function named by `path/to/module.py::function`."""

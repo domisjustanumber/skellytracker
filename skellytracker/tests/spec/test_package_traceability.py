@@ -37,7 +37,7 @@ import sidecar_trace as st
 from sidecar_trace_package import HOST
 from skellytracker.core.model_spec import sidecar_normalize as sn
 
-REPO_ROOT = Path(__file__).resolve().parents[2]
+REPO_ROOT = Path(__file__).resolve().parents[3]
 
 @pytest.mark.parametrize(
     ("section_id", "step", "reference"),

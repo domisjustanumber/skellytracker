@@ -48,7 +48,7 @@ rules, and writes the text of a kept rule that no absorb document states.
      [`annotate.py`](../../skellytracker/core/pipelines/annotate.py),
      [`errors.py`](../../skellytracker/core/errors.py),
      [`core/pipelines/cli.py`](../../skellytracker/core/pipelines/cli.py) and
-     [`test_pipeline_node_catalog.py`](../../tools/tests/test_pipeline_node_catalog.py).
+     [`test_pipeline_node_catalog.py`](../../skellytracker/tests/spec/test_pipeline_node_catalog.py).
    - Text: `core/tracker/` is not renamed. With no arguments, `python -m skellytracker` starts the
      webcam demo. The built-ins of v2.0.0 are `yolox-rtmw-wholebody`, `mediapipe-holistic-tasks`
      and, after the RTMPose replacements and the measurement of its hand and face ROI rules,
@@ -89,3 +89,5 @@ rules, and writes the text of a kept rule that no absorb document states.
 ## Open work
 
 See [open-work.md](../open-work.md).
+
+_Edited 2026-12-09 (this PR): link repair._

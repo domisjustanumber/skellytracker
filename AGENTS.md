@@ -79,17 +79,21 @@ A spec change must land before the stage of phase 1 that implements it. There is
 - A spec tool of `skellyspecs` imports no `skellytracker`, no `onnx` and no `onnxruntime`, also in a
   function body. Its bundle tool requires `--root`, and it names no path of the package. The parts
   that need the package stay here
-  ([ADR-2DJ8](decisions/entries/2DJ8-spec-tools-with-no-package-import.md)):
+  ([ADR-2DJ8](decisions/entries/2DJ8-spec-tools-with-no-package-import.md)). No file in `tools/`
+  imports the package: a tool or a test that imports it is under `skellytracker/tests/`. The tests
+  that check the package against the specs are in `skellytracker/tests/spec/`. The files of
+  `tools/` below move in the stages of
+  [ADR-W7DC](decisions/entries/W7DC-no-file-in-tools-imports-the-package.md):
   - `tools/intake_gate.py` holds `batch` and the load findings. Its `verify` is `verify` of the bundle
     tool plus the load findings. It gives the package sidecar root to the bundle tool.
   - `tools/sidecar_trace_package.py` gives the trace tool the sidecar resolver and the package root.
     Each command of the trace tool runs through it here.
-  - `tools/tests/test_package_verified_against.py` checks that each `verified_against` entry of the
+  - `skellytracker/tests/spec/test_package_verified_against.py` checks that each `verified_against` entry of the
     form `skellytracker/<path>.py::<function>` names a function of the package. The vector tool
     checks only the form of such an entry.
   - The selector code has its lead copy in the spec, `model-sidecars/reference/sidecar_normalize.py`.
     The package keeps its copy `skellytracker/core/model_spec/sidecar_normalize.py`.
-    `tools/tests/test_sidecar_normalize.py` fails when the code of the two copies differs. It
+    `skellytracker/tests/spec/test_sidecar_normalize.py` fails when the code of the two copies differs. It
     ignores the docstrings.
   - The byte copy of the `parity/` files of a `model` bundle is in
     `skellytracker/tests/sidecar/fixtures/parity/<model_id>/`. The format and the gate of these
@@ -162,7 +166,8 @@ uv run pre-commit install                   # hooks; once per clone, and again a
 uv run python tools/run_checks.py           # the checks before each commit; stops at the first failure
 uv run python tools/graphify_hooks.py install  # optional code graph; in each checkout, and again after tools/graphify_hook.sh changes
 uv run pytest -m "not video"                # package tests and doc tests; must pass
-uv run pytest tools/tests                   # doc tests only: links, examples, decision log, private data, camera media, line ends, kit text
+uv run pytest tools/tests                   # doc tests only: links, decision log, private data, camera media, line ends, kit text
+uv run pytest skellytracker/tests/spec      # the package against the specs of ../skellyspecs: examples, vectors, traceability
 uv run pytest -o faulthandler_timeout=300   # all tests, with the video tests
 uv run ruff check skellytracker/ tools/ decisions/scripts/  # lint
 ```

@@ -988,7 +988,7 @@ pipeline API. No stage deletes them until the user says so ([ADR-6Z51](../decisi
   `object_detection_decode.py` and `simcc_decode.py`), `golden_parity.py`,
   `test_image_preprocessing.py`, `test_object_detection_decode.py`, the old entries of
   `PACKAGE_RUNNERS` and the old `resolve_overlay_groups`.
-- Delete `REMOVED_VALUES` and `MERGED_IMAGENET_MODES` in `tools/tests/test_package_traceability.py` when the
+- Delete `REMOVED_VALUES` and `MERGED_IMAGENET_MODES` in `skellytracker/tests/spec/test_package_traceability.py` when the
   model at `core/sidecar/` has none of those values.
 - Gate: the full suite and the vector tests pass.
 - After this stage, do the item "Code citations of `sidecar-spec.md`" below. The new code cites
@@ -996,7 +996,7 @@ pipeline API. No stage deletes them until the user says so ([ADR-6Z51](../decisi
 - **Code citations of `sidecar-spec.md`.** This item carries out item 3 of
   [ADR-CN15](../decisions/entries/CN15-spec-readme-is-the-only-entry-point.md). The docstrings and
   comments of the old package cite headings of `specs/model-sidecar/sidecar-spec.md`. Stage 2.3 deletes those modules. The new code cites the
-  section ID of each section file, for example `pre.normalize`. A citation of the whole spec cites `specs/model-sidecar/README.md`. In `tools/tests/test_package_traceability.py`, change `CITATION`
+  section ID of each section file, for example `pre.normalize`. A citation of the whole spec cites `specs/model-sidecar/README.md`. In `skellytracker/tests/spec/test_package_traceability.py`, change `CITATION`
   and `citations()` to read the section-ID form, so that `test_the_code_cites_the_spec` counts the
   new citations. Replace `test_every_spec_citation_in_the_code_names_a_heading_of_the_index` with a
   test that checks that each cited section ID exists (`section_ids()`). Remove `INDEX_PATH`,

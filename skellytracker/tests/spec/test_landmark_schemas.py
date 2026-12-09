@@ -21,7 +21,7 @@ from test_examples import EXAMPLES_ROOT, example_key, example_paths
 
 from skellytracker.core.model_spec import resolve_sidecar_composition
 
-REPO_ROOT = Path(__file__).resolve().parents[2]
+REPO_ROOT = Path(__file__).resolve().parents[3]
 SCHEMA_DIR = REPO_ROOT / "skellytracker" / "core" / "model_zoo" / "landmark_schemas"
 SCHEMA_NAME = re.compile(r"^[A-Za-z][A-Za-z0-9_]*$")
 GROUP_NAME = re.compile(r"^[a-z][a-z0-9_-]*$")

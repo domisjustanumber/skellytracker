@@ -36,13 +36,13 @@ def test_the_gate_loads_the_bundle_tool_of_the_sibling_checkout() -> None:
 def test_each_test_file_is_reviewed() -> None:
     """A new test file of `tools/tests/` needs a review: the list `STAYING_TESTS`.
 
-    A test of a spec tool goes to the specs repository. A test that needs the package stays here,
-    in a file `test_package_<subject>.py`.
+    A test of a spec tool goes to the specs repository. A test that imports the package goes to
+    `skellytracker/tests/`: no file here imports the package (ADR-W7DC).
     """
     assert {p.name for p in TESTS.glob("*.py")} == STAYING_TESTS | {"conftest.py"}
 
 
-# The tests that stay in skellytracker: a test of a staying tool, or a test that needs the package.
+# The tests that stay in `tools/tests/`: a test of a staying tool. The certify, ONNX stack and gate tests move in the stages of ADR-W7DC.
 STAYING_TESTS = {
     "test_camera_media.py",
     "test_certify_eps.py",
@@ -61,22 +61,13 @@ STAYING_TESTS = {
     "test_references_repo.py",
     "test_skellyspecs_pin.py",
     "test_kit_values.py",
-    "test_landmark_schemas.py",
     "test_line_ends.py",
     "test_links.py",
     "test_onnx_stack.py",
     "test_other_systems.py",
-    "test_package_examples.py",
-    "test_package_sidecar_trace.py",
-    "test_package_traceability.py",
-    "test_package_vectors.py",
-    "test_package_verified_against.py",
-    "test_pipeline_node_catalog.py",
-    "test_pipeline_package_schema.py",
     "test_private_data.py",
     "test_private_data_allowed_url.py",
     "test_run_checks.py",
-    "test_sidecar_normalize.py",
 }
 
 

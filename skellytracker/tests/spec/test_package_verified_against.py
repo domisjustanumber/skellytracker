@@ -19,7 +19,7 @@ import yaml
 from skellyspecs_pin import SPECS
 from vector_form import PACKAGE_ENTRY
 
-REPO_ROOT = Path(__file__).resolve().parents[2]
+REPO_ROOT = Path(__file__).resolve().parents[3]
 VECTOR_FOLDERS = (SPECS / "model-sidecars" / "vectors", SPECS / "tracker-pipelines" / "vectors")
 
 
