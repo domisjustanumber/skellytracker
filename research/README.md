@@ -23,6 +23,7 @@ A note has these parts:
 | [gpu-jpeg-decode-intel-qsv.md](gpu-jpeg-decode-intel-qsv.md) | The JPEG decode on an Intel GPU with Quick Sync Video |
 | [gpu-jpeg-decode-amd-rocjpeg.md](gpu-jpeg-decode-amd-rocjpeg.md) | The JPEG decode on an AMD GPU with rocJPEG |
 | [opentelemetry-for-metrics.md](opentelemetry-for-metrics.md) | The OpenTelemetry form for the system and metrics records and the pipeline timing. Nothing was built. |
+| [gpu-hands-second-onnx-port.md](gpu-hands-second-onnx-port.md) | A second ONNX port of the MediaPipe palm and hand networks, with a batch dimension. Read only. Nothing was built. |
 
 These notes are byte copies of files of upstream ([`AGENTS.md`](AGENTS.md#research-notes)).
 
