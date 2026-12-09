@@ -5,7 +5,7 @@ Usage::
 
     uv run python skellytracker/tests/certify_suite/certify_platform.py [--only N[,N...]] [--yes] [--out FILE] [--wheel-dir DIR]
 
-A volunteer runs this command in a clone at a certification tag (decision Y14H). The suite:
+A volunteer runs this command in a clone at the commit that the project names (decisions Y14H and HEW2). The suite:
 
 1. prints the plan: each section with its time estimate, the total, and each download with its size;
 2. asks for consent one time. ``--yes`` skips the question. With no terminal on stdin and no
@@ -55,8 +55,7 @@ file object.
 ``evidence.reasons`` holds the reasons of the module report and the reasons of the suite
 (``suite_reasons()``): ``section-1-not-run``, ``no-commit``, ``modified-tree``, ``python-differs`` and
 ``packages-differ`` from section 1, ``partial-run`` for a section that was not selected or did not
-run, and ``cancelled`` after Ctrl+C. A report is valid as evidence only with no reason. The tag is a
-fact of section 1, not a rule. The report holds no hostname,
+run, and ``cancelled`` after Ctrl+C. A report is valid as evidence only with no reason. The report holds no hostname,
 no user name, no absolute path, no serial number and no bus address: each section takes OS facts
 through an allowlist of fields, and ``scrub()`` removes the user name, the home folder, the checkout
 folder and the hostname from each string. The report records whether the telemetry folder of ONNX Runtime
@@ -150,24 +149,23 @@ def git(root: Path, *args: str) -> subprocess.CompletedProcess:
 
 
 def checkout_check(root: Path) -> tuple[dict, dict]:
-    """The git tag at HEAD (exact match), the commit and whether the tree is clean.
+    """The commit and whether the tree is clean. The suite reads no git tag: a run needs none (ADR-HEW2).
 
     `clean` comes from the tree rule of the package (`_git_tree()` of `skellytracker/certification.py`, section 3.2 of the
     contract): True, False, or None when the commit has no valid `certify-tree-rule.toml`. The rule allows the suite's own
     work folder. `tree_rule` is the sha256 of the rule file of the commit, or None (ADR-C15Y)."""
     from skellytracker import certification
 
-    facts = {"tag": None, "commit": None, "clean": None, "tree_rule": None}
+    facts = {"commit": None, "clean": None, "tree_rule": None}
     if shutil.which("git") is None:
         return check("checkout", "record-only", "no-git"), facts
     head = git(root, "rev-parse", "HEAD")
     if head.returncode:
         return check("checkout", "record-only", "no-git"), facts
-    tag = git(root, "describe", "--tags", "--exact-match", "HEAD")
     _, modified, rule = certification._git_tree(root)
-    facts.update(tag=tag.stdout.strip() if tag.returncode == 0 else None, commit=head.stdout.strip(),
+    facts.update(commit=head.stdout.strip(),
                  clean=None if modified is None else not modified, tree_rule=rule)
-    reasons = [code for code, bad in (("no-tag", facts["tag"] is None), ("modified-tree", facts["clean"] is not True)) if bad]
+    reasons = [] if facts["clean"] is True else ["modified-tree"]
     return check("checkout", "record-only" if reasons else "pass", reasons[0] if reasons else None, reasons=reasons), facts
 
 
@@ -266,7 +264,7 @@ def section_checkout(work: Path, root: Path = REPO_ROOT) -> dict:
         checks.append(check("onnx-stack", "not-run", type(error).__name__))
     packages = details.get("packages")
     differ = None if packages is None else len(packages["mismatched"]) + len(packages["missing"])
-    summary = (f"tag {facts['tag'] or 'none'}, tree {'clean' if facts['clean'] else 'modified' if facts['clean'] is False else 'unknown'}; "
+    summary = (f"commit {(facts['commit'] or 'none')[:12]}, tree {'clean' if facts['clean'] else 'modified' if facts['clean'] is False else 'unknown'}; "
                f"Python {python['version']}; " + ("no uv.lock" if differ is None else f"{differ} package(s) differ from uv.lock"))
     return {"result": outcome(checks), "reason_code": next((c["reason_code"] for c in checks if c["result"] == "fail"), None),
             "summary": summary, "checks": checks, "details": details}
@@ -279,7 +277,7 @@ def onnx_stack_facts() -> dict:
     from skellytracker.core.eps.catalog import load_catalog
     from skellytracker.core.system.runtime import probe_runtime
 
-    # no package version: `skellytracker.__version__` is the same in each checkout; the tag and the commit identify the code
+    # no package version: `skellytracker.__version__` is the same in each checkout; the commit identifies the code
     runtime, catalog = probe_runtime(), load_catalog()  # probe_runtime imports onnxruntime; it makes no session
     return {"ort_distributions": dict(zip(runtime.ort_packages, runtime.ort_package_versions, strict=True)),
             "ort_version": runtime.ort_version, "windowsml": runtime.windowsml_version, "ep_names": list(runtime.ep_names),

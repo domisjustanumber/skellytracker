@@ -241,7 +241,7 @@ changes each character that a check name cannot hold to `-`.
 | `unspecified` | check | A `fail` or a `not-run` that has no reason code. |
 | `no-isolated-store` | check `suite:packs`, `suite:full` | The isolated EP store of the work folder is not set. The section does not run. |
 | `differences-flagged` | check `suite:hardware` | A value of skellytracker differs from the value of an OS tool. The section only records it. |
-| `no-git`, `no-tag` | check `suite:checkout:checkout` | Git is not on the host or the folder is not a git checkout, or no tag points at the commit. It is a fact, not an evidence rule. |
+| `no-git` | check `suite:checkout:checkout` | Git is not on the host or the folder is not a git checkout. It is a fact, not an evidence rule. The suite reads no git tag ([ADR-HEW2](../decisions/entries/HEW2-no-certification-tag-in-the-certify-suite.md)). |
 | `modified-tree` | check `suite:checkout:checkout`, `evidence.reasons` | The tree rule of the package (`certify-tree-rule.toml`) finds a change of code that the commit does not hold, or the commit has no valid rule file. The rule allows the work folder of the suite. |
 | `python-mismatch` | check `suite:checkout:python` | The Python version is not in `requires-python` of `uv.lock`. |
 | `packages-differ` | check `suite:checkout:packages`, `evidence.reasons` | An installed package has a version that differs from `uv.lock`, or a required package is missing. |

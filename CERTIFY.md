@@ -71,12 +71,12 @@ installed. The suite installs no ROCm.
 
 ## The three steps
 
-1. Clone the repository at the certification tag. A tag name has the form `certify-vN`, for
-   example `certify-v1`. The project gives you the tag name. Replace `<tag>` with it.
+1. Clone the repository at the commit that the project gives you. Replace `<commit>` with it.
 
    ```sh
-   git clone --branch <tag> https://github.com/domisjustanumber/skellytracker.git
+   git clone https://github.com/domisjustanumber/skellytracker.git
    cd skellytracker
+   git checkout <commit>
    ```
 
 2. Run the suite.
@@ -87,8 +87,8 @@ installed. The suite installs no ROCm.
 
 3. Send the report file to the project (see [Send the report](#send-the-report)).
 
-Do not change any file in the clone before the run. Do not run the suite on a different commit
-than the tag. A report from a modified clone is not valid as evidence.
+Do not change any file in the clone before the run. Do not run the suite on a different
+commit. A report from a modified clone is not valid as evidence.
 
 ## The questions
 
@@ -116,7 +116,7 @@ write your name, contact details or other personal details. Press Enter to skip.
 
 | Section | What it does |
 |---|---|
-| 1. Checkout and versions | Records the tag, the commit, whether the clone is clean, the Python version and the package versions. |
+| 1. Checkout and versions | Records the commit, whether the clone is clean, the Python version and the package versions. |
 | 2. Hardware probe | Records the CPU, the memory, the GPUs and the OS. It compares skellytracker with the OS tools. |
 | 3. EP packs: install and verify | Installs each EP pack that your GPU can use. Tests each EP with a probe session. Tests DirectML on each GPU on Windows. |
 | 4. Full level of certify() | Downloads the model files of the test pipeline. Then runs `skellytracker.certify("full")` on each EP and each GPU, first the EPs that the project has not reviewed on your largest GPU: the probe, a post-hoc session of the real pipeline (running mode `video`, the 30 test frames of the package) against the CPU EP, a realtime session (running mode `live`), the pipeline for 1, 3 and 6 cameras, also on the CPU EP, and the JPEG checks. Records the time and the GPU memory. GPU decode of JPEG frames is for `cuda` and `trt-rtx` only. Each EP gets only the JPEG checks that it can have, and the checks of the CPU paths run one time, on the CPU EP. |

@@ -478,14 +478,14 @@ def test_sigterm_sighup_and_sigbreak_take_the_path_of_ctrl_c():
 
 
 def test_section_1_python_or_package_differences_make_the_report_not_evidence():
-    facts = {"tag": "certify-1", "commit": "c" * 40, "clean": True}
+    facts = {"commit": "c" * 40, "clean": True}
     first = {"number": 1, "result": "fail", "reason_code": None, "details": {"checkout": facts},
              "checks": [cp.check("python", "fail", "python-mismatch"), cp.check("packages", "fail", "packages-differ")]}
     assert cp.suite_reasons([first], {1}, False) == ["python-differs", "packages-differ"]
     first["checks"] = [cp.check("python", "pass"), cp.check("packages", "pass")]
     assert cp.suite_reasons([first], {1}, False) == []
     assert cp.suite_reasons([{**first, "details": {}}], {1}, True) == ["section-1-not-run", "cancelled"]
-    assert cp.suite_reasons([{**first, "details": {"checkout": {**facts, "tag": None, "commit": None}}}], {1}, False) == ["no-commit"]
+    assert cp.suite_reasons([{**first, "details": {"checkout": {**facts, "commit": None}}}], {1}, False) == ["no-commit"]
 
 
 def test_a_common_host_or_user_name_does_not_delete_public_facts_but_the_note_is_always_scrubbed(tmp_path, monkeypatch):
@@ -544,26 +544,23 @@ ignored_in_code = []
 """
 
 
-def test_section_1_reads_the_tag_and_the_state_of_the_tree(tmp_path):
-    """The state of the tree comes from the tree rule of the package: the suite's work folder is allowed (ADR-C15Y)."""
+def test_section_1_reads_the_commit_and_the_state_of_the_tree_and_no_tag(tmp_path):
+    """The state of the tree comes from the tree rule of the package: the suite's work folder is allowed (ADR-C15Y). A run needs no tag (ADR-HEW2)."""
     git(tmp_path, "init", "-q")
     (tmp_path / "a.txt").write_text("1")
     git(tmp_path, "add", "a.txt")
     git(tmp_path, "commit", "-q", "-m", "no rule")
     no_rule, facts = cp.checkout_check(tmp_path)  # a commit with no tree-rule file: the state is not known
-    assert (no_rule["reasons"], facts["clean"], facts["tree_rule"]) == (["no-tag", "modified-tree"], None, None)
+    assert (no_rule["reasons"], facts["clean"], facts["tree_rule"]) == (["modified-tree"], None, None)
     (tmp_path / "certify-tree-rule.toml").write_bytes(TREE_RULE_TEXT.encode())
     git(tmp_path, "add", "certify-tree-rule.toml")
     git(tmp_path, "commit", "-q", "-m", "one")
     (tmp_path / cp.WORK_DIR.name).mkdir()
     (tmp_path / cp.WORK_DIR.name / "x").write_text("ignored")
-    untagged, facts = cp.checkout_check(tmp_path)
-    assert (untagged["result"], untagged["reason_code"], facts["clean"], facts["tag"]) == ("record-only", "no-tag", True, None)
+    clean, facts = cp.checkout_check(tmp_path)  # no tag points at the commit
+    assert (clean["result"], clean["reason_code"], facts["clean"], len(facts["commit"]), "tag" in facts) == ("pass", None, True, 40, False)
     assert facts["tree_rule"] == hashlib.sha256(TREE_RULE_TEXT.encode()).hexdigest()
-    assert cp.suite_reasons([{"number": 1, "result": "record-only", "details": {"checkout": facts}, "checks": []}], {1}, False) == []
-    git(tmp_path, "tag", "certify-1")
-    tagged, facts = cp.checkout_check(tmp_path)
-    assert (tagged["result"], facts["tag"], len(facts["commit"])) == ("pass", "certify-1", 40)
+    assert cp.suite_reasons([{"number": 1, "result": "pass", "details": {"checkout": facts}, "checks": []}], {1}, False) == []
     (tmp_path / "a.txt").write_text("2")
     dirty, facts = cp.checkout_check(tmp_path)
     assert (dirty["result"], dirty["reasons"], facts["clean"]) == ("record-only", ["modified-tree"], False)
@@ -633,7 +630,7 @@ def test_the_report_file_name_and_created_utc_are_the_start_of_the_run(tmp_path,
 
 
 def test_section_1_records_no_package_version():
-    """The tag and the commit identify the code; `skellytracker.__version__` is the same in each checkout."""
+    """The commit identifies the code; `skellytracker.__version__` is the same in each checkout."""
     assert "skellytracker" not in cp.onnx_stack_facts()
 
 
