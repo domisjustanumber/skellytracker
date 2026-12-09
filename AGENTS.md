@@ -8,7 +8,7 @@ It is the same for an exporter agent and for a human contributor.
 Exporter agents must not change files in this repository, except the new version folders of their
 own bundles in `intakes/`. They run `pack` and `list` of `tools/intake_bundle.py` of
 `../skellyspecs` with Python 3.13 and `python -B`. They run `pack --dry-run` of the same tool, `batch`
-of `tools/intake_gate.py` and `fill` of `tools/make_vectors.py` of `../skellyspecs` in the environment
+of `skellytracker/tests/repo_tools/intake_gate.py` and `fill` of `tools/make_vectors.py` of `../skellyspecs` in the environment
 of this checkout, with
 `uv run --project ../freemocap/skellytracker --no-sync python -B`.
 `fill` writes only the given vector file, in the payload folder of their own bundle. They run
@@ -81,12 +81,13 @@ A spec change must land before the stage of phase 1 that implements it. There is
   that need the package stay here
   ([ADR-2DJ8](decisions/entries/2DJ8-spec-tools-with-no-package-import.md)). No file in `tools/`
   imports the package: a tool or a test that imports it is under `skellytracker/tests/`. The tests
-  that check the package against the specs are in `skellytracker/tests/spec/`. The files of
-  `tools/` below move in the stages of
-  [ADR-W7DC](decisions/entries/W7DC-no-file-in-tools-imports-the-package.md):
-  - `tools/intake_gate.py` holds `batch` and the load findings. Its `verify` is `verify` of the bundle
+  that check the package against the specs are in `skellytracker/tests/spec/`. The tools that
+  import the package are in `skellytracker/tests/repo_tools/`, and the certify suite is in
+  `skellytracker/tests/certify_suite/`
+  ([ADR-W7DC](decisions/entries/W7DC-no-file-in-tools-imports-the-package.md)):
+  - `skellytracker/tests/repo_tools/intake_gate.py` holds `batch` and the load findings. Its `verify` is `verify` of the bundle
     tool plus the load findings. It gives the package sidecar root to the bundle tool.
-  - `tools/sidecar_trace_package.py` gives the trace tool the sidecar resolver and the package root.
+  - `skellytracker/tests/repo_tools/sidecar_trace_package.py` gives the trace tool the sidecar resolver and the package root.
     Each command of the trace tool runs through it here.
   - `skellytracker/tests/spec/test_package_verified_against.py` checks that each `verified_against` entry of the
     form `skellytracker/<path>.py::<function>` names a function of the package. The vector tool
@@ -128,7 +129,7 @@ Git tracks `.claude/skills/` and ignores the rest of `.claude/`.
 Four skills of the spec work are in the sibling checkout `../skellyspecs`, in its `.claude/skills/`:
 `author-sidecar`, `propose-sidecar-change`, `change-sidecar-spec` and `change-pipeline-spec`.
 Exporter agents read them there. Each one names the session of each step. The steps of this
-repository are: each response file, `tools/intake_gate.py`, the copies into the package, the item
+repository are: each response file, `skellytracker/tests/repo_tools/intake_gate.py`, the copies into the package, the item
 of the implementation plan, the implementation, and `tools/run_checks.py` after a move of the pin.
 Each skill or workflow step that runs a tool on bundle content gives the safety check of
 [Session steps](../skellyspecs/model-sidecars/model-addition-workflow/hand-over.md#session-steps) before the

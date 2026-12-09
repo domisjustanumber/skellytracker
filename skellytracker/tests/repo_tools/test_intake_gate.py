@@ -1,4 +1,4 @@
-"""The gate tool `tools/intake_gate.py` runs the bundle checks that need the package or the ONNX stack.
+"""The gate tool `skellytracker/tests/repo_tools/intake_gate.py` runs the bundle checks that need the package or the ONNX stack.
 
 The bundle tool `intake_bundle.py` and the test helpers of `test_intake_bundle.py` are files of the
 sibling checkout `../skellyspecs` (ADR-2DJ8). The root `conftest.py` puts them on the path.
@@ -10,11 +10,12 @@ import json
 from pathlib import Path
 
 import intake_bundle as ib
-import intake_gate as gate
 import numpy as np
 import pytest
 import skellyspecs_pin
 import yaml
+
+from skellytracker.tests.repo_tools import intake_gate as gate
 from test_intake_bundle import YOLOX_SIDECAR, model_fields, pack_pipeline, pipeline_file
 
 
@@ -23,7 +24,7 @@ def root(tmp_path: Path) -> Path:
     return tmp_path / "intakes"
 
 
-REPO = Path(__file__).resolve().parents[2]
+REPO = Path(__file__).resolve().parents[3]
 TESTS = REPO / "tools" / "tests"
 
 
@@ -53,7 +54,6 @@ STAYING_TESTS = {
     "test_docs_site.py",
     "test_ep_catalog.py",
     "test_graphify_hooks.py",
-    "test_intake_gate.py",
     "test_kit_sync.py",
     "test_references_repo.py",
     "test_skellyspecs_pin.py",

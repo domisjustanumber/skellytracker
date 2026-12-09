@@ -10,7 +10,7 @@ The tool runs these checks in this order, with the Python of the environment tha
 
 1. ``ruff check skellytracker/ tools/ decisions/scripts/``
 2. ``tools/check_decision_log.py``
-3. ``tools/sidecar_trace_package.py matrix --check``
+3. ``skellytracker/tests/repo_tools/sidecar_trace_package.py matrix --check``
 4. ``pytest tools/tests -q``. It also runs the private-data check and the camera-media check.
 5. ``pytest -m "not video" skellytracker/tests/test_mediapipe_detectors.py``
 6. ``pytest -m "not video"`` without the MediaPipe file and without ``tools/tests``
@@ -42,7 +42,7 @@ PY = sys.executable
 CHECKS = [
     [PY, "-m", "ruff", "check", "skellytracker/", "tools/", "decisions/scripts/"],
     [PY, "tools/check_decision_log.py"],
-    [PY, "tools/sidecar_trace_package.py", "matrix", "--check"],
+    [PY, "skellytracker/tests/repo_tools/sidecar_trace_package.py", "matrix", "--check"],
     [PY, "-m", "pytest", "tools/tests", "-q"],
     [PY, "-m", "pytest", "-m", "not video", MEDIAPIPE],
     [PY, "-m", "pytest", "-m", "not video", "--deselect", MEDIAPIPE, "--deselect", "tools/tests"],

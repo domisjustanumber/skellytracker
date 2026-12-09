@@ -9,9 +9,9 @@ resolver `resolve_sidecar_composition` of the package and the package sidecar ro
 
 Commands::
 
-    uv run python tools/sidecar_trace_package.py matrix [--check]
-    uv run python tools/sidecar_trace_package.py impact GIT_RANGE
-    uv run python tools/sidecar_trace_package.py examples --exporters-root DIR
+    uv run python skellytracker/tests/repo_tools/sidecar_trace_package.py matrix [--check]
+    uv run python skellytracker/tests/repo_tools/sidecar_trace_package.py impact GIT_RANGE
+    uv run python skellytracker/tests/repo_tools/sidecar_trace_package.py examples --exporters-root DIR
 
 The module docstring of `tools/sidecar_trace.py` gives what each command does.
 """
@@ -21,13 +21,14 @@ from __future__ import annotations
 import sys
 from pathlib import Path
 
-import skellyspecs_pin
+sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "tools"))  # `skellyspecs_pin` is a tool of `tools/`
+import skellyspecs_pin  # noqa: E402
 
 skellyspecs_pin.use_spec_tools()
 import sidecar_trace  # noqa: E402
 from skellytracker.core.model_spec.resolution import resolve_sidecar_composition  # noqa: E402
 
-REPO_ROOT = Path(__file__).resolve().parents[1]
+REPO_ROOT = Path(__file__).resolve().parents[3]
 PACKAGE_ROOT = REPO_ROOT / "skellytracker" / "core" / "model_zoo"
 # The keyword arguments of the scan functions of `sidecar_trace` for this checkout.
 HOST = {"resolve": resolve_sidecar_composition, "package_root": PACKAGE_ROOT}

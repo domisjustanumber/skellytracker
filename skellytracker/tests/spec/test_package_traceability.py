@@ -34,7 +34,7 @@ from test_traceability import (
 )
 
 import sidecar_trace as st
-from sidecar_trace_package import HOST
+from skellytracker.tests.repo_tools.sidecar_trace_package import HOST
 from skellytracker.core.model_spec import sidecar_normalize as sn
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
@@ -249,7 +249,7 @@ def test_traceability_equals_a_fresh_generation() -> None:
     actual = path.read_bytes().decode("utf-8").replace("\r\n", "\n")
     assert actual == st.render_traceability(
         SPECS_ROOT, **HOST
-    ), "TRACEABILITY.md is out of date; run: python tools/sidecar_trace_package.py matrix"
+    ), "TRACEABILITY.md is out of date; run: python skellytracker/tests/repo_tools/sidecar_trace_package.py matrix"
 
 
 def test_the_matrix_has_a_row_for_each_section_and_a_column_for_each_sidecar() -> None:

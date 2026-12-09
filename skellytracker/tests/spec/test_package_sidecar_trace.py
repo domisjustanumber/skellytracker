@@ -2,7 +2,7 @@
 
 The scan, the matrix, `impact` and `examples` resolve each sidecar with the resolver of a host. In
 skellytracker, the resolver is `resolve_sidecar_composition` of the package, and
-`tools/sidecar_trace_package.py` gives it. These tests use the small repositories of
+`skellytracker/tests/repo_tools/sidecar_trace_package.py` gives it. These tests use the small repositories of
 `tools/tests/test_sidecar_trace.py` (`make_repo`, `make_git_repo`).
 
 This test stays in skellytracker: it imports the package. `tools/tests/test_sidecar_trace.py` is a
@@ -34,7 +34,7 @@ from test_sidecar_trace import (
 )
 
 import sidecar_trace as st
-import sidecar_trace_package as stp
+from skellytracker.tests.repo_tools import sidecar_trace_package as stp
 from skellytracker.core.model_spec.resolution import resolve_sidecar_composition
 
 # The host of the trace in the small repositories: the package resolver and the package sidecar root.

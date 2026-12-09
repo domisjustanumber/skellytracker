@@ -9,8 +9,8 @@ the acceptance gate that this repository runs.
 
 Usage::
 
-    uv run python -B tools/intake_gate.py verify BUNDLE [--root INTAKES]
-    uv run python -B tools/intake_gate.py batch --fields FILE --out DIR [--inputs DIR] [--root INTAKES]
+    uv run python -B skellytracker/tests/repo_tools/intake_gate.py verify BUNDLE [--root INTAKES]
+    uv run python -B skellytracker/tests/repo_tools/intake_gate.py batch --fields FILE --out DIR [--inputs DIR] [--root INTAKES]
 
 `verify` gives the findings of `intake_bundle.verify` (the format checks), then the findings of the
 load checks of the package on the pipeline file of a `pipeline` bundle (ADR-ZYS9, item 7; ADR-271H,
@@ -32,7 +32,8 @@ import sys
 import tempfile
 from pathlib import Path, PureWindowsPath
 
-import skellyspecs_pin
+sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "tools"))  # `skellyspecs_pin` is a tool of `tools/`
+import skellyspecs_pin  # noqa: E402
 
 skellyspecs_pin.use_spec_tools()
 import intake_bundle  # noqa: E402
@@ -51,7 +52,7 @@ from intake_bundle import (  # noqa: E402
 
 # This tool stays in the repository that holds the hand-over folder and the package. So it can
 # take its default `--root` from its own place. `tools/intake_bundle.py` has no default root.
-REPO_ROOT = Path(__file__).resolve().parents[1]
+REPO_ROOT = Path(__file__).resolve().parents[3]
 DEFAULT_ROOT = REPO_ROOT / "intakes"
 SPECS_ROOT = skellyspecs_pin.SPECS  # the checkout of the specs that the bundle tool reads
 # The package sidecar root and the package folder of this repository, relative to the checkout.
@@ -606,7 +607,7 @@ def batch_check(
 
     commit = _git(repo, "rev-parse", "HEAD").stdout.strip()
     report = {
-        "tool": "tools/intake_gate.py batch",
+        "tool": "skellytracker/tests/repo_tools/intake_gate.py batch",
         "skellytracker_commit": commit,
         "versions": {
             "python": sys.version.split()[0],
