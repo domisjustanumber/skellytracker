@@ -841,14 +841,6 @@ not published.
   the pin in the exporter kit (0.3).
 - In the workflow and the skills, delete each current rule that a rule with the marker "From the
   2.0.0 pre-release" replaces, and remove the markers (0.1).
-- Move the `--write` and `--check` commands of `tools/sidecar_refs.py` into the package as a
-  command, and keep a thin wrapper in `tools/`
-  ([`format.composition`](../../skellyspecs/model-sidecars/format/composition.md#implementer-guidance)). In the same
-  step, change the commands of
-  [`source` and hashes](../../skellyspecs/model-sidecars/model-addition-workflow/validation-and-publishing.md#source-and-hashes).
-  The move waits for this stage, because the tool must run without `skellytracker` until the
-  exporters pin the pre-release
-  ([ADR-6J8E](../decisions/entries/6J8E-exporters-run-released-skellytracker.md) item 1).
 - The keypoint score map
   ([Keypoint score map](../../skellyspecs/model-sidecars/post/keypoint/score-map.md#implementer-guidance);
   [ADR-F067](../../skellyspecs/model-sidecars/decisions/entries/F067-simcc-score-map.md)). The generic keypoint

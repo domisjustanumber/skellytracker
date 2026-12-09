@@ -77,7 +77,8 @@ A spec change must land before the stage of phase 1 that implements it. There is
   ([ADR-2DJ8](decisions/entries/2DJ8-spec-tools-with-no-package-import.md);
   [ADR-S008](decisions/entries/S008-specs-pin-and-links-to-skellyspecs.md)).
 - A spec tool of `skellyspecs` imports no `skellytracker`, no `onnx` and no `onnxruntime`, also in a
-  function body. Its bundle tool requires `--root`, and it names no path of the package. The parts
+  function body. `tools/sidecar_refs.py` stays such a tool: the package gets no command that
+  replaces it ([ADR-D3FF](decisions/entries/D3FF-sidecar-refs-stays-a-spec-tool.md)). The bundle tool of `skellyspecs` requires `--root`, and it names no path of the package. The parts
   that need the package stay here
   ([ADR-2DJ8](decisions/entries/2DJ8-spec-tools-with-no-package-import.md)). No file in `tools/`
   imports the package: a tool or a test that imports it is under `skellytracker/tests/`. The tests
