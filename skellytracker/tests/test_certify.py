@@ -4,6 +4,7 @@ They use the fakes of `hw_fakes.py` and need no GPU. The cancel tests start real
 `child_fakes.py`.
 """
 
+import base64
 import dataclasses
 import hashlib
 import json
@@ -12,7 +13,9 @@ import subprocess
 import sys
 import threading
 import time
+import tomllib
 import types
+from pathlib import Path
 
 import numpy as np
 import pytest
@@ -840,14 +843,14 @@ def test_the_commit_comes_from_the_build_info_then_a_git_url_then_git_else_none(
     monkeypatch.delattr(skellytracker, "_build_info")
     # an install from a git URL: the commit of its PEP 610 record, and no check of the installed files
     record = types.SimpleNamespace(read_text=lambda name: json.dumps({"url": "x", "vcs_info": {"vcs": "git", "commit_id": COMMIT}}),
-                                   version="2.0.0")
+                                   version="2.0.0", files=None)
     monkeypatch.setattr(package_certification.importlib.metadata, "distribution", lambda name: record)
     assert package_certification._commit() == (COMMIT, None, "none", None)
     package, reasons = package_certification._package()
     assert package["tree_modified"] is None and "modified-tree" in reasons and "tree-not-checked" not in reasons
     monkeypatch.undo()
     monkeypatch.setattr(package_certification.shutil, "which", lambda name: None)  # no git, as in a frozen application
-    monkeypatch.setattr(package_certification.importlib.metadata, "distribution", lambda name: types.SimpleNamespace(read_text=lambda n: None, version="2.0.0"))
+    monkeypatch.setattr(package_certification.importlib.metadata, "distribution", lambda name: types.SimpleNamespace(read_text=lambda n: None, version="2.0.0", files=None))
     assert package_certification._commit() == (None, None, "none", None)
     reasons = package_certification._package()[1]
     assert "no-commit" in reasons and "modified-tree" in reasons
@@ -856,10 +859,59 @@ def test_the_commit_comes_from_the_build_info_then_a_git_url_then_git_else_none(
 def test_a_checkout_with_git_gives_its_commit(monkeypatch):
     if package_certification.shutil.which("git") is None or not (package_certification.Path(package_certification.__file__).parents[1] / ".git").exists():
         pytest.skip("not a git checkout")
-    monkeypatch.setattr(package_certification.importlib.metadata, "distribution", lambda name: types.SimpleNamespace(read_text=lambda n: None, version="2.0.0"))
+    monkeypatch.setattr(package_certification.importlib.metadata, "distribution", lambda name: types.SimpleNamespace(read_text=lambda n: None, version="2.0.0", files=None))
     commit, modified, check, rule = package_certification._commit()
     assert re.fullmatch(r"[0-9a-f]{40}", commit) and check == "git" and modified in (True, False, None)
     assert rule is None or re.fullmatch(r"[0-9a-f]{64}", rule)
+
+
+def test_the_record_check_of_an_installed_wheel_proves_the_tree(monkeypatch, tmp_path):
+    """Section 3.2 of the format 1.11.0: `record` hashes each installed file against `RECORD` and finds each other code file (ADR-MY35)."""
+    package = tmp_path / "skellytracker"
+    (package / "core" / "model_zoo" / "x").mkdir(parents=True)
+    (package / "certification.py").write_bytes(b"A = 1\n")
+    (package / "core" / "b.py").write_bytes(b"B = 2\n")
+
+    def listed(path):
+        digest = base64.urlsafe_b64encode(hashlib.sha256(path.read_bytes()).digest()).rstrip(b"=").decode()
+        return types.SimpleNamespace(parts=path.relative_to(tmp_path).parts, locate=lambda: path,
+                                     hash=types.SimpleNamespace(mode="sha256", value=digest))
+
+    files = [listed(package / "certification.py"), listed(package / "core" / "b.py"),
+             types.SimpleNamespace(parts=("skellytracker-2.0.0.dist-info", "RECORD"), locate=lambda: tmp_path / "RECORD", hash=None)]
+    text = {"direct_url.json": None}
+    dist = types.SimpleNamespace(files=files, version="2.0.0", read_text=lambda name: text.get(name))
+    monkeypatch.setattr(package_certification.importlib.metadata, "distribution", lambda name: dist)
+    monkeypatch.setattr(package_certification, "__file__", str(package / "certification.py"))
+    assert package_certification._record_tree() is False
+    assert package_certification._commit() == (None, False, "record", None)  # a wheel of a local folder: no commit
+    text["direct_url.json"] = json.dumps({"url": "x", "vcs_info": {"vcs": "git", "commit_id": COMMIT}})
+    assert package_certification._commit() == (COMMIT, False, "record", None)  # an install from a git URL
+    assert package_certification._package()[1] in ([], ["no-version"])
+    text["direct_url.json"] = None
+    for built, modified in ((False, False), (None, None), (True, True)):  # the tree state that the build wrote also counts
+        monkeypatch.setitem(sys.modules, "skellytracker._build_info", types.SimpleNamespace(COMMIT=COMMIT, TREE_MODIFIED=built))
+        monkeypatch.setattr(skellytracker, "_build_info", sys.modules["skellytracker._build_info"], raising=False)
+        assert package_certification._commit() == (COMMIT, modified, "record", None)
+    (package / "core" / "model_zoo" / "x" / "m.onnx").write_bytes(b"model")  # a model file is not code
+    (package / "__pycache__").mkdir()
+    (package / "__pycache__" / "a.pyc").write_bytes(b"c")
+    assert package_certification._record_tree() is False
+    (package / "new.py").write_bytes(b"N = 1\n")  # a code file that `RECORD` does not list
+    assert package_certification._record_tree() is True
+    assert package_certification._commit() == (COMMIT, True, "record", None)
+    (package / "new.py").unlink()
+    (package / "core" / "b.py").write_bytes(b"B = 3\n")  # a changed file
+    assert package_certification._record_tree() is True
+    (package / "core" / "b.py").unlink()  # a missing file
+    assert package_certification._record_tree() is True
+    dist.files = files[1:]  # an editable install lists no file of the package
+    assert package_certification._record_tree() is None
+
+
+def test_the_record_check_ignores_the_model_files_of_the_tree_rule():
+    rule = tomllib.loads((Path(package_certification.__file__).parents[1] / package_certification.TREE_RULE).read_text(encoding="utf-8"))
+    assert package_certification.RECORD_IGNORED in rule["repo"]["ignored_in_code"]
 
 
 def git_repo(root, *args: str) -> str:

@@ -47,6 +47,7 @@ def test_each_test_file_is_reviewed() -> None:
 STAYING_TESTS = {
     "test_camera_media.py",
     "test_tools_import_no_product.py",
+    "test_write_build_info.py",
     "test_check_ai_attribution.py",
     "test_check_amd_wheel.py",
     "test_check_dist_onnx.py",

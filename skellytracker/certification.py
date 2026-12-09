@@ -29,6 +29,7 @@ module only: it imports `eps`, `pipelines` and ONNX Runtime in the function bodi
 The result is a plain `dict`, not a frozen record of `eps`, because the contract fixes a JSON object.
 """
 
+import base64
 import hashlib
 import importlib.metadata
 import json
@@ -105,6 +106,7 @@ MIB = 2**20  # section 3.3 of the contract: `memory_bytes`, `vram_bytes` and `sh
 # section 3.2 of the contract: the tree rule of certify (the kit units `certify-tree-rule.toml` and `certify-tree-rule-cases.toml`)
 TREE_RULE = "certify-tree-rule.toml"
 TREE_PROVED = ("git", "record", "manifest")  # the values of `package.tree_check` that prove `tree_modified: false` (section 7.1)
+RECORD_IGNORED = "skellytracker/core/model_zoo/**/*.onnx"  # the same pattern as `ignored_in_code` of `certify-tree-rule.toml`
 TREE_GIT = ["--no-optional-locks", "--no-replace-objects", "-c", "core.fsmonitor=false"]  # git reads, and writes no index
 TREE_ROOT_PATTERNS = [":(top,glob)*.py", ":(top,glob)*.pyc", ":(top,glob)*.pyd", ":(top,glob)*.so", ":(top,glob)*/__init__.py"]
 TREE_IGNORE_FILES = ":(top,glob,icase)**/.gitignore"
@@ -349,9 +351,11 @@ def certify(level: str, progress: Callable[[dict], object] | None = None, cancel
     The report: `id` is a version 4 UUID. It is also the name of the report file and the id of the hand-in
     list. The package writes it after the scrub of private words. `seconds` is the length of the whole run (section
     3.1 of the contract). `package` (section 3.2, ADR-C15Y) holds `commit`, `tree_modified` and `tree_check`, from
-    `_commit()`: `build-file` with the values of `_build_info.py`; `none` for an install from a git URL, with the commit of
-    its PEP 610 record and `tree_modified` null; `git` in a checkout, with the tree rule `certify-tree-rule.toml` and
-    `tree_rule`, the sha256 of that file in the commit; `none` with no git. Only `git` proves `tree_modified: false`.
+    `_commit()`: `record` for an installed wheel, where `_record_tree()` hashes each installed file against the `RECORD`
+    list, with the commit of `_build_info.py` or of the PEP 610 record of a git URL (ADR-MY35); `build-file` with the
+    values of `_build_info.py` and no `RECORD` list, as in a frozen application; `git` in a checkout, with the tree
+    rule `certify-tree-rule.toml` and `tree_rule`, the sha256 of that file in the commit; else `none`. Only `git` and
+    `record` prove `tree_modified: false`.
     A false with an other `tree_check` adds the evidence reason `tree-not-checked`. `host.memory_bytes` and the memory of each GPU are in bytes, rounded down to a whole MiB
     (section 3.3). Each float of `numbers` has 4 significant digits. A flag is a boolean, and "no value" is null. A report
     holds no message text. A check that catches an exception writes
@@ -1608,30 +1612,67 @@ def _package() -> tuple[dict, list[str]]:
 
 
 def _commit() -> tuple[str | None, bool | None, str, str | None]:
-    """`(commit, tree_modified, tree_check, tree_rule)` of section 3.2 of the contract (ADR-C15Y).
+    """`(commit, tree_modified, tree_check, tree_rule)` of section 3.2 of the contract (ADR-C15Y, ADR-MY35).
 
-    From `skellytracker/_build_info.py`, which a build writes (`COMMIT`, `TREE_MODIFIED`): `build-file`. Else from the
-    PEP 610 record of an install from a git URL: its commit, and `tree_modified` None, because no check of the installed
-    files ran (`none`). Else from `git` in a checkout, with the tree rule (`_git_tree()`): `git`. Else `none`.
-    `tree_rule` has a value only for `git`."""
+    An installed wheel: `record`, with the result of `_record_tree()`. Its commit is `COMMIT` of
+    `skellytracker/_build_info.py`, which a build writes, else the commit of the PEP 610 record of an install from a git
+    URL. `TREE_MODIFIED` of the build file also counts: true gives true, and None gives None when the files agree.
+    Else with the build file, for example in a frozen application: `build-file`. Else an install from a git URL with no
+    `RECORD` list: `none`, with `tree_modified` None. Else `git` in a checkout, with the tree rule (`_git_tree()`). Else
+    `none`. `tree_rule` has a value only for `git`."""
     try:
-        from skellytracker import _build_info  # absent in the repository: a build writes it
+        from skellytracker import _build_info  # absent in the repository: `tools/write_build_info.py` writes it in a build
 
-        return _build_info.COMMIT, _build_info.TREE_MODIFIED, "build-file", None
+        build = (_build_info.COMMIT, _build_info.TREE_MODIFIED)
     except ImportError:
-        pass
+        build = None
     try:
         text = importlib.metadata.distribution("skellytracker").read_text("direct_url.json")
-        commit = (json.loads(text or "{}").get("vcs_info") or {}).get("commit_id")
-        if commit:
-            return commit, None, "none", None  # a file can change after the install: only a `record` check could prove false
+        url_commit = (json.loads(text or "{}").get("vcs_info") or {}).get("commit_id")
     except (importlib.metadata.PackageNotFoundError, ValueError):
-        pass
+        url_commit = None
+    record = None if getattr(sys, "frozen", False) else _record_tree()
+    if record is not None:
+        commit, built = build or (url_commit, False)  # the installer builds a git URL install from a clone of the commit
+        return commit, True if record or built else built, "record", None
+    if build:
+        return *build, "build-file", None
+    if url_commit:
+        return url_commit, None, "none", None  # a file can change after the install, and no `RECORD` list is there to check
     root = Path(__file__).resolve().parents[1]
     if getattr(sys, "frozen", False) or not (root / ".git").exists() or shutil.which("git") is None:
         return None, None, "none", None
     commit, modified, rule = _git_tree(root)
     return commit, modified, "git" if commit else "none", rule
+
+
+def _record_tree() -> bool | None:
+    """The `record` check of section 3.2 of the contract: True when an installed file of the package is changed.
+
+    It hashes each file of `skellytracker/` that the `RECORD` list of the wheel holds. A file with another hash, a
+    missing file, and a file of the package folder that the list does not hold give True. `__pycache__` folders and the
+    model files of `RECORD_IGNORED` do not count. None when the package is not an installed wheel: a checkout, an
+    editable install, or no `RECORD` list."""
+    try:
+        files = importlib.metadata.distribution("skellytracker").files or []
+    except importlib.metadata.PackageNotFoundError:
+        return None
+    package = Path(__file__).resolve().parent
+    listed = {Path(item.locate()).resolve(): item.hash for item in files if item.parts[0] == "skellytracker"}
+    if Path(__file__).resolve() not in listed:
+        return None
+    for path, digest in listed.items():
+        if digest is None:
+            continue  # an installer lists a compiled file with no hash
+        try:
+            found = base64.urlsafe_b64encode(hashlib.new(digest.mode, path.read_bytes()).digest()).rstrip(b"=").decode()
+        except (OSError, ValueError):
+            return True
+        if found != digest.value:
+            return True
+    return any(path.is_file() and path not in listed and "__pycache__" not in path.parts
+               and not PurePosixPath(path.relative_to(package.parent).as_posix()).full_match(RECORD_IGNORED)
+               for path in package.rglob("*"))
 
 
 def _git_tree(root: Path) -> tuple[str | None, bool | None, str | None]:

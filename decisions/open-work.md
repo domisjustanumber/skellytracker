@@ -82,24 +82,11 @@ The implementation-stage work is in the stages of phase 1 and phase 2 of the
   [ADR-6J8E](entries/6J8E-exporters-run-released-skellytracker.md) item 1). `skellyspecs` owns the
   exporter guide, so the change lands there
   ([ADR-S008](entries/S008-specs-pin-and-links-to-skellyspecs.md) item 4).
-- The exporters are re-implemented against the current exporter guide. This file does not track the
-  old exporter copies or paths. The open work of the guide is in the
+- The open work of the exporter guide is in the
   [open work of `skellyspecs`](../../skellyspecs/decisions/open-work.md).
-- **Drift and vector-hash noise.** Two tool changes of `tools/intake_bundle.py` are later work
-  ([ADR-FM0B](entries/FM0B-one-response-for-each-commit-group.md)). A section fingerprint for the
-  drift finding: the section body without its front matter and without the text under
-  "Implementer guidance" and "Authoring guidance". Do not reuse the changelog fingerprint: it does
-  not hash the Behaviour text. A `vectors_sha256` of the parsed cases without `verified_against` and
-  `unverified`, which `fill` prints and writes
-  ([ADR-8DSW](entries/8DSW-vector-files-are-the-case-source.md)). An excused drift finding still
-  blocks the session run of `batch` ([ADR-AD33](entries/AD33-bundles-are-untrusted-input.md)
-  item 4).
-- **Vector runs of a bundle that follows a proposal.** A `model` bundle that follows an accepted
-  proposal cannot record a vector run on the vectors of that proposal. `verify` accepts only a
-  vector file that is landed (`_payload_problems` in `tools/intake_bundle.py`). Thus the bundle
-  records the run as `no vectors`. An example is version 6 of `model-rtmw-wholebody133` for
-  `post.keypoint.score_map`
-  ([ADR-F067](../../skellyspecs/model-sidecars/decisions/entries/F067-simcc-score-map.md)).
+- The open work of the bundle tool `tools/intake_bundle.py` (the drift fingerprint, `vectors_sha256`, and the vector
+  run of a bundle that follows a proposal) is in the
+  [open work of `skellyspecs`](../../skellyspecs/decisions/open-work.md).
 - **Pipeline redesign** ([ADR-9HTX](entries/9HTX-pipeline-node-and-port-redesign.md)). Stages 1 to 7
   are built. [ADR-8TQT](entries/8TQT-redesign-stages-6-and-7-before-the-pre-release.md) has the
   timing of stages 6 to 8. Three items stay open:
@@ -133,8 +120,6 @@ The implementation-stage work is in the stages of phase 1 and phase 2 of the
 - **Intel QSV JPEG decode**
   ([ADR-71YY](entries/71YY-intel-qsv-jpeg-decode-against-the-cpu-thread-pool.md)): see the research
   note [gpu-jpeg-decode-intel-qsv.md](../research/gpu-jpeg-decode-intel-qsv.md).
-- **AMD JPEG decode with rocJPEG (Linux):** see the research note
-  [gpu-jpeg-decode-amd-rocjpeg.md](../research/gpu-jpeg-decode-amd-rocjpeg.md).
 - **nvImageCodec hang of a one-image decode**
   ([ADR-975Z](entries/975Z-nvimagecodec-one-image-decode-hang.md)). The runs are in
   [hardware-runs.md](hardware-runs.md). The project sends no report to NVIDIA
@@ -150,12 +135,10 @@ The implementation-stage work is in the stages of phase 1 and phase 2 of the
   The remedy today: remove the pack or the component, then install it again
   ([ADR-88ZB](entries/88ZB-gpu-jpeg-decoder-component-of-the-ep-catalog.md)).
 - **Kit PR in freemocap/project.** The kit is on the branch `dom/agents-and-adr-kit` of
-  freemocap/project, in a PR for its owner. This repository takes the kit with the two-way sync
-  `tools/kit_sync.py` and `kit.toml`, at the kit commit that `[kit]` of `kit.toml` names
-  ([ADR-Q1NY](entries/Q1NY-two-way-kit-sync-in-skellytracker.md)). That commit is on the branch,
-  not on the default branch of freemocap/project. The link repairs in 0031, NB91, QPS7 and Z05A pin
-  the commit `0d88941` of that branch. When the PR merges with a different SHA, pin the merged
-  commit, and run `uv run python tools/kit_sync.py pull` to take the merged kit.
+  freemocap/project, in a PR for its owner
+  ([ADR-Q1NY](entries/Q1NY-two-way-kit-sync-in-skellytracker.md)). The link repairs in 0031, NB91,
+  QPS7 and Z05A pin the commit `0d88941` of that branch. When the PR merges with a different SHA,
+  pin the merged commit, and run `uv run python tools/kit_sync.py pull`.
 - **Rulings of 2026-11-23**
   ([ADR-4JAW](entries/4JAW-rulings-of-2026-11-23-on-sessions-the-certify-prompt-and-linux.md)):
   - Item 3 is not built: set `enable_cuda_graph` to `1` in the defaults of `trt-rtx` in the EP
@@ -203,7 +186,8 @@ of items 2 and 4 are in [hardware-runs.md](hardware-runs.md). The dated facts of
 in [8ACK-open-work-facts.md](evidence/8ACK-open-work-facts.md). Build in this order:
 
 1. The run of the level `full` on Linux and on macOS: see the hardware runs.
-2. A build must write `skellytracker/_build_info.py`: the reader exists, the build step does not.
+2. [ADR-MY35](entries/MY35-record-check-and-build-file-of-a-release.md): the release workflow writes `skellytracker/_build_info.py`. Open: the build of
+   a frozen application must also write it; no install with `pip` and no install from a git URL ran the `record` check.
 3. The quick check of `coreml` on a Mac: see the hardware runs.
 4. The install from the Windows ML catalog. The code is built (`eps.install()`,
    `eps.remove(execution_provider=...)`, `skellytracker-eps remove --windows-ml KEY`). Not built: the
@@ -219,7 +203,7 @@ in [8ACK-open-work-facts.md](evidence/8ACK-open-work-facts.md). Build in this or
 9. A real quick run on `trt-rtx` and `cuda` with the code of
    [ADR-X7WD](entries/X7WD-certify-levels-rulings-of-2026-11-20.md), and a real run that skips a
    reviewed pair.
-10. [ADR-C15Y](entries/C15Y-certify-format-1-11-0-tree-rule-and-pair-check.md): a `record` and a `manifest` check.
+10. [ADR-C15Y](entries/C15Y-certify-format-1-11-0-tree-rule-and-pair-check.md): a `manifest` check for a frozen application.
 
 CI runs `test_eps_session.py` on no Linux runner: `if: runner.os != 'Linux'` in
 `.github/workflows/ep-pack.yml:41`.

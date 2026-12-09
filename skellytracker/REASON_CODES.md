@@ -22,7 +22,7 @@ The format owns these codes (section 5.3 of the contract).
 | `no-version` | `evidence.reasons` | `package.version` is not a SemVer version. |
 | `no-commit` | `evidence.reasons` | The package does not know its commit. |
 | `modified-tree` | `evidence.reasons` | `package.tree_modified` is not `false`: the source tree had a change of code that the commit does not hold, or the package does not know. In a checkout, the tree rule `certify-tree-rule.toml` decides what is code. A commit with no valid rule file and an install from a git URL give `null`. |
-| `tree-not-checked` | `evidence.reasons` | `package.tree_modified` is `false`, but `package.tree_check` is not `git`, `record` or `manifest`: no check of this run proved it. The values of `_build_info.py` give this code ([ADR-C15Y](../decisions/entries/C15Y-certify-format-1-11-0-tree-rule-and-pair-check.md)). |
+| `tree-not-checked` | `evidence.reasons` | `package.tree_modified` is `false`, but `package.tree_check` is not `git`, `record` or `manifest`: no check of this run proved it. The values of `_build_info.py` give this code when no `record` check ran, as in a frozen application ([ADR-C15Y](../decisions/entries/C15Y-certify-format-1-11-0-tree-rule-and-pair-check.md)). |
 
 The function `certify()` never writes `gpu-busy`, `bad-output` or `partial-run`. It cannot see the
 pipelines of an application. A quick check of a part of the EPs is complete for each EP that it checks.
