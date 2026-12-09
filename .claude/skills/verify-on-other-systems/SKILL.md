@@ -23,7 +23,8 @@ The rules of [`AGENTS.md`](../../../AGENTS.md#other-systems-only-through-certify
 6. A script outside the product code that names or guards for a system has the comment
    `script-purpose: <kind> ...` in one of its first 5 lines. Use one of these kinds:
    - `certify-check <name>`: the script serves this certify check. `<name>` is a check name as
-     `report-format.md` writes it, for example `<label>:usb3-trial`, not a filled-in name.
+     `report-format.md` writes it, for example `<label>:usb3-trial`, or that name with each
+     placeholder filled in, for example `cuda@10de-2484-0:usb3-trial`.
    - `local-study (<what>)`: a measurement on your own system. Its result is a fact about your
      system only. Mark it not verified for each other system.
    - `tool (<what>)`: the script builds, formats or checks files. It tests no product behaviour.
