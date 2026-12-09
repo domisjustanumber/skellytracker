@@ -49,7 +49,7 @@ rules. Its text gives each kept rule that no document states, also the rules of
 11. **Smart App Control.** Text: before stage 1.11, verify the install and a session once with
     Smart App Control on.
 12. **Evidence file.** [ONNX Runtime](../../skellytracker/AGENTS.md#onnx-runtime) and
-    [`onnx_stack.py`](../../tools/onnx_stack.py). Text: a row can also hold `pack`, `ort`,
+    [`onnx_stack.py`](../../skellytracker/tests/repo_tools/onnx_stack.py). Text: a row can also hold `pack`, `ort`,
     `windowsml`, `driver`, `os_build` and `os_label` as a record only. The key of a row is `ep`,
     `os`, `gpu` and `set`.
 13. **Certified state.** [`core/eps/__init__.py`](../../skellytracker/core/eps/__init__.py).
@@ -63,7 +63,7 @@ rules. Its text gives each kept rule that no document states, also the rules of
 17. **Report.** [ONNX Runtime](../../skellytracker/AGENTS.md#onnx-runtime) and
     [Layout](../../skellytracker/AGENTS.md#layout). Text: the report takes its versions and OS facts
     from `probe_runtime()` and `probe_host()` of `core/system`.
-18. **Evidence for a version bump.** [`onnx_stack.py`](../../tools/onnx_stack.py). Text: evidence
+18. **Evidence for a version bump.** [`onnx_stack.py`](../../skellytracker/tests/repo_tools/onnx_stack.py). Text: evidence
     for an AMD GPU comes from reviewed reports of users. One passing report on an OS is enough. The
     version of `catalog_package` is not in the set hash.
 
@@ -86,3 +86,5 @@ rules. Its text gives each kept rule that no document states, also the rules of
 ## Open work
 
 See [open-work.md](../open-work.md).
+
+_Edited 2026-12-09 (this PR): link repair._

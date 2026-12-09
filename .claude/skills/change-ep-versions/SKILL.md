@@ -27,7 +27,7 @@ names its group with `group`.
      pack. A marker gives the platforms of an entry.
    - ONNX Runtime: the pins `onnxruntime`, `onnxruntime-windowsml` and `windowsml[with-ort]` of
      `dependencies`, and `onnxruntime` in `override-dependencies` of `[tool.uv]`. The two
-     `onnxruntime` pins must be equal. `uv run python tools/onnx_stack.py solve` finds a set that
+     `onnxruntime` pins must be equal. `uv run python skellytracker/tests/repo_tools/onnx_stack.py solve` finds a set that
      obeys each rule, and `apply` writes it. The docstring of the tool gives the rules.
    - One package in two groups must have one version in the two groups, for example
      `nvidia-cuda-runtime` in `ep-cuda` and `ep-gpu-jpeg`.
@@ -38,13 +38,13 @@ names its group with `group`.
    `ep-` group.
 4. Run `uv lock`.
 5. Run `uv run python tools/ep_catalog.py --refresh`. It uses the network.
-6. Run `uv run python tools/onnx_stack.py check`. It prints the set hash. A new wheel of a `ready`
+6. Run `uv run python skellytracker/tests/repo_tools/onnx_stack.py check`. It prints the set hash. A new wheel of a `ready`
    pack gives a new set hash. Then `ep_evidence.yaml` needs a new row with `source: maintainer` for
    each OS, from a certify report. A new package version also needs its telemetry row. The docstring
-   of `tools/onnx_stack.py` gives the two rules.
+   of `skellytracker/tests/repo_tools/onnx_stack.py` gives the two rules.
 7. A new version of a pack needs the `ort` claim of its pack row: the ONNX Runtime versions that the
    vendor tested, or `verified_by_us`.
-8. Run `uv run pytest tools/tests/test_ep_catalog.py tools/tests/test_onnx_stack.py`.
+8. Run `uv run pytest tools/tests/test_ep_catalog.py skellytracker/tests/repo_tools/test_onnx_stack.py`.
 9. Commit `pyproject.toml`, `uv.lock` and `ep_lock.yaml` in one commit, with `ep_catalog.yaml` and
    `ep_evidence.yaml` when they change.
 10. You cannot test a pack of an other OS or of a GPU that your system does not have. Mark it "not

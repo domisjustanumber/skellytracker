@@ -1,4 +1,4 @@
-"""Tests of `tools/onnx_stack.py`: the rules of `check`, the solve on a recorded snapshot, `apply` and the telemetry scan."""
+"""Tests of `skellytracker/tests/repo_tools/onnx_stack.py`: the rules of `check`, the solve on a recorded snapshot, `apply` and the telemetry scan."""
 
 import copy
 import hashlib
@@ -15,8 +15,8 @@ from skellytracker.core import eps
 from skellytracker.core.eps import evidence
 from skellytracker.core.eps.catalog import EpCatalog
 
-ROOT = Path(__file__).resolve().parents[2]
-spec = importlib.util.spec_from_file_location("onnx_stack", ROOT / "tools" / "onnx_stack.py")
+ROOT = Path(__file__).resolve().parents[3]
+spec = importlib.util.spec_from_file_location("onnx_stack", Path(__file__).with_name("onnx_stack.py"))
 onnx_stack = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(onnx_stack)
 

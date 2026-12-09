@@ -69,7 +69,7 @@ and changes the note of its hardware class (`amd-windows` or `amd-linux`).
   only after this run passes. Then write the result in the Evidence section of N6E8.
 - [ ] **EP certification** ([ADR-MF2R](entries/MF2R-ep-store-install-and-certification.md)): write
   the `maintainer` rows of `ep_evidence.yaml` for the current set hash on Linux. The two Windows rows
-  are written. Until then, `tools/onnx_stack.py check` fails for each NVIDIA pack on Linux (item 18
+  are written. Until then, `skellytracker/tests/repo_tools/onnx_stack.py check` fails for each NVIDIA pack on Linux (item 18
   of MF2R).
 - [ ] **ONNX Runtime telemetry**
   ([ADR-BZ7X](entries/BZ7X-onnx-runtime-telemetry-switch-and-scan.md)): the Ubuntu run of the

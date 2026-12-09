@@ -63,7 +63,6 @@ STAYING_TESTS = {
     "test_kit_values.py",
     "test_line_ends.py",
     "test_links.py",
-    "test_onnx_stack.py",
     "test_other_systems.py",
     "test_private_data.py",
     "test_private_data_allowed_url.py",

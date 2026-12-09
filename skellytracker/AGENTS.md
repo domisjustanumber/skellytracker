@@ -259,7 +259,7 @@ legacy path puts the old points in the raw names of `wholebody.keypoints` and ca
     folder is `Microsoft\DeveloperTools\.onnxruntime` under the local app data folder on Windows. On
     Linux and macOS, it is `Microsoft/DeveloperTools/.onnxruntime` under `XDG_CACHE_HOME`, else
     under `~/.cache`.
-  - `tools/onnx_stack.py` scans each native library of a wheel for the telemetry client
+  - `skellytracker/tests/repo_tools/onnx_stack.py` scans each native library of a wheel for the telemetry client
     (`OneCollector` or `mobile.events.data.microsoft.com`) and for the string
     `ORT_DISABLE_TELEMETRY`, as ASCII and UTF-16LE, in any case. An HTTP import is a hint only.
     `scan` and `check --wheel-dir` use the scan. A wheel that is not in the folder is `not-scanned`.

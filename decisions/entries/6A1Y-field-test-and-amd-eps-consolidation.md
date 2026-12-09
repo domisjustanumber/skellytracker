@@ -51,7 +51,7 @@ kept rule that no absorb document states.
      [`cli.py`](../../skellytracker/core/eps/cli.py).
    - Item 5: [`windows_ml.py`](../../skellytracker/core/eps/windows_ml.py) and
      [Codes of the certify suite](../../skellytracker/REASON_CODES.md#codes-of-the-certify-suite).
-   - Item 6: [`onnx_stack.py`](../../tools/onnx_stack.py) and
+   - Item 6: [`onnx_stack.py`](../../skellytracker/tests/repo_tools/onnx_stack.py) and
      [`evidence.py`](../../skellytracker/core/eps/evidence.py).
    - Item 7. Text: the hardware class `amd-windows` lists `amdgpu`, `migraphx`, `directml` and
      `cpu`. `amd-linux` lists `migraphx` and `cpu`. `recommend()` gives `cpu` there.
@@ -81,3 +81,5 @@ kept rule that no absorb document states.
 ## Open work
 
 See [open-work.md](../open-work.md).
+
+_Edited 2026-12-09 (this PR): link repair._

@@ -22,7 +22,7 @@ Usage::
   version, the file name, the URL and the index of ``uv.lock``, and its sha256 when ``uv.lock`` gives one.
   Then run ``uv lock`` and ``--refresh`` (the skill ``change-ep-versions``);
 - the lock has no row for a pack on a platform of the catalog that its ``library`` map names;
-- a row of ``newer_versions`` (the claim for a newer pack version, see ``tools/onnx_stack.py``) has no
+- a row of ``newer_versions`` (the claim for a newer pack version, see ``skellytracker/tests/repo_tools/onnx_stack.py``) has no
   exact version above the pack version or no ``ort`` claim, or it has a key other than ``version``,
   ``ort`` and ``dependency_wheels``, or a dependency package that the pack does not have;
 - a wheel of the lock has no ``https`` URL, no sha256 of 64 hex characters or no sizes, or a lock row

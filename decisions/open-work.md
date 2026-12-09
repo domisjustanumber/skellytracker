@@ -213,7 +213,7 @@ in [8ACK-open-work-facts.md](evidence/8ACK-open-work-facts.md). Build in this or
 6. The passive record, the shadow comparison and the calibration of its limit, in phase 2
    ([ADR-Q9R6](entries/Q9R6-certify-rulings-of-2026-11-21.md) item 3). The format of
    `skellycertify` must first define the fields of a `passive` record.
-7. Add a marker to `ep_evidence.yaml` and to `tools/onnx_stack.py` for a row from a passive record.
+7. Add a marker to `ep_evidence.yaml` and to `skellytracker/tests/repo_tools/onnx_stack.py` for a row from a passive record.
    The name of the field or the value is not decided.
 8. No row of the list `mediapipe` exists. No real run of `mediapipe:smoke` inside `certify()` yet.
 9. A real quick run on `trt-rtx` and `cuda` with the code of

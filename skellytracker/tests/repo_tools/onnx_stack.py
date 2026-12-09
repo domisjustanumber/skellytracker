@@ -3,12 +3,12 @@
 
 Usage::
 
-    uv run python tools/onnx_stack.py check [--wheel-dir DIR ...]
-    uv run python tools/onnx_stack.py scan --wheel-dir DIR [--wheel-dir DIR ...]
-    uv run python tools/onnx_stack.py solve --write-snapshot FILE [--out SOLUTION] [--allow-prerelease]
-    uv run python tools/onnx_stack.py solve --snapshot FILE [--out SOLUTION] [--allow-prerelease]
-    uv run python tools/onnx_stack.py apply SOLUTION [--dry-run]
-    uv run python tools/onnx_stack.py apply --snapshot FILE [--allow-prerelease] [--dry-run]
+    uv run python skellytracker/tests/repo_tools/onnx_stack.py check [--wheel-dir DIR ...]
+    uv run python skellytracker/tests/repo_tools/onnx_stack.py scan --wheel-dir DIR [--wheel-dir DIR ...]
+    uv run python skellytracker/tests/repo_tools/onnx_stack.py solve --write-snapshot FILE [--out SOLUTION] [--allow-prerelease]
+    uv run python skellytracker/tests/repo_tools/onnx_stack.py solve --snapshot FILE [--out SOLUTION] [--allow-prerelease]
+    uv run python skellytracker/tests/repo_tools/onnx_stack.py apply SOLUTION [--dry-run]
+    uv run python skellytracker/tests/repo_tools/onnx_stack.py apply --snapshot FILE [--allow-prerelease] [--dry-run]
 
 ``check`` uses no network. It prints the set hash: the hash of the ONNX Runtime distributions and of
 each wheel of each user pack. It fails when:
@@ -120,7 +120,7 @@ from packaging.requirements import Requirement
 from packaging.utils import InvalidWheelFilename, canonicalize_name, parse_wheel_filename
 from packaging.version import Version
 
-REPO_ROOT = Path(__file__).resolve().parents[1]
+REPO_ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(REPO_ROOT))
 
 from skellytracker.core.eps import evidence  # noqa: E402 - after the path of this checkout
@@ -136,7 +136,7 @@ PIN_COUNT = {"onnxruntime": 2}  # the dependency and `override-dependencies` of 
 ENVIRONMENTS = {"win_amd64": r"win_amd64", "manylinux_x86_64": r"manylinux(?:_\d+_\d+|2014|2010|1)_x86_64",
                 "macosx_arm64": r"macosx_\d+_\d+_(?:arm64|universal2)"}
 PLAIN_ENVIRONMENTS = ("manylinux_x86_64", "macosx_arm64")
-FOLLOW_UP = ("uv lock", "uv run python tools/ep_catalog.py --refresh", "uv run python tools/onnx_stack.py check")
+FOLLOW_UP = ("uv lock", "uv run python tools/ep_catalog.py --refresh", "uv run python skellytracker/tests/repo_tools/onnx_stack.py check")
 EVIDENCE = Path("skellytracker/core/eps/ep_evidence.yaml")
 OS_OF_PLATFORM = {"win_amd64": "Windows", "manylinux_x86_64": "Linux", "macosx_arm64": "macOS"}
 CORE_OS = {"onnxruntime": ("Linux", "macOS"), "onnxruntime-windowsml": ("Windows",)}  # the core package of each OS
@@ -247,7 +247,7 @@ def telemetry_refusals(rows: list[dict], package: str, version: str, os_names) -
         row = telemetry_row(rows, package, version, os_name)
         if row is None:
             found.append(f"{package} {version} on {os_name}: ep_evidence.yaml has no telemetry row (scan the wheel with "
-                         "tools/onnx_stack.py scan)")
+                         "skellytracker/tests/repo_tools/onnx_stack.py scan)")
         elif row["client"] and row.get("switch_verified", False) is False:
             found.append(f"{package} {version} on {os_name}: it has the telemetry client, and no evidence shows that "
                          "ORT_DISABLE_TELEMETRY switches it off")
