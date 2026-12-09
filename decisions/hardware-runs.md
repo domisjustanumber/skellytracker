@@ -100,6 +100,30 @@ and changes the note of its hardware class (`amd-windows` or `amd-linux`).
 ## A laptop with two GPUs
 
 - [ ] A run of sections 3 and 4 of the certify suite on a laptop with two GPUs.
+- [ ] A run of the level `full` on a system with two NVML GPUs. For each label, read
+  `other_gpu_vram_rise_mib` of `<label>:pipeline-<n>`: a large rise on the other GPU shows a session
+  that did not run on the GPU that it asked for (stage 1.3 of the
+  [implementation plan](../specs/sidecar-implementation-plan.md#13-hardware-and-ep-api)). The same
+  run verifies the camera split by VRAM of
+  [ADR-AMF7](entries/AMF7-camera-split-by-vram.md) only when a pipeline run uses the two GPUs: no
+  certify check does that yet.
+
+## A GTX 1650 (CC 7.5, 4 GB of VRAM)
+
+This system can start Windows and Linux. All GPU evidence of the package code is from one RTX 3070
+([ADR-73Q4](entries/73Q4-local-gpu-gate-of-the-ep-api.md)).
+
+- [ ] A run of the level `full` on Windows, with a driver of R580 or later. The roll-up check
+  `cuda@<device>` must pass. `trt-rtx` must be `not-run` with `ep-<state code>`. The checks
+  `<label>:pipeline-1`, `<label>:pipeline-3` and `<label>:pipeline-6` give `peak_vram_mib` with
+  fp16 on 4 GB, or `not-run` with the exception class when no VRAM is left.
+- [ ] The same run on Linux. It also gives the pack preloads, the driver branch rule and the
+  `pci.ids` lookup.
+- [ ] **Measurement.** The built-in `yolox-rtmw-wholebody` on `cuda` with fp32 on 3 cameras. CC 7.5
+  has no TF32, and the fp32 YOLOX used 5073 MB with `use_tf32=0` on the RTX 3070
+  ([ADR-NZK1](entries/NZK1-ep-options-evidence.md)).
+- [ ] **Measurement**, optional. `prefer_nhwc` 0 and 1 with fp16. The default `prefer_nhwc=1` has a
+  measurement only on the RTX 3070.
 
 ## An Intel-only system
 

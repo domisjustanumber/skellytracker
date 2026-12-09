@@ -173,46 +173,48 @@ are done (2026-11-16). The gate is open:
   the rule for such a host.
 - The default suite did not run with the network off. This gate part is open.
 - The local GPU gate ran on an RTX 3070 ([ADR-73Q4](../decisions/entries/73Q4-local-gpu-gate-of-the-ep-api.md)).
-  Each part passes, with one exception: with `cuda`, 5 opset 11 files
-  `rtmw-wholebody133-<size>_b4_fp16.onnx` of the local export folder have 3 `Clip` nodes on the CPU
-  EP. The opset 17 files have 0.
+  Each part passes. The 4 fp16 files of the package sidecars have 0 nodes on the CPU EP with `cuda`
+  and with `trt-rtx` ([ADR-E5PE](../decisions/entries/E5PE-fp16-placement-of-the-prod-files.md)). This
+  gate part is met.
 - [ADR-0YYY](../decisions/entries/0YYY-host-reader-costs.md) has the costs of the host readers.
 
 Not done in this stage:
 
-- The device match of the verification by the GPU load. It needs a measurement on a host with two
-  GPUs.
 - `install(plan, from_dir=...)` from an unpacked pack folder. It installs from the wheels of the
   lock only.
 - `InstallResult.needs_worker_restart` is always false: no code tracks the packs of other processes.
-- A local run of the Linux and macOS readers, of the Linux pack preloads and of the `coreml` EP.
-  Only the CI jobs run them. The IOKit reader of macOS and the `pci.ids` lookup of Linux
-  ([ADR-Q4BF](../decisions/entries/Q4BF-host-probe-without-losses-for-freemocap.md)) ran only on fixtures.
-  At the end of the freemocap migration work, verification scripts for Linux and macOS do this run:
-  the host readers, the EP status and one pipeline run on `cpu` (user, 2026-11-16). A person runs
-  them by hand on a real machine, one or two times. They are scripts in `decisions/scripts/` with
-  an evidence entry, not tools ([ADR-EY8R](../decisions/entries/EY8R-tools-and-scripts.md)). Their
-  report holds no hostname, no user name and no path.
-  The same work adds a verification script for a host with a GTX 1650 (CC 7.5, 4 GB of VRAM; user,
-  2026-11-17). This host can start Windows and Linux. All GPU evidence of the package code is from
-  one RTX 3070 with CC 8.6 and 8 GB
+
+Facts from other systems. No person runs a script by hand on an other system. Each fact below comes
+from a certify report of a freemocap build
+([Other systems only through certify](../AGENTS.md#other-systems-only-through-certify);
+[ADR-Q7VQ](../decisions/entries/Q7VQ-certify-rulings-of-2026-11-20.md) item 1). Each fact is not
+verified until its report exists. [hardware-runs.md](../decisions/hardware-runs.md) holds the runs.
+`core/eps/certify_checks.yaml` holds the checks.
+
+| Fact | The check of `skellytracker.certify()` that gives it | System |
+|---|---|---|
+| The host readers: the IOKit reader of macOS and the `pci.ids` lookup of Linux ([ADR-Q4BF](../decisions/entries/Q4BF-host-probe-without-losses-for-freemocap.md)) | The block `host` of each report | Linux, macOS |
+| One pipeline run on `cpu` | `cpu:video`, `cpu:live` | Linux, macOS |
+| The EP status; the pack preloads and the driver branch rule of Linux | `<label>:probe` of `cuda` and `trt-rtx`; an EP that cannot run is `not-run` with `ep-<state code>` | Linux with an NVIDIA GPU |
+| The `coreml` EP, with its fp16 files | `coreml:probe`, `coreml:video`, `coreml:live` | An Apple Silicon Mac |
+| `cuda` on CC 7.5, and `trt-rtx` refused with a reason | The roll-up check `cuda@<device>`; `trt-rtx` is `not-run` with `ep-<state code>` | A GTX 1650 (CC 7.5, 4 GB), Windows and Linux |
+| The built-in pipeline on `cuda` with fp16 on 1, 3 and 6 cameras, with the peak VRAM | `<label>:pipeline-1`, `<label>:pipeline-3`, `<label>:pipeline-6` (level `full`): `peak_vram_mib`. A run with no VRAM left is `not-run` with its exception class | A GTX 1650 |
+| A session runs on the GPU that it asked for | `<label>:pipeline-<n>` (level `full`): `other_gpu_vram_rise_mib`. One label for each GPU | A system with two NVML GPUs |
+
+- All GPU evidence of the package code is from one RTX 3070 with CC 8.6 and 8 GB
   ([ADR-73Q4](../decisions/entries/73Q4-local-gpu-gate-of-the-ep-api.md)).
   [ADR-V9NK](../decisions/entries/V9NK-ep-device-checks-evidence.md) has the GTX 1650 facts so far,
-  from separate scripts with no real model. On Windows, the script does these checks:
-  1. `cuda` on CC 7.5: install, verify, `status()` and `recommend()`. The class must be
-     `nvidia-cc75-r580`. `cuda` must be the first candidate. `trt-rtx` must be unusable, with a
-     reason. The local GPU gate needs CC 8.0, thus the script runs only its `cuda` part.
-  2. One run of the built-in `yolox-rtmw-wholebody` on `cuda` with fp16, for 1, 3 and 6 cameras,
-     with the peak VRAM from `LiveSampler`. The run must complete or raise `VRAMExhaustionError`.
-     On one GPU, the run does not use `vram_reserve_bytes`, and no code checks that the models fit.
-  3. The same run with fp32 for 3 cameras. CC 7.5 has no TF32, and the fp32 YOLOX used 5073 MB with
-     `use_tf32=0` on the RTX 3070
-     ([ADR-NZK1](../decisions/entries/NZK1-ep-options-evidence.md)).
-  4. Optional: `prefer_nhwc` 0 and 1 with fp16. The default `prefer_nhwc=1` has a measurement only
-     on the RTX 3070.
-  The Linux script gets a GPU part. When `status()` lists `cuda`, it does checks 1 and 2. This part
-  proves the pack preloads, the driver branch rule and the `pci.ids` lookup on Linux. freemocap
-  adds one realtime run on `cuda` on this host.
+  from separate scripts with no real model.
+- `other_gpu_vram_rise_mib` reads the VRAM of the whole GPU, from NVML only. A system with one
+  NVIDIA GPU and one GPU of an other vendor gives no reading. The device match of the verification
+  by the GPU load is not built: build it only when a report from a system with two GPUs shows that
+  this number does not settle the question.
+- No certify check runs fp32 on `cuda`, or `prefer_nhwc` 0 against 1. The run uses the default
+  precision and the default options of the EP. The two runs of the plan of 2026-11-17 (fp32 on 3
+  cameras on a GTX 1650; `prefer_nhwc` 0 and 1 with fp16) are measurements, not certify checks:
+  their answer changes no verdict. They are in the hardware runs.
+- On one GPU, the run does not use `vram_reserve_bytes`, and no code checks that the models fit.
+- freemocap adds one realtime run on `cuda` on the GTX 1650.
 
 Names: `run_devices()` and `RunDevice` keep their proposed names. The modules of `core/eps/` are
 `recommendation.py`, `installer.py`, `registration.py`, `verification.py`, `self_test.py`, `state.py`
@@ -379,11 +381,8 @@ Ordered steps. Each step is one commit group of one PR. After each step, run
 | 18 | Docs in ASD-STE100: `README.md`, `GPU_SETUP_GUIDE.md`, `skellytracker/AGENTS.md` |
 | 19 | The status of this stage |
 
-Open data (none of it blocks the gate): the full GTX 1650 run on a driver of R580 or later
-(informational only); the Linux checks (pack preloads, driver branch rule, proxy and trust store
-paths); a two-GPU host; Smart App Control on a Windows host, before 1.11; CoreML fp16 on an Apple
-Silicon Mac, before 1.11. [ADR-V9NK](../decisions/entries/V9NK-ep-device-checks-evidence.md) has
-the GTX 1650 facts so far.
+Open data (none of it blocks the gate): the facts of the table "Facts from other systems" above; the
+proxy and trust store paths on Linux; Smart App Control on a Windows host, before 1.11.
 
 Gate:
 
