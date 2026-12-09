@@ -29,3 +29,4 @@ accepted entry uses, or that a later measurement replaces, is in [historical.md]
 | [BSP7](entries/BSP7-certify-and-download-with-rtmw-l-256.md) | Certify with RTMW `l-256` on one RTX 3070 (3 full runs, 3 quick runs): catalog times and thresholds hold; real download of both pipelines from `prod` | evidence |
 | [E5PE](entries/E5PE-fp16-placement-of-the-prod-files.md) | fp16 placement of the 4 model files of `prod` on one RTX 3070: 0 nodes on the CPU EP with `cuda` and with `trt-rtx`; the `Clip` defect of 73Q4 item 5 is gone | evidence |
 | [1VCF](entries/1VCF-default-suite-with-the-network-off.md) | Default suite with the network off on Windows (a firewall rule on a copy of the interpreter): 4499 passed in 410 s, the same counts as with the network on | evidence |
+| [899A](entries/899A-certify-checks-against-section-5-6.md) | Audit of the 80 certify checks against section 5.6 of the format: 9 JPEG checks fail rule 1 or rule 3; doubts on rules 3 and 5 | evidence |

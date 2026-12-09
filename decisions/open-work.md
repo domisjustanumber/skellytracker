@@ -37,9 +37,10 @@ The implementation-stage work is in the stages of phase 1 and phase 2 of the
   - A leak that the suite cannot stop: the cache of `uv`. It belongs to the tool of the volunteer.
   - The instructions page `CERTIFY.md` is a draft. Its clone address names the fork of the user. A
     report goes to an issue of the repository `skellycertify`.
-  - Format 1.9.0 ([ADR-2YJX](entries/2YJX-report-format-1-9-0-and-the-option-setups.md)): the check
-    of each existing check against section 5.6 of the format of `skellycertify` is not done. No
-    real run made a report in the format 1.6.0 or later yet.
+  - The audit against section 5.6 of the format
+    ([ADR-899A](entries/899A-certify-checks-against-section-5-6.md)): 9 JPEG checks fail rule 1 or
+    rule 3, and the doubts of the entry are open. The user decides each change of a check. No real
+    run made a report in the format 1.6.0 or later yet.
 - **EP certification.** Two items of [ADR-MF2R](entries/MF2R-ep-store-install-and-certification.md)
   stay open:
   - Check the `thresholds` of the `certification` block of `ep_catalog.yaml` on more systems and
