@@ -1,7 +1,7 @@
 # 0006 — The YOLOX sidecar describes the native ONNX contract
 
 **Status:** absorbed into [`format/versioning.md#implementer-guidance`](../../../skellyspecs/model-sidecars/format/versioning.md#implementer-guidance), 2026-10-25 (user; the absorption review).
-[specs/sidecar-implementation-plan.md](../../specs/sidecar-implementation-plan.md#key-decisions), "Key decisions" item 5).
+[specs/sidecar-implementation-plan.md](https://github.com/domisjustanumber/skellytracker/blob/38ccc3d8693f4e9c5188cc6f2c66bbc68b04cb59/specs/sidecar-implementation-plan.md#key-decisions), "Key decisions" item 5).
 
 ## Decision
 
@@ -88,3 +88,5 @@ _Edited 2026-10-28 (this PR): link repair._
 _Edited 2026-10-29 (this PR): link repair._
 
 _Edited 2026-11-02 (this PR): link repair._
+
+_Edited 2026-12-09 (this PR): link repair._

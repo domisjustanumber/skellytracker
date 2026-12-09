@@ -60,7 +60,7 @@
   model sizes. The test compared by name with `np.allclose(atol=1e-3)`. The recorded result is an exact
   match with zero numeric difference for all three sizes. The result is in
   section "M4 — RTMW migration" of
-  [`specs/sidecar-implementation-plan.md`](../../specs/sidecar-implementation-plan.md#m4--rtmw-migration).
+  [`specs/sidecar-implementation-plan.md`](https://github.com/domisjustanumber/skellytracker/blob/38ccc3d8693f4e9c5188cc6f2c66bbc68b04cb59/specs/sidecar-implementation-plan.md#m4--rtmw-migration).
 - The implementation plan records that result. It does not record the machine or the execution
   provider. The results differ across machines and execution providers. Thus the parity tests now run on the CPU provider
   and compare at the precision of the model itself
@@ -89,3 +89,5 @@ _Edited 2026-10-28 (this PR): link repair._
 _Edited 2026-10-29 (this PR): link repair._
 
 _Edited 2026-11-11 (this PR): link repair._
+
+_Edited 2026-12-09 (this PR): link repair._

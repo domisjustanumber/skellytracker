@@ -34,7 +34,7 @@
   arguments are enough. A second download path is not needed.
 - The sidecar `filename` sets the cache file name. It replaces the name that came from the URL tail. The
   user decided this during the YOLOX migration (see
-  [M3 — YOLOX migration](../../specs/sidecar-implementation-plan.md#m3--yolox-migration)).
+  [M3 — YOLOX migration](https://github.com/domisjustanumber/skellytracker/blob/38ccc3d8693f4e9c5188cc6f2c66bbc68b04cb59/specs/sidecar-implementation-plan.md#m3--yolox-migration)).
 - No reason was recorded for leaving out the cache in the sidecar directory.
 
 ## Evidence
@@ -78,3 +78,5 @@ _Edited 2026-10-26 (this PR): link repair._
 _Edited 2026-10-28 (this PR): link repair._
 
 _Edited 2026-10-29 (this PR): link repair._
+
+_Edited 2026-12-09 (this PR): link repair._

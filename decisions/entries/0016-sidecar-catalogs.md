@@ -387,7 +387,7 @@ Checked in the code on 2026-10-22.
 
 - **A catalog key from `model_id` alone, for example `sidecar:{model_id}`.** The implementation plan
   suggested this key for the generic detector
-  ([specs/sidecar-implementation-plan.md](../../specs/sidecar-implementation-plan.md#m6--generic-sidecar-driven-detector-drop-in-a-yaml--onnx-no-new-python),
+  ([specs/sidecar-implementation-plan.md](https://github.com/domisjustanumber/skellytracker/blob/38ccc3d8693f4e9c5188cc6f2c66bbc68b04cb59/specs/sidecar-implementation-plan.md#m6--generic-sidecar-driven-detector-drop-in-a-yaml--onnx-no-new-python),
   M6 Part A). `model_id` is not unique across sources, so two sources collide.
 - **An index file in a remote root, or a hand-kept model list as the runtime catalog.** A scan of a
   root finds its sidecars, and the Hugging Face API lists the files of a repo. A second list can go out
@@ -429,3 +429,5 @@ _Edited 2026-10-26 (PR: pending (uncommitted on dom/sidecar-implementation)): li
 _Edited 2026-10-28 (this PR): link repair._
 
 _Edited 2026-10-29 (this PR): link repair._
+
+_Edited 2026-12-09 (this PR): link repair._

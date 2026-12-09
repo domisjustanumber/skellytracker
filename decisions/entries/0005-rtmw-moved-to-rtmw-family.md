@@ -1,7 +1,7 @@
 # 0005 — RTMW moved to `keypoint_detectors/rtmw/` with import shims
 
 **Status:** absorbed into [`AGENTS.md#1-purpose`](../../AGENTS.md#1-purpose), 2026-10-25 (user; the absorption review).
-[specs/sidecar-implementation-plan.md](../../specs/sidecar-implementation-plan.md#key-decisions), "Key decisions" item 4).
+[specs/sidecar-implementation-plan.md](https://github.com/domisjustanumber/skellytracker/blob/38ccc3d8693f4e9c5188cc6f2c66bbc68b04cb59/specs/sidecar-implementation-plan.md#key-decisions), "Key decisions" item 4).
 
 ## Decision
 
@@ -72,3 +72,5 @@ _Edited 2026-10-26 (this PR): link repair._
 _Edited 2026-10-28 (this PR): link repair._
 
 _Edited 2026-10-29 (this PR): link repair._
+
+_Edited 2026-12-09 (this PR): link repair._

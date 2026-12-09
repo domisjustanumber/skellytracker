@@ -1,9 +1,9 @@
 # 0007 — Generic pre- and post-processing live in `core/detectors/processing/`
 
 **Status:** absorbed into [`AGENTS.md#1-purpose`](../../AGENTS.md#1-purpose), 2026-10-25 (user; the absorption review).
-cleanup in [M3](../../specs/sidecar-implementation-plan.md#m3--yolox-migration), then
-[M4c](../../specs/sidecar-implementation-plan.md#m4c--consolidate-generic-preprocessingdecode-helpers) and
-[M4d](../../specs/sidecar-implementation-plan.md#m4d--group-generic-prepost-processing-under-coredetectorsprocessing)).
+cleanup in [M3](https://github.com/domisjustanumber/skellytracker/blob/38ccc3d8693f4e9c5188cc6f2c66bbc68b04cb59/specs/sidecar-implementation-plan.md#m3--yolox-migration), then
+[M4c](https://github.com/domisjustanumber/skellytracker/blob/38ccc3d8693f4e9c5188cc6f2c66bbc68b04cb59/specs/sidecar-implementation-plan.md#m4c--consolidate-generic-preprocessingdecode-helpers) and
+[M4d](https://github.com/domisjustanumber/skellytracker/blob/38ccc3d8693f4e9c5188cc6f2c66bbc68b04cb59/specs/sidecar-implementation-plan.md#m4d--group-generic-prepost-processing-under-coredetectorsprocessing)).
 The user asked for the move to `processing/` (M4d).
 
 ## Decision
@@ -88,3 +88,5 @@ Checked in the code on 2026-10-22.
 _Edited 2026-10-28 (this PR): link repair._
 
 _Edited 2026-10-29 (this PR): link repair._
+
+_Edited 2026-12-09 (this PR): link repair._

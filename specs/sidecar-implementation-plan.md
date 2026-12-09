@@ -1,6 +1,6 @@
 # Implementation Plan: Phases to the Exporter Checkpoint
 
-> **Decisions.** The decisions behind this plan are recorded in the decision log, [`decisions/`](../decisions/README.md). The phases and their order follow [ADR-NHM3](../decisions/entries/NHM3-phases-to-the-exporter-checkpoint.md). The dependency pins and the GPU EP packs follow [ADR-N6E8](../decisions/entries/N6E8-onnxruntime-1-30-on-each-os.md). The implementation-stage work follows [ADR-AMJ8](../decisions/entries/AMJ8-replace-package-onnx-detectors.md) (replace the package ONNX detectors) and [ADR-0XW9](../decisions/entries/0XW9-entry-points-layout-guard-test-and-session-code.md) (the entry points and the layout). The pipeline design is in [ADR-7NY2](../decisions/entries/7NY2-pipeline-form-graph-and-nodes.md), [ADR-ZYS9](../decisions/entries/ZYS9-pipeline-outputs-running-sharing-inside-one-run.md), [ADR-V7GZ](../decisions/entries/V7GZ-pipeline-api-device-and-vram-reserve.md), [ADR-3SF2](../decisions/entries/3SF2-pipeline-spec-and-node-workflow.md), [ADR-0WTV](../decisions/entries/0WTV-system-metrics-and-pipeline-timing-helper.md) and the [pipeline log](../../skellyspecs/tracker-pipelines/decisions/README.md). The sidecar names follow [ADR-88WQ](../decisions/entries/88WQ-sidecar-vocabulary.md) and [ADR-GKD1](../decisions/entries/GKD1-estimator-type-says-the-crop.md). Entries 0002 to 0007 record the decisions of M1 to M5 ([History](#history)). This plan stays until the user decides to delete it ([ADR-5WKW](../decisions/entries/5WKW-implementation-work-in-the-plan.md)). Record a new decision as a decision entry, not in this plan.
+> **Decisions.** The decisions behind this plan are recorded in the decision log, [`decisions/`](../decisions/README.md). The phases and their order follow [ADR-NHM3](../decisions/entries/NHM3-phases-to-the-exporter-checkpoint.md). The dependency pins and the GPU EP packs follow [ADR-N6E8](../decisions/entries/N6E8-onnxruntime-1-30-on-each-os.md). The implementation-stage work follows [ADR-AMJ8](../decisions/entries/AMJ8-replace-package-onnx-detectors.md) (replace the package ONNX detectors) and [ADR-0XW9](../decisions/entries/0XW9-entry-points-layout-guard-test-and-session-code.md) (the entry points and the layout). The pipeline design is in [ADR-7NY2](../decisions/entries/7NY2-pipeline-form-graph-and-nodes.md), [ADR-ZYS9](../decisions/entries/ZYS9-pipeline-outputs-running-sharing-inside-one-run.md), [ADR-V7GZ](../decisions/entries/V7GZ-pipeline-api-device-and-vram-reserve.md), [ADR-3SF2](../decisions/entries/3SF2-pipeline-spec-and-node-workflow.md), [ADR-0WTV](../decisions/entries/0WTV-system-metrics-and-pipeline-timing-helper.md) and the [pipeline log](../../skellyspecs/tracker-pipelines/decisions/README.md). The sidecar names follow [ADR-88WQ](../decisions/entries/88WQ-sidecar-vocabulary.md) and [ADR-GKD1](../decisions/entries/GKD1-estimator-type-says-the-crop.md). Entries 0002 to 0007 record the decisions of M1 to M5 ([History](https://github.com/domisjustanumber/skellytracker/blob/38ccc3d8693f4e9c5188cc6f2c66bbc68b04cb59/specs/sidecar-implementation-plan.md#history)). This plan stays until the user decides to delete it ([ADR-5WKW](../decisions/entries/5WKW-implementation-work-in-the-plan.md)). Record a new decision as a decision entry, not in this plan.
 
 > Status: **M1 to M5 are done. Phase 0 is done. Phase 1 started on 2026-11-12, and stages 1.1, 1.2 and 1.4 to 1.10 are done. Stage 1.3 is started, and its gate is open. Stage 1.11 is started. Stage 2.6 is in progress.** Phase 0 is in the spec-build stage, and phase 1 is in the implementation stage ([Stages](../../skellyspecs/model-sidecars/model-addition-workflow/README.md#stages)). The [stage order](#stage-order) gives each stage. The "Status" line of each stage gives its state.
 
@@ -82,7 +82,7 @@ Former names. The decision entries and older text use these names:
 | Pre-release 2.0.0 | 1.11 |
 | P | 1.10 |
 | Da, N6, Db, Dc | 2.1, 2.2, 2.3, 2.4 |
-| M6 to M12 | See [Moved sections](#moved-sections) |
+| M6 to M12 | See [Moved sections](https://github.com/domisjustanumber/skellytracker/blob/38ccc3d8693f4e9c5188cc6f2c66bbc68b04cb59/specs/sidecar-implementation-plan.md#moved-sections) |
 
 Rules for each stage:
 
@@ -113,171 +113,50 @@ change of `processing/` in place changes their output.
 
 ## Phase 0 — Spec-build stage
 
+Phase 0 is done. The full text of each done stage of phase 0 and phase 1, and the History of M1 to
+M5, are in the [plan at commit `38ccc3d8`](https://github.com/domisjustanumber/skellytracker/blob/38ccc3d8693f4e9c5188cc6f2c66bbc68b04cb59/specs/sidecar-implementation-plan.md).
+
 ### 0.1 Acceptance gate and patch process
 
 **Status: DONE (2026-11-12).** It carries out [ADR-6J8E](../decisions/entries/6J8E-exporters-run-released-skellytracker.md)
-and [ADR-JJ7E](../decisions/entries/JJ7E-no-upstream-case-verified-by-skellytracker.md). The new
-rules apply from the pre-release of 1.11. Each one stands beside the current rule under the marker
-"From the 2.0.0 pre-release". Stage 1.11 deletes the current rules that they replace.
-
-- Done: the patch `skellytracker.patch` and the key `patch_release` in
-  [Patches](../../skellyspecs/model-sidecars/model-addition-workflow/hand-over.md#patches), with the checks of
-  `pack` and `verify` and their tests; the
-  [Patch review](../../skellyspecs/model-sidecars/model-addition-workflow/hand-over.md#patch-review) and the line of
-  [section 6](../AGENTS.md#6-git-rules) of `AGENTS.md`; the
-  [acceptance gate](../.claude/skills/implement-sidecar-section/proposal-gate.md), with the
-  response state `verified` in `hand-over.md` and `tools/intake_bundle.py`; the gate as a
-  precondition of procedures A and B of `change-sidecar-spec` and in item 6 of
-  [phase 3](../../skellyspecs/model-sidecars/model-addition-workflow/phase-3-skellytracker.md); the
-  [Independence](../../skellyspecs/model-sidecars/model-addition-workflow/sidecar-files.md#independence) rules of the
-  pre-release; the patch step of step 5 of `implement-sidecar-section`.
-- Stage 1.9 runs steps 5 to 7 of the gate for `yolox-person` and `rtmw-wholebody133`.
+and [ADR-JJ7E](../decisions/entries/JJ7E-no-upstream-case-verified-by-skellytracker.md). The rules
+of the pre-release stand beside the current rules under the marker "From the 2.0.0 pre-release".
+Stage 1.11 deletes the current rules that they replace.
 
 ### 0.2 Pipeline contribution and implementation process
 
 **Status: DONE (2026-11-12).** It carries out [ADR-3SF2](../decisions/entries/3SF2-pipeline-spec-and-node-workflow.md)
-item 7 and [ADR-271H](../decisions/entries/271H-pipeline-bundles.md).
-
-- Done: the workflow [Pipeline contributions](../../skellyspecs/tracker-pipelines/contributions.md); the templates in
-  `specs/pipeline/templates/`; `specs/pipeline/inventory.yaml`; the kind `pipeline` in
-  [Pipeline bundles](../../skellyspecs/model-sidecars/model-addition-workflow/hand-over.md#pipeline-bundles) and in
-  `tools/intake_bundle.py` (the checks of a pipeline file, with tests); the routing of the
-  `node.<type>` proposals to `specs/pipeline/` in `tools/intake_bundle.py`; the skills
-  `change-pipeline-spec` (with the hash update after a re-export) and `implement-pipeline-node`.
-- Open for stage 1.10: the run gate of a pipeline bundle and its tolerance, and the load checks of
-  [ADR-ZYS9](../decisions/entries/ZYS9-pipeline-outputs-running-sharing-inside-one-run.md) item 7 in `verify`. The
-  exporter guide of 0.3 links the workflow.
+item 7 and [ADR-271H](../decisions/entries/271H-pipeline-bundles.md). The run gate of a pipeline
+bundle is open in stage 1.10.
 
 ### 0.3 Exporter kit
 
-**Status: DONE (2026-11-12).** The user accepted the kit. Done: the pre-release pin with exact pins
-(Python 3.13.18, [ADR-N6E8](../decisions/entries/N6E8-onnxruntime-1-30-on-each-os.md)), the patch and the pipeline file in the templates and the skills
-`author-sidecar` and `propose-sidecar-change`, the opset and fp16 GPU placement check
-([ADR-NPX6](../decisions/entries/NPX6-newest-opset-and-fp16-gpu-placement-check.md); [ADR-EY4F](../decisions/entries/EY4F-acceptance-gate-checks-fp16-gpu-placement.md)) and the rewording of the example exporter names. The kit is the draft exporter guide (`specs/draft/exporter-guide/`), the
-templates of `specs/model-sidecar/templates/` and the skills that exporter agents read. The user
-changes the draft exporter guide ([ADR-x64y](../decisions/entries/x64y-draft-exporter-guide-folder.md)). Do not change an exporter repository.
-
-- **Exporter runtime.** Each exporter pins the pre-release of 1.11 as its ONNX host. Its host code
-  for the spec sections retires ([ADR-6J8E](../decisions/entries/6J8E-exporters-run-released-skellytracker.md) item 1). The kit gives the form of the pin. Stage 1.11
-  sets the version.
-- **Dependency pins.** The exporters use the pins of the pre-release ([ADR-N6E8](../decisions/entries/N6E8-onnxruntime-1-30-on-each-os.md) items 1 and 4): Python
-  3.13.18 and ONNX Runtime 1.30. A GPU EP comes from the CUDA 13 plugin packs of the EP catalog of
-  the pre-release ([ADR-N6E8](../decisions/entries/N6E8-onnxruntime-1-30-on-each-os.md) item 3).
-- **Patches and pipelines.** The templates and the skills `author-sidecar` and
-  `propose-sidecar-change` take the patch of 0.1 and the pipeline file of 0.2.
-- The item "Exporter guide rewording" of the [open work](../decisions/open-work.md).
-- Gate: `uv run python tools/run_checks.py` passes. The user accepts the kit.
+**Status: DONE (2026-11-12).** The user accepted the kit. The exporter guide, the templates and the
+skills that exporter agents read are in `skellyspecs`
+([ADR-S008](../decisions/entries/S008-specs-pin-and-links-to-skellyspecs.md)). Stage 1.11 sets the
+version of the pre-release pin.
 
 ### 0.4 Merge `hw-and-ep-work`
 
-**Status: DONE (2026-11-12).** The six commits of the EP device check suite are on the working branch.
-[ADR-V9NK](../decisions/entries/V9NK-ep-device-checks-evidence.md) names the suite. [ADR-NZK1](../decisions/entries/NZK1-ep-options-evidence.md) names the EP option scripts in
-`decisions/scripts/ep_options/`. Stage 1.3 is written from [ADR-MF2R](../decisions/entries/MF2R-ep-store-install-and-certification.md), [ADR-D8DH](../decisions/entries/D8DH-sessions-errors-and-the-ready-rule.md),
-[ADR-P1F3](../decisions/entries/P1F3-hardware-probe-devices-and-multi-gpu.md), [ADR-V7GZ](../decisions/entries/V7GZ-pipeline-api-device-and-vram-reserve.md) and [ADR-0XW9](../decisions/entries/0XW9-entry-points-layout-guard-test-and-session-code.md). `tools/run_checks.py` stops only at
-the known MediaPipe hang on Windows, and the doc tests pass. The user removes the worktree of
-`hw-and-ep-work`.
-
-The hardware and EP work stayed a parallel track on the branch
-`hw-and-ep-work` until this stage ([ADR-NHM3](../decisions/entries/NHM3-phases-to-the-exporter-checkpoint.md) item 3).
-
-- Copy the six commits of the EP device check suite to the working branch with `git cherry-pick`
-  ([ADR-BH7C](../decisions/entries/BH7C-two-spec-build-prs-and-a-pr-for-each-stage.md) item 6). On 2026-11-12 the branch has 9 commits that the
-  working branch does not have: the EP device check suite in `decisions/scripts/ep_device_checks/`
-  with its reports and its test, older copies of the graphify commits and one merge commit. Do not
-  copy the graphify commits or the merge commit. Keep the graphify files of
-  the working branch ([ADR-87B2](../decisions/entries/87B2-local-graphify-code-graph.md)). No commit of the branch changes a file under `skellytracker/`.
-- The device check scripts need an entry that names them, or a move to `tools/` with a test
-  ([ADR-EY8R](../decisions/entries/EY8R-tools-and-scripts.md)).
-- Write stage 1.3 from the local plans of the track. Git does not track those plans, so 1.3 gets
-  their content, not a link. Bring that content in line with [ADR-0XW9](../decisions/entries/0XW9-entry-points-layout-guard-test-and-session-code.md) item 3 (`system/`, `metrics/`
-  and `eps/` under an eager `core`; the import isolation rules are withdrawn), [ADR-0WTV](../decisions/entries/0WTV-system-metrics-and-pipeline-timing-helper.md) item 1 and
-  [ADR-N6E8](../decisions/entries/N6E8-onnxruntime-1-30-on-each-os.md) items 2 and 3 (one ONNX Runtime core; the GPU EPs are CUDA 13 plugin packs:
-  the CUDA 12 floors, the CUDA 12 packs and the Pascal test go), and with [ADR-9NW0](../decisions/entries/9NW0-ep-keys-options-and-failures.md) (the EP keys, the EP
-  options, the raise on a whole-EP failure and the report of CPU nodes).
-- The EP option measurements that [ADR-9NW0](../decisions/entries/9NW0-ep-keys-options-and-failures.md) cites need an evidence entry with their scripts
-  ([ADR-EY8R](../decisions/entries/EY8R-tools-and-scripts.md)).
-- After the copy, the branch and its worktree retire. The user removes the worktree.
-- Gate: `uv run python tools/run_checks.py` passes after the copy. Stage 1.3 has its items and its
-  gate.
+**Status: DONE (2026-11-12).** The six commits of the EP device check suite are on the working
+branch ([ADR-V9NK](../decisions/entries/V9NK-ep-device-checks-evidence.md)).
 
 ### 0.5 Gate: the implementation stage
 
-**Status: DONE (2026-11-12).** It needs 0.1 to 0.4. Done: the retirement of
-`notes/sidecar-exporter-coverage.md`, with its unique measurements in [ADR-Z0CC](../decisions/entries/Z0CC-exporter-coverage-measurements.md),
-the consolidation entry [ADR-W5QD](../decisions/entries/W5QD-pipeline-entries-consolidation.md) of the pipeline entries, and the
-declaration of the implementation stage, [ADR-V6G2](../decisions/entries/V6G2-implementation-stage.md), and the rebuild
-(2026-11-12). The two PRs do not open: the working branch goes to upstream `development` as one PR
+**Status: DONE (2026-11-12).** [ADR-V6G2](../decisions/entries/V6G2-implementation-stage.md)
+declares the implementation stage. The working branch goes to upstream `development` as one PR
 ([ADR-S008](../decisions/entries/S008-specs-pin-and-links-to-skellyspecs.md) item 6).
-
-- The user declares the implementation stage in a new entry. The entry changes
-  [section 1](../AGENTS.md#1-purpose) of `AGENTS.md` and the "Stage" part of the skill
-  `implement-sidecar-section`, and says which rules of [ADR-0014](../decisions/entries/0014-spec-lifecycle.md) end.
-- The end of the spec-build stage also has a consolidation entry (the
-  [Rules](../.claude/skills/change-decision-log/SKILL.md#rules)).
-- Then the session rebuilt the spec-build work into the two PRs `dom/52-process` and `dom/53-spec`
-  ([ADR-BH7C](../decisions/entries/BH7C-two-spec-build-prs-and-a-pr-for-each-stage.md)).
-  [ADR-S008](../decisions/entries/S008-specs-pin-and-links-to-skellyspecs.md) item 6 replaces that
-  PR stack with one PR.
 
 ## Phase 1 — Implementation stage
 
 ### 1.1 Dependencies
 
-**Status: DONE (2026-11-12).** [ADR-N6E8](../decisions/entries/N6E8-onnxruntime-1-30-on-each-os.md) gives the rules. Each item below is its own commit group.
-
-- **Exact pins.** Pin each dependency of `dependencies` and of each extra with `==`, at the version
-  of a new `uv.lock`. Use an environment marker where a platform needs it. Today
-  `opencv-contrib-python`, `onnx`, `polars` and `scipy` have no version, and other dependencies have
-  ranges. The OpenCV package is `opencv-contrib-python`
-  ([ADR-W09C](../decisions/entries/W09C-opencv-contrib-python.md)).
-- **One ONNX Runtime core.** Make `onnxruntime` with one exact 1.30 release a base dependency.
-  Remove the extras `onnx-cpu`, `onnx-cuda`, `onnx-trt` and `onnx-directml`, the `all-*` and
-  `recommended-*` extras that name them, and the packages `onnxruntime-gpu`,
-  `onnxruntime-directml`, `tensorrt` and `nvidia-*-cu12`. Remove the comments of `pyproject.toml`
-  that explain the CUDA 12 cap. Remove the TensorRT, DirectML and CUDA library loading paths of the
-  old `core/sessions/` code: the old ONNX detectors are then CPU only. Change each command that
-  names a removed extra, for example `uv sync --extra all-cpu`. The gate is the suite on the CPU
-  core. The GPU EPs come in stage 1.3 as plugin packs
-  ([ADR-N6E8](../decisions/entries/N6E8-onnxruntime-1-30-on-each-os.md) items 2, 3 and 7).
-- **MediaPipe 1.2.2.** This is its own commit group. Pin the `mediapipe` extra at 1.2.2
-  ([ADR-N6E8](../decisions/entries/N6E8-onnxruntime-1-30-on-each-os.md) item 5). The gate is the
-  MediaPipe tests. A change of their expected values goes in one commit, before a parity baseline.
-  Then run the scripts of
-  [ADR-6JWJ](../../skellyspecs/tracker-pipelines/decisions/entries/6JWJ-mediapipe-video-landmarker-does-not-stick.md) again on
-  MediaPipe 1.2.2. If a VIDEO-mode landmarker then stays empty while a person is visible, write a new
-  entry in the pipeline log with the evidence.
-- **Python 3.13.18.** This is its own commit group. Set `requires-python = "==3.13.18"`, write
-  `3.13.18` to `.python-version`, set the 3.13 classifier, make a new `uv.lock` and make CI run
-  3.13.18 in place of 3.12 ([ADR-N6E8](../decisions/entries/N6E8-onnxruntime-1-30-on-each-os.md) item 4). The gate is the full suite on 3.13.18, with no hang in
-  the MediaPipe tests. Check that each dependency has a wheel for 3.13 on each supported platform.
-- **No Intel Mac.** This is its own commit group. The uv environment for macOS becomes
-  `sys_platform == 'darwin' and platform_machine == 'arm64'`, with `required-environments`
-  ([ADR-N6E8](../decisions/entries/N6E8-onnxruntime-1-30-on-each-os.md) item 6). The README says that Intel Mac is not supported. Check that
-  `required-environments` fails at lock time for a missing wheel.
-- Gate: the gates above. The full suite passes with no change of expected values, except the one
-  MediaPipe commit.
+**Status: DONE (2026-11-12).** [ADR-N6E8](../decisions/entries/N6E8-onnxruntime-1-30-on-each-os.md) gives the rules.
 
 ### 1.2 Package layout
 
-**Status: DONE (2026-11-16).** This stage has only the layout items that leave the old ONNX code alone.
-The release workflow runs the check `tools/check_dist_onnx.py` after `flit build`.
-
-- `core/__init__.py` stays eager ([ADR-0XW9](../decisions/entries/0XW9-entry-points-layout-guard-test-and-session-code.md) item 3). Stage 1.3 puts `system/`, `metrics/` and `eps/`
-  under `core/`.
-- Move charuco and aruco to `core/detectors/calibration_detectors/`
-  ([ADR-0XW9](../decisions/entries/0XW9-entry-points-layout-guard-test-and-session-code.md) item 4).
-- `core/model_zoo/` exists. It holds `landmark_schemas/`
-  ([ADR-23F5](../decisions/entries/23F5-landmark-schema-registry.md)). Make it the package sidecar root
-  ([ADR-AMJ8](../decisions/entries/AMJ8-replace-package-onnx-detectors.md) item 5). Add
-  `skellytracker/core/model_zoo/**/*.onnx` to `.gitignore`. flit puts each file of the package
-  folder in a wheel. Thus build each release from a clean checkout. Add a check that fails the build
-  when a wheel or an sdist holds an `.onnx` file.
-- `core/detectors/shared/` does not move yet, because the old sidecars `$ref` it. The new exports
-  write their keypoint lists in full, so `core/model_zoo/` needs no `shared/` yet. Stage 2.3 moves it.
-- `core/tracker/` keeps its name. Stage 2.4 deletes it.
-- Update the paths in the README, the examples, the demos and the tests. Add no shim
-  ([ADR-0XW9](../decisions/entries/0XW9-entry-points-layout-guard-test-and-session-code.md) item 7).
-- Gate: the full suite passes with no change of expected values.
+**Status: DONE (2026-11-16).** The release workflow runs the check `tools/check_dist_onnx.py` after
+`flit build`. Stage 2.3 moves `core/detectors/shared/`. Stage 2.4 deletes `core/tracker/`.
 
 ### 1.3 Hardware and EP API
 
@@ -527,168 +406,27 @@ Gate:
 ### 1.4 Spec loader (was N1)
 
 **Status: DONE (2026-11-16).** The spec loader `core/model_spec/` is beside the old `core/sidecar/`.
-The heading "Not in this stage" gives the stage that owns each item that stays.
-
-Done:
-
-- The package `core/model_spec/` holds the spec loader and the spec model
-  ([ADR-AMJ8](../decisions/entries/AMJ8-replace-package-onnx-detectors.md) item 8). The old
-  `core/sidecar/` did not change. Stage 2.3 moves the new package to `core/sidecar/`.
-- `load_sidecar(path, sidecar_root, user_root)` takes its sidecar root as an argument. It does not
-  take the nearest folder named `core`, and it does not follow a symlink.
-- `resolve_sidecar_composition` accepts only the `$ref` directive form `{$ref, sha256}`. It checks
-  each `$ref` hash before the parse, the bytes of each file and each duplicate key
-  (`V-format.composition-1` to `-4` and `-6`).
-- `check_schema_version` accepts the SemVer `schema_version` values of
-  `IMPLEMENTED_SCHEMA_VERSIONS`: `"2.0.0"`. The error for each other value names the version
-  (`V-format.versioning-1` and `V-format.versioning-2`).
-- `check_sidecar` checks each other `V-` rule of a sidecar, with the rule ID in each failure. It
-  refuses each key that the spec does not define (`V-format.composition-5`). `load_sidecar` gives it
-  the path under the sidecar root for `V-common.identity-1`, `-7` and `-8`.
-- `SidecarModel` is the typed model at spec version 2.0.0: one `batching.batch` with
-  `batching.batch_conversion`, the sidecar vocabulary, no `heatmap` decode, no 3D SimCC decode, typed
-  size entries with no merge, `output_shapes`, the `license` block and `keypoint.landmark_schema`.
-  The code finds an artifact by its size and its precision.
-- The landmark schema registry reads `core/model_zoo/landmark_schemas/` and `landmark_schemas/` of
-  the user root. It checks `V-post.keypoint.landmark_schema-1` to `-4` and
-  `V-post.keypoint.canonical_mapping-1`. `check_sidecar` checks `V-post.keypoint.schema-10` with it.
-  Stage 1.6 gives the user root to `load_sidecar`.
-- The check of `V-common.license-3` uses a pinned copy of the SPDX License List 3.29.0
-  (`core/model_spec/spdx_license_list.json`).
-- The tests are in `skellytracker/tests/model_spec/`. They hold one case or more for each rule ID
-  that the loader checks, and each data-only case of the vector files. The cases of
-  [`common.identity`](../../skellyspecs/model-sidecars/vectors/common.identity.yaml) go to a temporary sidecar root at
-  `input.path`.
-- `tools/tests/test_examples.py` validates each reference example with `load_sidecar`. The
-  temporary function `resolve` of `tools/sidecar_refs.py` is deleted. The trace tool resolves with
-  the package resolver.
-- The front matter of each section names the new `validate` function, and the new `load` function
-  where the loader does that step. A test checks the line `Implements: <section-id>` of each such
-  function.
-- Gate: the new validation tests pass, and each reference example validates.
 
 Not in this stage:
 
-- Stage 1.6 does the artifact hash checks (`V-common.sizes_and_artifacts-10`).
-- Stage 1.11 moves the `--write` and `--check` commands of `tools/sidecar_refs.py` into the package.
-- The loader does not apply the rules of a decoded keypoint and of a derived point at run time: a
-  keypoint with a score `<= 0` or NaN is missing, and a derived point is missing when a source is
-  missing ([Keypoint schema](../../skellyspecs/model-sidecars/post/keypoint/schema.md#fields)). The loader checks only
-  that the weights of a derived point sum to 1 within `1e-6`. The processing code of stage 1.5 must
-  apply these rules.
-- `REMOVED_VALUES` in `tools/tests/test_package_traceability.py` goes at stage 2.3
-  ([ADR-9MJ6](../decisions/entries/9MJ6-remove-the-heatmap-decode.md)).
 - The section [License and training data](../../skellyspecs/model-sidecars/common/license.md) is `draft`, so the
   `2.0.0` release (stage 2.5) also needs its graduation or its removal from the release.
 - The bump of skellytracker to `2.0.0` and the SemVer pattern of `bumpver` in `pyproject.toml` are
   the work of the user. They are not items of this plan.
 
-- **Package sidecars deleted and replaced.** The old package sidecars `yolox`, `rtmw-wholebody`,
-  `rtmpose-body`, `rtmpose-hand` and `rtmpose-face` do not migrate to the spec. They are deleted and
-  replaced: stage 1.9 and stage 2.2 add the exporter models, and stage 2.1 and stage 2.3 delete the old sidecars
-  ([ADR-AMJ8](../decisions/entries/AMJ8-replace-package-onnx-detectors.md) item 1). The old
-  `base` of `rtmw_wholebody_to_canonical_mapping.yaml` goes with its sidecar.
-
 ### 1.5 Spec processing (was N2)
 
 **Status: DONE (2026-11-16).** The spec processing modules are in `core/detectors/processing/pre/`
-and `core/detectors/processing/post/`, beside the old processing modules. The heading "Not in this
-stage" gives the stage that owns each item that stays.
-
-Done:
-
-- Each module holds one spec section
-  ([ADR-AMJ8](../decisions/entries/AMJ8-replace-package-onnx-detectors.md) item 4). The old
-  processing modules and their output did not change. No new module imports the old loader, the old
-  processing modules, `core/tracker/` or the old detector contract.
-- `pre/preprocess.py` holds the dispatchers. They take the spec model of stage 1.4. `resize_image`
-  calls the module of `input.resize.method`. It gives the resized image and a `ResizeGeometry`.
-  `preprocess_image` takes a `SidecarModel`, a size and a precision. It gives the CHW tensor of one
-  frame, in the `input.dtype` entry of the precision. `resize_inverse` of `post/unprojection.py`
-  calls the Inverse of the method of a `ResizeGeometry`. For `affine_crop`, the dispatchers take
-  one ROI `(c_x, c_y, w, h, rotation)`.
-- **Letterbox rounding.** `pre/resize_letterbox.py` rounds with `half_even` or `half_up`, places
-  the image at `top_left` or `center`, and keeps each side at least 1 pixel. It agrees with each of
-  the 52 cases of [`pre.resize.letterbox`](../../skellyspecs/model-sidecars/vectors/pre.resize.letterbox.yaml).
-- **Stretch unprojection.** `pre/resize_stretch.py` gives the scale factors. Its Inverse applies
-  `x * src_w / T_w`.
-- **`fit` `pad_value`, and scalar and array pad values.** `fit` of `pre/resize_fit.py` has no
-  default `pad_value`. `border_values` of `pre/resize_interpolation.py` expands a scalar pad to
-  three values, and accepts an array of int values
-  ([ADR-BJF9](../decisions/entries/BJF9-scalar-pad-value-fills-every-channel.md)). The dispatcher
-  gives the expanded `pad_value` or `crop_policy.pad_value` to each resize. The image stays BGR
-  until the normalization. Thus the dispatcher reverses an array pad for `color_format: rgb`
-  ([ADR-XXZ8](../decisions/entries/XXZ8-host-frame-precision-and-score-comparisons.md) item 1).
-- **Resize compute dtype.** `to_compute_dtype` casts the 8-bit frame to float32 for
-  `compute_dtype: float32`, before the resize and the pad. The canvas and the border keep that
-  dtype. No step rounds or clamps the result
-  ([ADR-PHJ3](../../skellyspecs/model-sidecars/decisions/entries/PHJ3-resize-compute-dtype.md)).
-- **Affine crop matrix in float32.** `pre/resize_affine_crop.py` is the port of the reference:
-  `roi_from_box`, `roi_values`, `crop_size`, `warp_points`, `warp_matrix`, `crop_geometry`,
-  `affine_crop` and `unproject`
-  ([ADR-3S5G](../../skellyspecs/model-sidecars/decisions/entries/3S5G-affine-crop-matrix.md);
-  [ADR-G3FA](../../skellyspecs/model-sidecars/decisions/entries/G3FA-affine-crop-rotated-roi.md)). The second warp
-  point is left of the centre. The branch with `maintain_aspect_ratio: false` is the branch of the
-  reference: the third point is half the crop height from the centre, against the ROI y axis. The
-  module does not use the old `get_warp_matrix`. The golden test with the three COCO cases is
-  `test_the_affine_crop_matrix_of_the_three_coco_cases_is_the_mmpose_matrix`.
-- **Normalization modes, one `imagenet` mode and the cast to the input dtype.** `normalize` of
-  `pre/normalize.py` takes the channel order from `input.color_format`, computes each mode in
-  float32 and casts the result to the `input.dtype` entry of the precision as the last step
-  ([ADR-XH1J](../../skellyspecs/model-sidecars/decisions/entries/XH1J-normalize-input-dtype.md);
-  [ADR-90CE](../decisions/entries/90CE-minimal-sidecar-contract.md)). It agrees with each numeric
-  case of [`pre.normalize`](../../skellyspecs/model-sidecars/vectors/pre.normalize.yaml) that holds 8-bit or float32
-  pixels, also the two `custom` default cases.
-- **NMS box area, and the clamp, the size filter and the class filter.** `post/object_decode.py`
-  holds the shared steps of
-  [Selection behaviour](../../skellyspecs/model-sidecars/post/object/decode.md#selection-behaviour): the score order,
-  the class filter, the box format, the clamp, the size filter and the confidence filter.
-  `decode_nms` of `post/object_selection_nms.py` runs them in the order of the section. The box
-  area adds no `1`, and a tie goes to the lower row
-  ([ADR-17KN](../decisions/entries/17KN-one-selection-pipeline.md)).
-- **SimCC score without softmax.** `decode_simcc` of `post/keypoint_decode_simcc.py` takes the
-  argmax of the raw values, the score `np.where(max_x > max_y, max_y, max_x)`, the bin `-1` for a
-  score `<= 0`, and the bin scale from the bin counts
-  ([ADR-03PH](../../skellyspecs/model-sidecars/decisions/entries/03PH-simcc-score-rule.md)).
-- **Unprojection.** `post/unprojection.py` converts `normalized_01` and `normalized_11` to
-  model-input pixels, then applies the Inverse of the resize method, for points and for boxes.
-- **Keypoint rules at run time.** `post/keypoint_schema.py` holds the rules that stage 1.4 left.
-  `mark_missing` makes a keypoint with a score `<= 0` or a NaN score missing. `derived_points`
-  computes each derived point, which is missing when a source is missing
-  ([Keypoint schema](../../skellyspecs/model-sidecars/post/keypoint/schema.md#fields)).
-- **Precision.** The geometry is float64. The ROI and the warp points of `affine_crop` keep their
-  float32 steps. The normalization is float32. The score comparisons are float32
-  ([ADR-XXZ8](../decisions/entries/XXZ8-host-frame-precision-and-score-comparisons.md) items 2
-  and 3).
-- `PACKAGE_RUNNERS` of `tools/tests/test_package_vectors.py` has an adapter for each new function that runs
-  vector cases. Each case that a function agrees with names it in `verified_against`. The old
-  entries (`letterbox_preprocess` and `fit_preprocess`) did not change. A change of
-  `verified_against` needed no spec content commit: the test vectors are a non-spec change.
-- The front matter of each section names the new `forward`, `inverse`, `decode` or `load`
-  function. The test of the line `Implements: <section-id>` also covers the new folders.
-- The tests of the modules are in `skellytracker/tests/processing/`.
-- Gate: the vector cases of the new entries agree. The old entries did not change. The full suite
-  passes with no change of expected values.
+and `core/detectors/processing/post/`, beside the old processing modules.
 
 Not in this stage:
 
-- Part B of stage 1.7 adds the decode of `selection: none` and `selection: top_k`, and the dispatch
-  on `object.decode.selection`. `unproject_and_filter` of `post/object_decode.py` gives them shared
-  steps 3 to 6. The `decode` step of
-  [`post.object.decode`](../../skellyspecs/model-sidecars/post/object/decode.md) is `partial` until then.
-- Stage 1.7 reads the output tensors by `semantic` and `fields`, feeds the input dtype to the
-  session, and decides the score threshold of the generic keypoint detector. The modules of this
-  stage apply only the rule of a missing keypoint. The raw SimCC score has no fixed range, so the
-  old `confidence_threshold: 0.004` does not apply to it.
 - Two golden tests are not written. They need parity outputs of OpenMMLab-Exporter that this
   repository does not hold: the host tensor of one image of the `yolox-person` parity set
   ([Normalization](../../skellyspecs/model-sidecars/pre/normalization.md#implementer-guidance)), and the mmpose
   scores of one RTMW crop
   ([SimCC decode](../../skellyspecs/model-sidecars/post/keypoint/decode-simcc.md#implementer-guidance)). The model
   gate of stage 1.9 runs the real exports.
-- [`pre.resize.stretch.yaml`](../../skellyspecs/model-sidecars/vectors/pre.resize.stretch.yaml) names no package
-  function. Three tests of `tools/tests/test_land_fill.py` use the file as their fixture and expect
-  no entry on its cases. `skellytracker/tests/processing/test_preprocess.py` runs its numeric cases.
 - [`pre.resize.fit.yaml`](../../skellyspecs/model-sidecars/vectors/pre.resize.fit.yaml) keeps `unverified`, and each
   case names the new functions. A vector file has `verified_against` or `unverified` at the top,
   not the two. No exporter ran the cases. At stage 2.3, remove the case-level entries of the old
@@ -704,87 +442,7 @@ Not in this stage:
 ### 1.6 Catalog and the `detectors` entry point (was N3)
 
 **Status: DONE (2026-11-16), except the Open items below.** The catalog is
-`core/detectors/catalog.py`, and `core/detectors/__init__.py` exports its API. The heading "Open"
-gives each item that stays.
-
-Done:
-
-- `list_detectors(user_root)` reads the package root `core/model_zoo/` and the user root. The user
-  root is the argument, then `SKELLYTRACKER_USER_ROOT`, then
-  `platformdirs.user_data_dir("skellytracker", appauthor=False)` + `/models`
-  (`resolve_user_root`; [ADR-0XW9](../decisions/entries/0XW9-entry-points-layout-guard-test-and-session-code.md) item 6).
-  `platformdirs` is a direct dependency. `packaging` is also a direct dependency, for the PEP 440
-  order. skellytracker keeps no settings file.
-- `scan_sidecar_roots` finds the sidecars of each root with the discovery rule
-  ([Discovery](../../skellyspecs/model-sidecars/format/file-layout.md#discovery)). It also takes other root folders
-  (`other_roots`): a local folder, a folder with one sidecar and its ONNX files, or the top folder of
-  a Hugging Face snapshot. It gives the user root to the landmark schema registry
-  ([ADR-23F5](../decisions/entries/23F5-landmark-schema-registry.md) item 1). The code calls each
-  root a sidecar root.
-- The cross-platform tasks. The list holds a CRLF sidecar as unavailable, and the reason names CRLF
-  (`V-format.composition-3`). The catalog does not call `Path.resolve()`. A test reads a snapshot of
-  symlinks into `blobs/`, and it skips on a host that cannot make a symlink. The docstring of the
-  catalog says that each folder name is lower case. A test opens an ONNX file under a long folder
-  name with non-ASCII characters with ONNX Runtime.
-- Each entry has the category `onnx`, `mediapipe` or `calibration`
-  ([ADR-0XW9](../decisions/entries/0XW9-entry-points-layout-guard-test-and-session-code.md) item 2).
-  A sidecar has the key `<model_id>@<source.name>`. An entry with no sidecar has the key
-  `<detector_type>@skellytracker`
-  ([ADR-AMJ8](../decisions/entries/AMJ8-replace-package-onnx-detectors.md) item 6). The static
-  table `STATIC_DETECTORS` holds `mediapipe_pose`, `mediapipe_hand`, `mediapipe_face`, `charuco` and
-  `aruco`. The catalog imports no detector module. `keypoint_bbox` and `precomputed` are not in the
-  list ([ADR-7NY2](../decisions/entries/7NY2-pipeline-form-graph-and-nodes.md) item 13).
-- Each entry has `available` and `unavailable_reason`
-  ([ADR-V7GZ](../decisions/entries/V7GZ-pipeline-api-device-and-vram-reserve.md) item 7): the load
-  of the sidecar, the capability check, the installed package (`importlib.util.find_spec` with a
-  literal name) and the ONNX files. Each artifact of an entry also has `available` and
-  `unavailable_reason`, because a user can copy only some sizes or precisions. An `onnx` entry is
-  available when one artifact or more is available. From stage 1.7, an artifact with a `url` and no file is
-  available, with `downloaded` false
-  ([ADR-9E2A](../decisions/entries/9E2A-url-artifact-available-before-download.md)).
-- The capability check. `core/model_spec/sections.py` holds the ID, the kind and the selectors of
-  each spec section, and `IMPLEMENTED_SECTIONS`: the sections that the package runs. A doc test
-  compares the table with the front matter of the section files. `unimplemented_sections` uses
-  `normalize` and `applies` of `core/model_spec/sidecar_normalize.py`, which moved from `tools/`
-  with no change. The trace tool imports it from the package
-  ([ADR-0013](../decisions/entries/0013-spec-structure.md)). `IMPLEMENTED_SECTIONS` holds each
-  `format`, `common` and `schema` section. It holds no `preprocessor` or `postprocessor` section.
-  Stage 1.5 and stage 1.7 add each such section in the commit that adds its processing module.
-  Until then, each sidecar entry is unavailable, and the reason names the sections.
-- `load_detector_sidecar(key)` raises `DetectorUnavailableError` for a sidecar that is not usable.
-  The message names the section, the version or the rule. `DetectorUnavailableError` and
-  `DetectorNotFoundError` are in `core/detectors/catalog.py`. An unknown size is an error
-  (`DetectorEntry.artifact`, `SidecarModel.size`). There are no aliases and no claims
-  ([ADR-AMJ8](../decisions/entries/AMJ8-replace-package-onnx-detectors.md) item 2).
-- The version order, the pins and the reserved name
-  ([`common.identity`](../../skellyspecs/model-sidecars/common/identity.md#implementer-guidance)). The newest
-  `source.version` of a key wins in PEP 440 order, and the other versions have `superseded`.
-  `<key>==<version>` pins a version. Two files with one key and one version but different bytes make
-  the entry unavailable, and the reason names both paths. A sidecar with `source.name: skellytracker`
-  outside the package root is unavailable. The catalog logs the file that it uses when a key is in
-  more than one root. An entry has `key`, `version` and `sidecar_sha256`: the three values of the
-  run metadata.
-- The artifact hash checks. `check_artifact_hash` in `core/model_spec/artifacts.py` checks a present
-  ONNX file against `sha256` (`V-common.sizes_and_artifacts-10`).
-- The hash check cache `HashCache`, in the same module. One record for each hashed file: the key is
-  the sidecar root and the path relative to that root, and the fields are `size`, `mtime_ns`,
-  `file_id`, `sha256` and `checked_at`. The cache file is `hash-cache.json` in the user cache folder
-  of `platformdirs`. The write goes to a temporary file, then `os.replace`. A cache file that does
-  not parse is an empty cache, with one warning. The argument `full_hash` and the variable
-  `SKELLYTRACKER_FULL_HASH=1` force a full hash. `HashCache.record` writes the record of a file whose
-  hash the caller knows, with no read. The docstring of the module names the 2 s limit of FAT32 and
-  exFAT. The tests cover a hit, each miss, a corrupt cache file, the atomic write, the record of a
-  download and the forced full hash. The implementer guidance of
-  [`common.sizes_and_artifacts`](../../skellyspecs/model-sidecars/common/sizes-and-artifacts.md#implementer-guidance)
-  has one line about the cache.
-- `describe_detector(key)`, and the CLI commands `detectors` and `describe <key>` of
-  `python -m skellytracker`
-  ([ADR-V7GZ](../decisions/entries/V7GZ-pipeline-api-device-and-vram-reserve.md) item 9): the sizes,
-  the precisions, the `sidecar_sha256`, the ports, the params with their sidecar defaults (`size`
-  and `object_decode`) and the point names.
-- Gate: the catalog tests on temporary roots pass (`skellytracker/tests/detectors/`). A test checks
-  that each entry of the static table has a known class. The full suite passes with no change of
-  expected values.
+`core/detectors/catalog.py`, and `core/detectors/__init__.py` exports its API.
 
 Open:
 
@@ -799,84 +457,7 @@ Open:
 ### 1.7 Standalone generic detectors (was N4)
 
 **Status: DONE (2026-11-16), except the Open items below.** The generic detectors are in
-`core/detectors/generic/`. The heading "Open" gives each item that stays.
-
-Done:
-
-- `GenericObjectDetector` and `GenericKeypointDetector` of Part A below
-  ([ADR-NHM3](../decisions/entries/NHM3-phases-to-the-exporter-checkpoint.md) item 6). Each one
-  takes a loaded spec model, a size, a precision and a session. It runs the sidecar preprocessing,
-  the inference and the postprocessing on a batch of images or crops, with the modules of stage
-  1.5. It has no old registry key, no `detector_type`, no old config base and no link to
-  `DetectionStageConfig` or `DetectionContext`. It keeps no state between calls. The `onnx_model`
-  node of stage 1.10 wraps them.
-- `create_detector(key, execution_provider=...)` of `generic/session.py` maps a catalog entry to a
-  generic detector by the `role` of the entry. The capability check of the catalog refuses a
-  sidecar that uses a section with no processing module (the dispatch item of stage 1.6).
-- **The public factory.** Added on 2026-11-16. `create_detector(key, **options)` of
-  `core/detectors/factory.py` is the one public factory, and `skellytracker.core.detectors`
-  exports it. An `onnx` key goes to `create_detector` of `generic/session.py`, with the same
-  arguments. `charuco@skellytracker` and `aruco@skellytracker` give the calibration class, with
-  `detect(image)` and `close()`. The charuco option `board` is a `CharucoBoardDefinition` or a
-  mapping of its fields. `core/detectors/calibration.py` holds the board model and the public
-  calibration helpers that are not detectors ([ADR-KE1C](../decisions/entries/KE1C-one-public-detector-factory.md)).
-- `IMPLEMENTED_SECTIONS` of `core/model_spec/sections.py` holds each section, except the four
-  sections of `UNIMPLEMENTED_SECTIONS`: `post.object.selection.none`,
-  `post.object.selection.top_k`, `post.keypoint.decode.coordinate` and `post.keypoint.bottom_up`.
-  Thus an `onnx` entry with `selection: nms` or a `simcc` decode can be available.
-- The batch loop is `run_batches` of `generic/inference.py`. It feeds the tensors in the
-  `input.dtype` of the precision to the input `input.name`, and it reads each output by its name.
-  A session with a fixed batch runs groups of that batch, and zero tensors fill the last group.
-  The detectors select the tensors by `semantic` and `fields` (`read_object_outputs`).
-- The object detector decodes with `object.decode` of the sidecar, or with the changed block that
-  the caller gives. `min_score` of a call replaces `object.decode.min_score`. The detector holds no
-  threshold of its own.
-- The generic keypoint detector reads `keypoint.estimator_type`
-  ([ADR-GKD1](../decisions/entries/GKD1-estimator-type-says-the-crop.md) item 2). A top-down model
-  takes one ROI for each image. A `bottom_up` model takes the full image. It has no score
-  threshold: it applies only the rule of a missing keypoint, and it computes the derived points
-  ([Decoded keypoints](../../skellyspecs/model-sidecars/post/keypoint/schema.md#decoded-keypoints)). The `onnx_model`
-  node has no param for a keypoint threshold
-  ([ONNX model node](../../skellyspecs/tracker-pipelines/nodes/onnx_model.md#fields)).
-- `overlay_groups` and `overlay_edges` of `generic/overlay.py` group the edges for drawing from
-  `keypoint.overlay` (`skeleton`, `parts`, the colors and the thickness) and `keypoint.skeletons`.
-  The old `resolve_overlay_groups` stays until stage 2.3.
-- `model_batch_convert` of `generic/batch_conversion.py` makes the generated artifact of
-  `static-batch-v1` in memory. It also refuses external data in the `indices` of a sparse
-  initializer. `open_session(entry, sidecar, size, precision, execution_provider=..., batch=...)`
-  of `generic/session.py` converts at session start when `batch` is not `batching.batch`. Stage
-  1.10 calls it. `core/tracker/`, `DetectionStage.run_batch`, `test_run_batched.py` and the old
-  `core/sessions/batch_conversion.py` did not change.
-- The session comes from `eps.build_session()`, with the execution provider as
-  `execution_provider`.
-- The download of a `url` artifact, when a session needs a file that is not present
-  (`ensure_artifact`, `download_artifact` of `generic/download.py`). The file goes to
-  `platformdirs.user_cache_dir("skellytracker", appauthor=False)/models/<key>/<version>/<filename>`
-  (`download_path` of `core/model_spec/artifacts.py`). `fetch` of `core/eps/_download.py` gets the
-  bytes, with its retries and its resume, and checks `url_sha256`. The host extracts the one ONNX
-  file of a zip archive and hashes it while it writes it. It checks `sha256`, moves the file into
-  place with `os.replace` and calls `HashCache.record`. The catalog reads a downloaded file from
-  that folder.
-- The availability rule of the catalog for a `url` artifact. A `url` artifact that is not
-  downloaded is available, and `ArtifactEntry.downloaded` is false. An artifact with no `url` and
-  no file stays unavailable
-  ([ADR-9E2A](../decisions/entries/9E2A-url-artifact-available-before-download.md)).
-- `close()` of a detector releases the session. A `detect` call that runs on an other thread keeps
-  its own reference to the session and ends normally. A later call raises `RuntimeError`.
-- The detector tests on generated ONNX models
-  ([ADR-NHM3](../decisions/entries/NHM3-phases-to-the-exporter-checkpoint.md) item 8):
-  `test_generic_detectors.py`, `test_generic_batch_conversion.py` and `test_generic_download.py`
-  in `skellytracker/tests/detectors/`. `onnx.helper` makes tiny batch-3 models at run time
-  (`onnx_models.py`), with a sidecar in a temporary root. The tests cover the loader, the catalog,
-  the generic detectors, the batch loop, the batch conversion, the decode, the overlay, the
-  download, calls from more than one thread and a `close()` in a `detect` call. They run no real
-  model, and a fake replaces the network.
-- Three catalog tests of stage 1.6 changed their sidecar: an `nms` sidecar is not unavailable now,
-  so they use the `top_k` sidecar for the capability check.
-- The front matter of `common.batch_conversion`, `common.outputs`, `common.sizes_and_artifacts`,
-  `post.keypoint.overlay`, `post.object.outputs` and `post.object.decode` names the new functions.
-- Gate: the detector tests pass on Windows. The existing tests pass with no change of expected
-  values, also the old tests and the video tests.
+`core/detectors/generic/`.
 
 Open:
 
@@ -915,43 +496,6 @@ Open:
   `common.sizes_and_artifacts` and `format.versioning` still names the old code. A guidance edit
   is a spec edit of its own.
 
-**Goal.** The generic detectors are the re-implementation of the package ONNX detectors
-([ADR-AMJ8](../decisions/entries/AMJ8-replace-package-onnx-detectors.md)). A new model needs its
-sidecar and its ONNX files, and no new Python, when its sidecar uses only the preprocessing and the
-decode that the package implements.
-
-**Removed from this milestone.** These parts of the earlier text go
-([ADR-AMJ8](../decisions/entries/AMJ8-replace-package-onnx-detectors.md);
-[ADR-NHM3](../decisions/entries/NHM3-phases-to-the-exporter-checkpoint.md) item 6):
-
-- the generic config in the `TrackerConfig` union. The pipeline config replaces `TrackerConfig`;
-- the fill of the old registries `OBJECT_DETECTOR_REGISTRY` and `KEYPOINT_DETECTOR_REGISTRY`;
-- the coexistence of a hand-written detector with the generic detector, and the claim of a catalog
-  key;
-- the YOLOX gap (the raw-anchor-grid decode and the graph surgery of `prepare_yolox_onnx`). The
-  `yolox-person` export has no NMS in the graph and uses host `selection: nms`. Stage 2.1 deletes the old
-  YOLOX.
-
-**Part A — Generic detectors:**
-
-- Add `GenericObjectDetector` and `GenericKeypointDetector` in `core/detectors/generic/`. A loaded
-  spec model, a size, a precision and a session give all their parameters. They use the new modules
-  of `processing/pre/` and `processing/post/` (stage 1.5). Stage 1.7 gives their scope.
-- A sidecar that uses a section that the package does not implement is unavailable in the catalog
-  (the capability check of 1.6). It does not fail at run time.
-
-**Part B — Fill decode/preprocess coverage gaps:**
-
-Stages [1.4](#14-spec-loader-was-n1) and [1.5](#15-spec-processing-was-n2) list the known package gaps ([ADR-5WKW](../decisions/entries/5WKW-implementation-work-in-the-plan.md)). The spec also shows the gaps in these places:
-
-- the `validate:` and `load:` notes in the front matter of each section file, and [`TRACEABILITY.md`](../../skellyspecs/model-sidecars/TRACEABILITY.md);
-- the skill [`implement-sidecar-section`](../.claude/skills/implement-sidecar-section/SKILL.md), which gives the steps and the order of the work.
-
-Two rules of this part stay:
-
-- The sidecar `object.decode` and `keypoint.decode` fields must control the decode. A detector config must not hold its own thresholds and limits (the known gap under M3).
-- Test each new decode path with a real export: a sidecar, its ONNX file and an upstream reference output from the exporter. A spec reference example is never a test input, because it has no ONNX file. New decode math has no earlier output to compare with, so compare it with the output of the upstream library. CI tests the same path on generated ONNX models.
-
 ### 1.8 MediaPipe Holistic runner
 
 **Status: DONE (2026-11-16).** This stage is new ([ADR-NHM3](../decisions/entries/NHM3-phases-to-the-exporter-checkpoint.md) item 4). It needs only 1.1 and 1.2, so it can run
@@ -962,108 +506,11 @@ The runner gives the score 1.0 to a found hand or face point, which has no Media
 and a present row when Holistic finds at least one part
 ([ADR-Y7C3](../../skellyspecs/tracker-pipelines/decisions/entries/Y7C3-mediapipe-score-without-visibility-and-holistic-present-row.md)).
 
-- A standalone module under `core/detectors/` runs the MediaPipe Tasks `HolisticLandmarker`.
-  MediaPipe 1.2.2 has `mediapipe/tasks/python/vision/holistic_landmarker.py`. The module does not use
-  the old MediaPipe detector classes, the old detector contract or `core/tracker/`. The
-  `mediapipe_tasks` node of 1.10 wraps it ([ADR-V7GZ](../decisions/entries/V7GZ-pipeline-api-device-and-vram-reserve.md) item 4).
-- It gives the outputs and the point names of the `holistic` variant of
-  [`mediapipe_tasks`](../../skellyspecs/tracker-pipelines/nodes/mediapipe_tasks.md). Holistic is single person, so
-  `max_instances` is 1. The output has `geometry: 3d` and `depth_unit: pixel` ([ADR-6DKT](../../skellyspecs/tracker-pipelines/decisions/entries/6DKT-instance-rows-carry-class-and-score.md) item 6). In
-  v2 it has no ROI input and no face blendshapes.
-- In `VIDEO` mode it takes the `timestamp_ms` of each frame, which must increase. It has no reset
-  and no back-off ([ADR-6JWJ](../../skellyspecs/tracker-pipelines/decisions/entries/6JWJ-mediapipe-video-landmarker-does-not-stick.md)).
-- **MediaPipe timestamps and landmarkers on Windows.** On Windows with Python 3.11 or 3.12, the fast
-  suite can hang. The cause is the Python timer, not MediaPipe: `time.monotonic()` uses
-  `GetTickCount64()` there, with steps of about 16 ms. The MediaPipe detectors use
-  `int(time.monotonic() * 1000)` as the timestamp when the caller gives no `timestamp_ms`. Two
-  frames can then get the same millisecond timestamp, and MediaPipe raises "Input timestamp must be
-  monotonically increasing". A landmarker that the test does not close is then garbage-collected
-  later, and its `close()` can hang. Python 3.13 uses a finer clock
-  ([ADR-N6E8](../decisions/entries/N6E8-onnxruntime-1-30-on-each-os.md) item 4). Make the timestamp fallback
-  increase on each call. Make the detectors close their landmarkers safely, also when the garbage
-  collector frees them. Put the same fix in the runner. Do not change the
-  MediaPipe tests to close their detectors or to add teardown. These tests show the defect when it
-  comes back ([ADR-NHM3](../decisions/entries/NHM3-phases-to-the-exporter-checkpoint.md) item 9).
-- The `body`, `hand` and `face` variants can be in the same module, or come in 1.10.
-- Gate: on a test image and a test video, the runner gives the expected point sets (body, both
-  hands, face). The MediaPipe tests pass with no change of expected values.
-
 ### 1.9 The first new models (was N5)
 
 **Status: DONE (2026-11-16), except the Open items below.** This stage replaces M10a and M10b. The
 two first models are in `core/model_zoo/`, and they pass the model gate at the detector level
 ([ADR-GPW6](../decisions/entries/GPW6-model-gate-of-the-first-models.md)).
-
-Done:
-
-- The sidecars `yolox-person` and `rtmw-wholebody133` of OpenMMLab-Exporter are in
-  `core/model_zoo/detectors/`, each as a byte copy of its reference example
-  ([`yolox-person.yaml`](../../skellyspecs/model-sidecars/examples/detectors/object_detectors/yolox-person/yolox-person.yaml),
-  [`rtmw-wholebody133.yaml`](../../skellyspecs/model-sidecars/examples/detectors/keypoint_detectors/rtmw/wholebody133/rtmw-wholebody133.yaml)).
-  The keys are `yolox-person@openmmlab-exporter` and `rtmw-wholebody133@openmmlab-exporter`
-  ([ADR-AMJ8](../decisions/entries/AMJ8-replace-package-onnx-detectors.md) items 1, 5 and 6). The
-  old keys `rtmpose` and `yolox_person` and the old `model_name` values have no alias (item 2).
-- The ONNX files go beside the sidecars, by hand: the 22 published b3 files of `exports/` of a
-  checkout of OpenMMLab-Exporter. Git does not track them. Each file has the `sha256` of its
-  sidecar. A checkout with no ONNX file lists the two models as unavailable.
-- `skellytracker/tests/detectors/test_model_zoo.py` loads each package sidecar and builds each
-  detector by its catalog key for one frame, on the CPU EP. It skips a model with no ONNX file, so
-  CI runs only the load test. The catalog tests of stage 1.6 scan no package root now.
-- The sizes. `yolox-person` has `n`, `t`, `s`, `m`, `l` and `x`: the six HumanArt checkpoints
-  `yolox_<size>_8xb8-300e_humanart`. `t` and `m` are the old `yolox-tiny` and `yolox-m`.
-  `rtmw-wholebody133` has five sizes, from the mmpose 1.3.2 `cocktail14` configs:
-
-  | Size key | Checkpoint | Old `model_name` |
-  |---|---|---|
-  | `m` | `rtmw-dw-l-m_simcc-cocktail14_270e-256x192-20231122` | `rtmw-l-m_256x192` |
-  | `l-256` | `rtmw-dw-x-l_simcc-cocktail14_270e-256x192-20231122` | `rtmw-x-l_256x192` |
-  | `x-256` | `rtmw-x_simcc-cocktail14_pt-ucoco_270e-256x192-13a2546d_20231208` | none |
-  | `l-384` | `rtmw-dw-x-l_simcc-cocktail14_270e-384x288-20231122` | `rtmw-x-l_384x288` |
-  | `x-384` | `rtmw-x_simcc-cocktail14_pt-ucoco_270e-384x288-f840f204_20231122` | none |
-
-  From the re-export of 2026-12-08, each of the two package sidecars has only the size `m`. The other
-  sizes of this list are not in the package.
-
-  The size key names the student model. `rtmw-dw-l-m` is the `m` model with the `l` model as its
-  distillation teacher. The source of the table is `rtmw/identity.py` of OpenMMLab-Exporter and
-  the `url` values of the old package sidecar.
-- The RTMW model input changes. The old package sidecar declares `imagenet_bgr`, and the old code
-  puts the B, G and R channels of the frame in tensor positions 0, 1 and 2. The export declares
-  `normalization: imagenet` with `color_format: rgb`, which puts R, G and B there
-  ([Normalization modes](../../skellyspecs/model-sidecars/pre/normalization.md#behaviour)). The canonical mapping of
-  `rtmw-wholebody133` is the `canonical_mapping` of
-  `core/model_zoo/landmark_schemas/COCO_WholeBody.yaml`
-  ([ADR-23F5](../decisions/entries/23F5-landmark-schema-registry.md)).
-- The model gate (step 5 of the
-  [acceptance gate](../.claude/skills/implement-sidecar-section/proposal-gate.md)) ran locally, at
-  the detector level, against the upstream reference output of the exporter. It did not use the old
-  golden fixtures. Each gate passes: each size, fp32 and fp16 on the CPU EP, and fp16 on `cuda` and
-  `trt-rtx`, with 0 nodes on the CPU EP for each fp16 file
-  ([ADR-GPW6](../decisions/entries/GPW6-model-gate-of-the-first-models.md) items 2 to 7).
-- The two golden tests of stage 1.5 ran in that gate, on each image and each person of the parity
-  sets: the host tensor of `yolox-person` (difference 0), and the SimCC decode against the mmpose
-  scores (equal bit for bit). They are in the script of the entry, not in the test suite, because
-  the repository does not hold the parity outputs.
-- The batch conversion at session start takes 0.01 s to 1.02 s for a file, about 0.25 s for each
-  100 MB. `create_detector` takes 0.3 s to 2.6 s with the batch of the sidecar, and at most 4.8 s
-  with batch 1 on `trt-rtx`
-  ([ADR-GPW6](../decisions/entries/GPW6-model-gate-of-the-first-models.md) items 9 and 10).
-- Stage 1.9 wrote no Python pipeline builders
-  ([ADR-NHM3](../decisions/entries/NHM3-phases-to-the-exporter-checkpoint.md) item 6). Stage 1.10
-  adds the pipeline files.
-- The trace tool scans `core/model_zoo/detectors/`, and not `core/model_zoo/landmark_schemas/`. A
-  package sidecar with the key of a reference example must have the bytes of that example. The two
-  files are one model with the root `example, package` in
-  [`TRACEABILITY.md`](../../skellyspecs/model-sidecars/TRACEABILITY.md#models). Different bytes are an error that names
-  the two files. The two package sidecars need no new derivation in the normalization table.
-- No response is written. [ADR-GPW6](../decisions/entries/GPW6-model-gate-of-the-first-models.md)
-  is the record: the two `model` bundles are `landed`, and the path of a `model` bundle in
-  [States](../../skellyspecs/model-sidecars/model-addition-workflow/hand-over.md#states) ("`submitted` ->
-  `needs-contributor` or `waiting` -> `landed`") has no step from `landed` to `verified`.
-- No cache of generated artifacts
-  ([stage 1.7](#17-standalone-generic-detectors-was-n4), Open).
-- Gate: the model gate passes locally. The old detectors and their tests did not change, and they
-  pass, also the video tests.
 
 Open:
 
@@ -1086,7 +533,7 @@ Open:
 ### 1.10 The pipeline API (was P)
 
 **Status: DONE (2026-11-16), except the Open items below.** It needs 1.3 (`eps.build_session()`), 1.7, 1.8, 1.9 and the pipeline spec
-([`specs/pipeline/`](../../skellyspecs/tracker-pipelines/README.md)). It builds `core/pipelines/` and
+([`tracker-pipelines/`](../../skellyspecs/tracker-pipelines/README.md)). It builds `core/pipelines/` and
 `core/pipelines/_runtime/` beside the old `core/tracker/`. The old run code does not change
 ([ADR-V7GZ](../decisions/entries/V7GZ-pipeline-api-device-and-vram-reserve.md) item 1).
 
@@ -1141,7 +588,7 @@ Open:
 - **Export.** The resolved export does not write the `object.decode` fields of the sidecar. The
   export as written adds `sidecar_sha256`.
 - **The reference model.** `core/pipelines/config.py` has the code of
-  `specs/pipeline/reference/pipeline_config.py`, and the reference file stays, because the spec
+  `tracker-pipelines/reference/pipeline_config.py` of `../skellyspecs`, and the reference file stays, because the spec
   text and `tools/make_pipeline_schema.py` name it. A doc test keeps the schema of the package
   model equal to the committed schema.
 - **Webcam demo.** `python -m skellytracker --pipeline <key>` runs the new path. With no
@@ -1944,212 +1391,10 @@ that a run with TF32 failed the confidence tolerance.
 
 ## Resuming this plan in a fresh session
 
-M1 to M5 are done ([History](#history)). Each milestone gives its file layout. The four generic processing modules are in `core/detectors/processing/` ([ADR-0007](../decisions/entries/0007-generic-processing-package.md)). `rtmpose_preprocessing.py` is still tracked, but no module imports it. Stage 2.3 deletes it. Do not create the deleted modules `yolox_preprocessing.py` and `rtmpose_simcc_decode.py` again. The next work is phase 1, from stage 1.2 ([Stage order](#stage-order)). Before you start, read [ADR-NHM3](../decisions/entries/NHM3-phases-to-the-exporter-checkpoint.md), [ADR-N6E8](../decisions/entries/N6E8-onnxruntime-1-30-on-each-os.md), [ADR-AMJ8](../decisions/entries/AMJ8-replace-package-onnx-detectors.md) and [ADR-0XW9](../decisions/entries/0XW9-entry-points-layout-guard-test-and-session-code.md). Before 1.10, read the [pipeline spec](../../skellyspecs/tracker-pipelines/README.md) and its [decision log](../../skellyspecs/tracker-pipelines/decisions/README.md). Use the skill `implement-sidecar-section` for each sidecar section that a stage of phase 1 implements. [Stage 1.10](#110-the-pipeline-api-was-p) names the skill for its node types. No `GenericObjectDetector` or `GenericKeypointDetector` class exists yet.
+Phase 0 and the stages 1.1, 1.2 and 1.4 to 1.10 are done. The open stages are 1.3, 1.11, 2.2, 2.5
+and 2.6, and stages 2.1, 2.3 and 2.4 are on hold ([Stage order](#stage-order)). The Open items of
+each done stage stay under its heading. Before you start, read [ADR-NHM3](../decisions/entries/NHM3-phases-to-the-exporter-checkpoint.md), [ADR-N6E8](../decisions/entries/N6E8-onnxruntime-1-30-on-each-os.md), [ADR-AMJ8](../decisions/entries/AMJ8-replace-package-onnx-detectors.md) and [ADR-0XW9](../decisions/entries/0XW9-entry-points-layout-guard-test-and-session-code.md). For pipeline work, read the [pipeline spec](../../skellyspecs/tracker-pipelines/README.md) and its [decision log](../../skellyspecs/tracker-pipelines/decisions/README.md). Use the skill `implement-sidecar-section` for each sidecar section, and the skill `implement-pipeline-node` for each node type.
 
 ## Reference examples
 
 Moved to [Reference examples](../../skellyspecs/model-sidecars/model-addition-workflow/reference-examples.md) in the model addition workflow ([ADR-B9FM](../decisions/entries/b9fm-finished-sidecar-plans.md)). That file gives what the examples are and how to provide or replace an example.
-
-## Moved sections
-
-The stages of this plan now hold the items of these sections.
-
-### M6 — Generic sidecar-driven detector (drop in a YAML + ONNX, no new Python)
-
-Moved to [1.7](#17-standalone-generic-detectors-was-n4).
-
-### M7 — Sidecar catalog, dispatch and trace tools
-
-Moved. "V- rule checks of the examples" is in [1.4](#14-spec-loader-was-n1). "Trace-tool functions",
-"Catalog and roots" and "Capability check and dispatch" are in
-[1.6](#16-catalog-and-the-detectors-entry-point-was-n3). "Package root in the trace scan" is in
-[1.9](#19-the-first-new-models-was-n5).
-
-### M8 — Validation, preprocessing and decode gaps
-
-Moved. The model and loader items are in [1.4](#14-spec-loader-was-n1). The behaviour items are in
-[1.5](#15-spec-processing-was-n2). Each item keeps its name.
-
-### M9 — Source and hash checks
-
-Moved. "Reference hash checks in the resolver" is in [1.4](#14-spec-loader-was-n1). "Artifact hash
-checks" is in [1.6](#16-catalog-and-the-detectors-entry-point-was-n3).
-
-### M10 — Shared runtime and the acceptance gate
-
-Moved. The pre-release is [1.11](#111-checkpoint-the-200-pre-release). The exporter runtime is in
-[0.3](#03-exporter-kit). The patch, the review, the acceptance gate, the verdict `describes` and the
-independence rule are in [0.1](#01-acceptance-gate-and-patch-process). "GitHub Issues" is in
-[Later](#later).
-
-### M10a — YOLOX re-export
-
-Moved to [1.9](#19-the-first-new-models-was-n5). The old YOLOX is deleted and replaced, not
-re-exported in place ([ADR-AMJ8](../decisions/entries/AMJ8-replace-package-onnx-detectors.md)).
-
-### M10b — RTMW re-export
-
-Moved to [1.9](#19-the-first-new-models-was-n5). The old RTMW is deleted and replaced, not
-re-exported in place ([ADR-AMJ8](../decisions/entries/AMJ8-replace-package-onnx-detectors.md)).
-
-### M11 — Repository fixes
-
-Moved. "MediaPipe timestamps and landmarkers on Windows" is in
-[1.8](#18-mediapipe-holistic-runner). "Run-time check IDs" is in [1.5](#15-spec-processing-was-n2).
-"Code citations of `sidecar-spec.md`" is in
-[2.3](#23-delete-the-old-rtmpose-the-old-loader-and-the-old-processing-was-db).
-
-### M12 — `vNEXT` release
-
-Moved to [2.5](#25-release-200).
-
-## History
-
-M1 to M5 had the goal to "eat our own dog food": implement the sidecar system, then migrate the two existing hand-written ONNX detectors — YOLOX (person object detector) and RTMW/RTMPose wholebody (133-keypoint pose estimator) — to be driven by sidecar YAML instead of hardcoded Python constants (model URLs, mean/std, input sizes, output permutations). This was a **no-functional-change** migration: same models, same math, same detection/keypoint output — just loaded declaratively.
-
-Note: `CLAUDE.md` at the repo root is stale — it describes a pre-rewrite architecture (`trackers/`, `TrackedObjectDefinition`, `composite_gpu_tracker`) that no longer exists after commit `2c2615c` ("Structural rewrite (#75)"). This plan targets the **current** `skellytracker/core/` package. `CLAUDE.md` now only imports `AGENTS.md`, which describes the current layout (decision 0001).
-
-### Key decisions
-
-These decisions apply to M1 to M5. They are history. For the new code, [ADR-AMJ8](../decisions/entries/AMJ8-replace-package-onnx-detectors.md) replaces decisions 1, 3, 4 and 5: the shipped sidecars go in `core/model_zoo/`, the old detectors are deleted with their keys and shims, and the YOLOX re-export has no NMS in the graph. Decision 2 stays: `point_names` (formerly `tracked_points`) is in the native model order ([ADR-88WQ](../decisions/entries/88WQ-sidecar-vocabulary.md)).
-
-1. **Storage layout.** Sidecar YAML files are git-tracked inside the package tree at `skellytracker/core/detectors/object_detectors/{family}/{model_id}.yaml` and `skellytracker/core/detectors/keypoint_detectors/{family}/{group}/{model_id}.yaml`, matching the spec's layout exactly. ONNX binaries are **not** git-tracked — they still download through the existing `ModelSource`/`resolve_model_path()` (`skellytracker/core/sessions/model_registry.py`), extended to (a) save under the sidecar's own directory instead of the flat `~/.cache/skellytracker/models/`, (b) honor the sidecar's `filename` field instead of deriving it from the URL, and (c) verify `url_sha256`. This reuses the existing download/zip-extraction machinery rather than building a new one. **(a) was not implemented:** downloaded ONNX files still cache flat in `~/.cache/skellytracker/models/` under the sidecar's `filename` (see M2); decision 0016 (sidecar catalogs) keeps that location. (b) and (c) are done.
-
-2. **`tracked_points` ordering for RTMW.** The existing `rtmpose_wholebody.yaml` point list is in a *re-ordered* "schema order" (body, right_hand, left_hand, face), requiring the hardcoded `_MODEL_TO_SCHEMA_PERM` permutation array to fix up the model's true native output order (body, face, left_hand, right_hand). The spec requires `tracked_points[i]` to equal the model's i-th native output index, so the new sidecar's `tracked_points` will be authored in **true native model order**, eliminating the permutation entirely. This changes the *array order* of the returned `Keypoints`, but not the name→value mapping (`Keypoints` is name-indexed; nothing in the codebase relies on positional order — confirmed via grep). Parity tests must therefore compare by name, not raw array equality.
-
-3. **Detector replacement strategy.** Modify `YoloxPersonDetector` and `RTMPoseKeypointDetector`/`RTMWWholebodyDetector` *in place* — same registered `detector_type` string (`"yolox_person"`, `"rtmpose"`), same config field surface, same `detect`/`preprocess`/`postprocess`/`connections` signatures — so `build_object_detector`/`build_keypoint_detector`, `TrackerConfig`, and all existing call sites keep working unmodified. Internals swap hardcoded constants for sidecar-driven lookups, but decode math is reused verbatim from the existing pure functions in `yolox_preprocessing.py` / `rtmpose_preprocessing.py`.
-
-4. **RTMW file relocation.** Move the wholebody detector from `keypoint_detectors/rtmpose/wholebody/` to a new `keypoint_detectors/rtmw/wholebody/` directory, matching the spec's own family naming (`model_id: rtmw-wholebody`). A grep of all importers found the following that must keep working: `skellytracker/core/detectors/keypoint_detectors/rtmpose/__init__.py`, `.../rtmpose/rtmpose_keypoint_detector.py` (already a re-export shim), `.../rtmpose/wholebody/run_demo.py`, plus test/example files importing `from skellytracker.core.detectors.keypoint_detectors.rtmpose import RTMPoseKeypointDetector` or directly from `rtmpose.wholebody.rtmpose_wholebody_detector`. Keep `rtmpose/__init__.py` and a `rtmpose/wholebody/rtmpose_wholebody_detector.py` re-export shim pointing at the new `rtmw/wholebody/rtmw_wholebody_detector.py` module so none of these break. `KEYPOINT_DETECTOR_REGISTRY["rtmpose"]` key is unchanged.
-
-5. **YOLOX output-contract representation.** YOLOX's post-graph-surgery ONNX actually emits two tensors (pre-NMS boxes + scores), which doesn't fit the spec's single-tensor `detections`+`fields` model cleanly. Resolve by having the sidecar describe the **native, un-stripped checkpoint contract** (one `detections` output, `fields: [x1,y1,x2,y2,score]`, `requires_nms: false`) — the upstream OpenMMLab export's actual shape. The `prepare_yolox_onnx` graph-surgery step (dynamic batch + NMS-stripping optimization) stays exactly as-is, as an internal implementation detail not modeled in YAML, exactly as it isn't described by anything declarative today.
-
-### M1 — Sidecar resolution engine + Pydantic model (no detector changes)
-
-**Status: DONE (commit `dd10819`).**
-
-New package `skellytracker/core/sidecar/`:
-
-- `errors.py` — `SidecarError` base, plus `SidecarParseError`, `SidecarRefError` (missing file / cycle / sibling-key / escapes-cache_dir), `SidecarBaseError`, `SidecarSchemaVersionError`, `SidecarValidationError` (wraps Pydantic `ValidationError` with file path attached). Each error carries `.file_path` and names the offending directive, matching the spec's "recoverable catalog errors."
-- `resolution.py` — pure YAML-merge logic, no Pydantic dependency:
-  - `parse_sidecar_file(path) -> dict`
-  - `resolve_sidecar_composition(path, cache_dir) -> dict` — resolves `$ref` for a file relative to *that file's own directory* before merging it into a `base` chain (order matters: ref-resolve top-down per file, then deep-merge bottom-up), enforcing "never escape above `cache_dir`" via `Path.resolve()` + `is_relative_to()`.
-  - `_deep_merge(base, override)` — JSON Merge Patch semantics: mapping+mapping recurses key-by-key with `None`-value delete; sequence/scalar replaces wholesale. Used for both `base` inheritance and per-size `sizes.<name>` merging.
-  - `_resolve_refs(node, current_file, cache_dir, stack)` — recursive `$ref` walker with cycle detection (`stack`) and strict-form enforcement (`{$ref: x, other: y}` errors).
-- `model.py` — the `SidecarModel` Pydantic hierarchy (`extra="forbid"`), submodels: `InputSpec`, `CustomNormalization`, `ResizeSpec`, `CropPolicySpec`, `BatchingSpec`, `OutputSpec`, `DetectionDecodeSpec`, `PoseSpec`, `SkeletonSpec`, `PoseDecodeSpec`, `OverlaySpec`, `OverlayGroupSpec`, `SizeSpec`/`OnnxSpec`/`BatchArtifactGroup`/`PrecisionArtifact`. `SidecarModel` validates everything genuinely shared at the top level, but keeps `sizes: dict[str, dict[str, Any]]` as raw (unvalidated) dicts — `SidecarModel.resolved_size(name)` deep-merges `sizes[name]` over the top level (same `_deep_merge` as `base`) and validates the result as a `SizeSpec` where `input.shape`/`resize.target_size` become required.
-  - `canonical_mapping`/`derived_points` `prefixes` + `[prefix]X: "Y"` expansion implemented as a shared, dependency-free helper (`core/io/canonical_mapping_expansion.py`), invoked as a `model_validator(mode="before")` on `PoseSpec`.
-  - The spec's validation-rule checklist is mapped to field/model validators — single-field checks as `field_validator`s, single-submodel invariants as `model_validator`s on that submodel, and genuinely cross-cutting checks (role↔semantic↔decode consistency, `fields` must appear in `outputs`, overlay-vs-skeleton-vs-tracked_points) as `model_validator(mode="after")` on `SidecarModel` itself.
-- `versioning.py` — `parse_skellytracker_version(v) -> (year, month, build, tag)`, `is_schema_version_supported(sidecar_version, installed_version) -> bool`, `require_stable_version(v)`, called from the loader.
-- `loader.py` — `load_sidecar(path, cache_dir=None) -> SidecarModel`: `parse_sidecar_file` → `resolve_sidecar_composition` → `SidecarModel.model_validate()`, plus the `model_id == basename` check and `schema_version` support check.
-
-Also done as part of M1: `skellytracker/core/io/canonical_mapping_expansion.py` (new, shared `prefixes`/`[prefix]` expansion helper) and `TrackerMapping.from_yaml` extended to use it.
-
-Tests: `skellytracker/tests/sidecar/test_resolution.py` (18 tests, `tmp_path`-based fixtures covering `$ref` chains, cycles, `base`+null-delete, sibling-key errors, escape-cache_dir rejection) and `test_model_validation.py` (54 tests covering the validation-rule checklist, grouped by spec section). All passing; `ruff` clean.
-
-### M2 — Storage/artifact plumbing
-
-**Status: DONE (commit `dd10819`).**
-
-- Extended `resolve_model_path()` in `skellytracker/core/sessions/model_registry.py` with optional `expected_filename` (save/lookup as `cache_dir / expected_filename` instead of deriving from the URL tail) and `expected_sha256` (verify downloaded bytes before caching, raise new `ModelIntegrityError` on mismatch — the corrupt temp file is deleted, nothing is written to the cache path). Additive/backward-compatible — existing callers unaffected (both default `None`).
-- `skellytracker/core/sidecar/runtime.py`: `sidecar_model_spec(sidecar, size, batch_key, precision, name, sidecar_dir, prepare=None, coreml_options=None) -> OnnxModelSpec` (builds a lazy, pure `OnnxModelSpec` from the chosen artifact — `name` is caller-supplied, no I/O happens here; see the M3 follow-up note below for why this superseded an earlier eager version), `build_normalization_fn(input_spec, precision) -> Callable[[NDArray], NDArray]` (resolves `normalization_by_precision[precision] → normalization → "imagenet_bgr"` and returns the numpy transform for `none`/`unit_float`/`imagenet_bgr`/`imagenet_rgb`/`custom`), `resolve_normalization_mode(...)` helper.
-
-Tests: `test_model_registry_sidecar_support.py` (sha256 verification and filename-override with mocked `requests.get`) and `test_runtime.py` (normalization dispatch, `OnnxModelSpec` construction from a local artifact) — no real downloads needed. All passing.
-
-**Not yet built in M2** (deferred to M3/M4 since they're detector-specific): `sidecar_letterbox_preprocess`/`sidecar_detection_decode`/`sidecar_affine_crop_preprocess`/`sidecar_simcc_decode` dispatch functions in `runtime.py` — these wrap the existing preprocessing/decode functions and are added alongside each detector's migration.
-
-### M3 — YOLOX migration
-
-**Status: DONE, including a post-migration cleanup pass (commits `45533bd`, `8848781`, `4a22905`).** The bullets below narrate how it evolved; see "Current file layout" at the end for where things actually live now — several of the paths/names named in the earlier bullets (`yolox_preprocessing.py`, `sidecar_letterbox_preprocess`, `sidecar_detection_decode`) were later moved/renamed and no longer exist.
-
-- New `skellytracker/core/detectors/object_detectors/yolox/yolox.yaml`: `role: [object_detector]`, `input.normalization: none` (ONNX graph normalizes internally, matching current behavior), `input.resize: {method: letterbox, preserve_aspect_ratio: true, pad_value: 114}`, `outputs` = single `detections` entry with `fields: [x1,y1,x2,y2,score]` (native contract, see decision 5), `decode: {box_format: xyxy, requires_nms: false, ...}` matching today's defaults. `sizes` keys kept identical to today's `model_name` strings (`yolox-tiny`, `yolox-m`). Real `url_sha256` computed for both checkpoint zips (downloaded once and hashed).
-- Added `sidecar_letterbox_preprocess`/`sidecar_detection_decode` dispatch functions to `yolox_preprocessing.py` (**not** `runtime.py` as originally sketched — see below) — thin wrappers around the *existing* `yolox_letterbox_preprocess`, `_postprocess_prenms`, `_postprocess_yolox`, `multiclass_nms`, unchanged.
-- **Deviation from the original sketch:** the plan's sketch had `runtime.py` importing from `yolox_person_detector.py`'s decode helpers while `yolox_person_detector.py` imports from `runtime.py` — a real circular import (confirmed by triggering it both ways depending on which module a test imports first). Fixed by (a) moving `_postprocess_prenms`/`_postprocess_yolox` into `yolox_preprocessing.py` (code unchanged), and (b) putting the two new `sidecar_*` dispatch wrappers in `yolox_preprocessing.py` too, which imports `build_normalization_fn` from `sidecar/runtime.py` — a one-directional dependency (`runtime.py` has zero knowledge of YOLOX). `yolox_person_detector.py` imports from both, no cycle.
-- Captured a golden-output fixture from the **pre-migration** `YoloxPersonDetector` against the repo's existing test image, before touching the file: `skellytracker/tests/sidecar/fixtures/golden/yolox_m_detect.json` and `yolox_tiny_detect.json`.
-- Rewrote `yolox_person_detector.py` internals: `_YOLOX_MODEL_URLS`/`_YOLOX_INPUT_SIZES` replaced by a module-level `_SIDECAR = load_sidecar(...)`; `preprocess`/`postprocess`/`detect` delegate to the sidecar + dispatch functions. `model_spec()` builds `OnnxModelSpec` directly from sidecar data rather than via `runtime.sidecar_model_spec()` — that helper eagerly downloads/verifies and renames the spec (`f"{model_id}-{size}"`), which would (a) trigger a network download merely by importing the module (`YOLOX_MODEL_SPECS` is built eagerly at import time) and (b) break the `spec.name == model_name` contract asserted by `TestYoloxPersonDetectorModelSpec`. Kept `OBJECT_DETECTOR_REGISTRY["yolox_person"]` and the config's public fields unchanged.
-- **Follow-up (same working tree): `url_sha256` is now actually verified**, not just declared. `OnnxModelSpec` (`skellytracker/core/sessions/onnx_session.py`) gained two purely-additive optional fields, `expected_filename`/`expected_sha256`; `OnnxSession.create()`'s per-model loop threads `spec.expected_filename`/`spec.expected_sha256` into its (already-lazy, already-per-`create()`-call) `resolve_model_path(spec.source, ...)` call. Per user decision, the sidecar's declared filename (e.g. `yolox-m_b1_fp32.onnx`) is pinned as the cache filename instead of the old URL-tail-derived name.
-- **Second follow-up (same working tree): `sidecar_model_spec()` redesigned to be the single, pure, generic builder** — the earlier YOLOX-specific hand-rolled `model_spec()` body (duplicating what `sidecar_model_spec()` does) was deleted; `YoloxPersonDetector.model_spec()` is now a direct call into `runtime.sidecar_model_spec(...)`. This was possible because the *original* reason the two diverged — `sidecar_model_spec()` eagerly downloading/verifying and renaming to `f"{model_id}-{size}"` — was itself a design flaw, not a fixed requirement: it conflated "build a declarative spec" with "resolve/cache/verify a model," work that already has a single home (`OnnxSession.create()`). Fixed by making `sidecar_model_spec()` pure (no I/O at all — not even checking a local artifact exists) and taking `name` as a required caller-supplied parameter instead of deriving it, since a fixed naming convention could collide across sidecars sharing one `OnnxSession`. `OnnxSession.create()` remains the only place resolution/verification happens for every sidecar-driven detector, present and future (e.g. M4's RTMW). No other detector calls `sidecar_model_spec()` yet, so this is a clean break with no other call sites to update.
-- **Post-migration cleanup (commit `8848781`):** `detect()` had grown a second, duplicate code path (`_detect_yolox()`) that reimplemented preprocess→run→decode instead of calling `self.preprocess()`/`self.postprocess()`; folded into one path. Added guards so a sidecar declaring resize/decode options the code doesn't implement (`affine_person_crop`, non-`xyxy` box formats, etc.) fails loudly (`NotImplementedError`) instead of silently mis-processing.
-- **Post-migration generalization (commit `4a22905`):** on review, decided the pre/postprocessing functions should become genuinely generic (branch on the full sidecar spec, not just guard against deviation) so future model families (RTMW in M4, and beyond) can reuse them instead of reimplementing. This moved code out of the YOLOX-specific file and out of `core/sidecar/` entirely, since preprocessing/decode aren't sidecar-*parsing* concerns even though they're configured by sidecar-described specs:
-  - `core/detectors/image_preprocessing.py` (new) — `letterbox_preprocess`, `preprocess_image` (generic resize dispatch on `input.resize.method`), plus `build_normalization_fn`/`resolve_normalization_mode` (moved here from `sidecar/runtime.py`).
-  - `core/detectors/object_detection_decode.py` (new) — `nms`, `multiclass_nms`, `boxes_to_xyxy`, `decode_prenms`, `decode_nms_baked_in` (moved from a short-lived `sidecar/detection_decode.py`).
-  - `core/detectors/object_detectors/yolox/yolox_decode.py` (renamed from `yolox_preprocessing.py`) — now holds only what's genuinely YOLOX-specific: `_decode_yolox_raw_anchor_grid` (stride-grid reconstruction unique to YOLOX's head) and `yolox_detection_decode` (renamed from `sidecar_detection_decode` — the top-level dispatcher that picks between the generic decode strategies and the YOLOX-specific one based on what a given export emits).
-  - `core/sidecar/runtime.py` trimmed to just `sidecar_model_spec` — the one genuinely sidecar-parsing concern (resolving artifact URLs/paths) left in that package.
-  - Removed two dead `YoloxMetadata` fields (`original_size`, `is_prenms`) discovered during this pass — neither was read anywhere.
-
-**Current file layout** (post-cleanup):
-- `core/detectors/image_preprocessing.py` — generic resize+normalize, usable by any sidecar-driven detector.
-- `core/detectors/object_detection_decode.py` — generic NMS/box-format/decode-strategy utilities, usable by any object detector.
-- `core/detectors/object_detectors/yolox/yolox_decode.py` — YOLOX-specific raw-anchor-grid decode + the per-family dispatcher (`yolox_detection_decode`).
-- `core/detectors/object_detectors/yolox/yolox_person_detector.py` — `preprocess()`/`postprocess()`/`detect()` call straight into the above; no YOLOX-specific preprocessing code of its own.
-- `core/sidecar/runtime.py` — only `sidecar_model_spec` now.
-
-**Known gap, not yet addressed:** `DetectionDecodeSpec` fields `requires_nms`, `max_detections`, `confidence_threshold_default`, `may_include_non_person_classes`, `class_field` are validated in `yolox.yaml` but nothing in the decode code reads them — actual thresholds/limits come from `YoloxPersonDetectorConfig`'s own Python defaults instead, which currently just happen to agree. Worth resolving (source config defaults from the sidecar, or drop the unused fields) before or during M4.
-
-Tests: `skellytracker/tests/sidecar/test_yolox_sidecar.py` (loads/validates the real file; parity tests comparing post-migration `detect()` output against the golden fixture via `np.allclose`, run for both `yolox-m` and `yolox-tiny` — both passed, exact match within tolerance, still passing against real onnxruntime inference after the cleanup pass). `test_yolox_detector.py`/`test_image_preprocessing.py`/`test_object_detection_decode.py` cover the current module split. Full suite: `pytest skellytracker/tests` — 377 passed. `ruff`/`black`/`isort` clean on all touched files.
-
-### M4 — RTMW migration
-
-**Status: DONE.**
-
-- `skellytracker/core/detectors/shared/skeletons/coco133_tracked_points.yaml` and `coco133_skeletons.yaml` — ported from the old `rtmpose_wholebody.yaml`, `tracked_points` reordered to native model order (body, face, left_hand, right_hand) per decision 2; `connections` ported unchanged (name-based, order-independent).
-- `skellytracker/core/detectors/keypoint_detectors/rtmw/wholebody/rtmw-wholebody.yaml` — `role: [pose_estimator]`, `input.resize: {method: affine_person_crop, crop_policy: {expand_ratio: 1.25, maintain_aspect_ratio: true}}`, `input.normalization: imagenet_bgr`, `pose.tracked_points`/`connections` via `$ref` to the shared fragments, `pose.canonical_mapping` via `$ref` to a new composed mapping file, `pose.decode: {method: simcc}`, `overlay.groups` ported from `connection_groups()`'s prefix logic. `sizes` keys match the old `model_name` strings; real `url_sha256` computed from the three downloaded checkpoint zips.
-- `rtmw_wholebody_to_canonical_mapping.yaml` (net-new — no wholebody canonical mapping existed before) — composes the existing body mapping via `base:` plus a hand-authored `prefixes: [right_hand_, left_hand_]` + `[prefix]X: "Y"` block (quoted — an unquoted leading `[` is a YAML flow-sequence opener, a parse error in a block-mapping key; the spec's own worked example omits the required quoting).
-- **Deviation from the sketch:** `sidecar_affine_crop_preprocess`/`sidecar_simcc_decode` were not added to `runtime.py`. Following M3's established split (parsing stays in `core/sidecar/`, processing lives in `core/detectors/`), `affine_person_crop` was instead implemented as a new branch directly in the existing generic `core/detectors/image_preprocessing.py:preprocess_image()` (reusing `bbox_xyxy2cs`/`top_down_affine` from `rtmpose_preprocessing.py`), and SIMCC decode became `core/detectors/keypoint_detectors/rtmw/wholebody/rtmw_decode.py` (family-specific, same tier as `yolox_decode.py`), reusing `rtmpose_letterbox_postprocess` unchanged. `preprocess_image()`'s return type widened to `float | tuple[NDArray, NDArray]` (letterbox's scalar `ratio` vs. affine crop's `(center, scale)`) — not a new pattern, since `YoloxMetadata.ratio` vs. `RTMPoseMetadata.center/scale` were already distinct per-family dataclasses one call-frame up.
-- **New generic module** `core/detectors/overlay_groups.py` (`resolve_overlay_groups`) — generalizes the old hardcoded 4-branch prefix-matching `if/elif` in `connection_groups()` into a spec-driven version (explicit `connections` groups checked first, then `prefix` groups in declared order, remaining edges to the one default group), reusable by any future sidecar-driven pose detector.
-- **Circular-import gotcha:** `rtmpose_preprocessing.py` lives under `keypoint_detectors.rtmpose`, whose `__init__.py` eagerly imports the wholebody shim (for registry side effects) — a module-load-time import of `rtmpose_preprocessing` from either `image_preprocessing.py` or the (then-named) `rtmw_decode.py` creates a real cycle back through the shim into the still-initializing `rtmw_wholebody_detector` module. Fixed by deferring both imports to inside the function body (they only run at call time, by which point everything is loaded) — see the comments at both import sites. (The same gotcha resurfaced in M4b when the decode module was promoted into the `rtmpose` package itself — see that section.)
-- Moved to `skellytracker/core/detectors/keypoint_detectors/rtmw/wholebody/rtmw_wholebody_detector.py`; deleted `_MODEL_TO_SCHEMA_PERM`. Per user decision, renamed the class/config to `RTMWWholebodyDetector`/`RTMWWholebodyDetectorConfig` (`detector_type`/registry key stay `"rtmpose"`, unchanged). Old `rtmpose/wholebody/rtmpose_wholebody_detector.py` is now a re-export shim (`as`-aliasing back to the old `RTMPoseDetectorConfig`/`RTMPoseKeypointDetector`/`RTMPOSE_MODEL_SPECS` names) — confirmed needed by `test_run_batched.py`'s direct import; `rtmpose/__init__.py` and the pre-existing `rtmpose_keypoint_detector.py` shim needed no changes. `connection_groups()` is a thin wrapper over `resolve_overlay_groups(_SIDECAR.overlay, _CONNECTIONS)`.
-- Golden fixture captured from the pre-migration detector (by-name, all 3 model sizes) before touching the file: `skellytracker/tests/sidecar/fixtures/golden/rtmw_wholebody_{model_name}_detect.json`.
-- Deleted the now-redundant `rtmpose_wholebody.yaml` schema file after the sidecar was validated and confirmed unreferenced (grep-checked).
-
-Tests: `tests/sidecar/test_rtmw_sidecar.py` (loads/validates the real file; 133 tracked points in native order; `canonical_mapping` prefix-expansion produces `right_hand_wrist`/`left_hand_wrist`; `overlay.groups` has 4 entries; parity test against the golden fixture by name, `np.allclose(atol=1e-3)` — actual result: **exact match, zero numeric diff**, for all three model sizes; `model_spec()` no-network-I/O + sha256 verify/reject tests). New `tests/test_image_preprocessing.py::TestPreprocessImageAffinePersonCrop` and `tests/test_overlay_groups.py`. `test_run_batched.py`/`test_rtmpose_detectors.py`/`test_rtmpose_video.py` pass unmodified (48 tests) against the shim. Full suite: `pytest skellytracker/tests` — 400 passed. `ruff` clean; `black`/`isort` clean modulo a pre-existing repo-wide isort/black formatting disagreement on wrapped multi-name imports (already present on `main`/other M3 files before this change — left in black's formatting, matching existing convention). Manually smoke-tested the full YOLOX+RTMW+annotator demo pipeline (`build_rtmpose_demo` → `Tracker.process_image` → `KeypointAnnotator.annotate`) against the test image — skeleton and per-region overlay colors (body/right_hand/left_hand/face) render correctly.
-
-**Superseded by M4b:** the decode helper originally landed here as `keypoint_detectors/rtmw/wholebody/rtmw_decode.py` (`rtmw_pose_decode`) was promoted to a shared, family-generic module during M4b — it turned out to have nothing RTMW-specific in it. It now lives at `keypoint_detectors/rtmpose/rtmpose_simcc_decode.py` as `simcc_pose_decode`; `rtmw_decode.py` was deleted.
-
-### M4b — RTMPose body/hand/face migration
-
-**Status: DONE.** Scoping correction: M4 should have migrated *all* RTM-based keypoint detectors, not just wholebody. This milestone finishes the job for `RTMPoseBodyDetector`, `RTMPoseHandDetector`, and `RTMPoseFaceDetector` (registry keys `rtmpose_body`/`rtmpose_hand`/`rtmpose_face`, unchanged), following the exact pattern M4 established, with no functional change (same models, same math; parity verified by-name against golden fixtures captured pre-migration).
-
-- Unlike RTMW, **no directory relocation** — body/hand/face are genuine `rtmpose`-family models already living at `keypoint_detectors/rtmpose/{body,hand,face}/`, so files were edited in place with no shim needed.
-- New shared skeleton fragments under `core/detectors/shared/skeletons/`: `coco17_tracked_points.yaml`/`coco17_skeletons.yaml` (body, 17 pts), `hand21_tracked_points.yaml`/`hand21_skeletons.yaml` (hand, 21 pts), `face106_tracked_points.yaml`/`face106_skeletons.yaml` (face, 106 pts, LaPa) — ported verbatim from each detector's old point/connections YAML.
-- New sidecar YAMLs: `rtmpose/body/rtmpose-body.yaml`, `rtmpose/hand/rtmpose-hand.yaml`, `rtmpose/face/rtmpose-face.yaml` — same shape as `rtmw-wholebody.yaml` (`role: [pose_estimator]`, `input.normalization: imagenet_bgr` — verified identical to the pre-migration hardcoded `_RTMPOSE_MEAN`/`_STD`, `input.resize: {method: affine_person_crop, crop_policy: {expand_ratio: 1.25, maintain_aspect_ratio: true}}`, `pose.decode: {method: simcc}`). `sizes` keyed by the pre-migration `model_name` strings, with real `url_sha256` computed by downloading each checkpoint zip once. Old schema-only YAMLs (`rtmpose_body.yaml`, `rtmpose_hand.yaml`, `rtmpose_face.yaml`) deleted after porting (grep-confirmed unreferenced; `_schema_loader.py` itself is still used by the unrelated mediapipe detectors, so it was kept).
-- **Canonical-mapping gap discovered by the sidecar's stricter validation:** `rtmpose_body_to_canonical_mapping.yaml` (used as the `base:` for RTMW's wholebody mapping) is authored for a 23-point body (COCO + 6 foot points) — the standalone body detector's own `tracked_points` is only 17 (no feet), so referencing that file directly fails `PoseSpec`'s "canonical_mapping sources must exist in tracked_points" validator. Pre-migration this was silently tolerated (missing keys are silently skipped per that file's own docstring); the sidecar's stricter validation doesn't allow it. Resolved by adding a new, correctly-scoped `rtmpose/body/rtmpose_body17_to_canonical_mapping.yaml` (17 direct mappings + the 4 already-foot-independent computed points) referenced from `rtmpose-body.yaml`; the original 23-point file is untouched and still serves RTMW's composition. Confirmed `canonical_mapping_path()` (the old classmethod pattern) has zero callers anywhere in the codebase — same as RTMW, which never defined it post-migration — so it was dropped for body/hand too rather than kept as dead API surface.
-- **Pre-existing gap, left as-is:** face has no canonical-mapping YAML today and never defined `canonical_mapping_path()`. `pose.canonical_mapping` is optional in `SidecarModel`, so `rtmpose-face.yaml` simply omits it — same behavior as before migration.
-- Golden fixtures captured from the pre-migration detectors (by-name, all model variants) before touching any detector file: `skellytracker/tests/sidecar/fixtures/golden/rtmpose_{body,hand,face}_{model_name}_detect.json`. (The hand fixture has 0 points — the test image isn't a hand crop, so every point falls below `confidence_threshold`; this is itself a valid parity case, since post-migration output must also be all-NaN.)
-- Detector rewrites (`rtmpose_body_detector.py`/`rtmpose_hand_detector.py`/`rtmpose_face_detector.py`) follow RTMW's pattern exactly: hardcoded mean/std/URLs/input-sizes replaced by `_SIDECAR = load_sidecar(...)`; `preprocess()`/`postprocess()` call the shared `preprocess_image()`/`simcc_pose_decode()` instead of calling `rtmpose_letterbox_preprocess`/`rtmpose_letterbox_postprocess` inline; `model_spec()` becomes a thin `sidecar_model_spec(...)` call; the duplicate inline pre/postprocess logic each detector's `detect()` used to reimplement a second time (same duplication M3 cleaned up for YOLOX) was folded into one path. Registry keys, class names, and config field surfaces are unchanged.
-- Body/hand/face detector modules import `rtmpose_simcc_decode` at plain module-load time (safe — they're already inside the `rtmpose` package's own import chain by the time `rtmpose/__init__.py` reaches them). `rtmw_wholebody_detector.py`, which lives *outside* the `rtmpose` package, hit the same circular-import gotcha M4 documented for `rtmpose_preprocessing` when its import of `rtmpose_simcc_decode` was tried at module level — fixed the same way, by deferring that one import to inside the function body.
-
-Tests: `tests/sidecar/test_rtmpose_{body,hand,face}_sidecar.py` — sidecar loads/validates, tracked-point count/order, canonical-mapping spot checks, `model_spec()` no-network-I/O + sha256 verify/reject, and parity against the golden fixtures by name (`np.allclose(atol=1e-3)`) — all passing, including the hand detector's all-NaN case. Full suite: `pytest skellytracker/tests` — 431 passed. `ruff` clean; `black`/`isort` clean on all new/rewritten files (matching M4's convention: black-formatted, with the same pre-existing repo-wide isort/wrapped-import disagreement left alone).
-
-### M4c — Consolidate generic preprocessing/decode helpers
-
-**Status: DONE.** Follow-up prompted by reviewing M4b: `rtmpose_preprocessing.py` and `rtmpose_simcc_decode.py` (both under `keypoint_detectors/rtmpose/`) were named/located as if RTMPose-specific, but most of their contents weren't — the affine-crop math (`bbox_xyxy2cs`, `top_down_affine`, `get_warp_matrix`, ...) is the standard top-down bbox-crop transform used across pose architectures generally, and SIMCC decode (`get_simcc_maximum`, the sidecar-dispatching `simcc_pose_decode`) is specific to the SIMCC decode head, not to RTMPose as a family. Their location under `keypoint_detectors.rtmpose` was purely a packaging artifact of where the code was first vendored, and it's what forced the deferred-import workarounds in `image_preprocessing.py` and `rtmw_wholebody_detector.py` (importing anything from inside that package triggers `rtmpose/__init__.py`'s eager detector imports).
-
-- Moved the two generic pieces to `core/detectors/`, alongside `image_preprocessing.py` and `object_detection_decode.py` (the existing precedent for "family-agnostic detector processing lives here"):
-  - `core/detectors/affine_crop.py` — `bbox_xyxy2cs`, `top_down_affine`, `get_warp_matrix`, `_rotate_point`, `_get_3rd_point`, moved verbatim.
-  - `core/detectors/simcc_decode.py` — `get_simcc_maximum`, `_stable_softmax`, `decode_simcc` (renamed from `rtmpose_letterbox_postprocess` — same math, moved verbatim), and `simcc_pose_decode` (the sidecar-dispatching entry point, merged in from the deleted `rtmpose_simcc_decode.py`).
-- Deleted `rtmpose_preprocessing.py` and `rtmpose_simcc_decode.py` entirely. `rtmpose_letterbox_preprocess` (the other half of the old `rtmpose_preprocessing.py` pairing) was dead code by this point — nothing called it after M4b's detector rewrites switched body/hand/face to the generic `preprocess_image()` — so it was deleted rather than moved.
-- **Correction (2026-11-12):** `rtmpose_preprocessing.py` was not deleted. It is still tracked, but no module imports it ([ADR-0007](../decisions/entries/0007-generic-processing-package.md)). Stage Db deletes it with `keypoint_detectors/rtmpose/`. `rtmpose_simcc_decode.py` is deleted.
-- **The circular-import workaround is gone**, not just relocated: since `core/detectors/affine_crop.py` and `core/detectors/simcc_decode.py` sit outside the `keypoint_detectors.rtmpose` package, importing them no longer triggers `rtmpose/__init__.py`'s eager detector imports. `image_preprocessing.py`'s deferred `bbox_xyxy2cs`/`top_down_affine` import and `rtmw_wholebody_detector.py`'s deferred `simcc_pose_decode` import both became plain top-level imports.
-- All import sites updated: `image_preprocessing.py`, `rtmw_wholebody_detector.py`, and the three body/hand/face detectors now import from `core.detectors.affine_crop`/`core.detectors.simcc_decode`; `tests/test_image_preprocessing.py` likewise.
-
-Tests: full suite unmodified and still green (`pytest skellytracker/tests` — 431 passed); `ruff`/`black` clean on all touched files.
-
-**Superseded immediately by M4d:** `core/detectors/affine_crop.py`/`simcc_decode.py`/`image_preprocessing.py`/`object_detection_decode.py` were all moved one more time, into a new `core/detectors/processing/` subpackage — see below.
-
-### M4d — Group generic pre/post-processing under `core/detectors/processing/`
-
-**Status: DONE.** Follow-up on M4c, per user request: once the four generic modules (`image_preprocessing.py`, `object_detection_decode.py`, `affine_crop.py`, `simcc_decode.py`) all lived flat under `core/detectors/`, mixed in with family-specific code (`detection_context.py`, `detector_base_classes.py`, `metadata.py`, `overlay_groups.py`), it made sense to group them under one dedicated subpackage rather than leave them loose.
-
-- New package `core/detectors/processing/` (with `__init__.py`, no re-exports — callers import the specific module) holding all four files, moved verbatim (`git mv` for the two tracked from M3/M4; plain `mv` for the two untracked from M4c).
-- Every import site updated to the `core.detectors.processing.*` path: `image_preprocessing.py` (self-import of `affine_crop`), `yolox_person_detector.py`, `yolox_decode.py`, the three RTMPose body/hand/face detectors, `rtmw_wholebody_detector.py`, `sidecar/runtime.py`'s docstring, and the corresponding tests (`test_image_preprocessing.py`, `test_object_detection_decode.py`, `sidecar/test_runtime.py`).
-- `overlay_groups.py` was deliberately **not** moved here — it's about grouping connections for annotation/visualization, not pre/post-processing a model's tensors, so it stays a sibling of `processing/` under `core/detectors/`.
-- **Docstrings trimmed by user decision:** the "Sidecar-driven (...) — see specs/sidecar-implementation-plan.md M4b/M4..." migration-history paragraphs were removed from the four detector docstrings (body/hand/face/`rtmw_wholebody_detector.py`) — that history belongs in this plan doc and commit messages, not in code comments future readers have to wade through. Don't re-add migration narrative to these docstrings; this doc is the durable record of *why*.
-
-Tests: full suite unmodified and still green (`pytest skellytracker/tests` — 431 passed); `ruff`/`black` clean on all touched files.
-
-### M5 — Cleanup
-
-**Status: DONE.** The package source has none of the dead constants below. `uv run pytest -m "not video"` passes (413 tests, 2026-10-26). A `CLAUDE.md` refresh is not necessary: `CLAUDE.md` only imports `AGENTS.md`, and `AGENTS.md` describes `core/sidecar/` (decision 0001).
-
-- Delete dead hardcoded constants once confirmed unused (`_YOLOX_MODEL_URLS`, `_INPUT_SIZES`, `_RTMPOSE_MEAN`/`_STD`, etc. — the RTMPose body/hand/face equivalents were removed as part of M4b, mirroring RTMW in M4).
-- Run the full test suite (`pytest skellytracker/tests`) to catch anything transitively exercising YOLOX/RTMPose through `Tracker`/`process_video`/`process_batch`.
-- Flag (don't execute) a `CLAUDE.md` refresh describing the new `core/sidecar/` package as a follow-up.
