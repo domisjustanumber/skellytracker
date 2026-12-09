@@ -83,7 +83,8 @@ A spec change must land before the stage of phase 1 that implements it. There is
   imports the package: a tool or a test that imports it is under `skellytracker/tests/`. The tests
   that check the package against the specs are in `skellytracker/tests/spec/`. The tools that
   import the package are in `skellytracker/tests/repo_tools/`, and the certify suite is in
-  `skellytracker/tests/certify_suite/`
+  `skellytracker/tests/certify_suite/`. A moved tool leaves no wrapper file in `tools/`. A file under
+  `skellytracker/tests/` can import a module of `tools/`: the rule has one direction only
   ([ADR-W7DC](decisions/entries/W7DC-no-file-in-tools-imports-the-package.md)):
   - `skellytracker/tests/repo_tools/intake_gate.py` holds `batch` and the load findings. Its `verify` is `verify` of the bundle
     tool plus the load findings. It gives the package sidecar root to the bundle tool.

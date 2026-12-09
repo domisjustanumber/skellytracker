@@ -1,6 +1,6 @@
 # C15Y — The certify report of format 1.11.0: the tree rule, `tree_check` and `tree_rule`, and the pair check `<label>:pair`
 
-**Status:** accepted, 2026-12-09 (user; skellycertify ADR-BDJ3 and ADR-J96E).
+**Status:** absorbed into [`skellytracker/AGENTS.md#layout`](../../skellytracker/AGENTS.md#layout), 2026-12-09 (user; skellycertify ADR-BDJ3 and ADR-J96E; PR: pending).
 
 ## Decision
 

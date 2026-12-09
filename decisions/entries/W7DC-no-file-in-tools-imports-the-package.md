@@ -1,6 +1,6 @@
 # W7DC — No file in `tools/` imports the package
 
-**Status:** accepted, 2026-12-09 (user; skellycam ADR-JT9R items 4 and 5).
+**Status:** absorbed into [`AGENTS.md#1-purpose`](../../AGENTS.md#1-purpose), [`AGENTS.md#3-install-and-test`](../../AGENTS.md#3-install-and-test), [`AGENTS.md#5-decision-log`](../../AGENTS.md#5-decision-log), 2026-12-09 (user; skellycam ADR-JT9R items 4 and 5; PR: pending).
 
 ## Decision
 
