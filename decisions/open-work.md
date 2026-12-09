@@ -72,19 +72,19 @@ The implementation-stage work is in the stages of phase 1 and phase 2 of the
   again.
 - **Dependency pins for the exporters.** `pyproject.toml` has the pins of
   [ADR-N6E8](entries/N6E8-onnxruntime-1-30-on-each-os.md). The exporters that agents build again pin
-  the 2.0.0 pre-release (the draft exporter guide). Until the 2.0.0
+  the 2.0.0 pre-release (the exporter guide of `skellyspecs`). Until the 2.0.0
   pre-release, an exporter runs the batch tool in the checkout environment.
-- **Exporter open items.** At the 2.0.0 pre-release, remove the rows of
-  `specs/draft/exporter-guide/sidecars/known-open-items.md` that name a reference implementation.
-  They do not apply to a new exporter, and the skill `implement-sidecar-section` uses them until
-  then ([x64y](entries/x64y-draft-exporter-guide-folder.md), item 6;
-  [ADR-6J8E](entries/6J8E-exporters-run-released-skellytracker.md) item 1).
+- **Exporter open items.** At the 2.0.0 pre-release, the rows of
+  [`known-open-items.md`](../../skellyspecs/exporter-guide/sidecars/known-open-items.md) that name a
+  reference implementation must go. They do not apply to a new exporter, and the skill
+  `implement-sidecar-section` uses them until then
+  ([ADR-x64y](entries/x64y-draft-exporter-guide-folder.md) item 6;
+  [ADR-6J8E](entries/6J8E-exporters-run-released-skellytracker.md) item 1). `skellyspecs` owns the
+  exporter guide, so the change lands there
+  ([ADR-S008](entries/S008-specs-pin-and-links-to-skellyspecs.md) item 4).
 - The exporters are re-implemented against the current exporter guide. This file does not track the
-  old exporter copies or paths.
-- **Draft exporter guide.** `specs/draft/exporter-guide/` has its parts up to the hand-over
-  ([ADR-G682](entries/G682-exporter-guide-rulings-of-2026-11-23.md)). No exporter has used it. Open: the test run by a rebuilt
-  OpenMMLab-Exporter, with the trial of the Python 3.13 route; then the move to `skellyspecs`;
-  the open items of `sidecars/known-open-items.md`; the benchmarking part.
+  old exporter copies or paths. The open work of the guide is in the
+  [open work of `skellyspecs`](../../skellyspecs/decisions/open-work.md).
 - **Drift and vector-hash noise.** Two tool changes of `tools/intake_bundle.py` are later work
   ([ADR-FM0B](entries/FM0B-one-response-for-each-commit-group.md)). A section fingerprint for the
   drift finding: the section body without its front matter and without the text under
@@ -167,8 +167,8 @@ The implementation-stage work is in the stages of phase 1 and phase 2 of the
 - **Specs move to `skellyspecs`** ([ADR-2DJ8](entries/2DJ8-spec-tools-with-no-package-import.md);
   [ADR-S008](entries/S008-specs-pin-and-links-to-skellyspecs.md)). The move is done. Open:
   the scripts of three decided entries add a moved folder to their path and
-  do not run as they are; the docs site has 19 links into the moved folders; the gate runner of
-  the reference files.
+  do not run as they are; 13 pages of the docs site link into the moved folders; the gate runner
+  of the reference files (stage 1.9 of the plan).
 - **Python 3.13 in each exporter** ([ADR-0GHT](entries/0GHT-python-3-13-in-each-environment.md);
   [ADR-7F3E](entries/7F3E-older-python-only-in-the-export-environment-of-an-exporter.md)). The export step of OpenMMLab-Exporter runs in its old container.
   Open: the two exporters that require Python 3.14; the text of the exporter guide in `skellyspecs`.

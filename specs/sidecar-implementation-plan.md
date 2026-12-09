@@ -2,11 +2,11 @@
 
 > **Decisions.** The decisions behind this plan are recorded in the decision log, [`decisions/`](../decisions/README.md). The phases and their order follow [ADR-NHM3](../decisions/entries/NHM3-phases-to-the-exporter-checkpoint.md). The dependency pins and the GPU EP packs follow [ADR-N6E8](../decisions/entries/N6E8-onnxruntime-1-30-on-each-os.md). The implementation-stage work follows [ADR-AMJ8](../decisions/entries/AMJ8-replace-package-onnx-detectors.md) (replace the package ONNX detectors) and [ADR-0XW9](../decisions/entries/0XW9-entry-points-layout-guard-test-and-session-code.md) (the entry points and the layout). The pipeline design is in [ADR-7NY2](../decisions/entries/7NY2-pipeline-form-graph-and-nodes.md), [ADR-ZYS9](../decisions/entries/ZYS9-pipeline-outputs-running-sharing-inside-one-run.md), [ADR-V7GZ](../decisions/entries/V7GZ-pipeline-api-device-and-vram-reserve.md), [ADR-3SF2](../decisions/entries/3SF2-pipeline-spec-and-node-workflow.md), [ADR-0WTV](../decisions/entries/0WTV-system-metrics-and-pipeline-timing-helper.md) and the [pipeline log](../../skellyspecs/tracker-pipelines/decisions/README.md). The sidecar names follow [ADR-88WQ](../decisions/entries/88WQ-sidecar-vocabulary.md) and [ADR-GKD1](../decisions/entries/GKD1-estimator-type-says-the-crop.md). Entries 0002 to 0007 record the decisions of M1 to M5 ([History](#history)). This plan stays until the user decides to delete it ([ADR-5WKW](../decisions/entries/5WKW-implementation-work-in-the-plan.md)). Record a new decision as a decision entry, not in this plan.
 
-> Status: **M1 to M5 are done. Phase 0 is done, except the two PRs of stage 0.5 that the user opens. Phase 1 started on 2026-11-12, and stages 1.1, 1.2 and 1.4 to 1.10 are done. Stage 1.3 is started, and its gate is open.** Phase 0 is in the spec-build stage, and phase 1 is in the implementation stage ([Stages](../../skellyspecs/model-sidecars/model-addition-workflow/README.md#stages)). The [stage order](#stage-order) gives each stage. The "Status" line of each stage gives its state.
+> Status: **M1 to M5 are done. Phase 0 is done. Phase 1 started on 2026-11-12, and stages 1.1, 1.2 and 1.4 to 1.10 are done. Stage 1.3 is started, and its gate is open. Stage 1.11 is started. Stage 2.6 is in progress.** Phase 0 is in the spec-build stage, and phase 1 is in the implementation stage ([Stages](../../skellyspecs/model-sidecars/model-addition-workflow/README.md#stages)). The [stage order](#stage-order) gives each stage. The "Status" line of each stage gives its state.
 
 ## Context
 
-`specs/model-sidecar/sidecar-spec.md` defines a YAML "sidecar" format that describes the runtime I/O contract for ONNX detector/pose models: input tensor shape, normalization, resize, batching, output semantics, and decode logic. Two commits (`ec12b32`, `837bd09`) landed the spec document itself; this plan implements it in code.
+The sidecar spec ([`model-sidecars/`](../../skellyspecs/model-sidecars/README.md) of `../skellyspecs`) defines a YAML "sidecar" format that describes the runtime I/O contract for ONNX detector/pose models: input tensor shape, normalization, resize, batching, output semantics, and decode logic. Two commits (`ec12b32`, `837bd09`) landed the spec document itself; this plan implements it in code.
 
 The implementation-stage work re-implements each package ONNX detector on a fixed-batch, spec-compliant model from the exporters, starting with `yolox-person` and `rtmw-wholebody133`. The old detectors, their sidecars and their golden fixtures are deleted and replaced. They do not migrate to the spec ([ADR-AMJ8](../decisions/entries/AMJ8-replace-package-onnx-detectors.md)). The new code goes beside the old code. Phase 2 deletes the old code ([ADR-NHM3](../decisions/entries/NHM3-phases-to-the-exporter-checkpoint.md)). MediaPipe stays outside the spec and keeps working. Two entry points, `detectors` and `pipelines`, list the models and the pipelines and start a pipeline run ([ADR-0XW9](../decisions/entries/0XW9-entry-points-layout-guard-test-and-session-code.md)).
 
@@ -36,7 +36,7 @@ build the exporters again ([phase 2](#phase-2--after-the-checkpoint)).
 
 ## Stage order
 
-**Status: phase 0 is done, except the two PRs of stage 0.5. Stages 1.1, 1.2, 1.4, 1.5, 1.6, 1.7, 1.8, 1.9 and 1.10 are done. Stage 1.3 is started, and its gate is open.**
+**Status: phase 0 is done. Stages 1.1, 1.2, 1.4, 1.5, 1.6, 1.7, 1.8, 1.9 and 1.10 are done. Stage 1.3 is started, and its gate is open. Stage 1.11 is started.**
 
 Each stage of phase 1 and phase 2 changes package code. The gate of phase 0 is met
 ([ADR-V6G2](../decisions/entries/V6G2-implementation-stage.md)). The stages give the order of the
@@ -202,21 +202,22 @@ The hardware and EP work stayed a parallel track on the branch
 
 ### 0.5 Gate: the implementation stage
 
-**Status: STARTED.** It needs 0.1 to 0.4. Done: the retirement of
+**Status: DONE (2026-11-12).** It needs 0.1 to 0.4. Done: the retirement of
 `notes/sidecar-exporter-coverage.md`, with its unique measurements in [ADR-Z0CC](../decisions/entries/Z0CC-exporter-coverage-measurements.md),
 the consolidation entry [ADR-W5QD](../decisions/entries/W5QD-pipeline-entries-consolidation.md) of the pipeline entries, and the
 declaration of the implementation stage, [ADR-V6G2](../decisions/entries/V6G2-implementation-stage.md), and the rebuild
-(2026-11-12). Left: the user opens the two PRs.
+(2026-11-12). The two PRs do not open: the working branch goes to upstream `development` as one PR
+([ADR-S008](../decisions/entries/S008-specs-pin-and-links-to-skellyspecs.md) item 6).
 
 - The user declares the implementation stage in a new entry. The entry changes
   [section 1](../AGENTS.md#1-purpose) of `AGENTS.md` and the "Stage" part of the skill
   `implement-sidecar-section`, and says which rules of [ADR-0014](../decisions/entries/0014-spec-lifecycle.md) end.
 - The end of the spec-build stage also has a consolidation entry (the
   [Rules](../.claude/skills/change-decision-log/SKILL.md#rules)).
-- Then the session rebuilds the spec-build work into the two PRs `dom/52-process` and `dom/53-spec`
-  ([Rebuild at the gate](../.claude/skills/stack-commit/after-spec-build.md#rebuild-at-the-gate)).
-  The user opens them. Each stage of phase 1 is then one stacked PR, from `dom/54-dependencies`
+- Then the session rebuilt the spec-build work into the two PRs `dom/52-process` and `dom/53-spec`
   ([ADR-BH7C](../decisions/entries/BH7C-two-spec-build-prs-and-a-pr-for-each-stage.md)).
+  [ADR-S008](../decisions/entries/S008-specs-pin-and-links-to-skellyspecs.md) item 6 replaces that
+  PR stack with one PR.
 
 ## Phase 1 — Implementation stage
 
@@ -569,8 +570,6 @@ Done:
 Not in this stage:
 
 - Stage 1.6 does the artifact hash checks (`V-common.sizes_and_artifacts-10`).
-- Done in stage 1.10 (2026-11-16): Stage 1.10 does the host load check of `V-pipeline.graph-11`, because it needs the pipeline
-  loader ([ADR-TH8E](../decisions/entries/TH8E-one-person-in-v2.md)).
 - Stage 1.11 moves the `--write` and `--check` commands of `tools/sidecar_refs.py` into the package.
 - The loader does not apply the rules of a decoded keypoint and of a derived point at run time: a
   keypoint with a score `<= 0` or NaN is missing, and a derived point is missing when a source is
@@ -789,28 +788,11 @@ Done:
 
 Open:
 
-- **Hugging Face roots.** The pin, the refresh command and the state "not fetched" are not built
-  ([Sidecar roots](../../skellyspecs/model-sidecars/format/file-layout.md#sidecar-roots)). The facts:
-  skellytracker keeps no settings file
-  ([ADR-0XW9](../decisions/entries/0XW9-entry-points-layout-guard-test-and-session-code.md) item 6).
-  The guidance of [`format.file_layout`](../../skellyspecs/model-sidecars/format/file-layout.md#implementer-guidance)
-  says "The config gives the repo id and a commit revision". No text says who holds the pin. The
-  public API has no argument for another root: only `scan_sidecar_roots` takes `other_roots`. The
-  user decides the design.
-- **File locks.** On Windows, a model update or a Hugging Face refresh closes the sessions first, or
-  writes the new revision beside the old one. This item goes with the Hugging Face roots.
-- **Hash in the Hugging Face cache.** Optional: in the Hugging Face cache, the `blobs/` file name of
-  an LFS file is its SHA-256. Compare that name with `sha256` only when it is 64 lowercase hex
-  characters. Hash the file in all other cases.
+- **File locks.** On Windows, a model update or a refresh of a model source
+  ([ADR-T0C1](../decisions/entries/T0C1-model-sources-and-user-sources.md)) closes the sessions
+  first, or writes the new revision beside the old one.
 - **Symlink test.** The test of a snapshot of symlinks did not run on the Windows host of this
   stage, because that host cannot make a symlink. Run it on Linux or macOS.
-- **Download.** Done in stage 1.7: `ensure_artifact` of `core/detectors/generic/session.py` and
-  `download_artifact` of `core/detectors/generic/download.py`.
-- **Dispatch.** Done in stage 1.7: `create_detector` of `core/detectors/generic/session.py` maps a
-  catalog entry to a generic detector by `role` and `sections` of the entry
-  ([`format.versioning`](../../skellyspecs/model-sidecars/format/versioning.md#implementer-guidance)).
-- **Run metadata.** Done in stage 1.10 (2026-11-16), as `PipelineRun.models`. Stage 1.10 writes `key`, `version` and `sidecar_sha256` of the entry in the
-  output metadata of a run.
 - **Static table.** The table names the old MediaPipe classes. The stage that adds the MediaPipe
   Holistic runner to the list adds its row. Stage 2.4 removes the rows of the deleted classes.
 
@@ -926,15 +908,6 @@ Open:
   against a session start of 0.3 s to 4.8 s
   ([ADR-GPW6](../decisions/entries/GPW6-model-gate-of-the-first-models.md) items 9 and 10). Examine
   the cache again only on a new measurement.
-- **`close()` in a pipeline run.** Done in stage 1.10 (2026-11-16): `PipelineRun.close()` waits for the call that runs. `close()` of a detector does not wait for a `detect` call that
-  runs. `PipelineRun.close()` of stage 1.10 must wait for the calls or stop them, and it decides
-  the lock design.
-- **Two downloads of one artifact.** Done in stage 1.10 (2026-11-16): `download_lock` of `core/detectors/generic/download.py`. Two threads or two processes that start a session for the same
-  `url` artifact can download it at the same time. They write the same `.part` file, so one
-  download can fail. Stage 1.10 decides the lock, with the file locks of stage 1.6.
-- **The extra `onnx`.** Done with the item "The GPU preprocess graph" of stage 1.11 (2026-11-18):
-  `onnx` is a base dependency, and the extra is gone
-  ([ADR-8Z5Q](../decisions/entries/8Z5Q-onnx-is-a-base-dependency.md)).
 - **Operating systems.** The detector tests ran only on Windows. CI runs them on Linux and macOS.
 - **Real exports.** No test of this stage runs a real export. Stage 1.9 runs `yolox-person` and
   `rtmw-wholebody133` at the detector level.
@@ -1096,10 +1069,10 @@ Open:
 
 - **The `parity/` folder.** [Reference files](../../skellyspecs/model-sidecars/model-addition-workflow/parity.md#reference-files)
   gives the format and the gate ([ADR-T41E](../decisions/entries/T41E-reference-files-of-a-model-bundle.md)).
-  No bundle has a `parity/` folder yet. Two items are open before the pre-release of 1.11:
-  OpenMMLab-Exporter writes `parity/` for `yolox-person` and `rtmw-wholebody133` in a new bundle
-  version, and a tool in `tools/` runs the gate on the reference files, with tests. The tool
-  counts the rows that only one side keeps. The image list is a stop-gap until freemocap makes
+  The re-exported bundles of `yolox-person` and `rtmw-wholebody133` have `parity/` folders. Their
+  byte copies are in `skellytracker/tests/sidecar/fixtures/parity/`. One item is open before the
+  pre-release of 1.11: a tool in `tools/` runs the gate on the reference files, with tests. The
+  tool counts the rows that only one side keeps. The image list is a stop-gap until freemocap makes
   its recording.
 - **Operating systems and CI.** The gate ran only on Windows. CI holds no ONNX file, so no CI job
   runs a real export. CI runs no real model before the 2.0.0 pre-release: the gate on the reference
@@ -1409,7 +1382,8 @@ This stage implements the node types of the pipeline spec. Use the skill
 
 ### 1.11 Checkpoint: the 2.0.0 pre-release
 
-**Status: NOT STARTED.**
+**Status: STARTED.** The GPU preprocess graph and the JPEG frame input are done. The pre-release is
+not published.
 
 - It comes after 1.10 and before any deletion ([ADR-NHM3](../decisions/entries/NHM3-phases-to-the-exporter-checkpoint.md) item 5). The old and the new code are side by
   side.
