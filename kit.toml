@@ -83,14 +83,15 @@ certify_contract = "the certify contract of skellycertify"
 
 # The table [kit] is written by tools/kit_sync.py pull and propose. Do not edit it.
 [kit]
-commit = "120d47611c6436a62a99af923652c534f24cf834"
+commit = "6cc22a1139749684beeb7ad3a1615cb6d0ee31cb"
 values = "c4ab9ef585df3ae17e6aaaa557f47fd98cbe90821bd60df80ae7a3514f300f28"
 
 [kit.hashes]
-".claude/skills/change-decision-log/SKILL.md#log-change-rules" = "0ec3840cbd2bd767a7e6f3a0bac0451ddf4c4cd7b6c260b9c3bcbcc4c72b0f13"
+".claude/skills/change-decision-log/SKILL.md#log-change-rules" = "79e9059da409662ffc7b8cf0ef6a02bc61752fdb8875f5ea8f336a092b5c82f1"
 ".claude/skills/change-decision-log/SKILL.md#log-change-steps" = "434a452001eb0602ba754a6b4a1d2e34ba671938d6c9ba9bc8c590ae6644ea78"
 ".claude/skills/commit-files/SKILL.md" = "e30cd83155ed46be265dff34cd26c76ce5b2a53dcb8597c6f0d75bb09c52a920"
 ".claude/skills/kit-or-local/SKILL.md" = "67ffb004f5ca633ffcacce206b26858c362575e64982816793d7808f795636a8"
+".claude/skills/lanes-and-worktrees/SKILL.md" = "87a27c1af4c2599440b42a5bf522fde709d0e2aa0a43466ed3a388c1c0bfc25c"
 ".claude/skills/verify-on-other-systems/SKILL.md" = "a0cc7adb84ac3099e85c09c4efb736c8015a7f78afb410f0efac537845263b3a"
 ".gitattributes#line-ends" = "5ff3ed9bd1a535220169721be60a4fd39e4625386cfc880d8416a465ed5e931e"
 ".gitignore#ignores" = "811e062ad60ff16c09ca32a9d316fb8f96e6a8adca8c7253fe6e2dd2346df033"

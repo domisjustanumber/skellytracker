@@ -153,6 +153,7 @@ run ([ADR-AD33](decisions/entries/AD33-bundles-are-untrusted-input.md)).
 | [`change-decision-log`](.claude/skills/change-decision-log/SKILL.md) | this repository | Add a decision entry, change a status, absorb or supersede an entry, or move a row of a log |
 | [`update-docs-site`](.claude/skills/update-docs-site/SKILL.md) | this repository | Keep the pages of the docs site `skellytracker-docs/` true when the public API changes |
 | [`change-ep-versions`](.claude/skills/change-ep-versions/SKILL.md) | this repository | Change a version of an EP wheel or of ONNX Runtime, or an `ep-` dependency group of `pyproject.toml` |
+| [`lanes-and-worktrees`](.claude/skills/lanes-and-worktrees/SKILL.md) | this repository | Give work to a sub-agent or a lane, and make or remove a worktree. A kit skill. This repository states no way of work, so the way "one checkout" of the skill applies |
 | [`kit-or-local`](.claude/skills/kit-or-local/SKILL.md) | this repository | Decide if a change of a kit text or of a text of the certify contract stays here or goes to its owner as a request. A kit skill |
 
 Before you change a version of an EP wheel or of ONNX Runtime, load the skill
