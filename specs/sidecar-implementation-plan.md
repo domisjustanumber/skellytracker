@@ -1705,8 +1705,9 @@ packs only in a read-only bundled folder and an empty EP store. Linux is not ver
      is not verified.
    - The download plan and the download of the ONNX files of a model or of a pipeline, with progress
      and cancel: `plan_model_download`, `plan_pipeline_download` and `download_models`. A refresh gets
-     each sidecar and each pipeline file. Done on fake responses. A download through this API from
-     `prod` is not verified. The plan of a pipeline selects the sidecar of each node as the run does.
+     each sidecar and each pipeline file. Done on fake responses. One download of the files of the two
+     built-in ONNX pipelines from `prod` passed on 2026-12-08
+     ([ADR-BSP7](../decisions/entries/BSP7-certify-and-download-with-rtmw-l-256.md) item 4). The plan of a pipeline selects the sidecar of each node as the run does.
    - The re-exported `yolox-person` and `rtmw-wholebody133` (bundle versions 6 and 8, size `m` only)
      are in the package and in `prod` from 2026-12-08. `model_sources.yaml` pins the commit of `prod`,
      and `certification.models` of the EP catalog names the four files at that commit. Done.
@@ -1722,13 +1723,11 @@ packs only in a read-only bundled folder and an empty EP store. Linux is not ver
      `trt-rtx` on one RTX 3070 (the local GPU gate). The checks of `certify()` keep the default
      pipeline, thus the size `l-256` (the user, 2026-12-08). The reviewed rows of `ep_evidence.yaml`
      stay valid: a row is for the EP version set on a GPU, not for a model (the user, 2026-12-08).
-     One run of `certify("full")` on that system on 2026-12-08, with a private EP store and an empty
-     EP cache, passed with the size `l-256`: 102 checks `pass`, 50 `record-only`, none failed. The
-     check `video` took 11.2 s on `trt-rtx` and 4.6 s on `cuda`, so `certification.seconds` (15 and
-     8) does not change. Against the CPU EP, the box IoU was 0.985 on both, and
-     `keypoint_box_fraction_max` was 0.0058 on `trt-rtx` and 0.0074 on `cuda`, so
-     `certification.thresholds` does not change. One run of `certify("quick")` took 32 s there, with
-     the two reviewed pairs skipped. `tools/certify_eps.py` fetches only the model files of the
+     `certify("full")` passes on that system with the size `l-256`, and `certification.seconds` and
+     `certification.thresholds` do not change: the check `video` took at most 11.0 s on `trt-rtx`
+     and 4.6 s on `cuda`, and `certify("quick")` took at most 30.7 s
+     ([ADR-BSP7](../decisions/entries/BSP7-certify-and-download-with-rtmw-l-256.md)).
+     `tools/certify_eps.py` fetches only the model files of the
      certify pipeline. An offline installer holds the RTMW files of the two pipelines, and the size
      `m` stays in the sidecar and in `prod` (the user, 2026-12-08). The package-side parity gate on
      the reference files is still open.
