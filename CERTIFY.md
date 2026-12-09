@@ -82,7 +82,7 @@ installed. The suite installs no ROCm.
 2. Run the suite.
 
    ```sh
-   uv run python tools/certify_platform.py
+   uv run python skellytracker/tests/certify_suite/certify_platform.py
    ```
 
 3. Send the report file to the project (see [Send the report](#send-the-report)).

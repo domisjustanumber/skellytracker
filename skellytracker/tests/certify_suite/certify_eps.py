@@ -1,4 +1,4 @@
-"""Sections 3 and 4 of the certify suite (``tools/certify_platform.py``): the EP packs, and the level ``full`` of ``certify()``.
+"""Sections 3 and 4 of the certify suite (``skellytracker/tests/certify_suite/certify_platform.py``): the EP packs, and the level ``full`` of ``certify()``.
 
 Both sections run only with the isolated EP store of the suite: the frame sets ``SKELLYTRACKER_EP_STORE``
 and ``SKELLYTRACKER_EP_CACHE`` to folders of the work folder. Without them a section is ``not-run``
@@ -46,7 +46,7 @@ from pathlib import Path
 
 from certify_platform import MODEL_ROOT, check, outcome  # the frame deletes listed files only inside MODEL_ROOT
 
-REPO_ROOT = Path(__file__).resolve().parents[1]
+REPO_ROOT = Path(__file__).resolve().parents[3]
 REMOVE_LIST = "remove-at-end.json"  # the frame deletes each file of this list at the end of the run
 
 

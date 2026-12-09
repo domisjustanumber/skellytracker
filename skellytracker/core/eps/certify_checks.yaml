@@ -8,7 +8,7 @@
 # The fields of an entry:
 # - `name`: the check name, in its template form. `<label>` is the label of a pair (`check_label()`), for example
 #   `cuda@10de-2484-0`, or `cpu` for a check of the CPU EP. `<n>` is a camera count. `<check>` is the name of an other
-#   check. `<slug>` and `<name>` are the section and the check of the certify suite `tools/certify_platform.py`.
+#   check. `<slug>` and `<name>` are the section and the check of the certify suite `skellytracker/tests/certify_suite/certify_platform.py`.
 #   A JPEG check has one entry for each name of `CHECK_NAMES` of `core/decode/certification.py`.
 # - `level`: `quick`, `full`, or both.
 # - `rule`: the pass rule, or `record-only`.
@@ -559,7 +559,7 @@ checks:
     question: *amd_question
     end: *amd_end
 
-  # --- the checks of the certify suite `tools/certify_platform.py` ----------------------------------------------
+  # --- the checks of the certify suite `skellytracker/tests/certify_suite/certify_platform.py` ----------------------------------------------
   - name: "suite:<slug>"
     level: [full]
     rule: "the result of the section: fail when a check of it failed or the child of the section crashed, timed out or gave bad output"

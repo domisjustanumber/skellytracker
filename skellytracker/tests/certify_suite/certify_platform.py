@@ -3,7 +3,7 @@
 
 Usage::
 
-    uv run python tools/certify_platform.py [--only N[,N...]] [--yes] [--out FILE] [--wheel-dir DIR]
+    uv run python skellytracker/tests/certify_suite/certify_platform.py [--only N[,N...]] [--yes] [--out FILE] [--wheel-dir DIR]
 
 A volunteer runs this command in a clone at a certification tag (decision Y14H). The suite:
 
@@ -31,9 +31,9 @@ A volunteer runs this command in a clone at a certification tag (decision Y14H).
    If it cannot delete it, the suite stops with exit code 1 and runs nothing.
 
 The sections (``SECTIONS``): 1 ``checkout``, the checkout and the versions against ``uv.lock``; 2
-``hardware``, the hardware probe against the tools of the OS (``tools/certify_hardware.py``); 3
-``packs``, the install and the verify of each EP pack (``tools/certify_eps.py``); 4 ``full``,
-``skellytracker.certify("full")`` (``tools/certify_eps.py``).
+``hardware``, the hardware probe against the tools of the OS (``skellytracker/tests/certify_suite/certify_hardware.py``); 3
+``packs``, the install and the verify of each EP pack (``skellytracker/tests/certify_suite/certify_eps.py``); 4 ``full``,
+``skellytracker.certify("full")`` (``skellytracker/tests/certify_suite/certify_eps.py``).
 
 The report file obeys sections 4.1 and 4.2 of ``report-format.md`` of the repository ``skellycertify``.
 It has the title, the line of the module, the system list, the GPU table, the benchmark table and the component
@@ -99,7 +99,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 
-REPO_ROOT = Path(__file__).resolve().parents[1]
+REPO_ROOT = Path(__file__).resolve().parents[3]
 SCRIPT = Path(__file__).resolve()
 WORK_DIR = REPO_ROOT / ".certify-work"
 MODEL_ROOT = REPO_ROOT / "skellytracker" / "core" / "model_zoo"

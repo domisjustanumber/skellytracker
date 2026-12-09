@@ -81,7 +81,7 @@ and changes the note of its hardware class (`amd-windows` or `amd-linux`).
   UHD 770: each EP check passed. Then calibrate its time estimates and the time estimates of the
   level `quick`.
 - [ ] Item 2 of the certification build list: a run of the sections `packs` and `full` of
-  `tools/certify_platform.py` on Linux and on macOS. One Windows system ran the four sections
+  `skellytracker/tests/certify_suite/certify_platform.py` on Linux and on macOS. One Windows system ran the four sections
   ([ADR-SP4Z](entries/SP4Z-certify-suite-calls-the-full-level.md)): 384 checks, no `fail`, 47 s for
   `packs` and 316 s for `full`.
 - [ ] Item 5 of the certification build list: a run of the PyInstaller hook of ONNX Runtime on Linux

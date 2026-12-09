@@ -13,7 +13,7 @@ kept rule that no absorb document states.
    - Item 1: [`ep_catalog.py`](../../tools/ep_catalog.py).
    - Item 2: [ONNX Runtime](../../skellytracker/AGENTS.md#onnx-runtime),
      [`store.py`](../../skellytracker/core/eps/store.py) and
-     [`certify_eps.py`](../../tools/certify_eps.py).
+     [`certify_eps.py`](../../skellytracker/tests/certify_suite/certify_eps.py).
    - Item 3: [`state.py`](../../skellytracker/core/eps/state.py),
      [`session.py`](../../skellytracker/core/eps/session.py),
      [`installer.py`](../../skellytracker/core/eps/installer.py) and
@@ -30,7 +30,7 @@ kept rule that no absorb document states.
      Linux and macOS do not change.
    - Item 6: [ONNX Runtime](../../skellytracker/AGENTS.md#onnx-runtime) and
      [`session.py`](../../skellytracker/core/eps/session.py).
-   - Item 7: [`certify_eps.py`](../../tools/certify_eps.py).
+   - Item 7: [`certify_eps.py`](../../skellytracker/tests/certify_suite/certify_eps.py).
    - Item 8. Text: a person moves an EP to `ready` in a later commit, with a reviewed report as
      evidence. No code does it.
 2. **XSE7 (AMD EPs).**
@@ -38,7 +38,7 @@ kept rule that no absorb document states.
      [`core/eps/__init__.py`](../../skellytracker/core/eps/__init__.py) and
      [`ep_catalog.py`](../../tools/ep_catalog.py). Text: the EP row of a Windows ML EP has the floor
      `requires: {vendor: amd}`.
-   - Item 2: [`certify_eps.py`](../../tools/certify_eps.py). Text: `migraphx` has one pack for each
+   - Item 2: [`certify_eps.py`](../../skellytracker/tests/certify_suite/certify_eps.py). Text: `migraphx` has one pack for each
      ROCm release: `onnxruntime-ep-migraphx` `1.0.0+rocm10.0.0`, `+rocm10.1.0` and `+rocm10.2.0`
      (cp313), with `migraphx-libs` 2.17.0, 2.18.0 and 2.19.0, from the two AMD indexes. `pack()`
      takes the pack whose `requires.rocm` is the release of `/opt/rocm/.info/version`. With no ROCm
@@ -55,8 +55,8 @@ kept rule that no absorb document states.
      [`evidence.py`](../../skellytracker/core/eps/evidence.py).
    - Item 7. Text: the hardware class `amd-windows` lists `amdgpu`, `migraphx`, `directml` and
      `cpu`. `amd-linux` lists `migraphx` and `cpu`. `recommend()` gives `cpu` there.
-   - Item 8: [`certify_eps.py`](../../tools/certify_eps.py),
-     [`certify_platform.py`](../../tools/certify_platform.py) and
+   - Item 8: [`certify_eps.py`](../../skellytracker/tests/certify_suite/certify_eps.py),
+     [`certify_platform.py`](../../skellytracker/tests/certify_suite/certify_platform.py) and
      [Codes of the certify suite](../../skellytracker/REASON_CODES.md#codes-of-the-certify-suite).
 
 ### Rules that do not stay

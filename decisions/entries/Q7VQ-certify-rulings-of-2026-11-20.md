@@ -1,6 +1,6 @@
 # Q7VQ — Certify rulings of 2026-11-20: validation in freemocap builds, the passive record, the suite report layout
 
-**Status:** absorbed into [ONNX Runtime](../../skellytracker/AGENTS.md#onnx-runtime), [`certify_platform.py`](../../tools/certify_platform.py), 2026-11-20 (absorb at 90%; PR: pending).
+**Status:** absorbed into [ONNX Runtime](../../skellytracker/AGENTS.md#onnx-runtime), [`certify_platform.py`](../../skellytracker/tests/certify_suite/certify_platform.py), 2026-11-20 (absorb at 90%; PR: pending).
 
 ## Decision
 
@@ -44,3 +44,5 @@
 - It is not decided if `tools/certify_platform.py` and `CERTIFY.md` stay after item 1.
 - The [certification build list](../open-work.md#certification-build-list) holds the runs and the
   build of the passive record.
+
+_Edited 2026-12-09 (this PR): link repair._

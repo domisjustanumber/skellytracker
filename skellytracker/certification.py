@@ -294,7 +294,7 @@ def certify(level: str, progress: Callable[[dict], object] | None = None, cancel
 
     Level `full` (ADR-75J6). The report has the layout of the level `quick`: a flat list of checks, the same
     `details.eps` and the same `details.versions`. It runs only checks that need no checkout: it installs
-    nothing and builds no environment. `tools/certify_platform.py` keeps the checks that need a checkout.
+    nothing and builds no environment. `skellytracker/tests/certify_suite/certify_platform.py` keeps the checks that need a checkout.
     - The order (ADR-X7WD item 10): first the CPU reference (`cpu:video` and `cpu:live`). Then each pair with no
       reviewed pass on the GPU that the package recommends: the GPU with the most VRAM, on a tie the lowest PCI bus id
       (`_by_vram()` of `core/eps/recommendation.py`). Then the CPU timings: `cpu:pipeline-1`, `cpu:pipeline-3`
@@ -1564,7 +1564,7 @@ def _cleanup(report: dict, name: str, step: Callable[[], object]) -> None:
 def _base_report(level: str, created: str, host) -> tuple[dict, list[str]]:
     """The module report of `level` with no check yet, and the evidence reasons of its block `package`.
 
-    `certify()` starts from it. `tools/certify_platform.py` uses it when its section 4 gave no report.
+    `certify()` starts from it. `skellytracker/tests/certify_suite/certify_platform.py` uses it when its section 4 gave no report.
     """
     package, reasons = _package()
     return {"schema": SCHEMA, "package": package, "kind": level, "created_utc": created, "host": _host(host),

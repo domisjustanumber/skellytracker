@@ -8,31 +8,31 @@ This entry supersedes [ADR-Y14H](Y14H-certify-suite.md) in full. It changes no d
 the item numbers of Y14H. Each item links the absorb documents of its kept rules, and writes the
 text of a kept rule that no absorb document states.
 
-1. **Command.** [`certify_platform.py`](../../tools/certify_platform.py) and
+1. **Command.** [`certify_platform.py`](../../skellytracker/tests/certify_suite/certify_platform.py) and
    [ONNX Runtime](../../skellytracker/AGENTS.md#onnx-runtime) (the suite stays until a freemocap
    build has run certify on Linux and on macOS).
-3. **Report.** [`certify_platform.py`](../../tools/certify_platform.py). Text: the suite writes no
+3. **Report.** [`certify_platform.py`](../../skellytracker/tests/certify_suite/certify_platform.py). Text: the suite writes no
    second file and no image.
-4. **Results.** [`certify_platform.py`](../../tools/certify_platform.py) and
+4. **Results.** [`certify_platform.py`](../../skellytracker/tests/certify_suite/certify_platform.py) and
    [The certify suite](../../skellytracker/REASON_CODES.md#the-certify-suite). Text: certification
    is per section. The platform gets no single verdict.
-5. **Child processes.** [`certify_platform.py`](../../tools/certify_platform.py).
-6. **Consent.** [`certify_platform.py`](../../tools/certify_platform.py). Text: the note prompt
+5. **Child processes.** [`certify_platform.py`](../../skellytracker/tests/certify_suite/certify_platform.py).
+6. **Consent.** [`certify_platform.py`](../../skellytracker/tests/certify_suite/certify_platform.py). Text: the note prompt
    tells the user not to write personal details. The report has no name field and no contact
    field.
-7. **Work folder.** [`certify_platform.py`](../../tools/certify_platform.py) and
-   [`certify_eps.py`](../../tools/certify_eps.py).
-8. **Privacy.** [`certify_platform.py`](../../tools/certify_platform.py) and
-   [`certify_hardware.py`](../../tools/certify_hardware.py). Text: the report holds no camera
+7. **Work folder.** [`certify_platform.py`](../../skellytracker/tests/certify_suite/certify_platform.py) and
+   [`certify_eps.py`](../../skellytracker/tests/certify_suite/certify_eps.py).
+8. **Privacy.** [`certify_platform.py`](../../skellytracker/tests/certify_suite/certify_platform.py) and
+   [`certify_hardware.py`](../../skellytracker/tests/certify_suite/certify_hardware.py). Text: the report holds no camera
    frame.
-9. **Section 2.** [`certify_hardware.py`](../../tools/certify_hardware.py).
-11. **AMD EPs.** [`certify_eps.py`](../../tools/certify_eps.py),
-    [`certify_platform.py`](../../tools/certify_platform.py) and
+9. **Section 2.** [`certify_hardware.py`](../../skellytracker/tests/certify_suite/certify_hardware.py).
+11. **AMD EPs.** [`certify_eps.py`](../../skellytracker/tests/certify_suite/certify_eps.py),
+    [`certify_platform.py`](../../skellytracker/tests/certify_suite/certify_platform.py) and
     [ONNX Runtime](../../skellytracker/AGENTS.md#onnx-runtime). Text: the suite is the test that
     certifies the AMD EPs. An AMD EP is in a field-test state until one reviewed report for the OS
     passes. Until then, the app never offers it. The app offers DirectML for AMD GPUs only. The
     suite records the DirectML result on each GPU.
-12. **Model files.** [`certify_eps.py`](../../tools/certify_eps.py),
+12. **Model files.** [`certify_eps.py`](../../skellytracker/tests/certify_suite/certify_eps.py),
     [`ep_catalog.py`](../../tools/ep_catalog.py) and
     [`test_private_data_allowed_url.py`](../../tools/tests/test_private_data_allowed_url.py). Text:
     the suite downloads the model files into the git-ignored model folder. The sidecars do not
@@ -65,3 +65,5 @@ text of a kept rule that no absorb document states.
 ## Open work
 
 See [open-work.md](../open-work.md).
+
+_Edited 2026-12-09 (this PR): link repair._

@@ -73,7 +73,7 @@ uv run skellytracker-eps install amdgpu --field-test     # Windows: the Windows 
 - For `amdgpu`, `install` asks one question. Then Windows downloads and installs the package of
   the Windows ML catalog. `skellytracker-eps remove amdgpu` removes that package only when this
   install added it. It never removes a package that was on the system before.
-- The certify suite (`tools/certify_platform.py`) opts in to each field-test EP in its own store, and
+- The certify suite (`skellytracker/tests/certify_suite/certify_platform.py`) opts in to each field-test EP in its own store, and
   tests DirectML on each GPU of the host. On an AMD GPU it also tests the AMD EPs. On Windows, it
   installs the Windows ML package of each AMD EP that the catalog offers, and removes each package
   that it installed at the end. It never removes a package that was on the PC before.

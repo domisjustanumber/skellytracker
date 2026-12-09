@@ -1,4 +1,4 @@
-"""Section 2 of the certify suite (``tools/certify_platform.py``): the hardware probe.
+"""Section 2 of the certify suite (``skellytracker/tests/certify_suite/certify_platform.py``): the hardware probe.
 
 The section records the values of skellytracker (``probe_host()``, ``probe_environment()``,
 ``eps.status()`` and ``eps.recommend()``, which load no EP library) and the values of each OS tool of
@@ -32,7 +32,7 @@ import time
 from collections.abc import Callable
 from pathlib import Path
 
-REPO_ROOT = Path(__file__).resolve().parents[1]
+REPO_ROOT = Path(__file__).resolve().parents[3]
 MIB = 2**20
 METHOD_TIMEOUT = 30
 SCALAR_FIELDS = ("os_label", "os_version", "os_build", "cpu_name", "cpu_physical_cores", "cpu_logical_cores", "memory_mib")

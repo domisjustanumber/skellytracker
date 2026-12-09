@@ -1,6 +1,6 @@
 # SP4Z — The certify suite calls the level `full` and writes the report file of `skellycertify`
 
-**Status:** absorbed into [`certify_platform.py`](../../tools/certify_platform.py), [`certify_eps.py`](../../tools/certify_eps.py), [`certification.py`](../../skellytracker/certification.py), [`errors.py`](../../skellytracker/core/errors.py), [`records.py`](../../skellytracker/core/eps/records.py), [the certify suite](../../skellytracker/REASON_CODES.md#the-certify-suite), 2026-11-19 (user; PR: pending).
+**Status:** absorbed into [`certify_platform.py`](../../skellytracker/tests/certify_suite/certify_platform.py), [`certify_eps.py`](../../skellytracker/tests/certify_suite/certify_eps.py), [`certification.py`](../../skellytracker/certification.py), [`errors.py`](../../skellytracker/core/errors.py), [`records.py`](../../skellytracker/core/eps/records.py), [the certify suite](../../skellytracker/REASON_CODES.md#the-certify-suite), 2026-11-19 (user; PR: pending).
 
 ## Decision
 
@@ -55,3 +55,5 @@ tests with fakes.
 - The time estimate and the time limit of the section `full` are not calibrated.
 - [ADR-75J6](75J6-full-level-in-certify-and-uuid-report-id.md) gives "about 150" JPEG checks for each
   EP. One run on `directml` gave 66 for the CPU EP and 66 for the EP.
+
+_Edited 2026-12-09 (this PR): link repair._

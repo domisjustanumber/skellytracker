@@ -1,4 +1,4 @@
-"""Tests of sections 3 and 4 of the certify suite (`tools/certify_eps.py`) with fakes: no GPU, no network."""
+"""Tests of sections 3 and 4 of the certify suite (`skellytracker/tests/certify_suite/certify_eps.py`) with fakes: no GPU, no network."""
 
 import hashlib
 import json

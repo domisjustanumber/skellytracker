@@ -212,7 +212,7 @@ Load the skill [`verify-on-other-systems`](.claude/skills/verify-on-other-system
 this work.
 <!-- /kit -->
 
-In this repository, the self-test is `skellytracker.certify()`, and `tools/certify_platform.py` is
+In this repository, the self-test is `skellytracker.certify()`, and `skellytracker/tests/certify_suite/certify_platform.py` is
 its full level. A validation run on another system is a certify run in a freemocap build
 ([ADR-Q7VQ](decisions/entries/Q7VQ-certify-rulings-of-2026-11-20.md) item 1).
 `exempt_paths` in `[check_other_systems]` of `kit.toml` lists the paths that

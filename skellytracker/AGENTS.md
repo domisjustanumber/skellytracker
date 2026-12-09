@@ -284,7 +284,7 @@ legacy path puts the old points in the raw names of `wholebody.keypoints` and ca
   freemocap build: freemocap calls `certify()` of each package, and the person hands in the report
   file. A run on Linux, on macOS or on other hardware is such a run. No such run waits for a clone of
   this repository ([ADR-Q7VQ](../decisions/entries/Q7VQ-certify-rulings-of-2026-11-20.md) item 1).
-  `tools/certify_platform.py` and `CERTIFY.md` stay until a freemocap build has run certify on Linux
+  `skellytracker/tests/certify_suite/certify_platform.py` and `CERTIFY.md` stay until a freemocap build has run certify on Linux
   and on macOS ([ADR-X7WD](../decisions/entries/X7WD-certify-levels-rulings-of-2026-11-20.md) item 13).
 - A new text for a person, for example `CERTIFY.md` or a report, must say "system", not "machine"
   ([ADR-Q7VQ](../decisions/entries/Q7VQ-certify-rulings-of-2026-11-20.md) item 4).

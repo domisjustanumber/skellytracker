@@ -1,4 +1,4 @@
-"""Tests of the frame of `tools/certify_platform.py` and of its section 1, with fake sections and no GPU.
+"""Tests of the frame of `skellytracker/tests/certify_suite/certify_platform.py` and of its section 1, with fake sections and no GPU.
 
 The private test strings are built from parts, so that `tools/check_private_data.py` does not see a real user path.
 """

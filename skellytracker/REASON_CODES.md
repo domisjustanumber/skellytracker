@@ -6,7 +6,7 @@ The contract `report-format.md` of the repository `skellycertify` owns the commo
 of the contract asks each package to keep the list of its own codes.
 Add a code to this list in the commit that adds the code to a check.
 The list holds the codes of the levels `quick` and `full`, and the codes of the certify suite
-`tools/certify_platform.py` (see [The certify suite](#the-certify-suite)).
+`skellytracker/tests/certify_suite/certify_platform.py` (see [The certify suite](#the-certify-suite)).
 
 ## Common codes that this package uses
 
@@ -206,7 +206,7 @@ The tuple `REASONS` of `core/decode/certification.py` holds these codes. They ar
 
 ## The certify suite
 
-The certify suite `tools/certify_platform.py` writes one report file with one module report. That module
+The certify suite `skellytracker/tests/certify_suite/certify_platform.py` writes one report file with one module report. That module
 report is the report of `certify("full")` of its section 4, with the checks of the suite first. The
 sections have these slugs: `checkout` (1), `hardware` (2), `packs` (3) and `full` (4).
 

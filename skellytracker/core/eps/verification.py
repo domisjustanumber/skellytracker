@@ -28,7 +28,7 @@ from skellytracker.core.errors import EpUnavailableError
 from skellytracker.core.system.host import probe_host
 
 TIMEOUT_SECONDS = 180.0  # the first TensorRT RTX session compiles the model
-EXIT_GRACE_SECONDS = 20.0  # time a child gets to exit after its result (`hung-at-exit`); tools/certify_platform.py has the same value
+EXIT_GRACE_SECONDS = 20.0  # time a child gets to exit after its result (`hung-at-exit`); skellytracker/tests/certify_suite/certify_platform.py has the same value
 
 
 DEFAULT_L3_ATOL = 1e-4  # the L3 limit of an EP row with no `l3_atol`

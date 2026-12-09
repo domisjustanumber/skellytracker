@@ -1148,7 +1148,7 @@ packs only in a read-only bundled folder and an empty EP store. Linux is not ver
      `certification.thresholds` do not change: the check `video` took at most 11.0 s on `trt-rtx`
      and 4.6 s on `cuda`, and `certify("quick")` took at most 30.7 s
      ([ADR-BSP7](../decisions/entries/BSP7-certify-and-download-with-rtmw-l-256.md)).
-     `tools/certify_eps.py` fetches only the model files of the
+     `skellytracker/tests/certify_suite/certify_eps.py` fetches only the model files of the
      certify pipeline. An offline installer holds the RTMW files of the two pipelines, and the size
      `m` stays in the sidecar and in `prod` (the user, 2026-12-08). The package-side parity gate on
      the reference files is still open.

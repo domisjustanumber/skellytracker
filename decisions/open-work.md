@@ -16,7 +16,7 @@ The implementation-stage work is in the stages of phase 1 and phase 2 of the
 ## Repository state
 
 - **Certify suite.** [ADR-SP4Z](entries/SP4Z-certify-suite-calls-the-full-level.md): the suite has four
-  sections, in `tools/certify_platform.py` and `tools/certify_eps.py`, and calls `certify("full")`. These items stay open:
+  sections, in `skellytracker/tests/certify_suite/certify_platform.py` and `skellytracker/tests/certify_suite/certify_eps.py`, and calls `certify("full")`. These items stay open:
   - The `cleanup` step of `decisions/scripts/xse7_windows_ml_rehearsal.py` fails with
     `record-refused` without the catalog hook. It needs the wrapper
     `decisions/scripts/zgf5_session_measurements/hooked_cleanup.py`

@@ -65,14 +65,13 @@ skipped_folders = ["plans", "intakes", "research"]
 golden_paths = ["skellytracker/core/model_zoo/test_media/"]  # The test frames of the package (ADR-9VN4).
 
 [check_other_systems]
-# The package, the docs site and the CI workflows can name systems. tools/certify_ is the self-test
-# itself. The four scripts belong to decided entries, and a script does not change after its entry
+# The package, the docs site and the CI workflows can name systems. The certify suite is in the package
+# (skellytracker/tests/certify_suite/, ADR-W7DC). The four scripts belong to decided entries, and a script does not change after its entry
 # is decided (ADR-EY8R).
 exempt_paths = [
     ".github/",
     "skellytracker/",
     "skellytracker-docs/",
-    "tools/certify_",
     "decisions/scripts/host_probe_timing.py",
     "decisions/scripts/xse7_windows_ml_rehearsal.py",
     "decisions/scripts/n6e8_ort_1_30/linux_ep_gate.sh",

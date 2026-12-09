@@ -78,7 +78,7 @@ def problems_of(report: dict) -> list[str]:
         if entry is not None and entry["name"].startswith(check_list.JPEG_PREFIX):
             key = check["name"].split("@")[0].split(":")[0]
             found += [] if key in entry["runs_on"] else [f"{check['name']} on a label that the entry does not name"]
-        key = check["name"].split("@")[0].split(":")[0]  # a check of the suite of `tools/certify_platform.py` has no module
+        key = check["name"].split("@")[0].split(":")[0]  # a check of the suite of `skellytracker/tests/certify_suite/certify_platform.py` has no module
         # the name of the summary item of the EP; `mediapipe:smoke` is not an EP
         expected = {"suite": None, "mediapipe": "MediaPipe"}[key] if key in ("suite", "mediapipe") else package_certification.SUMMARY_NAMES[key]
         found += [] if check.get("module") == expected else [f"module of {check['name']}"]
@@ -1431,7 +1431,7 @@ def test_each_entry_of_the_check_list_is_known_to_the_code(quick_host, monkeypat
     written += [(check["name"], "full") for check in skellytracker.certify("full", execution_providers=["trt-rtx", "directml"])["checks"]]
     for entry in check_list.entries():
         if entry.get("built") is False or entry["name"].startswith((check_list.JPEG_PREFIX, "suite:")):
-            continue  # a JPEG entry: above; a check of the suite: `tools/tests/test_certify_platform.py` checks its reports
+            continue  # a JPEG entry: above; a check of the suite: `skellytracker/tests/certify_suite/test_certify_platform.py` checks its reports
         levels = {level for name, level in written if check_list.entry_of(name) is entry}
         assert levels == set(entry["level"]), entry["name"]
 

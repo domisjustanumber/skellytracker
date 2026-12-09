@@ -1,4 +1,4 @@
-"""Tests of section 2 of the certify suite (`tools/certify_hardware.py`): the parsers on short made-up texts, and the comparison.
+"""Tests of section 2 of the certify suite (`skellytracker/tests/certify_suite/certify_hardware.py`): the parsers on short made-up texts, and the comparison.
 
 The samples hold no real hostname, serial number, UUID or bus address. A parser must drop the ones that a tool prints.
 """

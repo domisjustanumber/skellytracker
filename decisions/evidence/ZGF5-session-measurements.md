@@ -36,7 +36,7 @@ run 2.
 
 ## Ranges over all saved suite reports
 
-10 suite reports of `tools/certify_platform.py` (suite version 1) were saved, from 2026-11-18T22:07Z
+10 suite reports of `skellytracker/tests/certify_suite/certify_platform.py` (suite version 1) were saved, from 2026-11-18T22:07Z
 to 2026-11-19T13:24Z. All are from one Windows host: Windows 11 build 26300, one RTX 3070 (driver
 610.88) and one Intel UHD 770, `onnxruntime-windowsml` 1.30.0.202609102321, `trt-rtx-cu13` 0.5.0,
 `cuda-cu13` 0.2.0. 7 reports hold section 4. 5 of them also hold DirectML. Each value is from the
