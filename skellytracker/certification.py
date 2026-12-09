@@ -305,7 +305,8 @@ def certify(level: str, progress: Callable[[dict], object] | None = None, cancel
       not write `<ep>:jpeg-decode` and `<ep>:jpeg-preprocess`.
     - `<ep>:pipeline-<n>` is the timing of the pipeline on `<n>` cameras in the running mode `video`, in a
       `spawn` child (`time_run()` of `core/eps/certification.py`). It is `record-only`, and its `numbers`
-      hold the times, the peak VRAM of the child (`peak_vram_mib`, None on the CPU EP and with no reading) and
+      hold the times, the peak VRAM of the child (`peak_vram_mib`, None on the CPU EP and with no reading), the largest
+      rise of the used VRAM on an other NVML GPU (`other_gpu_vram_rise_mib`, None on the CPU EP and with one NVML GPU) and
       `seconds`, and on a pair `against_cpu`, the median over the median of the CPU EP, which the run adds after the
       CPU timings. The camera count is in the name, and the calls are in `details.full`.
       A run that raises, for example with no VRAM left, is `not-run` with the exception class. It starts

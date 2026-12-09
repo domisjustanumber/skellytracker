@@ -166,17 +166,37 @@ def _process_vram(sampler, pid: int) -> int | None:
     return max(values) if values else None
 
 
+def _gpu_vram(sampler) -> dict[str, int]:
+    """The used VRAM bytes of each NVML GPU, by the key of the GPU."""
+    return {gpu.key: gpu.vram_used_bytes for gpu in sampler.sample([]).gpus if gpu.vram_used_bytes is not None}
+
+
+def other_gpu_vram_rise(before: dict[str, int], after: dict[str, int], gpu_key: str | None) -> int | None:
+    """The largest rise of the used VRAM on an NVML GPU that is not the GPU of the run, in bytes.
+
+    It answers the question "did the run use an other GPU than the GPU that it asked for?" on a system with two
+    or more GPUs. It is None when the GPU of the run is not known, or when no other GPU has a reading.
+    """
+    # shortcut: the VRAM of the whole GPU, so an other process on that GPU also counts; and NVML only, so a GPU
+    # that is not of NVIDIA has no reading. Upgrade to a reader of the process on each adapter when a report
+    # from a system with two GPUs shows that this number does not settle the question.
+    rises = [after[key] - before[key] for key in before.keys() & after.keys() if key != gpu_key]
+    return max(rises) if gpu_key is not None and rises else None
+
+
 def time_run(pipeline, execution_provider: str, cameras: int, image, device: str | None = None) -> dict:
     """Start the pipeline on `cameras` cameras in the running mode `video`, and time `TIMED_CALLS` calls after `WARMUP_CALLS` calls.
 
     `pipeline` is a key of the pipeline catalog or the mapping of a config. The times are of the span
     `pipeline.run`. `start_seconds` holds the start of the sessions, with an engine build. `peak_vram_mib` is the
     VRAM of this process, in MiB, from a sample after each call. It is None on the CPU EP, and when no reader gives
-    the value. The camera count and the count of timed calls are not in the result: the caller knows them
+    the value. `other_gpu_vram_rise_mib` is `other_gpu_vram_rise()` from before the start to after the last call,
+    in MiB: None on the CPU EP and on a system with one NVML GPU. The camera count and the count of timed calls are not in the result: the caller knows them
     (`details.full` of the report).
     """
     from skellytracker.core import pipelines
     from skellytracker.core.metrics import LiveSampler
+    from skellytracker.core.eps.recommendation import run_devices
     from skellytracker.core.pipelines.timing import duration_ms
 
     def mib(value: int | None) -> int | None:
@@ -186,6 +206,8 @@ def time_run(pipeline, execution_provider: str, cameras: int, image, device: str
     config.instrumentation.timing_spans = ["pipeline.run"]
     events, sampler, pid, ids = [], LiveSampler(), os.getpid(), list(range(cameras))
     peak = _process_vram(sampler, pid)
+    before = {} if execution_provider == "cpu" else _gpu_vram(sampler)
+    gpu_key = next((item.gpu_key for item in run_devices(execution_provider, device)), None) if len(before) > 1 else None
     started = time.perf_counter()
     with pipelines.start_pipeline(config, camera_ids=ids, running_mode="video", execution_provider=execution_provider,
                                   timing_sink=events.append, device=device) as run:
@@ -195,12 +217,13 @@ def time_run(pipeline, execution_provider: str, cameras: int, image, device: str
             # shortcut: a sample after each call, not during it; the ONNX Runtime arenas keep their peak, so it is close
             now = _process_vram(sampler, pid)
             peak = now if peak is None else max(peak, now or 0)
+        rise = other_gpu_vram_rise(before, _gpu_vram(sampler), gpu_key) if gpu_key else None
     calls = [duration_ms(event) for event in events if event.get("node_id") == "pipeline"]
     timed = sorted(calls[WARMUP_CALLS:])
     return {"start_seconds": round(start_seconds, 2), "first_call_ms": round(calls[0], 1),
             "median_ms": round(statistics.median(timed), 2),
             "p95_ms": round(timed[min(len(timed) - 1, round(0.95 * (len(timed) - 1)))], 2),
-            "peak_vram_mib": None if execution_provider == "cpu" else mib(peak)}
+            "peak_vram_mib": None if execution_provider == "cpu" else mib(peak), "other_gpu_vram_rise_mib": mib(rise)}
 
 
 def failed(error: BaseException) -> dict:

@@ -174,3 +174,13 @@ def test_ask_needs_a_terminal_on_stdin_and_on_stdout(monkeypatch):
     assert cli.ask("Test it? ") == "y"
     monkeypatch.setattr("builtins.input", lambda question: (_ for _ in ()).throw(EOFError()))
     assert cli.ask("Test it? ") is None  # a stdin can report a terminal and still have no input
+
+
+def test_the_other_gpu_vram_rise_is_the_largest_rise_on_a_gpu_that_is_not_the_gpu_of_the_run():
+    from skellytracker.core.eps.certification import other_gpu_vram_rise
+
+    before, after = {"a": 100, "b": 50, "c": 10}, {"a": 900, "b": 70, "c": 5}
+    assert other_gpu_vram_rise(before, after, "a") == 20  # the run on `a` left the two other GPUs alone
+    assert other_gpu_vram_rise(before, after, "b") == 800  # the run asked for `b`, and the VRAM rose on `a`
+    assert other_gpu_vram_rise({"a": 100}, {"a": 900}, "a") is None  # one GPU: no other reading
+    assert other_gpu_vram_rise(before, after, None) is None  # the GPU of the run is not known

@@ -88,10 +88,11 @@ checks:
     level: [full]
     rule: record-only
     numbers: {start_seconds: s, first_call_ms: ms, median_ms: ms, p95_ms: ms, peak_vram_mib: "MiB, or null on the CPU EP and with no reading",
+              other_gpu_vram_rise_mib: "MiB, the largest rise of the used VRAM on an NVML GPU that is not the GPU of the run; null on the CPU EP and with one NVML GPU",
               against_cpu: "ratio, on a pair only", seconds: s}
     details: [full.camera_counts, full.warmup_calls, full.timed_calls, full.running_mode]
     runs_on: [cpu, trt-rtx, cuda, directml, coreml, amdgpu, migraphx]
-    question: "How long does one call of the pipeline take at <n> cameras on this EP and GPU, and how much VRAM does it use?"
+    question: "How long does one call of the pipeline take at <n> cameras on this EP and GPU, and how much VRAM does it use? On a system with two or more NVML GPUs: did the run use an other GPU than the GPU that it asked for?"
     source: "the row <ep>:pipeline-<n> of REASON_CODES.md; ADR-X7WD: \"Full is for benchmarking 1) unknown things and 2) this system\""
     end: "none: a timing has no pass rule (section 5.6 of the format)"
   - name: "<label>:jpeg"
