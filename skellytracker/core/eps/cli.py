@@ -285,7 +285,7 @@ def cmd_certify(args) -> int:
         print(f"{check['name']}: {check['result']}" + (f" ({check['reason']})" if check["reason"] else ""), file=text)
     evidence = report["evidence"]
     print("Valid as evidence." if evidence["valid"] else f"Not valid as evidence: {', '.join(evidence['reasons'])}.", file=text)
-    rows = [check for check in report["checks"] if ":" not in check["name"]]  # one row for each GPU of the EP
+    rows = [check for check in report["checks"] if check["name"].endswith(":pair")]  # one row for each GPU of the EP (ADR-C15Y)
     if all(row["result"] == "pass" for row in rows):
         return errors.EXIT_OK
     if any(row["result"] == "fail" for row in rows):

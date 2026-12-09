@@ -1,0 +1,12 @@
+# kit:certify-tree-rule
+# /kit
+
+# The part of skellytracker of the tree rule of certify (section 3.2 of `report-format.md` of skellycertify; ADR-C15Y).
+# `tools/kit_sync.py pull` writes the shared part between the two marker lines above. A path goes in here only with a
+# decision entry, and `version` then grows by 1. The ONNX files beside the package sidecars are not code: their sha256
+# check at load covers them.
+[repo]
+version = 1
+code_roots = ["skellytracker/"]
+allowed = []
+ignored_in_code = ["skellytracker/core/model_zoo/**/*.onnx"]

@@ -3,6 +3,7 @@
 The private test strings are built from parts, so that `tools/check_private_data.py` does not see a real user path.
 """
 
+import hashlib
 import json
 import subprocess
 import sys
@@ -89,7 +90,7 @@ def test_the_markdown_ends_with_a_json_block_equal_to_the_data(tmp_path):
     text = out.read_text(encoding="utf-8")
     data = cp.report_data(text)
     assert text.startswith("# Certify report\n") and text.endswith("```\n")
-    assert (data["schema"], data["app"], data["note"]) == ("skellycertify.report/1.10.0", None, None)
+    assert (data["schema"], data["app"], data["note"]) == ("skellycertify.report/1.11.0", None, None)
     assert data["modules"][0]["details"]["suite"]["version"] == cp.SUITE_VERSION and data["modules"][0]["kind"] == "full"
     assert cp.render(data) == text
     assert "Checks that did not pass:" not in text and "## Sections" not in text  # no failed check: no table
@@ -263,7 +264,7 @@ def full_report(created: str = "2026-11-19T10:00:00Z") -> dict:
     base, reasons = certification._base_report("full", created, host(gpu()))
     checks = [{"name": "cpu:pipeline-1", "result": "record-only", "reason": None, "numbers": {"median_ms": 20.0}, "module": "CPU"},
               {"name": "cuda@10de-2484-0:probe", "result": "pass", "reason": None, "module": "CUDA"},
-              {"name": "cuda@10de-2484-0", "result": "pass", "reason": None, "module": "CUDA"}]
+              {"name": "cuda@10de-2484-0:pair", "result": "pass", "reason": None, "module": "CUDA"}]
     return {"schema": certification.SCHEMA, "id": "3f2b8c1e-9a4d-4e7b-b6a1-0c5d2e8f7a90", **base, "checks": checks,
             "cleanup": [{"name": "test-image", "result": "fail", "reason": "PermissionError"}],
             "details": {"pipeline": "p@skellytracker", "eps": {}, "versions": {"ort_version": "1.30.0"}, "scrub": {"exempted_terms": 0}},
@@ -279,7 +280,7 @@ def test_the_report_of_section_4_is_the_base_of_the_module(tmp_path, monkeypatch
     assert report["id"] == "3f2b8c1e-9a4d-4e7b-b6a1-0c5d2e8f7a90" and report["created_utc"] == "1970-01-01T00:00:00Z"
     names = [c["name"] for c in report["checks"]]
     assert names[:6] == ["suite:checkout", "suite:checkout:a", "suite:hardware", "suite:hardware:a", "suite:packs", "suite:packs:a"]
-    assert names[6:] == ["cpu:pipeline-1", "cuda@10de-2484-0:probe", "cuda@10de-2484-0"] and "suite:full" not in names
+    assert names[6:] == ["cpu:pipeline-1", "cuda@10de-2484-0:probe", "cuda@10de-2484-0:pair"] and "suite:full" not in names
     assert report["details"]["versions"] == {"ort_version": "1.30.0"} and report["details"]["suite"]["sections"]["full"]["details"] == {"models": []}
     assert report["cleanup"][0] == {"name": "test-image", "result": "fail", "reason": "PermissionError"}
     assert "no-check" in report["evidence"]["reasons"] and len(report["evidence"]["reasons"]) == len(set(report["evidence"]["reasons"]))
@@ -531,22 +532,41 @@ def git(root: Path, *args: str) -> None:
                    capture_output=True)
 
 
+TREE_RULE_TEXT = """[shared]
+version = 2
+allowed = [".certify-work/**"]
+ignored_in_code = []
+[repo]
+version = 1
+code_roots = ["pkg/"]
+allowed = []
+ignored_in_code = []
+"""
+
+
 def test_section_1_reads_the_tag_and_the_state_of_the_tree(tmp_path):
+    """The state of the tree comes from the tree rule of the package: the suite's work folder is allowed (ADR-C15Y)."""
     git(tmp_path, "init", "-q")
     (tmp_path / "a.txt").write_text("1")
     git(tmp_path, "add", "a.txt")
+    git(tmp_path, "commit", "-q", "-m", "no rule")
+    no_rule, facts = cp.checkout_check(tmp_path)  # a commit with no tree-rule file: the state is not known
+    assert (no_rule["reasons"], facts["clean"], facts["tree_rule"]) == (["no-tag", "modified-tree"], None, None)
+    (tmp_path / "certify-tree-rule.toml").write_bytes(TREE_RULE_TEXT.encode())
+    git(tmp_path, "add", "certify-tree-rule.toml")
     git(tmp_path, "commit", "-q", "-m", "one")
     (tmp_path / cp.WORK_DIR.name).mkdir()
     (tmp_path / cp.WORK_DIR.name / "x").write_text("ignored")
     untagged, facts = cp.checkout_check(tmp_path)
     assert (untagged["result"], untagged["reason_code"], facts["clean"], facts["tag"]) == ("record-only", "no-tag", True, None)
+    assert facts["tree_rule"] == hashlib.sha256(TREE_RULE_TEXT.encode()).hexdigest()
     assert cp.suite_reasons([{"number": 1, "result": "record-only", "details": {"checkout": facts}, "checks": []}], {1}, False) == []
     git(tmp_path, "tag", "certify-1")
     tagged, facts = cp.checkout_check(tmp_path)
     assert (tagged["result"], facts["tag"], len(facts["commit"])) == ("pass", "certify-1", 40)
     (tmp_path / "a.txt").write_text("2")
     dirty, facts = cp.checkout_check(tmp_path)
-    assert (dirty["result"], dirty["reasons"], facts["changed_files"]) == ("record-only", ["modified-tree"], 1)
+    assert (dirty["result"], dirty["reasons"], facts["clean"]) == ("record-only", ["modified-tree"], False)
     result = cp.suite_reasons([{"number": 1, "result": "record-only", "details": {"checkout": facts}, "checks": []}], {1}, False)
     assert result == ["modified-tree"]
 

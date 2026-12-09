@@ -103,7 +103,7 @@ REPO_ROOT = Path(__file__).resolve().parents[3]
 SCRIPT = Path(__file__).resolve()
 WORK_DIR = REPO_ROOT / ".certify-work"
 MODEL_ROOT = REPO_ROOT / "skellytracker" / "core" / "model_zoo"
-REPORT_SCHEMA = "skellycertify.report/1.10.0"  # `SCHEMA` of `skellytracker/certification.py`
+REPORT_SCHEMA = "skellycertify.report/1.11.0"  # `SCHEMA` of `skellytracker/certification.py`
 SKIPPED_SHOWN = {"reviewed": "already reviewed", "not-installed": "not installed"}  # section 4.2: the display of a `skipped` reason
 # rule 20 of section 6 of the contract: an IPv4 address; the Markdown part prints each match with spaces for the dots
 IPV4 = re.compile(r"\b(?:(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)\.){3}(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)\b")
@@ -150,19 +150,24 @@ def git(root: Path, *args: str) -> subprocess.CompletedProcess:
 
 
 def checkout_check(root: Path) -> tuple[dict, dict]:
-    """The git tag at HEAD (exact match), the commit and whether the tree is clean. The suite's own work folder does not count."""
-    facts = {"tag": None, "commit": None, "clean": None, "changed_files": None}
+    """The git tag at HEAD (exact match), the commit and whether the tree is clean.
+
+    `clean` comes from the tree rule of the package (`_git_tree()` of `skellytracker/certification.py`, section 3.2 of the
+    contract): True, False, or None when the commit has no valid `certify-tree-rule.toml`. The rule allows the suite's own
+    work folder. `tree_rule` is the sha256 of the rule file of the commit, or None (ADR-C15Y)."""
+    from skellytracker import certification
+
+    facts = {"tag": None, "commit": None, "clean": None, "tree_rule": None}
     if shutil.which("git") is None:
         return check("checkout", "record-only", "no-git"), facts
     head = git(root, "rev-parse", "HEAD")
     if head.returncode:
         return check("checkout", "record-only", "no-git"), facts
     tag = git(root, "describe", "--tags", "--exact-match", "HEAD")
-    changed = [line for line in git(root, "status", "--porcelain", "--untracked-files=normal").stdout.splitlines()
-               if line.strip() and not line[3:].startswith(WORK_DIR.name + "/")]
+    _, modified, rule = certification._git_tree(root)
     facts.update(tag=tag.stdout.strip() if tag.returncode == 0 else None, commit=head.stdout.strip(),
-                 clean=not changed, changed_files=len(changed))
-    reasons = [code for code, bad in (("no-tag", facts["tag"] is None), ("modified-tree", changed)) if bad]
+                 clean=None if modified is None else not modified, tree_rule=rule)
+    reasons = [code for code, bad in (("no-tag", facts["tag"] is None), ("modified-tree", facts["clean"] is not True)) if bad]
     return check("checkout", "record-only" if reasons else "pass", reasons[0] if reasons else None, reasons=reasons), facts
 
 

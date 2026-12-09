@@ -90,7 +90,7 @@ Each check runs in its own child process.
 | `<ep>:probe` | A probe session on the EP. |
 | `<ep>:video` | The pipeline on the EP in `video`. It compares the results with the CPU reference. |
 | `<ep>:live` | The pipeline on the EP in `live`. It compares nothing. |
-| `<ep>` | The result for the EP on the GPU: it passes when the probe, `video` and `live` pass. |
+| `<ep>:pair` | The result for the EP on the GPU: it passes when the probe, `video` and `live` pass. A report of the format 1.10.0 or earlier names it `<ep>`. |
 | `<ep>:jpeg-decode`, `<ep>:jpeg-preprocess` | `cuda` and `trt-rtx` only: the GPU frame path. A failure stops only the GPU frame path, not the EP. |
 | `mediapipe:smoke` | The pipeline `mediapipe-holistic-tasks` in `live`, when no reviewed row covers the MediaPipe version, the Python version and the OS. Only with the default selection: the caller names no EP and no device. `skellytracker-eps certify KEY` does not run it. |
 
@@ -121,7 +121,7 @@ lists the codes.
 
 ## The report
 
-The report has the format `skellycertify.report/1.10.0`. It holds:
+The report has the format `skellycertify.report/1.11.0`. It holds:
 
 - `checks`: each check, with `name`, `result`, `reason` and `module` (the EP, for example `CUDA`).
   An EP on a GPU has only the checks that the EP and the GPU can have. For example, two DirectML
@@ -129,6 +129,10 @@ The report has the format `skellycertify.report/1.10.0`. It holds:
   GPU and on a GPU of an unknown type. A check that caught an error has the class name of
   the error in `numbers.error`, and its error number when it has one, never the text of the error.
   A check that failed on one frame gives the index of the frame in `numbers.failed_frame`.
+- `package`: the version and the commit of skellytracker, `tree_modified`, and `tree_check`, how the run found
+  `tree_modified`. In a git checkout, the tree rule `certify-tree-rule.toml` decides which changed files are code,
+  and `tree_rule` is the sha256 of that file in the commit. A model file is not code. An install from a git URL
+  has `tree_modified` null, because no check of the installed files ran.
 - `seconds`: the length of the run.
 - `evidence`: `valid` and `reasons`.
 - `summary`: one item for each EP that ran on a GPU. A `gpu-jpeg` item follows the item of an EP

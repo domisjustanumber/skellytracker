@@ -21,7 +21,8 @@ The format owns these codes (section 5.3 of the contract).
 | `over-budget` | check | Level `quick`: the check did not start, because its time estimate is more than the time that is left of `QUICK_BUDGET_SECONDS` (65 s), or the end of the budget stopped its child process. Its result is `not-run`. An EP check that is `not-run` stores no result. |
 | `no-version` | `evidence.reasons` | `package.version` is not a SemVer version. |
 | `no-commit` | `evidence.reasons` | The package does not know its commit. |
-| `modified-tree` | `evidence.reasons` | The source tree had a change that the commit does not hold, or the package does not know. |
+| `modified-tree` | `evidence.reasons` | `package.tree_modified` is not `false`: the source tree had a change of code that the commit does not hold, or the package does not know. In a checkout, the tree rule `certify-tree-rule.toml` decides what is code. A commit with no valid rule file and an install from a git URL give `null`. |
+| `tree-not-checked` | `evidence.reasons` | `package.tree_modified` is `false`, but `package.tree_check` is not `git`, `record` or `manifest`: no check of this run proved it. The values of `_build_info.py` give this code ([ADR-C15Y](../decisions/entries/C15Y-certify-format-1-11-0-tree-rule-and-pair-check.md)). |
 
 The function `certify()` never writes `gpu-busy`, `bad-output` or `partial-run`. It cannot see the
 pipelines of an application. A quick check of a part of the EPs is complete for each EP that it checks.
@@ -33,9 +34,9 @@ The certify suite writes `bad-output`, `not-selected` and `partial-run`.
 |---|---|---|
 | `abandoned` | check, `evidence.reasons` | The caller set `abandon`: the caller of the run is gone. Each check that a stop ended, or that did not end, is `not-run`. The run writes no report file and stores no local result. It replaces `cancelled` when both are set. |
 | `no-check` | `evidence.reasons`, check `<ep>:jpeg` | The run had no EP to check and no `mediapipe:smoke`. For example, each GPU EP of this host has a reviewed pass: that is a correct quick run. On `<ep>:jpeg`: no check of the JPEG certification passed or failed. |
-| `test-media-missing` | check `cpu:video`, `cpu:live`, `<ep>:video`, `<ep>:live`, `<ep>`, `cpu:pipeline-<n>`, `mediapipe:smoke` | The test frames file of the package (the record `core/model_zoo/test_media/quick_frames.yaml`) is absent, or its sha256 is wrong. No level downloads it. When `test_media_dir` does not hold the file, the run uses the file of the package. A file in `test_media_dir` with a wrong sha256 also gives this code: the run never uses it. |
+| `test-media-missing` | check `cpu:video`, `cpu:live`, `<ep>:video`, `<ep>:live`, `<ep>:pair`, `cpu:pipeline-<n>`, `mediapipe:smoke` | The test frames file of the package (the record `core/model_zoo/test_media/quick_frames.yaml`) is absent, or its sha256 is wrong. No level downloads it. When `test_media_dir` does not hold the file, the run uses the file of the package. A file in `test_media_dir` with a wrong sha256 also gives this code: the run never uses it. |
 | `video-not-passed` | check `<ep>:live`, `<ep>:jpeg-decode`, `<ep>:jpeg-preprocess`, `<ep>:pipeline-<n>` | The check did not start, because the check `<ep>:video` did not pass. |
-| `cpu-reference-missing` | check `<ep>:video`, `<ep>` | The check did not start, because `cpu:video` did not pass. The comparison needs the frames of the CPU EP. |
+| `cpu-reference-missing` | check `<ep>:video`, `<ep>:pair` | The check did not start, because `cpu:video` did not pass. The comparison needs the frames of the CPU EP. |
 | `reviewed` | `summary`, `details.skipped` | Level `quick`: the EP on the GPU has a reviewed pass for the version set of this release, so the run has no check for it. The summary item has the result `skipped`. It is a reason of the format for a summary item, not a reason of a check. The key `mediapipe:smoke` of `details.skipped` has it when a row of the list `mediapipe` of `ep_evidence.yaml` records a pass for this MediaPipe version, Python version and OS key. The `component` summary item `MediaPipe` then has the result `skipped` and this reason. |
 | `not-installed` | `summary` | Level `quick`: MediaPipe is not installed. The check `mediapipe:smoke` is `not-run` with `models-missing`, and the `component` summary item `MediaPipe` has the result `skipped` and this reason. It is a reason of the format (format 1.6.0) for a `component` item only, not a reason of a check. |
 | a code of `REASONS` | check `<ep>:jpeg-decode`, `<ep>:jpeg-preprocess`, `<ep>:jpeg`, `<ep>:jpeg:<name>` | A reason code of the JPEG certification, for example `component_not_installed` or `over_limit`. The tuple `REASONS` of `core/decode/certification.py` is the list. [Reason codes of the JPEG certification](#reason-codes-of-the-jpeg-certification) gives each code. |
@@ -77,9 +78,11 @@ A flag is a boolean, and "no value" is null. A failure on one frame or one repea
 
 ## Check names
 
-`<ep>` is `<key>@<device>`, for example `cuda@10de-2484-0`: the EP key, and the device key of the GPU
-with no `gpu:` and with `-` for `:`. It is `<key>` alone for an EP with no GPU to run on. The name of
-an EP check has no `:`. `details.eps.<ep>.device` gives the device key.
+`<ep>` is the label of the EP on one GPU: `<key>@<device>`, for example `cuda@10de-2484-0`, the EP key,
+and the device key of the GPU with no `gpu:` and with `-` for `:`. It is `<key>` alone for an EP with no GPU
+to run on. The label has no `:`. The EP check is `<ep>:pair`. A report of the format 1.10.0 or earlier names it `<ep>`
+with no `:` ([ADR-C15Y](../decisions/entries/C15Y-certify-format-1-11-0-tree-rule-and-pair-check.md)).
+`details.eps.<ep>.device` gives the device key.
 
 | Check | Meaning |
 |---|---|
@@ -87,11 +90,11 @@ an EP check has no `:`. `details.eps.<ep>.device` gives the device key.
 | `<ep>:probe` | The L3 probe of the EP (`verify()`) on the GPU, in a child process. It fails when `max_abs_diff` is more than `details.thresholds.probe_max_abs_diff` of the EP. |
 | `<ep>:video` | The pipeline on the EP on the test frames in the running mode `video`, in a child process. Frame 0 is compared with frame 0 of `cpu:video` with each threshold. A later frame fails only on `people-differ`, `not-finite` or `box-differs`. The first frame that fails gives the reason. `numbers` holds the numbers of frame 0 with no `people_cpu`, or of the first frame that failed with its index `failed_frame` and its `people_cpu`, and `later_keypoint_box_fraction_max`: the worst keypoint difference of the later frames, a record only. A failure `partial-placement` adds `cpu_nodes`. |
 | `<ep>:live` | The pipeline on the EP on the test frames in the running mode `live`, in a child process. It passes when each frame has finite outputs and a person. A failure `not-finite` or `no-person` writes `failed_frame`. |
-| `<ep>:jpeg-decode`, `<ep>:jpeg-preprocess` | Only on `cuda` and `trt-rtx`: the two quick checks of the GPU frame path (`run_jpeg_quick_checks()` of `core/decode/certification.py`), in one child process. They never change `<ep>`. |
-| `<ep>` | The roll-up check of the EP on one GPU: it runs no test. It passes only when `<ep>:probe`, `<ep>:video` and `<ep>:live` pass. Else it has the result and the reason of the first of them that failed, or else of the first that did not run. |
+| `<ep>:jpeg-decode`, `<ep>:jpeg-preprocess` | Only on `cuda` and `trt-rtx`: the two quick checks of the GPU frame path (`run_jpeg_quick_checks()` of `core/decode/certification.py`), in one child process. They never change `<ep>:pair`. |
+| `<ep>:pair` | The roll-up check of the EP on one GPU: it runs no test. It passes only when `<ep>:probe`, `<ep>:video` and `<ep>:live` pass. Else it has the result and the reason of the first of them that failed, or else of the first that did not run. |
 | `<ep>:probe:exit`, `<ep>:video:exit`, `<ep>:live:exit`, `cpu:live:exit`, `mediapipe:smoke:exit` | The check `exit` of the contract for a child that gave its result and did not end cleanly. |
 | `<ep>:pipeline-1`, `<ep>:pipeline-3`, `<ep>:pipeline-6` | Level `full`: the timing of the pipeline on the EP at 1, 3 and 6 cameras, each in a child process. It is `record-only`, and `numbers` holds the times, the peak VRAM of the child (null on the CPU EP and with no reading), `seconds`, and on a pair `against_cpu`. A run that raises is `not-run` with the exception class. |
-| `<ep>:jpeg` | Level `full`: the outcome of the JPEG certification (`run_jpeg_certification()` of `core/decode/certification.py`) on the EP, in one child process. It is `fail` when a check failed, else `pass` when a check passed. It never changes `<ep>`. |
+| `<ep>:jpeg` | Level `full`: the outcome of the JPEG certification (`run_jpeg_certification()` of `core/decode/certification.py`) on the EP, in one child process. It is `fail` when a check failed, else `pass` when a check passed. It never changes `<ep>:pair`. |
 | `<ep>:jpeg:<name>` | Level `full`: one check of the JPEG certification that the EP can have, with the name, the result, the reason code and the numbers of that check. [Checks of the JPEG certification](#checks-of-the-jpeg-certification) gives the labels of each name. |
 | `cpu:pipeline-<n>`, `cpu:jpeg`, `cpu:jpeg:<name>` | Level `full`: the same checks of the CPU EP. They run after `cpu:video` and `cpu:live`, and before the checks of each EP. |
 | `mediapipe:smoke` | Level `quick` with the default selection only: the pipeline `mediapipe-holistic-tasks@skellytracker` on the 30 test frames in the running mode `live`, in a child process, after each EP check. It runs only when no row of the list `mediapipe` of `ep_evidence.yaml` records a pass for this MediaPipe version, Python version and OS key. It passes when each frame has a present row with finite values. Its `module` is `MediaPipe`. It is not an EP check: it stores nothing. Its summary item has the group `component`, the name `MediaPipe` and the result of the check. A check that is `not-run` has no summary item. The one exception: with no MediaPipe installed, the item is `skipped` with `not-installed`. |
@@ -221,7 +224,7 @@ changes each character that a check name cannot hold to `-`.
 | `suite:<slug>:<name>` | One check of a section, with its reason code. `numbers` holds its other number fields. |
 | `suite:checkout:checkout`, `suite:checkout:python`, `suite:checkout:packages`, `suite:checkout:onnx-stack`, `suite:checkout:telemetry-switch` | Section 1: the git checkout, the Python version and the packages against `uv.lock`, the ONNX Runtime stack, and `ORT_DISABLE_TELEMETRY`. |
 | `suite:hardware:probe-host`, `suite:hardware:eps-state`, `suite:hardware:<method>` | Section 2: `probe_host()`, `eps.status()` with `eps.recommend()`, and each OS tool, for example `nvidia-smi` or `cim-video-controller`. |
-| `suite:packs:<key>`, `suite:packs:<ep>` | Section 3: the install and the probe of an EP. An EP that runs on one GPU has one check for each GPU, for example `suite:packs:directml@10de-2484-0`. `<ep>` is the name of the EP check of `certify()` for the EP on that GPU. |
+| `suite:packs:<key>`, `suite:packs:<ep>` | Section 3: the install and the probe of an EP. An EP that runs on one GPU has one check for each GPU, for example `suite:packs:directml@10de-2484-0`. `<ep>` is the label of the EP on that GPU in `certify()`. |
 | `suite:packs:remove-<package>` | Section 3: the removal of a Windows ML package that the suite installed. A package with no known name gives `remove-<key>`. |
 | `suite:<slug>:exit` | The check `exit` of the contract for a section child that gave its result and did not end cleanly. |
 | cleanup `remove-windows-packages`, `remove-listed-file`, `delete-work-folder` | The removal of the Windows ML packages, the delete of a downloaded model file, and the delete of the work folder `.certify-work/`. |
@@ -239,7 +242,7 @@ changes each character that a check name cannot hold to `-`.
 | `no-isolated-store` | check `suite:packs`, `suite:full` | The isolated EP store of the work folder is not set. The section does not run. |
 | `differences-flagged` | check `suite:hardware` | A value of skellytracker differs from the value of an OS tool. The section only records it. |
 | `no-git`, `no-tag` | check `suite:checkout:checkout` | Git is not on the host or the folder is not a git checkout, or no tag points at the commit. It is a fact, not an evidence rule. |
-| `modified-tree` | check `suite:checkout:checkout`, `evidence.reasons` | The checkout has a change that the commit does not hold. The work folder of the suite does not count. |
+| `modified-tree` | check `suite:checkout:checkout`, `evidence.reasons` | The tree rule of the package (`certify-tree-rule.toml`) finds a change of code that the commit does not hold, or the commit has no valid rule file. The rule allows the work folder of the suite. |
 | `python-mismatch` | check `suite:checkout:python` | The Python version is not in `requires-python` of `uv.lock`. |
 | `packages-differ` | check `suite:checkout:packages`, `evidence.reasons` | An installed package has a version that differs from `uv.lock`, or a required package is missing. |
 | `no-lock` | check `suite:checkout:python`, `suite:checkout:packages` | The checkout has no `uv.lock`. |

@@ -219,6 +219,8 @@ in [8ACK-open-work-facts.md](evidence/8ACK-open-work-facts.md). Build in this or
 9. A real quick run on `trt-rtx` and `cuda` with the code of
    [ADR-X7WD](entries/X7WD-certify-levels-rulings-of-2026-11-20.md), and a real run that skips a
    reviewed pair.
+10. [ADR-C15Y](entries/C15Y-certify-format-1-11-0-tree-rule-and-pair-check.md): the kit pull of the tree rule (until
+    then a checkout gives `tree_modified` null), then `certify_spec` of `kit.toml`; a `record` and a `manifest` check.
 
 CI runs `test_eps_session.py` on no Linux runner: `if: runner.os != 'Linux'` in
 `.github/workflows/ep-pack.yml:41`.

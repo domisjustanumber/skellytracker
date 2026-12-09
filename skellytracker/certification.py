@@ -20,7 +20,7 @@ always worth an offer (`has_failure`). A pass alone gives no prompt. A new repor
 each older report of a pass that it repeats, when the user did not hand that report in.
 
 The two functions are `skellytracker.certify` and `skellytracker.certify_plan`. They obey the contract
-`report-format.md` of the repository `skellycertify`, format `skellycertify.report/1.10.0`. An application that
+`report-format.md` of the repository `skellycertify`, format `skellycertify.report/1.11.0`. An application that
 runs its own check on the test frames reads them with `certify_frames()` of this module. The reason codes
 of this package are in `skellytracker/REASON_CODES.md`. The list of the check names of this package (section 5.7
 of the contract) is `core/eps/certify_checks.yaml`. A plain `import skellytracker` imports this
@@ -29,6 +29,7 @@ module only: it imports `eps`, `pipelines` and ONNX Runtime in the function bodi
 The result is a plain `dict`, not a frozen record of `eps`, because the contract fixes a JSON object.
 """
 
+import hashlib
 import importlib.metadata
 import json
 import os
@@ -39,11 +40,12 @@ import socket
 import subprocess
 import sys
 import time
+import tomllib
 import uuid
 from collections.abc import Callable, Sequence
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 
-SCHEMA = "skellycertify.report/1.10.0"
+SCHEMA = "skellycertify.report/1.11.0"
 SUMMARY_NAMES = {"trt-rtx": "TensorRT RTX", "cuda": "CUDA", "directml": "DirectML", "coreml": "Core ML", "amdgpu": "AMD GPU",
                  "migraphx": "MIGraphX", "cpu": "CPU"}  # the short fixed name of each EP in `summary`; a name never changes
 RAN = ("pass", "fail", "record-only")
@@ -61,6 +63,8 @@ LIVE_SECONDS = 6  # not calibrated: `<ep>:live`: one more child and one more pip
 CPU_REFERENCE_SECONDS = 12  # not calibrated: the CPU reference: `cpu:video` and `cpu:live` in one child
 QUICK_BUDGET_SECONDS = 65  # not calibrated: the hard time limit of the level `quick` (ADR-X7WD item 5, the number of ADR-Q9R6 item 1)
 CPU_CHECKS = ("cpu:video", "cpu:live")  # the CPU reference of the run, at the two levels
+# the roll-up check of a pair is `<label>:pair` from the format 1.11.0; a report of 1.10.0 or earlier names it `<label>` (ADR-C15Y)
+PAIR_SUFFIX = ":pair"
 MEDIAPIPE_CHECK = "mediapipe:smoke"  # the MediaPipe smoke run of the level `quick` (ADR-X7WD item 11); it is not an EP
 MEDIAPIPE_MODULE = "MediaPipe"  # the `module` of `mediapipe:smoke` and the `name` of its `component` summary item
 # not calibrated: one Windows system (MediaPipe 1.2.2, Python 3.13, CPU) measured about 3 s in one process for the import,
@@ -98,6 +102,13 @@ REASON_CODE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_-]{0,79}$")  # section 5.2 of 
 JPEG_CONSTANTS = ("limit", "limit_mean", "max_difference_limit", "buffers", "items", "frames", "kept_ratio", "repeats", "other_ids",
                   "nodes")
 MIB = 2**20  # section 3.3 of the contract: `memory_bytes`, `vram_bytes` and `shared_memory_bytes` round down to a whole MiB
+# section 3.2 of the contract: the tree rule of certify (the kit units `certify-tree-rule.toml` and `certify-tree-rule-cases.toml`)
+TREE_RULE = "certify-tree-rule.toml"
+TREE_PROVED = ("git", "record", "manifest")  # the values of `package.tree_check` that prove `tree_modified: false` (section 7.1)
+TREE_GIT = ["--no-optional-locks", "--no-replace-objects", "-c", "core.fsmonitor=false"]  # git reads, and writes no index
+TREE_ROOT_PATTERNS = [":(top,glob)*.py", ":(top,glob)*.pyc", ":(top,glob)*.pyd", ":(top,glob)*.so", ":(top,glob)*/__init__.py"]
+TREE_IGNORE_FILES = ":(top,glob,icase)**/.gitignore"
+TREE_FILE_MODES = {"100644", "100755"}
 
 
 def certify_frames(test_media_dir: str | os.PathLike | None = None) -> list[bytes]:
@@ -125,7 +136,7 @@ def certify_plan(level: str, *, execution_providers: Sequence[str] | None = None
     `pipeline` does not change the plan. `total` is the count of the rows that the run plans to write in `checks`
     (section 2.6 of the contract): the rows of `certify()` at the start of the run, and at the level `full` each
     row `<label>:jpeg:<name>` of `certify_names()` of `core/decode/certification.py` for each pair that can run,
-    and for the label `cpu`. A row `not-run` of a pair that cannot run counts, and the roll-up check `<label>`
+    and for the label `cpu`. A row `not-run` of a pair that cannot run counts, and the roll-up check `<label>:pair`
     counts. A row that the run writes only after an event, for example `<name>:exit`, does not count. `total` is 0
     when no check will run: no pair can run, the level is `quick`, and `mediapipe:smoke` will not run. The run then
     starts no child, so the application must not ask the person to run it. `mediapipe:smoke` runs at the level
@@ -244,17 +255,19 @@ def certify(level: str, progress: Callable[[dict], object] | None = None, cancel
     is `not-run` with `models-missing`. With a test frames file that is absent or has a wrong sha256,
     `cpu:video`, `cpu:live` and each `<ep>:video` and `<ep>:live` are `not-run` with `test-media-missing`.
     Each EP on each GPU gives the checks `<ep>:probe`, `<ep>:video`, `<ep>:live`
-    and `<ep>`. `<ep>` is `<key>@<device>`, for example `cuda@10de-2484-0`: the EP key and the device key of
+    and `<ep>:pair`. `<ep>` is the label of the pair (`check_label()`): `<key>@<device>`, for example
+    `cuda@10de-2484-0`: the EP key and the device key of
     the GPU with no `gpu:` and with `-` for `:`. It is `<key>` alone for an EP with no GPU to run on, and
     for `coreml`: it runs on the chip of the Mac and selects no GPU. The key of its stored result is the chip
     name, and `details.eps.coreml.gpu` gives it, for example `chip:apple-m2-pro` (ADR-ER5X item 6).
-    Thus the name of an EP check has no `:`. `details.eps.<ep>.device` gives the device key. The
-    check `<ep>` is a roll-up check: it runs no test. It passes only when `<ep>:probe`, `<ep>:video` and
+    The label has no `:`. `details.eps.<ep>.device` gives the device key. The
+    check `<ep>:pair` is the EP check, a roll-up check: it runs no test. It passes only when `<ep>:probe`, `<ep>:video` and
     `<ep>:live` pass. Else it has the result and the reason of the first of them that failed, or else of
-    the first that did not run (ADR-X7WD item 4). On `cuda` and `trt-rtx`, an EP on
+    the first that did not run (ADR-X7WD item 4). A report of the format 1.10.0 or earlier names it `<ep>`, with
+    no `:` (ADR-C15Y). On `cuda` and `trt-rtx`, an EP on
     a GPU also gives `<ep>:jpeg-decode` and `<ep>:jpeg-preprocess`: the two checks of
     `run_jpeg_quick_checks()` of the GPU frame path, in one more `spawn` child, after a check `<ep>:video` that
-    passed. They never change `<ep>`: a JPEG check that fails stops only the GPU frame path
+    passed. They never change `<ep>:pair`: a JPEG check that fails stops only the GPU frame path
     (ADR-R53H item 5). An EP that cannot run, for
     example a pack that is not installed, gives `not-run` with `ep-<state code>`. Each EP runs, also
     when an other EP fails.
@@ -301,7 +314,7 @@ def certify(level: str, progress: Callable[[dict], object] | None = None, cancel
       and `cpu:pipeline-6`, then `cpu:jpeg`. Then the pairs with no reviewed pass on the other GPUs, then the
       reviewed pairs. The checks of the report have this order. The CPU EP has no EP check.
     - The checks of each EP on each GPU: `<ep>:probe`, `<ep>:video` and `<ep>:live` as in the level `quick`, then
-      `<ep>:pipeline-1`, `<ep>:pipeline-3` and `<ep>:pipeline-6`, then `<ep>:jpeg`, then `<ep>`. It does
+      `<ep>:pipeline-1`, `<ep>:pipeline-3` and `<ep>:pipeline-6`, then `<ep>:jpeg`, then `<ep>:pair`. It does
       not write `<ep>:jpeg-decode` and `<ep>:jpeg-preprocess`.
     - `<ep>:pipeline-<n>` is the timing of the pipeline on `<n>` cameras in the running mode `video`, in a
       `spawn` child (`time_run()` of `core/eps/certification.py`). It is `record-only`, and its `numbers`
@@ -327,7 +340,7 @@ def certify(level: str, progress: Callable[[dict], object] | None = None, cancel
       pair (`evidence.certified()`). Else it is `record-only`, also for an exception (ADR-8N03 item 8). A number
       that is the same in each row of a check (`JPEG_CONSTANTS`) is in `details.jpeg` one time. It starts only
       after a probe that passed.
-    - A timing and a JPEG check never change `<ep>`. `<ep>` is the roll-up check of the level `quick`.
+    - A timing and a JPEG check never change `<ep>:pair`. `<ep>:pair` is the roll-up check of the level `quick`.
       The run stores the same local result as a quick check. For `cuda` and `trt-rtx`, the stored `jpeg`
       holds the results of the two checks of `QUICK_CHECKS` from the JPEG certification.
     - With no EP to check, the level `full` still runs the checks of the CPU EP.
@@ -335,7 +348,11 @@ def certify(level: str, progress: Callable[[dict], object] | None = None, cancel
 
     The report: `id` is a version 4 UUID. It is also the name of the report file and the id of the hand-in
     list. The package writes it after the scrub of private words. `seconds` is the length of the whole run (section
-    3.1 of the contract). `host.memory_bytes` and the memory of each GPU are in bytes, rounded down to a whole MiB
+    3.1 of the contract). `package` (section 3.2, ADR-C15Y) holds `commit`, `tree_modified` and `tree_check`, from
+    `_commit()`: `build-file` with the values of `_build_info.py`; `none` for an install from a git URL, with the commit of
+    its PEP 610 record and `tree_modified` null; `git` in a checkout, with the tree rule `certify-tree-rule.toml` and
+    `tree_rule`, the sha256 of that file in the commit; `none` with no git. Only `git` proves `tree_modified: false`.
+    A false with an other `tree_check` adds the evidence reason `tree-not-checked`. `host.memory_bytes` and the memory of each GPU are in bytes, rounded down to a whole MiB
     (section 3.3). Each float of `numbers` has 4 significant digits. A flag is a boolean, and "no value" is null. A report
     holds no message text. A check that catches an exception writes
     `error_numbers()` of `core/errors.py` in `numbers`: `error`, the class name, and the error number when it has one.
@@ -383,7 +400,7 @@ def certify(level: str, progress: Callable[[dict], object] | None = None, cancel
     the application must not call it while a pipeline holds the GPU.
 
     It writes in the EP store of the user: the report in the folder `reports`, the verdict of the
-    probe and, in `quick-checks.json`, the result of each check `<ep>` that is `pass` or `fail` as the local result of
+    probe and, in `quick-checks.json`, the result of each check `<ep>:pair` that is `pass` or `fail` as the local result of
     the EP. A `field-test`
     EP gets the opt-in during its check. The opt-in stays only when the check passes on a GPU (ADR-21BK item 2). The stored result is for the GPU model: two GPUs of one
     model share it, and the last check wins. The row of `quick-checks.json` of `cuda` and `trt-rtx` also holds
@@ -540,8 +557,10 @@ def _prune_reports() -> None:
             if report.get("kind") != "quick":  # a report of the level `full` always stays
                 continue
             checks = [check for check in report.get("checks", ()) if isinstance(check, dict)]
-            passed = {check.get("name") for check in checks if check.get("result") == "pass"
-                      and (":" not in str(check.get("name")) or check.get("name") == MEDIAPIPE_CHECK)}
+            # a pair is `<label>:pair`, or `<label>` in a report of the format 1.10.0 or earlier (ADR-C15Y): both give the label
+            passed = {str(check.get("name")).removesuffix(PAIR_SUFFIX) for check in checks if check.get("result") == "pass"
+                      and (str(check.get("name")).endswith(PAIR_SUFFIX) or ":" not in str(check.get("name"))
+                           or check.get("name") == MEDIAPIPE_CHECK)}
             if passed and not any(check.get("result") == "fail" for check in checks):
                 found.append((str(report.get("created_utc") or ""), path.stem, path, passed))
         newer: set = set()
@@ -632,9 +651,10 @@ def _cut(problem: str | None, timeout: float, limit: float) -> str | None:
 
 
 def check_label(execution_provider: str, device_key: str | None) -> str:
-    """The name of the check of an EP on a GPU in a report of `certify()`, for example `cuda@10de-2484-0` for the
-    device key `gpu:10de:2484:0`. It is the EP key alone with no device key. It has no `:`, so each check name with
-    `:` is a part of it."""
+    """The label of an EP on a GPU in a report of `certify()`, for example `cuda@10de-2484-0` for the
+    device key `gpu:10de:2484:0`. It is the EP key alone with no device key. It has no `:`. Each check of the pair
+    starts with it and `:`. The check of the pair, its roll-up check, is `<label>:pair` (ADR-C15Y). The label is also
+    the key of `details.eps`, `details.skipped` and `details.checks` of the plan."""
     if device_key is None:
         return execution_provider
     return f"{execution_provider}@{device_key.removeprefix('gpu:').replace(':', '-')}"
@@ -682,10 +702,10 @@ def _summary(report: dict, skipped: Sequence[dict] = (), mediapipe_installed: bo
     eps = report["details"].get("eps", {})
     items = []
     for label, facts in eps.items():
-        if rows.get(label) not in RAN:
+        if rows.get(label + PAIR_SUFFIX) not in RAN:
             continue
         pair = {"name": _module(label), "device": facts.get("gpu")}
-        items.append({"group": "ep", **pair, "result": rows[label]})
+        items.append({"group": "ep", **pair, "result": rows[label + PAIR_SUFFIX]})
         decode = rows.get(f"{label}:jpeg-decode")
         if decode not in RAN:
             found = {result for name, result in rows.items() if name.startswith(f"{label}:jpeg:gpu_decode.")} & {"pass", "fail"}
@@ -740,13 +760,13 @@ def _full_order(selected: list[tuple], host) -> tuple[list[tuple], list[tuple]]:
 def _names(label: str, key: str, device_key: str | None, full: bool = False) -> tuple[str, ...]:
     """The check names of an EP on a GPU at the start of the run, in the order of the report. The last name is the EP check."""
     if key == "cpu":  # `_cpu_names()` has the checks of the CPU EP; a named `cpu` is no pair and adds no row
-        return (f"{label}:probe", label)
+        return (f"{label}:probe", label + PAIR_SUFFIX)
     if full:
         more = (*(f"{label}:pipeline-{cameras}" for cameras in CAMERA_COUNTS),
                 *((f"{label}:jpeg",) if key in JPEG_FULL_EPS and device_key is not None else ()))
     else:
         more = tuple(f"{label}:{name}" for name in JPEG_CHECKS) if key in JPEG_EPS and device_key is not None else ()
-    return (f"{label}:probe", f"{label}:video", f"{label}:live", *more, label)
+    return (f"{label}:probe", f"{label}:video", f"{label}:live", *more, label + PAIR_SUFFIX)
 
 
 def _cpu_names(full: bool = True) -> tuple[str, ...]:
@@ -955,19 +975,20 @@ def _quick(report: dict, selected: list[tuple], catalog, host, sender: _Progress
             else:
                 for name in names[:-1]:
                     rows[name].update(result="not-run", reason=setup)
-            parts = [rows[name] for name in names[:3]]  # the roll-up check `<label>`: the probe, `video` and `live`
+            pair = rows[names[-1]]  # the roll-up check `<label>:pair`: the probe, `video` and `live`
+            parts = [rows[name] for name in names[:3]]
             failed = next((row for row in parts if row["result"] == "fail"), None)
             not_run = next((row for row in parts if row["result"] == "not-run"), None)
             if failed is None and not_run is None:
-                rows[label].update(result="pass", reason=None)
+                pair.update(result="pass", reason=None)
             else:
-                rows[label].update(result="fail" if failed else "not-run", reason=(failed or not_run)["reason"])
+                pair.update(result="fail" if failed else "not-run", reason=(failed or not_run)["reason"])
             # a set abandon stores nothing: a crash record can have stored the failure of this pair (ADR-Q9R6 item 2)
-            if rows[label]["result"] in ("pass", "fail") and not (abandon is not None and abandon.is_set()):
-                _record(certification, store, evidence, catalog, host, key, gpu, rows[label]["result"], pipeline_key,
+            if pair["result"] in ("pass", "fail") and not (abandon is not None and abandon.is_set()):
+                _record(certification, store, evidence, catalog, host, key, gpu, pair["result"], pipeline_key,
                         details["eps"][label].get("models", ()), report["created_utc"],
                         stored if full else {name.rsplit(":", 1)[1]: rows[name]["result"] for name in quick_jpeg})
-                kept = rows[label]["result"] == "pass"
+                kept = pair["result"] == "pass"
             sender.send("running", None, report["checks"])
         finally:
             if temporary and not kept:  # the opt-in stays only with a stored pass
@@ -1577,40 +1598,141 @@ def _package() -> tuple[dict, list[str]]:
         version = importlib.metadata.version("skellytracker")
     except importlib.metadata.PackageNotFoundError:
         version = None
-    commit, modified = _commit()
+    commit, modified, check, rule = _commit()
     reasons = [code for code, bad in (("no-version", not (version and SEMVER.match(version))),
                                       ("no-commit", not (commit and COMMIT.match(commit))),
-                                      ("modified-tree", modified is not False)) if bad]
-    return {"name": PACKAGE, "version": version, "commit": commit, "tree_modified": modified}, reasons
+                                      ("modified-tree", modified is not False),
+                                      ("tree-not-checked", modified is False and check not in TREE_PROVED)) if bad]
+    return {"name": PACKAGE, "version": version, "commit": commit, "tree_modified": modified, "tree_check": check,
+            **({"tree_rule": rule} if check == "git" else {})}, reasons
 
 
-def _commit() -> tuple[str | None, bool | None]:
-    """The commit of the source and whether the tree had a change: from `skellytracker/_build_info.py`, which a build
-    writes (`COMMIT`, `TREE_MODIFIED`); else from the PEP 610 record of an install from a git URL; else from `git` in a
-    checkout; else `(None, None)`."""
+def _commit() -> tuple[str | None, bool | None, str, str | None]:
+    """`(commit, tree_modified, tree_check, tree_rule)` of section 3.2 of the contract (ADR-C15Y).
+
+    From `skellytracker/_build_info.py`, which a build writes (`COMMIT`, `TREE_MODIFIED`): `build-file`. Else from the
+    PEP 610 record of an install from a git URL: its commit, and `tree_modified` None, because no check of the installed
+    files ran (`none`). Else from `git` in a checkout, with the tree rule (`_git_tree()`): `git`. Else `none`.
+    `tree_rule` has a value only for `git`."""
     try:
         from skellytracker import _build_info  # absent in the repository: a build writes it
 
-        return _build_info.COMMIT, _build_info.TREE_MODIFIED
+        return _build_info.COMMIT, _build_info.TREE_MODIFIED, "build-file", None
     except ImportError:
         pass
     try:
         text = importlib.metadata.distribution("skellytracker").read_text("direct_url.json")
         commit = (json.loads(text or "{}").get("vcs_info") or {}).get("commit_id")
         if commit:
-            return commit, False  # pip builds a git URL from a clean clone of that commit
+            return commit, None, "none", None  # a file can change after the install: only a `record` check could prove false
     except (importlib.metadata.PackageNotFoundError, ValueError):
         pass
     root = Path(__file__).resolve().parents[1]
     if getattr(sys, "frozen", False) or not (root / ".git").exists() or shutil.which("git") is None:
-        return None, None
+        return None, None, "none", None
+    commit, modified, rule = _git_tree(root)
+    return commit, modified, "git" if commit else "none", rule
+
+
+def _git_tree(root: Path) -> tuple[str | None, bool | None, str | None]:
+    """`(commit, tree_modified, tree_rule)` of the git checkout `root`, by the tree rule of section 3.2 of the contract.
+
+    The rule is `certify-tree-rule.toml` as the commit holds it, and `tree_rule` is its sha256. A commit with no valid
+    rule file gives `(commit, None, None)`. A change of the rule file in the tree makes the tree modified (`_judge()`).
+    A git call that fails or runs longer than 30 s gives `(None, None, None)`."""
+    def git(*args: str) -> bytes:
+        return subprocess.run(["git", *TREE_GIT, *args], cwd=root, capture_output=True, timeout=30,  # noqa: S603, S607
+                              stdin=subprocess.DEVNULL, check=True).stdout
+
     try:
-        head, status = (subprocess.run(["git", *args], cwd=root, capture_output=True, text=True, timeout=30,  # noqa: S603, S607
-                                       stdin=subprocess.DEVNULL, check=True).stdout
-                        for args in (("rev-parse", "HEAD"), ("status", "--porcelain", "--untracked-files=normal")))
-    except (OSError, subprocess.SubprocessError):
-        return None, None
-    return head.strip(), bool(status.strip())
+        head = git("rev-parse", "HEAD").decode("ascii").strip()
+        try:
+            text = git("cat-file", "blob", f"HEAD:{TREE_RULE}")
+        except subprocess.CalledProcessError:
+            return head, None, None  # the commit has no rule file
+        rule = _tree_rule(text)
+        if rule is None:
+            return head, None, None
+        listing, changes, ignored = (git(*args).decode("utf-8", errors="replace") for args in _tree_calls(rule["repo"]["code_roots"]))
+    except (OSError, subprocess.SubprocessError, UnicodeDecodeError):
+        return None, None, None
+    return head, _judge(listing, changes, ignored, rule), hashlib.sha256(text).hexdigest()
+
+
+def _tree_calls(code_roots: list[str]) -> list[list[str]]:
+    """The arguments of the three git calls of the tree rule: the listing, the changes and the ignored files."""
+    return [["ls-files", "-v", "-z", "--cached", "--others", "--exclude-per-directory=.gitignore"],
+            ["-c", "core.fileMode=false", "-c", "diff.autoRefreshIndex=false", "diff", "HEAD", "--raw", "--numstat", "-z",
+             "--no-renames", "--no-abbrev", "--ignore-submodules=none"],
+            ["ls-files", "-z", "--others", "--ignored", "--exclude-per-directory=.gitignore", "--", *code_roots,
+             *TREE_ROOT_PATTERNS, TREE_IGNORE_FILES]]
+
+
+def _tree_rule(text: bytes) -> dict | None:
+    """The tree rule of the text of `certify-tree-rule.toml`, or None when it does not parse or has an other form."""
+    def strings(table, key):
+        value = table.get(key)
+        return isinstance(value, list) and all(isinstance(item, str) for item in value)
+
+    try:
+        data = tomllib.loads(text.decode("utf-8"))
+        shared, repo = data["shared"], data["repo"]
+    except (UnicodeDecodeError, ValueError, KeyError, TypeError):
+        return None
+    for table, keys in ((shared, ("allowed", "ignored_in_code")), (repo, ("code_roots", "allowed", "ignored_in_code"))):
+        if (not isinstance(table, dict) or type(table.get("version")) is not int or table["version"] < 1
+                or not all(strings(table, key) for key in keys)):
+            return None
+    return data if "code" not in repo or strings(repo, "code") else None
+
+
+def _judge(listing: str, changes: str, ignored: str, rule: dict | None) -> bool:
+    """The tree rule: True when one path of the outputs of the three calls of `_tree_calls()` is a change of code.
+
+    A change of code is a change of the rule file, of a path of `code` of `[repo]`, or of a path that no pattern of
+    `allowed` matches. A marked or unmerged record of the listing counts. A change of the mode of a file alone and a
+    change of the line ends alone do not count. An ignored file counts unless a pattern of `ignored_in_code` matches it.
+    With no rule (None), the tree is modified. The cases of `certify-tree-rule-cases.toml` of the kit test it."""
+    if rule is None:
+        return True
+    shared, repo = rule["shared"], rule["repo"]
+    code = repo.get("code", [])
+
+    def matches(path, patterns):
+        path = PurePosixPath(path.rstrip("/"))
+        return any(path.full_match(pattern, case_sensitive=False) for pattern in patterns)
+
+    def counts(path, patterns):
+        return path.rstrip("/").casefold() == TREE_RULE or matches(path, code) or not matches(path, patterns)
+
+    allowed = shared["allowed"] + repo["allowed"]
+    for record in filter(None, listing.split("\0")):
+        tag, path = record[:1], record[2:]
+        if tag in ("M", "S") or tag.islower() or (tag == "?" and counts(path, allowed)):
+            return True
+    fields, raw, numstat, index = changes.split("\0"), {}, [], 0
+    while index < len(fields):
+        field = fields[index]
+        if field.startswith(":"):
+            raw[fields[index + 1] if index + 1 < len(fields) else ""] = field[1:].split(" ")
+            index += 2
+            continue
+        if field:
+            parts = field.split("\t", 2)
+            if len(parts) != 3:
+                return True  # a record of an other form counts
+            numstat.append(parts)
+        index += 1
+    for added, deleted, path in numstat:
+        record = raw.get(path) if len(raw.get(path) or ()) == 5 else [None] * 5
+        old_mode, new_mode, old_id, new_id, status = record
+        mode_only = (status == "M" and old_mode != new_mode and {old_mode, new_mode} <= TREE_FILE_MODES
+                     and ((added, deleted) == ("0", "0") or (old_id == new_id and old_id.strip("0") != "")))
+        if not mode_only and counts(path, allowed):
+            return True
+    in_code = shared["ignored_in_code"] + repo["ignored_in_code"]
+    return any(counts(path, allowed if PurePosixPath(path).name.casefold() == ".gitignore" else in_code)
+               for path in filter(None, ignored.split("\0")))
 
 
 def _host(host) -> dict:

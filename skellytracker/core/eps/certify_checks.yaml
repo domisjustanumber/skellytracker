@@ -1,4 +1,4 @@
-# The list of the check names of skellytracker: section 5.7 of the format `skellycertify.report/1.10.0`.
+# The list of the check names of skellytracker: section 5.7 of the format `skellycertify.report/1.11.0`.
 #
 # A person writes this file. No code writes it. A new check goes into this list before its code, or in the same commit.
 # The tests of `skellytracker/tests/test_certify.py` check two rules of section 5.7: each check name that a run writes
@@ -9,7 +9,8 @@
 # - `name`: the check name, in its template form. `<label>` is the label of a pair (`check_label()`), for example
 #   `cuda@10de-2484-0`, or `cpu` for a check of the CPU EP. `<n>` is a camera count. `<check>` is the name of an other
 #   check. `<slug>` and `<name>` are the section and the check of the certify suite `skellytracker/tests/certify_suite/certify_platform.py`.
-#   A JPEG check has one entry for each name of `CHECK_NAMES` of `core/decode/certification.py`.
+#   A JPEG check has one entry for each name of `CHECK_NAMES` of `core/decode/certification.py`. A name is never one
+#   placeholder alone: each name has a fixed part (section 5.7 of the format 1.11.0; ADR-C15Y).
 # - `level`: `quick`, `full`, or both.
 # - `rule`: the pass rule, or `record-only`.
 # - `numbers`: each field of `numbers` with its unit. The units: `ms`, `s`, `MiB`, `count`, `index` (from 0),
@@ -67,9 +68,9 @@ checks:
     numbers: {ep_ms: ms, failed_frame: index, seconds: s}
     details: [frames]
     runs_on: [trt-rtx, cuda, directml, coreml, amdgpu, migraphx]
-  - name: "<label>"
+  - name: "<label>:pair"
     level: [quick, full]
-    rule: "roll-up check: pass only when <label>:probe, <label>:video and <label>:live pass"
+    rule: "roll-up check of the pair (named <label> in a report of the format 1.10.0 or earlier): pass only when <label>:probe, <label>:video and <label>:live pass"
     numbers: {}
     runs_on: [trt-rtx, cuda, directml, coreml, amdgpu, migraphx]
   - name: "<label>:jpeg-decode"

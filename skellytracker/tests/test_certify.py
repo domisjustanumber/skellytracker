@@ -1,12 +1,14 @@
-"""Tests of `skellytracker.certify()` and `skellytracker.certify_plan()`: the format `skellycertify.report/1.10.0`.
+"""Tests of `skellytracker.certify()` and `skellytracker.certify_plan()`: the format `skellycertify.report/1.11.0`.
 
 They use the fakes of `hw_fakes.py` and need no GPU. The cancel tests start real `spawn` children with the targets of
 `child_fakes.py`.
 """
 
 import dataclasses
+import hashlib
 import json
 import re
+import subprocess
 import sys
 import threading
 import time
@@ -26,6 +28,7 @@ from skellytracker.tests.hw_fakes import gpu, host
 from skellytracker.tests.test_eps_store import ep_store  # noqa: F401 - fixture
 
 COMMIT = "0123456789abcdef0123456789abcdef01234567"
+RULE_SHA = "ab" * 32  # the sha256 of a tree-rule file
 UUID4 = re.compile(r"^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$")
 MODELS = [{"key": "rtmw", "version": "1", "size": "m", "precision": "fp16", "execution_provider": "trt-rtx", "device": None}]
 REAL_SESSION_RUN = certification.session_run
@@ -48,7 +51,7 @@ def problems_of(report: dict) -> list[str]:
     """Each rule of the contract that the module report breaks."""
     found = [f"no field {name}" for name in ("schema", "package", "kind", "created_utc", "host", "checks", "evidence")
              if name not in report]
-    found += [] if report.get("schema") == "skellycertify.report/1.10.0" else ["schema"]
+    found += [] if report.get("schema") == "skellycertify.report/1.11.0" else ["schema"]
     seconds = report.get("seconds", 0)  # section 3.1: a number of 0 or more, or no field
     found += [] if isinstance(seconds, int | float) and not isinstance(seconds, bool) and seconds >= 0 else ["seconds"]
     found += [] if UUID4.match(str(report.get("id"))) else ["id"]
@@ -56,6 +59,8 @@ def problems_of(report: dict) -> list[str]:
     found += [] if re.fullmatch(r"\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ", report.get("created_utc", "")) else ["created_utc"]
     package = report.get("package", {})
     found += [f"package.{name}" for name in ("name", "version", "commit", "tree_modified") if name not in package]
+    found += [] if package.get("tree_check", "none") in ("git", "record", "manifest", "build-file", "none") else ["package.tree_check"]  # 1.11.0
+    found += [] if package.get("tree_rule") is None or re.fullmatch(r"[0-9a-f]{64}", package["tree_rule"]) else ["package.tree_rule"]
     found += [] if package.get("commit") is None or re.fullmatch(r"[0-9a-f]{40}", package["commit"]) else ["package.commit"]
     seen = set()
     for check in [*report.get("checks", []), *report.get("cleanup", [])]:
@@ -129,7 +134,7 @@ def quick_host(monkeypatch, ep_store, tmp_path):  # noqa: F811
     monkeypatch.setattr(evidence, "load_evidence", lambda: ())
     monkeypatch.setattr(evidence, "mediapipe_reviewed", lambda version, python, os_name_key: True)
     monkeypatch.setenv(store.CACHE_VARIABLE, str(tmp_path / "cache"))
-    monkeypatch.setattr(package_certification, "_commit", lambda: (COMMIT, False))
+    monkeypatch.setattr(package_certification, "_commit", lambda: (COMMIT, False, "git", RULE_SHA))
     monkeypatch.setattr(package_certification, "_pipeline", lambda catalog, pipeline: ({}, "yolox-rtmw-wholebody@skellytracker", None))
     hw_fakes.fake_pack("trt-rtx")
     fake_jpeg(monkeypatch)
@@ -224,7 +229,7 @@ def test_a_quick_pass_gives_a_valid_report_and_records_the_local_pass(quick_host
     report = skellytracker.certify("quick")  # the default: the usable pack EP `trt-rtx` and `directml`, with no reviewed row
     assert problems_of(report) == []
     assert results(report) == {**CPU_ROWS, **{f"{ep}@10de-2484-0{part}": ("pass", None) for ep in ("trt-rtx", "directml")
-                                              for part in (":probe", ":video", ":live", "")}}
+                                              for part in (":probe", ":video", ":live", ":pair")}}
     assert calls == [(["trt-rtx"], "gpu:10de:2484:0"), (["directml"], "gpu:10de:2484:0")]
     assert report["details"]["eps"]["trt-rtx@10de-2484-0"]["device"] == "gpu:10de:2484:0"
     assert report["details"]["eps"]["trt-rtx@10de-2484-0"]["pack_version"] == load_catalog().pack("trt-rtx")["version"]
@@ -243,14 +248,14 @@ def test_a_quick_pass_gives_a_valid_report_and_records_the_local_pass(quick_host
         {"group": "ep", "name": "CPU", "device": None, "result": "record-only"},  # the CPU reference ran
         {"group": "component", "name": "MediaPipe", "device": None, "result": "skipped", "reason": "reviewed"}]  # a reviewed row
     assert report["package"] == {"name": "skellytracker", "version": package_certification._package()[0]["version"],
-                                 "commit": COMMIT, "tree_modified": False}
+                                 "commit": COMMIT, "tree_modified": False, "tree_check": "git", "tree_rule": RULE_SHA}
     assert report["host"]["os"]["arch"] == "x86_64" and report["host"]["gpus"][0]["id"] == "10de:2484"
     assert report["host"]["gpus"][0]["shared_memory_bytes"] is None  # the fake GPU has no value
     record = certification.frames_record()
     assert report["test_media"] == [{"name": "quick_frames.zip", "sha256": record["sha256"], "bytes": record["bytes"], "source": "bundled"}]
     video = next(check for check in report["checks"] if check["name"] == "trt-rtx@10de-2484-0:video")
     modules = {check["name"]: check["module"] for check in report["checks"]}
-    assert (modules["cpu:live"], modules["trt-rtx@10de-2484-0:jpeg-decode"], modules["directml@10de-2484-0"]) == ("CPU", "TensorRT RTX", "DirectML")
+    assert (modules["cpu:live"], modules["trt-rtx@10de-2484-0:jpeg-decode"], modules["directml@10de-2484-0:pair"]) == ("CPU", "TensorRT RTX", "DirectML")
     assert video["numbers"]["box_iou_min"] == 1.0 and video["numbers"]["points_compared"] == 2 and "frames" not in video["numbers"]
     assert (video["numbers"]["ep_ms"], video["numbers"]["speed_against_cpu"]) == (6.0, "faster") and "cpu_ms" not in video["numbers"]
     assert "people_cpu" not in video["numbers"] and video["numbers"]["people_ep"] == 1  # `people_cpu` of frame 0 is in `cpu:video`
@@ -294,7 +299,7 @@ def test_a_probe_failure_skips_the_video_and_live_runs_and_records_the_failure(q
     assert problems_of(report) == [] and "secretdir" not in json.dumps(report)
     assert results(report) == {**CPU_ROWS, "trt-rtx@10de-2484-0:probe": ("fail", "probe-l3-failed"),
                                "trt-rtx@10de-2484-0:video": ("not-run", "probe-not-passed"),
-                               "trt-rtx@10de-2484-0:live": ("not-run", "video-not-passed"), "trt-rtx@10de-2484-0": ("fail", "probe-l3-failed")}
+                               "trt-rtx@10de-2484-0:live": ("not-run", "video-not-passed"), "trt-rtx@10de-2484-0:pair": ("fail", "probe-l3-failed")}
     assert [key for key, *_ in calls] == ["cpu"] and [row["result"] for row in local_results().values()] == ["failed"]
     fake_probe(monkeypatch, ok=False, code="crashed")
     report = skellytracker.certify("quick", execution_providers=["trt-rtx"])
@@ -308,7 +313,7 @@ def test_frame_0_has_each_threshold_and_a_later_frame_fails_only_on_the_people_t
     frames = [frame(), frame(shift=3.0), frame()]  # frame 1 is over the keypoint limit (3 px on a box of 224 px): a record only
     fake_sessions(monkeypatch, video={"frames": frames})
     report = skellytracker.certify("quick", execution_providers=["trt-rtx"])
-    assert results(report)[video] == ("pass", None) and results(report)["trt-rtx@10de-2484-0"] == ("pass", None)
+    assert results(report)[video] == ("pass", None) and results(report)["trt-rtx@10de-2484-0:pair"] == ("pass", None)
     numbers = next(check["numbers"] for check in report["checks"] if check["name"] == video)
     assert (numbers["keypoint_px_max"], numbers["keypoint_box_fraction_max"]) == (0.0, 0.0) and "failed_frame" not in numbers  # frame 0
     assert numbers["later_keypoint_box_fraction_max"] == pytest.approx(3.0 / np.hypot(100.0, 200.0), rel=1e-3)  # 4 significant digits
@@ -335,7 +340,7 @@ def test_the_first_frame_that_differs_fails_the_video_check_and_a_hang_at_exit_a
     assert problems_of(report) == []
     assert results(report) == {**CPU_ROWS, "trt-rtx@10de-2484-0:probe": ("pass", None), "trt-rtx@10de-2484-0:video": ("fail", "people-differ"),
                                "trt-rtx@10de-2484-0:video:exit": ("record-only", "hung-at-exit"),
-                               "trt-rtx@10de-2484-0:live": ("not-run", "video-not-passed"), "trt-rtx@10de-2484-0": ("fail", "people-differ")}
+                               "trt-rtx@10de-2484-0:live": ("not-run", "video-not-passed"), "trt-rtx@10de-2484-0:pair": ("fail", "people-differ")}
 
 
 def test_a_failed_live_check_fails_the_roll_up_check_and_is_stored(quick_host, monkeypatch):
@@ -349,7 +354,7 @@ def test_a_failed_live_check_fails_the_roll_up_check_and_is_stored(quick_host, m
         fake_sessions(monkeypatch, live=live)
         report = skellytracker.certify("quick", execution_providers=["trt-rtx"])
         found = results(report)
-        assert found["trt-rtx@10de-2484-0:live"] == found["trt-rtx@10de-2484-0"] == ("fail", reason) and problems_of(report) == []
+        assert found["trt-rtx@10de-2484-0:live"] == found["trt-rtx@10de-2484-0:pair"] == ("fail", reason) and problems_of(report) == []
         row = next(check for check in report["checks"] if check["name"] == "trt-rtx@10de-2484-0:live")
         assert {name: value for name, value in row["numbers"].items() if name != "seconds"} == numbers and "seconds" in row["numbers"]
         assert store.read_json(store.store_root() / "quick-checks.json")[pair]["result"] == "failed"
@@ -360,7 +365,7 @@ def test_with_no_cpu_reference_the_video_check_is_not_run(quick_host, monkeypatc
     fake_sessions(monkeypatch, cpu={"frames": [frame(people=0)] * 3})
     found = results(skellytracker.certify("quick", execution_providers=["trt-rtx"]))
     assert found["cpu:video"] == ("fail", "no-person-on-cpu") and found["cpu:live"] == ("pass", None)
-    assert found["trt-rtx@10de-2484-0:video"] == found["trt-rtx@10de-2484-0"] == ("not-run", "cpu-reference-missing")
+    assert found["trt-rtx@10de-2484-0:video"] == found["trt-rtx@10de-2484-0:pair"] == ("not-run", "cpu-reference-missing")
     assert found["trt-rtx@10de-2484-0:live"] == ("not-run", "video-not-passed")
     monkeypatch.setattr(certification, "session_run", REAL_SESSION_RUN)
     monkeypatch.setattr(certification, "_session_child", child_fakes.crash)  # a real child: os._exit(5)
@@ -388,8 +393,8 @@ def test_missing_models_and_an_ep_that_cannot_run_are_not_run_and_record_nothing
     assert results(report) == {
         "cpu:video": ("not-run", "models-missing"), "cpu:live": ("not-run", "models-missing"),
         "trt-rtx@10de-2484-0:probe": ("pass", None), "trt-rtx@10de-2484-0:video": ("not-run", "models-missing"),
-        "trt-rtx@10de-2484-0:live": ("not-run", "video-not-passed"), "trt-rtx@10de-2484-0": ("not-run", "models-missing"),
-        **{f"cuda@10de-2484-0{part}": ("not-run", "ep-not-installed") for part in (":probe", ":video", ":live", "")}}  # a named `cpu` adds no row: it can never have a GPU check
+        "trt-rtx@10de-2484-0:live": ("not-run", "video-not-passed"), "trt-rtx@10de-2484-0:pair": ("not-run", "models-missing"),
+        **{f"cuda@10de-2484-0{part}": ("not-run", "ep-not-installed") for part in (":probe", ":video", ":live", ":pair")}}  # a named `cpu` adds no row: it can never have a GPU check
     assert local_results() == {}
 
 
@@ -432,7 +437,7 @@ def test_a_cancel_stops_the_cpu_reference_child_and_the_video_child(quick_host, 
     report = skellytracker.certify("quick", cancel=cancel, execution_providers=["trt-rtx"])
     assert time.monotonic() - set_at[0] < 3
     assert results(report) == {**CPU_ROWS, "trt-rtx@10de-2484-0:probe": ("pass", None), "trt-rtx@10de-2484-0:video": ("not-run", "cancelled"),
-                               "trt-rtx@10de-2484-0:live": ("not-run", "cancelled"), "trt-rtx@10de-2484-0": ("not-run", "cancelled")}
+                               "trt-rtx@10de-2484-0:live": ("not-run", "cancelled"), "trt-rtx@10de-2484-0:pair": ("not-run", "cancelled")}
     assert report["evidence"]["valid"] is False and local_results() == {}
     fake_sessions(monkeypatch, cpu=REAL_SESSION_RUN)
     cancel, set_at = cancel_after(1.0)
@@ -463,7 +468,7 @@ def test_an_abandon_stops_the_child_and_the_run_writes_no_report_and_stores_noth
     report = skellytracker.certify("quick", execution_providers=["directml"], abandon=abandon)
     ep = "directml@10de-2484-0"
     assert results(report) == {**CPU_ROWS, f"{ep}:probe": ("pass", None), f"{ep}:video": ("not-run", "abandoned"),
-                               f"{ep}:live": ("not-run", "abandoned"), ep: ("not-run", "abandoned")}
+                               f"{ep}:live": ("not-run", "abandoned"), f"{ep}:pair": ("not-run", "abandoned")}
     assert report["evidence"] == {"valid": False, "reasons": ["abandoned"]} and problems_of(report) == []
     assert local_results() == other and store.field_test_opt_ins() == {} and report["cleanup"] == []
     assert report_files() == [] and skellytracker.pending_reports() == []
@@ -479,7 +484,7 @@ def test_an_abandon_after_the_live_check_stores_no_pass(quick_host, monkeypatch)
 
     monkeypatch.setattr(package_certification, "_jpeg_spawn", jpeg)
     report = skellytracker.certify("quick", execution_providers=["trt-rtx"], abandon=abandon)
-    assert results(report)["trt-rtx@10de-2484-0"] == ("pass", None) and "abandoned" in report["evidence"]["reasons"]
+    assert results(report)["trt-rtx@10de-2484-0:pair"] == ("pass", None) and "abandoned" in report["evidence"]["reasons"]
     assert local_results() == {} and report_files() == []
 
 
@@ -541,7 +546,7 @@ def test_each_progress_message_is_the_complete_state_and_a_raising_callback_is_d
     assert [m["state"] for m in messages][0] == "starting" and [m["state"] for m in messages][-2:] == ["cleaning-up", "done"]
     assert messages[0]["checks"] == [{"name": name, "result": None} for name in (
         "cpu:video", "cpu:live", "trt-rtx@10de-2484-0:probe", "trt-rtx@10de-2484-0:video", "trt-rtx@10de-2484-0:live",
-        "trt-rtx@10de-2484-0:jpeg-decode", "trt-rtx@10de-2484-0:jpeg-preprocess", "trt-rtx@10de-2484-0")]
+        "trt-rtx@10de-2484-0:jpeg-decode", "trt-rtx@10de-2484-0:jpeg-preprocess", "trt-rtx@10de-2484-0:pair")]
     assert messages[0]["total"] == 8 and messages[0]["done"] == 0 and messages[0]["seconds_left"] == (
         package_certification.CPU_REFERENCE_SECONDS + package_certification.PROBE_SECONDS + 15 + package_certification.LIVE_SECONDS
         + package_certification.JPEG_SECONDS)
@@ -556,7 +561,7 @@ def test_each_progress_message_is_the_complete_state_and_a_raising_callback_is_d
         calls.append(message)
         raise RuntimeError("the interface is gone")
 
-    assert results(skellytracker.certify("quick", broken))["trt-rtx@10de-2484-0"] == ("pass", None) and len(calls) == 1
+    assert results(skellytracker.certify("quick", broken))["trt-rtx@10de-2484-0:pair"] == ("pass", None) and len(calls) == 1
 
 
 def test_the_plan_gives_the_time_the_total_and_each_ep_that_will_not_run_and_downloads_nothing(quick_host, monkeypatch):
@@ -620,7 +625,7 @@ def test_a_reviewed_pair_is_skipped_also_when_the_caller_names_it_and_has_a_summ
                                  {"group": "ep", "name": "CPU", "device": None, "result": "record-only"}]
     fake_full(monkeypatch)
     full = skellytracker.certify("full", execution_providers=["trt-rtx"])
-    assert results(full)["trt-rtx@10de-2484-0"] == ("pass", None) and full["details"]["skipped"] == {}  # the level `full` checks it
+    assert results(full)["trt-rtx@10de-2484-0:pair"] == ("pass", None) and full["details"]["skipped"] == {}  # the level `full` checks it
 
 
 def test_a_check_that_does_not_fit_in_the_budget_is_not_run_and_stores_nothing(quick_host, monkeypatch):
@@ -639,8 +644,8 @@ def test_a_check_that_does_not_fit_in_the_budget_is_not_run_and_stores_nothing(q
     report = skellytracker.certify("quick", execution_providers=["trt-rtx", "directml"])  # two EPs: the estimates decide
     found = results(report)
     assert found["cpu:video"] == ("pass", None) and found[f"{ep}:probe"] == ("not-run", "over-budget")
-    assert found[f"{ep}:video"] == ("not-run", "probe-not-passed") and found[ep] == ("not-run", "over-budget")
-    assert found["directml@10de-2484-0"] == ("not-run", "over-budget") and problems_of(report) == []
+    assert found[f"{ep}:video"] == ("not-run", "probe-not-passed") and found[f"{ep}:pair"] == ("not-run", "over-budget")
+    assert found["directml@10de-2484-0:pair"] == ("not-run", "over-budget") and problems_of(report) == []
     assert local_results() == {}
     timeouts = []
 
@@ -652,7 +657,7 @@ def test_a_check_that_does_not_fit_in_the_budget_is_not_run_and_stores_nothing(q
     clock[0] = 1000.0
     report = skellytracker.certify("quick", execution_providers=["trt-rtx"])  # one EP: the whole budget, no skip on an estimate
     found = results(report)
-    assert found[f"{ep}:probe"] == ("pass", None) and found[f"{ep}:video"] == found[ep] == ("not-run", "over-budget")
+    assert found[f"{ep}:probe"] == ("pass", None) and found[f"{ep}:video"] == found[f"{ep}:pair"] == ("not-run", "over-budget")
     assert timeouts == [2.0] and store.read_json(store.store_root() / "quick-checks.json") is None  # 65 s - 63 s
     fake_sessions(monkeypatch, video=lambda *a, **k: (None, "timed-out", None))
     clock[0] = 1000.0
@@ -694,7 +699,7 @@ def test_with_no_valid_test_frames_the_session_checks_are_not_run_and_nothing_is
     ep = "trt-rtx@10de-2484-0"
     assert results(report) == {"cpu:video": ("not-run", "test-media-missing"), "cpu:live": ("not-run", "test-media-missing"),
                                f"{ep}:probe": ("pass", None), f"{ep}:video": ("not-run", "test-media-missing"),
-                               f"{ep}:live": ("not-run", "test-media-missing"), ep: ("not-run", "test-media-missing")}
+                               f"{ep}:live": ("not-run", "test-media-missing"), f"{ep}:pair": ("not-run", "test-media-missing")}
     assert calls == [] and problems_of(report) == [] and store.read_json(store.store_root() / "quick-checks.json") is None
     assert report["test_media"] == []  # a file with a wrong sha256 is never used
     fake_full(monkeypatch)
@@ -767,11 +772,11 @@ def test_the_full_level_times_the_pipeline_and_runs_the_jpeg_certification_on_th
     assert [check["name"] for check in report["checks"]] == [
         "cpu:video", "cpu:live", "cpu:pipeline-1", "cpu:pipeline-3", "cpu:pipeline-6", "cpu:jpeg", "cpu:jpeg:cpu_decode.baseline_420",
         f"{ep}:probe", f"{ep}:video", f"{ep}:live", f"{ep}:pipeline-1", f"{ep}:pipeline-3", f"{ep}:pipeline-3:exit", f"{ep}:pipeline-6",
-        f"{ep}:jpeg", f"{ep}:jpeg:gpu_decode.baseline_422", f"{ep}:jpeg:preprocess_graph_ep.yolox_person", ep]
+        f"{ep}:jpeg", f"{ep}:jpeg:gpu_decode.baseline_422", f"{ep}:jpeg:preprocess_graph_ep.yolox_person", f"{ep}:pair"]
     found = results(report, jpeg=True)
     assert found["cpu:jpeg"] == ("pass", None)
     assert found[f"{ep}:pipeline-1"] == ("record-only", None) and found[f"{ep}:pipeline-6"] == ("not-run", "RuntimeError")
-    assert found[f"{ep}:jpeg"] == ("fail", "over_limit") and found[ep] == ("pass", None)  # a JPEG failure never changes the EP check
+    assert found[f"{ep}:jpeg"] == ("fail", "over_limit") and found[f"{ep}:pair"] == ("pass", None)  # a JPEG failure never changes the EP check
     numbers = next(check["numbers"] for check in report["checks"] if check["name"] == f"{ep}:pipeline-1")
     assert (numbers["median_ms"], numbers["against_cpu"], numbers["peak_vram_mib"]) == (5.0, 0.25, None) and "seconds" in numbers
     assert not {"speed_against_cpu", "cameras", "calls", "vram_before_mib"} & set(numbers)  # the name and `details.full` hold them
@@ -810,28 +815,40 @@ def test_the_full_level_keeps_the_ep_checks_when_a_child_ends_or_the_video_check
     assert problems_of(report) == []
     assert found["cpu:pipeline-1"] == ("fail", "crashed") and found["cpu:jpeg"] == ("fail", "timed-out")
     assert found[f"{ep}:pipeline-1"] == ("not-run", "video-not-passed") and found[f"{ep}:jpeg"] == ("fail", "timed-out")
-    assert found[ep] == ("fail", "box-differs") and "cpu" not in found and "cpu:probe" not in found  # a named `cpu` adds no row and no second timing
+    assert found[f"{ep}:pair"] == ("fail", "box-differs") and "cpu" not in found and "cpu:probe" not in found  # a named `cpu` adds no row and no second timing
     assert [name for name in found if name.startswith("cpu")] == ["cpu:video", "cpu:live", "cpu:pipeline-1", "cpu:pipeline-3",
                                                                   "cpu:pipeline-6", "cpu:jpeg"]
 
 
 def test_a_version_that_is_not_semver_gives_no_version(monkeypatch):
-    monkeypatch.setattr(package_certification, "_commit", lambda: (COMMIT, False))
+    monkeypatch.setattr(package_certification, "_commit", lambda: (COMMIT, False, "git", RULE_SHA))
     for version, reasons in (("2.0.0", []), ("2.0.0-rc.1", []), ("v2024.09.1019", ["no-version"]), ("2.0.0rc1", ["no-version"])):
         monkeypatch.setattr(package_certification.importlib.metadata, "version", lambda name, v=version: v)
         package, found = package_certification._package()
         assert package["version"] == version and found == reasons
 
 
-def test_the_commit_comes_from_the_build_info_then_git_else_none(monkeypatch):
+def test_the_commit_comes_from_the_build_info_then_a_git_url_then_git_else_none(monkeypatch):
+    """Section 3.2 and statement 3 of section 7.1 of the format 1.11.0: only `git`, `record` or `manifest` proves a false."""
     monkeypatch.setitem(sys.modules, "skellytracker._build_info", types.SimpleNamespace(COMMIT=COMMIT, TREE_MODIFIED=False))
     monkeypatch.setattr(skellytracker, "_build_info", sys.modules["skellytracker._build_info"], raising=False)
-    assert package_certification._commit() == (COMMIT, False)
-    assert package_certification._package()[1] in ([], ["no-version"])
+    assert package_certification._commit() == (COMMIT, False, "build-file", None)
+    package, reasons = package_certification._package()
+    assert (package["tree_modified"], package["tree_check"], "tree_rule" in package) == (False, "build-file", False)
+    assert reasons in (["tree-not-checked"], ["no-version", "tree-not-checked"])  # a value that only the build wrote
     monkeypatch.delitem(sys.modules, "skellytracker._build_info")
     monkeypatch.delattr(skellytracker, "_build_info")
+    # an install from a git URL: the commit of its PEP 610 record, and no check of the installed files
+    record = types.SimpleNamespace(read_text=lambda name: json.dumps({"url": "x", "vcs_info": {"vcs": "git", "commit_id": COMMIT}}),
+                                   version="2.0.0")
+    monkeypatch.setattr(package_certification.importlib.metadata, "distribution", lambda name: record)
+    assert package_certification._commit() == (COMMIT, None, "none", None)
+    package, reasons = package_certification._package()
+    assert package["tree_modified"] is None and "modified-tree" in reasons and "tree-not-checked" not in reasons
+    monkeypatch.undo()
     monkeypatch.setattr(package_certification.shutil, "which", lambda name: None)  # no git, as in a frozen application
-    assert package_certification._commit() == (None, None)
+    monkeypatch.setattr(package_certification.importlib.metadata, "distribution", lambda name: types.SimpleNamespace(read_text=lambda n: None, version="2.0.0"))
+    assert package_certification._commit() == (None, None, "none", None)
     reasons = package_certification._package()[1]
     assert "no-commit" in reasons and "modified-tree" in reasons
 
@@ -839,8 +856,106 @@ def test_the_commit_comes_from_the_build_info_then_git_else_none(monkeypatch):
 def test_a_checkout_with_git_gives_its_commit(monkeypatch):
     if package_certification.shutil.which("git") is None or not (package_certification.Path(package_certification.__file__).parents[1] / ".git").exists():
         pytest.skip("not a git checkout")
-    commit, modified = package_certification._commit()
-    assert re.fullmatch(r"[0-9a-f]{40}", commit) and isinstance(modified, bool)
+    monkeypatch.setattr(package_certification.importlib.metadata, "distribution", lambda name: types.SimpleNamespace(read_text=lambda n: None, version="2.0.0"))
+    commit, modified, check, rule = package_certification._commit()
+    assert re.fullmatch(r"[0-9a-f]{40}", commit) and check == "git" and modified in (True, False, None)
+    assert rule is None or re.fullmatch(r"[0-9a-f]{64}", rule)
+
+
+def git_repo(root, *args: str) -> str:
+    command = ["git", "-c", "user.name=t", "-c", "user.email=t@example.com", "-c", "core.autocrlf=false", *args]
+    return subprocess.run(command, cwd=root, check=True, capture_output=True, text=True).stdout.strip()  # noqa: S603
+
+
+TREE_RULE_TEXT = """# kit:certify-tree-rule
+[shared]
+version = 2
+allowed = ["**/__pycache__/**", "*.md", "docs/**"]
+ignored_in_code = ["**/__pycache__/**"]
+# /kit
+[repo]
+version = 1
+code_roots = ["pkg/"]
+allowed = []
+ignored_in_code = ["pkg/zoo/**/*.onnx"]
+"""
+
+
+def test_the_tree_rule_in_a_git_checkout_judges_code_only(tmp_path):
+    """Section 3.2 of the format 1.11.0: a change of code makes the tree modified; a model file and a doc do not."""
+    if package_certification.shutil.which("git") is None:
+        pytest.skip("no git")
+    git_repo(tmp_path, "init", "-q")
+    (tmp_path / "pkg" / "zoo").mkdir(parents=True)
+    (tmp_path / "pkg" / "a.py").write_bytes(b"A = 1\n")
+    (tmp_path / "README.md").write_bytes(b"one\n")
+    (tmp_path / ".gitignore").write_bytes(b"*.onnx\n__pycache__/\n")
+    (tmp_path / package_certification.TREE_RULE).write_bytes(TREE_RULE_TEXT.encode())
+    git_repo(tmp_path, "add", ".")
+    git_repo(tmp_path, "commit", "-q", "-m", "one")
+    head, sha = git_repo(tmp_path, "rev-parse", "HEAD"), hashlib.sha256(TREE_RULE_TEXT.encode()).hexdigest()
+    assert package_certification._git_tree(tmp_path) == (head, False, sha)
+    (tmp_path / "pkg" / "zoo" / "m.onnx").write_bytes(b"model")  # a model file is not code
+    (tmp_path / "README.md").write_bytes(b"two\n")  # a doc that the rule allows
+    assert package_certification._git_tree(tmp_path) == (head, False, sha)
+    (tmp_path / "pkg" / "a.py").write_bytes(b"A = 2\n")
+    assert package_certification._git_tree(tmp_path) == (head, True, sha)
+    (tmp_path / "pkg" / "a.py").write_bytes(b"A = 1\n")
+    (tmp_path / "pkg" / "b.onnx").write_bytes(b"model")  # an ignored file of a code root that the rule does not name
+    assert package_certification._git_tree(tmp_path)[1] is True
+    (tmp_path / "pkg" / "b.onnx").unlink()
+    (tmp_path / package_certification.TREE_RULE).write_bytes(TREE_RULE_TEXT.replace('allowed = []', 'allowed = ["pkg/**"]').encode())
+    assert package_certification._git_tree(tmp_path) == (head, True, sha)  # a change of the rule file is a change of code
+    (tmp_path / package_certification.TREE_RULE).unlink()
+    assert package_certification._git_tree(tmp_path) == (head, True, sha)  # the commit holds the rule, the tree does not
+    git_repo(tmp_path, "rm", "-q", "--cached", package_certification.TREE_RULE)
+    git_repo(tmp_path, "commit", "-q", "-m", "no rule")
+    assert package_certification._git_tree(tmp_path) == (git_repo(tmp_path, "rev-parse", "HEAD"), None, None)  # `no-rule`: null
+
+
+def test_the_tree_rule_passes_each_shared_case_of_the_kit():
+    """The shared cases of the kit unit `certify-tree-rule-cases.toml`, with `[shared]` of `certify-tree-rule.toml`.
+
+    The case `no-rule` (no rule file in the commit) is a case of `_git_tree()`: the test above runs it. The two files of
+    the kit come with `tools/kit_sync.py pull`; before it, this test skips.
+    """
+    import tomllib
+
+    root = package_certification.Path(package_certification.__file__).resolve().parents[1]
+    cases_file, rule_file = root / "certify-tree-rule-cases.toml", root / package_certification.TREE_RULE
+    shared = tomllib.loads(rule_file.read_text(encoding="utf-8")).get("shared") if rule_file.is_file() else None
+    if not cases_file.is_file() or shared is None:
+        pytest.skip("the kit units of the tree rule are not pulled yet")
+    cases = tomllib.loads(cases_file.read_text(encoding="utf-8"))
+    for case in cases["case"]:
+        if case.get("rule") == "not-in-commit":
+            assert case["expected"] == "no-rule"
+            continue
+        raw, numstat = [], []
+        for change in case.get("changes", []):
+            old, new = change.get("modes", ["100644", "100644"])
+            new_id = "1" * 40 if change.get("same_id") else "0" * 40
+            raw.append(f":{old} {new} {'1' * 40} {new_id} {change['status']}\0{change['path']}\0")
+            numstat += [f"{change['numstat']}\t{change['path']}\0"] if "numstat" in change else []
+        rule = {"shared": shared, "repo": {**cases["repo"], **case.get("repo", {})}}
+        found = package_certification._judge("".join(f"{item}\0" for item in case.get("listing", [])), "".join(raw + numstat),
+                                             "".join(f"{item}\0" for item in case.get("ignored", [])),
+                                             None if case.get("rule") is False else rule)
+        assert found is case["expected"], case["name"]
+
+
+def test_the_pair_check_is_label_pair_and_an_older_stored_pair_check_still_counts(quick_host):
+    """Section 5.7 of the format 1.11.0: no name of the check list is one placeholder alone, and the pair check is
+    `<label>:pair`. A stored report of the format 1.10.0 names it `<label>`: the prune reads both names as one pair."""
+    assert not [entry["name"] for entry in check_list.entries() if re.fullmatch(r"<[a-z]+>", entry["name"])]
+    assert package_certification._names("cuda@10de-2484-0", "cuda", "gpu:10de:2484:0")[-1] == "cuda@10de-2484-0:pair"
+    folder = certification.reports_dir()
+    folder.mkdir(parents=True, exist_ok=True)
+    for number, schema, name in ((1, "skellycertify.report/1.10.0", "cuda@10de-2484-0"), (2, package_certification.SCHEMA, "cuda@10de-2484-0:pair")):
+        store.write_json(folder / f"report-{number}.json", {"schema": schema, "kind": "quick", "created_utc": f"2030-01-01T00:00:0{number}Z",
+                                                            "checks": [{"name": name, "result": "pass"}]})
+    package_certification._prune_reports()
+    assert [path.stem for path in folder.glob("*.json")] == ["report-2"]  # the newer report repeats the older pass
 
 
 def test_a_field_test_ep_keeps_its_opt_in_only_after_a_pass(quick_host, monkeypatch):
@@ -849,10 +964,10 @@ def test_a_field_test_ep_keeps_its_opt_in_only_after_a_pass(quick_host, monkeypa
     fake_sessions(monkeypatch, video=lambda key, settings, modes, *a, **k: seen.append(dict(store.field_test_opt_ins())) or
                   (session_found(key, modes, **BAD_VIDEO), None, 0))
     report = skellytracker.certify("quick", execution_providers=["directml"])
-    assert results(report)["directml@10de-2484-0"] == ("fail", "box-differs") and "directml" in seen[0]  # opted in during the check
+    assert results(report)["directml@10de-2484-0:pair"] == ("fail", "box-differs") and "directml" in seen[0]  # opted in during the check
     assert store.field_test_opt_ins() == {} and report["cleanup"] == []
     fake_sessions(monkeypatch)
-    assert results(skellytracker.certify("quick", execution_providers=["directml"]))["directml@10de-2484-0"] == ("pass", None)
+    assert results(skellytracker.certify("quick", execution_providers=["directml"]))["directml@10de-2484-0:pair"] == ("pass", None)
     assert list(store.field_test_opt_ins()) == ["directml"]
     pair = certification.pair_key(load_catalog(), "directml", gpu(), "Windows")
     assert pair.startswith("directml|builtin|") and local_results()[pair]["result"] == "passed"
@@ -868,14 +983,14 @@ def test_the_check_runs_on_each_gpu_of_the_ep_or_on_the_gpus_of_the_option_devic
         monkeypatch.setattr(module, "probe_host", lambda: two)
     calls = fake_probe(monkeypatch)
     fake_sessions(monkeypatch)
-    names = [name for name in results(skellytracker.certify("quick", execution_providers=["directml"])) if ":" not in name]
-    assert names == ["directml@10de-2484-0", "directml@8086-4680-0"]  # the GPU with the most VRAM first
+    names = [name for name in results(skellytracker.certify("quick", execution_providers=["directml"])) if name.endswith(":pair")]
+    assert names == ["directml@10de-2484-0:pair", "directml@8086-4680-0:pair"]  # the GPU with the most VRAM first
     assert [device for _, device in calls] == ["gpu:10de:2484:0", "gpu:8086:4680:0"]
     assert len(local_results()) == 2  # one stored result for each GPU model
     plan = skellytracker.certify_plan("quick", device="gpu:8086:4680:0")
     assert plan["details"]["checks"] == ["directml@8086-4680-0"]  # the default selection, on that GPU only
     report = skellytracker.certify("quick", execution_providers=["trt-rtx", "directml"], device=["gpu:8086:4680:0"])
-    assert results(report)["trt-rtx"] == ("not-run", "gpu-not-usable") and results(report)["directml@8086-4680-0"] == ("pass", None)
+    assert results(report)["trt-rtx:pair"] == ("not-run", "gpu-not-usable") and results(report)["directml@8086-4680-0:pair"] == ("pass", None)
     with pytest.raises(ValueError, match="device key"):
         skellytracker.certify_plan("quick", device="gpu:1234:5678:0")
 
@@ -892,7 +1007,7 @@ def test_the_jpeg_checks_never_change_the_ep_check_and_their_results_are_stored(
     found = results(report, jpeg=True)
     assert problems_of(report) == [] and "secretdir" not in json.dumps(report)
     assert found["trt-rtx@10de-2484-0:jpeg-decode"] == ("not-run", "component_not_installed")
-    assert found["trt-rtx@10de-2484-0:jpeg-preprocess"] == ("fail", "over_limit") and found["trt-rtx@10de-2484-0"] == ("pass", None)
+    assert found["trt-rtx@10de-2484-0:jpeg-preprocess"] == ("fail", "over_limit") and found["trt-rtx@10de-2484-0:pair"] == ("pass", None)
     assert not [name for name in found if name.startswith("directml") and "jpeg" in name]  # only `cuda` and `trt-rtx`
     decode = next(c for c in report["checks"] if c["name"] == "trt-rtx@10de-2484-0:jpeg-decode")["numbers"]
     assert decode["max_abs_diff"] == 0.0 and set(decode) == {"max_abs_diff", "seconds"}  # no list in `numbers`; the child time
@@ -907,7 +1022,7 @@ def test_the_jpeg_checks_never_change_the_ep_check_and_their_results_are_stored(
     monkeypatch.setattr(package_certification, "_jpeg_spawn", lambda key, device_key, cancel, timeout=None: (None, "crashed", 5))
     report = skellytracker.certify("quick", execution_providers=["trt-rtx"])
     row = next(c for c in report["checks"] if c["name"] == "trt-rtx@10de-2484-0:jpeg-decode")
-    assert (row["result"], row["reason"], row["numbers"]["exit_code"]) == ("fail", "crashed", 5) and results(report)["trt-rtx@10de-2484-0"] == ("pass", None)
+    assert (row["result"], row["reason"], row["numbers"]["exit_code"]) == ("fail", "crashed", 5) and results(report)["trt-rtx@10de-2484-0:pair"] == ("pass", None)
     fake_sessions(monkeypatch, video=BAD_VIDEO)
     found = results(skellytracker.certify("quick", execution_providers=["trt-rtx"]), jpeg=True)
     assert found["trt-rtx@10de-2484-0:jpeg-decode"] == found["trt-rtx@10de-2484-0:jpeg-preprocess"] == ("not-run", "video-not-passed")
@@ -1006,7 +1121,7 @@ def test_the_cli_runs_the_quick_level_of_one_ep(quick_host, monkeypatch, capsys)
     out = capsys.readouterr().out
     assert problems_of(json.loads(out)) == []
     assert cli.main(["certify", "cuda"]) == 3  # the pack is not installed
-    assert "cuda@10de-2484-0: not-run (ep-not-installed)" in capsys.readouterr().out
+    assert "cuda@10de-2484-0:pair: not-run (ep-not-installed)" in capsys.readouterr().out
     fake_sessions(monkeypatch, video=BAD_VIDEO)
     assert cli.main(["certify", "trt-rtx"]) == 1
 
@@ -1040,7 +1155,7 @@ def test_coreml_on_a_mac_needs_its_quick_check_and_its_result_has_the_key_of_the
     calls = fake_probe(monkeypatch)
     fake_sessions(monkeypatch)
     report = skellytracker.certify("quick")
-    assert results(report) == {**CPU_ROWS, **{f"coreml{part}": ("pass", None) for part in (":probe", ":video", ":live", "")}}
+    assert results(report) == {**CPU_ROWS, **{f"coreml{part}": ("pass", None) for part in (":probe", ":video", ":live", ":pair")}}
     assert calls == [(["coreml"], None)] and report["details"]["eps"]["coreml"] == {  # the fake model ran on `trt-rtx`
         "gpu": "chip:apple-m2-pro", "device": None, "pack_version": "builtin", "models": {"rtmw": {"precision": "fp16", "execution_provider": "trt-rtx"}},
         "warnings": []}
@@ -1059,16 +1174,16 @@ def test_the_summary_lists_each_ep_that_ran_with_its_gpu_jpeg_result_and_the_cpu
     eps = {"cuda@10de-2484-0": {"gpu": "10de:2484"}, "trt-rtx@10de-2484-0": {"gpu": "10de:2484"}, "directml@8086-a780-0": {"gpu": "8086:a780"}}
     full = {"details": {"eps": eps}, "checks": [
         {"name": "cpu:pipeline-1", "result": "record-only"}, {"name": "cpu:jpeg", "result": "pass"},
-        {"name": "cuda@10de-2484-0", "result": "pass"}, {"name": "cuda@10de-2484-0:jpeg:gpu_decode.a", "result": "pass"},
+        {"name": "cuda@10de-2484-0:pair", "result": "pass"}, {"name": "cuda@10de-2484-0:jpeg:gpu_decode.a", "result": "pass"},
         {"name": "cuda@10de-2484-0:jpeg:gpu_decode.b", "result": "fail"},
-        {"name": "trt-rtx@10de-2484-0", "result": "not-run"},  # an EP that did not run has no item
-        {"name": "directml@8086-a780-0", "result": "fail"}, {"name": "directml@8086-a780-0:jpeg:gpu_decode.a", "result": "not-run"}]}
+        {"name": "trt-rtx@10de-2484-0:pair", "result": "not-run"},  # an EP that did not run has no item
+        {"name": "directml@8086-a780-0:pair", "result": "fail"}, {"name": "directml@8086-a780-0:jpeg:gpu_decode.a", "result": "not-run"}]}
     assert package_certification._summary(full) == [
         {"group": "ep", "name": "CUDA", "device": "10de:2484", "result": "pass"},
         {"group": "gpu-jpeg", "name": "CUDA", "device": "10de:2484", "result": "fail"},
         {"group": "ep", "name": "DirectML", "device": "8086:a780", "result": "fail"},
         {"group": "ep", "name": "CPU", "device": None, "result": "record-only"}]
-    quick = {"details": {"eps": eps}, "checks": [{"name": "cuda@10de-2484-0", "result": "pass"},
+    quick = {"details": {"eps": eps}, "checks": [{"name": "cuda@10de-2484-0:pair", "result": "pass"},
                                                  {"name": "cuda@10de-2484-0:jpeg-decode", "result": "pass"}]}
     assert [item["group"] for item in package_certification._summary(quick)] == ["ep", "gpu-jpeg"]  # no CPU row ran: no CPU item
     assert package_certification._summary({"details": {}, "checks": []}) == []
@@ -1089,8 +1204,8 @@ def test_the_full_level_runs_the_unreviewed_pairs_of_the_recommended_gpu_before_
     calls = fake_full(monkeypatch)
     wanted = ["directml", "trt-rtx"]
     report = skellytracker.certify("full", execution_providers=wanted)
-    order = [check["name"] for check in report["checks"] if check["name"] in ("cpu:video", "cpu:pipeline-1") or ":" not in check["name"]]
-    assert order == ["cpu:video", "directml@10de-2484-0", "cpu:pipeline-1", "directml@8086-4680-0", "trt-rtx@10de-2484-0"]
+    order = [check["name"] for check in report["checks"] if check["name"] in ("cpu:video", "cpu:pipeline-1") or check["name"].endswith(":pair")]
+    assert order == ["cpu:video", "directml@10de-2484-0:pair", "cpu:pipeline-1", "directml@8086-4680-0:pair", "trt-rtx@10de-2484-0:pair"]
     assert [(key, device) for kind, key, cameras, *device in calls if kind == "timing" and cameras == 1] == [
         ("directml", ["gpu:10de:2484:0"]), ("cpu", [None]), ("directml", ["gpu:8086:4680:0"]), ("trt-rtx", ["gpu:10de:2484:0"])]
     timing = next(check for check in report["checks"] if check["name"] == "directml@10de-2484-0:pipeline-1")
@@ -1120,12 +1235,12 @@ def test_certify_reads_the_test_frames_from_the_test_media_folder_and_never_writ
     record = certification.frames_record()
     item = {"name": "quick_frames.zip", "sha256": record["sha256"], "bytes": record["bytes"]}
     report = skellytracker.certify("quick", execution_providers=["trt-rtx"], test_media_dir=tmp_path)  # no frames file there
-    assert results(report)["trt-rtx@10de-2484-0"] == ("pass", None) and folders == [None]  # the fallback: the bundled copy
+    assert results(report)["trt-rtx@10de-2484-0:pair"] == ("pass", None) and folders == [None]  # the fallback: the bundled copy
     assert report["test_media"] == [{**item, "source": "bundled"}] and problems_of(report) == []
     stored = tmp_path / f"{record['sha256']}.zip"
     stored.write_bytes(certification.frames_file({"frames": record}))
     report = skellytracker.certify("quick", execution_providers=["trt-rtx"], test_media_dir=tmp_path)
-    assert results(report)["trt-rtx@10de-2484-0"] == ("pass", None) and folders == [None, str(tmp_path)]
+    assert results(report)["trt-rtx@10de-2484-0:pair"] == ("pass", None) and folders == [None, str(tmp_path)]
     assert report["test_media"] == [{**item, "source": "shared"}]
     assert str(tmp_path) not in json.dumps(report) and problems_of(report) == []
     stored.write_bytes(b"not the frames")  # a wrong sha256: never used, and no fallback to the bundled copy
@@ -1191,7 +1306,7 @@ def test_the_quick_level_runs_the_mediapipe_smoke_run_last_when_no_row_records_a
     seen, calls = mediapipe_due(monkeypatch), fake_mediapipe(monkeypatch)
     report = skellytracker.certify("quick")
     assert problems_of(report) == [] and report["checks"][-1]["name"] == "mediapipe:smoke"  # after each EP check
-    assert results(report)["mediapipe:smoke"] == ("pass", None) and results(report)["trt-rtx@10de-2484-0"] == ("pass", None)
+    assert results(report)["mediapipe:smoke"] == ("pass", None) and results(report)["trt-rtx@10de-2484-0:pair"] == ("pass", None)
     assert report["checks"][-1]["module"] == "MediaPipe" and set(report["checks"][-1]["numbers"]) == {"seconds"} and len(calls) == 1
     assert report["details"]["versions"]["mediapipe"] == "1.2.2"  # rule 5 of section 5.8: the version of the library of the check
     assert seen[-1] == ("1.2.2", f"{sys.version_info.major}.{sys.version_info.minor}", "Windows 11")
