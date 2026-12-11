@@ -37,18 +37,8 @@ from skellytracker.core.detectors.object_detectors.yolox.yolox_person_detector i
     YoloxPersonDetectorConfig,
 )
 
-# ---------------------------------------------------------------------------
-# Helpers
-# ---------------------------------------------------------------------------
-
-
 def _two_cam(image: np.ndarray) -> dict[str, np.ndarray]:
     return {"cam0": image, "cam1": image.copy()}
-
-
-# ---------------------------------------------------------------------------
-# Model-free: YoloxPersonDetector.preprocess
-# ---------------------------------------------------------------------------
 
 
 class TestYoloxPreprocess:
@@ -97,11 +87,6 @@ class TestYoloxPreprocess:
         np.testing.assert_array_equal(t0, t1)
 
 
-# ---------------------------------------------------------------------------
-# Model-free: RTMPoseKeypointDetector.preprocess
-# ---------------------------------------------------------------------------
-
-
 class TestRTMPosePreprocess:
     @pytest.fixture(scope="class")
     @classmethod
@@ -145,11 +130,6 @@ class TestRTMPosePreprocess:
     def test_metadata_scale_shape(self, detector, test_image):
         _, meta = detector.preprocess(test_image)
         assert meta.scale.shape == (2,)
-
-
-# ---------------------------------------------------------------------------
-# Integration fixtures
-# ---------------------------------------------------------------------------
 
 
 @pytest.fixture(scope="module")
@@ -206,11 +186,6 @@ def combined_session_n2():
     session = OnnxSession.create(cfg)
     yield session
     session.close()
-
-
-# ---------------------------------------------------------------------------
-# TestRunBatchedYolox
-# ---------------------------------------------------------------------------
 
 
 class TestRunBatchedYolox:
@@ -292,11 +267,6 @@ class TestRunBatchedYolox:
             assert len(boxes) > 0, f"Expected a person detected in {cam_id}"
 
 
-# ---------------------------------------------------------------------------
-# TestRunBatchedRTMPose
-# ---------------------------------------------------------------------------
-
-
 class TestRunBatchedRTMPose:
     def test_two_cameras_keys_preserved(self, test_image, rtmpose_session_n2):
         detector = RTMPoseKeypointDetector.create(
@@ -352,11 +322,6 @@ class TestRunBatchedRTMPose:
 
         assert batched.xyz.shape == single.xyz.shape
         assert batched.names == single.names
-
-
-# ---------------------------------------------------------------------------
-# TestDetectionStageBatch — full YOLOX + RTMPose pipeline
-# ---------------------------------------------------------------------------
 
 
 class TestDetectionStageBatch:

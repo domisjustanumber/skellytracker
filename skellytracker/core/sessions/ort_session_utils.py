@@ -19,10 +19,6 @@ logger = logging.getLogger(__name__)
 from skellytracker.core.sessions.execution_provider_name import ExecutionProviderName  # noqa: E402
 
 
-# =============================================================================
-# Provider resolution
-# =============================================================================
-
 _PROVIDER_EP_NAME: dict[str, str] = {
     "coreml": "CoreMLExecutionProvider",
     "cpu": "CPUExecutionProvider",
@@ -72,11 +68,6 @@ def require_provider(requested: ExecutionProviderName) -> None:
         f"ONNX Runtime install (available: {sorted(available)}). "
         f"Choose a different provider. No fallback will be used."
     )
-
-
-# =============================================================================
-# Session construction
-# =============================================================================
 
 
 def build_tuned_ort_session(
@@ -135,11 +126,6 @@ def build_tuned_ort_session(
     return session
 
 
-# =============================================================================
-# Batch inference helpers
-# =============================================================================
-
-
 def probe_supports_batch(session: ort.InferenceSession, label: str = "") -> bool:
     """Return True if the session's first input has a dynamic (or > 1) batch dim."""
     try:
@@ -178,10 +164,6 @@ def session_run_batched(
         output_names = [o.name for o in session.get_outputs()]
     return session.run(output_names, {input_name: batch})
 
-
-# =============================================================================
-# Dynamic-batch ONNX rewriting
-# =============================================================================
 
 _DYNBATCH_PARAM = "N"
 _DYNBATCH_SUFFIX = ".dynbatch.onnx"

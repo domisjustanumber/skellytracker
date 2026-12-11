@@ -32,10 +32,6 @@ class Keypoints:
             )
         object.__setattr__(self, "_name_to_idx", {name: i for i, name in enumerate(self.names)})
 
-    # ------------------------------------------------------------------
-    # Properties
-    # ------------------------------------------------------------------
-
     @property
     def n_points(self) -> int:
         return len(self.names)
@@ -53,10 +49,6 @@ class Keypoints:
     def n_valid(self) -> int:
         return int(self.valid_mask.sum())
 
-    # ------------------------------------------------------------------
-    # Lookup
-    # ------------------------------------------------------------------
-
     def index_of(self, name: str) -> int:
         return self._name_to_idx[name]
 
@@ -68,10 +60,6 @@ class Keypoints:
 
     def xy_by_name(self, name: str) -> NDArray[np.float64]:
         return self.xyz[self._name_to_idx[name], :2]
-
-    # ------------------------------------------------------------------
-    # Slicing
-    # ------------------------------------------------------------------
 
     def slice(self, start: int, stop: int) -> Keypoints:
         """Range slice; shares memory with this instance."""
@@ -89,10 +77,6 @@ class Keypoints:
             xyz=self.xyz[indices].copy(),
             visibility=self.visibility[indices].copy(),
         )
-
-    # ------------------------------------------------------------------
-    # Construction helpers
-    # ------------------------------------------------------------------
 
     @staticmethod
     def empty(names: tuple[str, ...]) -> Keypoints:
@@ -119,10 +103,6 @@ class Keypoints:
             xyz=np.concatenate(all_xyz, axis=0),
             visibility=np.concatenate(all_vis, axis=0),
         )
-
-    # ------------------------------------------------------------------
-    # Filtering
-    # ------------------------------------------------------------------
 
     def filtered_by_confidence(
         self, threshold: float, *, fill_with_nans: bool = True
@@ -153,10 +133,6 @@ class Keypoints:
         xyz[:, 0] += dx
         xyz[:, 1] += dy
         return Keypoints(names=self.names, xyz=xyz, visibility=self.visibility.copy())
-
-    # ------------------------------------------------------------------
-    # Conversion
-    # ------------------------------------------------------------------
 
     def to_named_dict(self, dimensions: int = 2) -> dict[str, NDArray[np.float64]]:
         """All points keyed by name. NaN entries included."""

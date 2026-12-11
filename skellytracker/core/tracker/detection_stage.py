@@ -111,7 +111,6 @@ class DetectionStage:
         frame_number = context.frame_number if context is not None else 0
         dt = _dt_from_context(context)
 
-        # 1. Object detection with bbox reuse policy
         bbox_state = state.bbox_state
         detector_ran = False
         if self.object_detector is not None:
@@ -136,10 +135,8 @@ class DetectionStage:
 
         raw_bbox = bboxes[0] if bboxes else None
 
-        # 2. BBox smoothing (EMA)
         smoothed_bbox, bbox_state = self._smooth_bbox(raw_bbox, bbox_state)
 
-        # 3. Keypoint detection — crop, detect, translate back to full-frame coords
         h, w = image.shape[:2]
         crop_bbox = smoothed_bbox.clipped(h, w) if smoothed_bbox is not None else None
         crop = crop_bbox.to_crop(image) if crop_bbox is not None else image
@@ -147,10 +144,9 @@ class DetectionStage:
             crop, crop_bbox, state, context
         )
 
-        # 4. Keypoint smoothing (one-euro/Kalman filter)
         merged, updated_kp_states = self._smooth_keypoints(raw_keypoints, state, dt)
 
-        # 4b. Refresh the keypoint-tracked bbox every frame (detect or skip) from
+        # Refresh the keypoint-tracked bbox every frame (detect or skip) from
         # this frame's actual keypoints — see BBoxSmoothingState.keypoint_tracked_bbox.
         if self.bbox_policy.keypoint_bbox_expansion is not None and merged is not None:
             fresh_tracked = predict_bbox_from_keypoints(
@@ -161,7 +157,7 @@ class DetectionStage:
             if fresh_tracked is not None:
                 bbox_state = replace(bbox_state, keypoint_tracked_bbox=fresh_tracked)
 
-        # 5. Child stages receive the crop; children translate their own coords
+        # Child stages receive the crop; children translate their own coords.
         child_observations, updated_child_states = self._run_children(crop, state, merged, context)
 
         obs = StageObservation(

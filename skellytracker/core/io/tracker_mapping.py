@@ -27,17 +27,8 @@ import yaml
 
 from skellytracker.core.io.canonical_mapping_expansion import expand_prefixed_mapping
 
-# ---------------------------------------------------------------------------
-# Mapping forms
-# ---------------------------------------------------------------------------
-
 # A single mapping entry: str=passthrough, list=mean, dict=weighted sum
 MappingEntry = Union[str, List[str], Dict[str, float]]
-
-
-# ---------------------------------------------------------------------------
-# TrackerMapping
-# ---------------------------------------------------------------------------
 
 
 class TrackerMapping:
@@ -84,10 +75,6 @@ class TrackerMapping:
                     f"got {type(entry).__name__}"
                 )
 
-    # ------------------------------------------------------------------
-    # Factory
-    # ------------------------------------------------------------------
-
     @classmethod
     def from_yaml(
         cls,
@@ -119,10 +106,6 @@ class TrackerMapping:
         # parsed — this is a no-op when the file uses no `prefixes` key.
         data = expand_prefixed_mapping(data)
         return cls(entries=data, prefix=prefix)
-
-    # ------------------------------------------------------------------
-    # Apply
-    # ------------------------------------------------------------------
 
     def apply(
         self,
@@ -177,10 +160,6 @@ class TrackerMapping:
                     result[canonical_name] = sum(weighted) / total_weight
 
         return result
-
-    # ------------------------------------------------------------------
-    # Introspection
-    # ------------------------------------------------------------------
 
     @property
     def canonical_names(self) -> List[str]:

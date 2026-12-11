@@ -21,11 +21,6 @@ def _write_yaml(path: Path, data) -> None:
         yaml.safe_dump(data, fh)
 
 
-# ---------------------------------------------------------------------------
-# _deep_merge (JSON Merge Patch semantics)
-# ---------------------------------------------------------------------------
-
-
 class TestDeepMerge:
     def test_mapping_plus_mapping_merges_recursively(self):
         base = {"a": 1, "nested": {"x": 1, "y": 2}}
@@ -49,11 +44,6 @@ class TestDeepMerge:
 
     def test_key_absent_in_base_is_added(self):
         assert _deep_merge({"a": 1}, {"b": 2}) == {"a": 1, "b": 2}
-
-
-# ---------------------------------------------------------------------------
-# $ref resolution
-# ---------------------------------------------------------------------------
 
 
 class TestRefResolution:
@@ -113,11 +103,6 @@ class TestRefResolution:
 
         with pytest.raises(SidecarParseError):
             resolve_sidecar_composition(path, tmp_path)
-
-
-# ---------------------------------------------------------------------------
-# base resolution
-# ---------------------------------------------------------------------------
 
 
 class TestBaseResolution:

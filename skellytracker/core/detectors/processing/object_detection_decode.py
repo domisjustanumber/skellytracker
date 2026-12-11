@@ -25,11 +25,6 @@ from numpy.typing import NDArray
 
 from skellytracker.core.sidecar.model import DetectionDecodeSpec
 
-# ==========================================================================
-# NMS utilities
-# ==========================================================================
-
-
 def nms(
     boxes: NDArray,
     scores: NDArray,
@@ -121,11 +116,6 @@ def multiclass_nms(
     return final, last_keep
 
 
-# ==========================================================================
-# Box format conversion
-# ==========================================================================
-
-
 def boxes_to_xyxy(boxes: NDArray, box_format: str | None) -> NDArray:
     """Convert a `(..., 4)` box array from `box_format` into xyxy.
 
@@ -145,11 +135,6 @@ def boxes_to_xyxy(boxes: NDArray, box_format: str | None) -> NDArray:
             [cx - w / 2.0, cy - h / 2.0, cx + w / 2.0, cy + h / 2.0], axis=-1
         )
     raise NotImplementedError(f"decode.box_format={fmt!r} is not yet implemented")
-
-
-# ==========================================================================
-# Generic decode strategies
-# ==========================================================================
 
 
 def decode_prenms(
