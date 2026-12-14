@@ -22,7 +22,7 @@
 #   reason (from 1.13.0, ADR-P5TB and ADR-9BCA). A check that catches an exception with no code of its own writes the reason `raised` and `error` (class name) and, when the error has one,
 #   `hresult` (the unsigned 32-bit value on Windows), `errno` or `code` (the return code of the library):
 #   `error_numbers()` of `core/errors.py`. A check of a child that crashed writes `exit_code`. A failure on one frame
-#   writes `failed_index`, the index of the first frame that failed. `failure_facts()` of `skellytracker/certification.py`
+#   writes `failed_index`, the index of the first frame that failed. `_failure_facts()` of `skellytracker/certification.py`
 #   moves these values from `numbers` to `facts`. A test checks that each key of `facts` of a run is in the list of its
 #   entry. A check with no reason that does not fail keeps these values in `numbers`.
 #   `&error_facts` and `&index_facts` are YAML anchors: `*error_facts` is the same list.

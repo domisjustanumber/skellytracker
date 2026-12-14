@@ -40,7 +40,7 @@ The certify suite writes `bad-output`, `not-selected` and `partial-run`.
 | `cpu-reference-missing` | check `<ep>:video`, `<ep>:pair` | The check did not start, because `cpu:video` did not pass. The comparison needs the frames of the CPU EP. |
 | `reviewed` | `summary`, `details.skipped` | Level `quick`: the EP on the GPU has a reviewed pass for the version set of this release, so the run has no check for it. The summary item has the result `skipped`. It is a reason of the format for a summary item, not a reason of a check. The key `mediapipe:smoke` of `details.skipped` has it when a row of the list `mediapipe` of `ep_evidence.yaml` records a pass for this MediaPipe version, Python version and OS key. The `component` summary item `MediaPipe` then has the result `skipped` and this reason. |
 | `not-installed` | `summary` | Level `quick`: MediaPipe is not installed. The check `mediapipe:smoke` is `not-run` with `models-missing`, and the `component` summary item `MediaPipe` has the result `skipped` and this reason. It is a reason of the format (format 1.6.0) for a `component` item only, not a reason of a check. |
-| a code of `REASONS` | check `<ep>:jpeg-decode`, `<ep>:jpeg-preprocess`, `<ep>:jpeg`, `<ep>:jpeg:<name>` | A reason code of the JPEG certification, for example `component-not-installed` or `over-limit`. The tuple `REASONS` of `core/decode/certification.py` is the list, and the report writes each code with `-` in place of `_` (`fixed_reason()`, format 1.13.0). [Reason codes of the JPEG certification](#reason-codes-of-the-jpeg-certification) gives each code. |
+| a code of `REASONS` | check `<ep>:jpeg-decode`, `<ep>:jpeg-preprocess`, `<ep>:jpeg`, `<ep>:jpeg:<name>` | A reason code of the JPEG certification, for example `component-not-installed` or `over-limit`. The tuple `REASONS` of `core/decode/certification.py` is the list, and the report writes each code with `-` in place of `_` (`_fixed_reason()`, format 1.13.0). [Reason codes of the JPEG certification](#reason-codes-of-the-jpeg-certification) gives each code. |
 | `gpu-not-usable` | check | The caller named the EP and a GPU with the option `device`, and the EP cannot use that GPU. |
 | `ep-<code>` | check | The EP cannot run on this host. `<code>` is the reason code of the EP state, or the state: `ep-os`, `ep-no-device`, `ep-cc-too-low`, `ep-driver-too-old`, `ep-gfx-target-unknown`, `ep-gfx-target-unsupported`, `ep-not-installed`, `ep-stale`. The quick check installs nothing. |
 | `probe-l2-failed` | check `<ep>:probe` | The EP did not register, or it lists no device for the GPU. |
@@ -79,7 +79,7 @@ A flag is a boolean, and "no value" is null. A failure on one frame or one repea
 ## Failure facts
 
 From the format 1.13.0, a check with the result `fail` writes its failure facts in `facts`, not in `numbers` (rule 9 of
-section 5.8 and section 5.9 of the contract). `failure_facts()` of `skellytracker/certification.py` moves them. The
+section 5.8 and section 5.9 of the contract). `_failure_facts()` of `skellytracker/certification.py` moves them. The
 key `failure_facts` of each entry of `core/eps/certify_checks.yaml` lists the facts that the check can write.
 
 | Fact | From | Meaning |

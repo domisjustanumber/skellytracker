@@ -616,7 +616,7 @@ def reason_code(code, result: str) -> str | None:
 def fixed_reason(code: str | None) -> tuple[str | None, str | None]:
     """`code` as a fixed reason code of the format 1.13.0, and the class name of the exception that it held, or None.
 
-    A copy of `fixed_reason()` of `skellytracker/certification.py`, because the suite runs with no install of the
+    A copy of `_fixed_reason()` of `skellytracker/certification.py`, because the suite runs with no install of the
     package; a test checks that the two agree. A class name becomes `raised`, and `<prefix>-<ClassName>` becomes
     `<prefix>-raised`, for example `catalog-raised`.
     """

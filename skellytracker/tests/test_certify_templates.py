@@ -30,6 +30,10 @@ from skellyspecs_pin import SPECS  # noqa: E402
 CHECKER = SPECS / "tools" / "check_certify_templates.py"
 COMMON = SPECS / "certify-reports" / "common-templates.toml"
 CODE = re.compile(r"`([a-z0-9][a-z0-9-]*)`")
+# The common codes of section 5.3 of the format: `common-templates.toml` of skellyspecs holds their entries. A copy, so
+# that the test runs with no sibling checkout, as in CI. `test_the_copy_of_the_common_codes_is_current` checks it.
+COMMON_CODES = {"bad-output", "cameras-busy", "cancelled", "crashed", "gpu-busy", "hung-at-exit", "interrupted", "not-built",
+                "not-selected", "over-budget", "raised", "timed-out"}
 
 
 def _table_codes(text: str, heading: str, where_column: bool) -> set[str]:
@@ -67,8 +71,7 @@ def package_codes() -> set[str]:
     codes = (_table_codes(text, "## Codes of this package", True) | _table_codes(text, "### Codes of the certify suite", True)
              | _table_codes(text, "## Reason codes of the JPEG certification", False) | _ep_codes(text))
     codes |= _jpeg_reasons()
-    common = set(tomllib.loads(COMMON.read_text(encoding="utf-8")).get("codes", {})) if COMMON.is_file() else set()
-    return codes - common - {"reviewed", "not-installed"}
+    return codes - COMMON_CODES - {"reviewed", "not-installed"}
 
 
 def test_the_lists_of_codes_agree():
@@ -81,6 +84,13 @@ def test_each_code_has_an_entry():
     """The template file has an entry for each code of the package. It needs no sibling checkout."""
     entries = set(tomllib.loads(TEMPLATES.read_text(encoding="utf-8"))["codes"])
     assert sorted(package_codes() - entries) == []
+
+
+def test_the_copy_of_the_common_codes_is_current():
+    """`COMMON_CODES` holds the codes of `common-templates.toml` of the sibling checkout `../skellyspecs`."""
+    if not COMMON.is_file():
+        pytest.skip("the sibling checkout ../skellyspecs has no common-templates.toml")
+    assert set(tomllib.loads(COMMON.read_text(encoding="utf-8"))["codes"]) == COMMON_CODES
 
 
 def test_the_checker_of_skellyspecs_accepts_the_file(tmp_path):

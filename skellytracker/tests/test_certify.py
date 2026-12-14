@@ -1716,7 +1716,7 @@ def test_loaded_directml_gives_the_version_and_the_place_and_no_path(monkeypatch
 
 def test_the_os_key_names_the_os_its_version_and_the_native_architecture():
     """Section 3.10 of the format 1.13.0: `<id>-<version>-<arch>`, or None when a part is not known."""
-    key = package_certification.os_key
+    key = package_certification._os_key
     windows = dataclasses.replace(host(), os_build=26100)
     assert key(windows) == "windows-11-x86_64" and key(dataclasses.replace(windows, os_build="19045")) == "windows-10-x86_64"
     assert key(dataclasses.replace(windows, native_arch="ARM64")) == "windows-11-arm64"  # an x64 Python on Windows on Arm
@@ -1734,7 +1734,7 @@ def test_the_driver_stack_names_the_form_of_the_driver_version(monkeypatch):
     """Section 3.3 of the format 1.13.0: a stack only when the version has the pattern of that stack."""
     from skellytracker.core.system import host as system_host
 
-    driver_of, windows = package_certification.driver_of, host()
+    driver_of, windows = package_certification._driver_of, host()
     assert driver_of(gpu(driver="591.44"), windows) == ("nvidia", "591.44")
     assert driver_of(gpu(driver="32.0.15.9144"), windows) == ("nvidia", "591.44")  # the Windows form of an NVIDIA driver
     assert driver_of(gpu(driver="31.0.15.5222"), windows) == ("nvidia", "552.22")
@@ -1752,7 +1752,7 @@ def test_the_driver_stack_names_the_form_of_the_driver_version(monkeypatch):
 
 def test_the_facts_of_a_failure_leave_numbers_and_a_row_that_did_not_fail_keeps_its_numbers():
     """Rule 9 of section 5.8 and section 5.9 of the format 1.13.0: a row with no reason that did not fail keeps its numbers."""
-    facts = package_certification.failure_facts
+    facts = package_certification._failure_facts
     row = facts({"result": "fail", "numbers": {"seconds": 1.0, "error": "OSError", "errno": 2, "hresult": None, "failed_frame": 3}})
     assert row == {"result": "fail", "numbers": {"seconds": 1.0}, "facts": {"error": "OSError", "errno": 2, "failed_index": 3}}
     assert facts({"result": "fail", "numbers": {"exit_code": 5}}) == {"result": "fail", "facts": {"exit_code": 5}}
@@ -1775,9 +1775,9 @@ def test_a_reason_code_is_fixed_and_a_class_name_becomes_raised_with_the_fact_er
              "PermissionError": ("raised", "PermissionError"), "catalog-OSError": ("catalog-raised", "OSError"),
              "cleanup-RuntimeError": ("cleanup-raised", "RuntimeError"), "catalog-OSError--no-file": ("raised", None)}
     for code, expected in cases.items():
-        assert package_certification.fixed_reason(code) == certify_platform.fixed_reason(code) == expected, code
-    row = package_certification.failure_facts(package_certification.fix_reason(
+        assert package_certification._fixed_reason(code) == certify_platform.fixed_reason(code) == expected, code
+    row = package_certification._failure_facts(package_certification._fix_reason(
         {"name": "x", "result": "not-run", "reason": "RuntimeError", "numbers": {"seconds": 1.0}}))
     assert row == {"name": "x", "result": "not-run", "reason": "raised", "numbers": {"seconds": 1.0}, "facts": {"error": "RuntimeError"}}
     kept = {"name": "x", "result": "fail", "reason": "OSError", "numbers": {"error": "FileNotFoundError", "errno": 2}}
-    assert package_certification.fix_reason(kept)["numbers"]["error"] == "FileNotFoundError"  # the class name of the child stays
+    assert package_certification._fix_reason(kept)["numbers"]["error"] == "FileNotFoundError"  # the class name of the child stays
