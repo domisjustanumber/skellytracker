@@ -227,8 +227,8 @@ self-test of the project and its report. Another system is another OS, or hardwa
 that you work on does not have.
 When you cannot verify a fact on the system that you work on, do not write a script or a manual
 step for a person to run on another system. Add a check to the self-test.
-Sections 5.5 and 5.6 of `report-format.md` of the skellycertify repository tell how to add a check,
-when a check can exist, and its level.
+Sections 5.5 and 5.6 of `certify-reports/report-format.md` of the skellyspecs repository tell how
+to add a check, when a check can exist, and its level.
 Mark the fact "not verified" until a report gives its result.
 The one exception is a CI runner with no device. It can still run the checks that need no device.
 Load the skill [`verify-on-other-systems`](.agents/skills/verify-on-other-systems/SKILL.md) for

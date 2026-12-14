@@ -78,6 +78,19 @@ def test_a_copy_that_stopped_before_its_record_continues(copy_repo):
     assert link_skills.run(copy_repo) == 0
 
 
+def test_git_ignores_the_copy_also_when_no_other_gitignore_names_it(copy_repo):
+    def untracked():
+        command = ["git", "status", "--porcelain", "--untracked-files=all"]
+        return subprocess.run(command, cwd=copy_repo, check=True, capture_output=True, text=True).stdout  # noqa: S603
+
+    subprocess.run(["git", "init", "-q"], cwd=copy_repo, check=True)  # noqa: S607
+    assert untracked() == f"?? {SKILL}\n"
+    (copy_repo / ".claude/skills/.gitignore").unlink()  # A copy of an older version of the tool has none.
+    assert ".claude" in untracked()
+    assert link_skills.run(copy_repo) == 0
+    assert untracked() == f"?? {SKILL}\n"
+
+
 def test_a_real_skills_folder_is_refused(repo, capsys):
     (repo / ".claude/skills/two").mkdir(parents=True)
     assert link_skills.run(repo) == 1

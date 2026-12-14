@@ -56,4 +56,7 @@ This entry supersedes [ADR-Q1NY](Q1NY-two-way-kit-sync-in-skellytracker.md) in f
 - The migration took kit commit `7bf7f12b3bf5`. The versions unit came in a second pull, of kit commit
   `130af62de74c`, after the move of the version to SemVer
   ([ADR-1Q10](1Q10-the-version-is-semver-from-2-0-0-alpha-0.md)). A third pull took kit commit
-  `2fb52f517e25`. Each one is version `1.0.0-alpha.0`.
+  `2fb52f517e25`, and a fourth took `ffa076995d77`. Each one is version `1.0.0-alpha.0`.
+- The certify report format moved from `skellycertify` to `certify-reports/report-format.md` of
+  `skellyspecs`. The fourth pull changed the values of `kit.toml` that name it. The pinned commit
+  of `skellyspecs` does not have this file yet.

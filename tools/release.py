@@ -374,7 +374,7 @@ def cmd_note(root: Path, kind: str, text: str, name: str | None) -> list[str]:
     if path.exists():
         raise ReleaseError(f"{CHANGES}/{path.name} exists; give --name")
     path.parent.mkdir(exist_ok=True)
-    path.write_text(text.strip() + "\n", encoding="utf-8")
+    path.write_text(text.strip() + "\n", encoding="utf-8", newline="\n")
     return [f"wrote {CHANGES}/{path.name}"]
 
 

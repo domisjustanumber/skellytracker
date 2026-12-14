@@ -16,12 +16,14 @@ that folder. Claude Code reads only ``.claude/skills``. git does not track ``.cl
   fail. The tool replaces a junction of an older version with the copy.
 
 The hook ``skills-link`` runs the tool at each commit, checkout and merge, and each run updates the
-copy. Between two runs, the copy can be older than ``.agents/skills``.
+copy. Between two runs, the copy can be older than ``.agents/skills``. The copy holds its own
+``.gitignore``, so git ignores it also on an old commit whose ``.gitignore`` does not name it.
 
 Edit a skill only in ``.agents/skills``. The file ``.kit-copy.json`` in the copy holds the SHA-256
 of each copied file. When a file of the copy has an edit, or is new, the tool changes nothing, names
 the file and exits 1. It also exits 1 for a real folder that it did not make, and for a link to
-another folder. Standard library only.
+another folder. git gives no such protection: a checkout of an old commit that tracks a file of the
+copy overwrites an edit in that file with no message. Standard library only.
 """
 
 from __future__ import annotations
@@ -36,6 +38,7 @@ SKILLS = Path(".agents/skills")
 LINK = Path(".claude/skills")
 TARGET = Path("../.agents/skills")
 RECORD = ".kit-copy.json"
+IGNORE = ".gitignore"
 
 
 def is_link(path: Path) -> bool:
@@ -51,11 +54,11 @@ def points_to_skills(root: Path) -> bool:
 
 
 def read_files(folder: Path) -> dict[str, bytes]:
-    """Each file under ``folder``, by its POSIX path. Python cache files and the record do not count."""
+    """Each file under ``folder``, by its POSIX path. Python cache files and the two files of the tool do not count."""
     return {
         path.relative_to(folder).as_posix(): path.read_bytes()
         for path in sorted(folder.rglob("*"))
-        if path.is_file() and "__pycache__" not in path.parts and path.name != RECORD
+        if path.is_file() and "__pycache__" not in path.parts and path not in (folder / RECORD, folder / IGNORE)
     }
 
 
@@ -76,7 +79,7 @@ def edited_files(link: Path, source: dict[str, bytes]) -> list[str]:
 def write_copy(link: Path, source: dict[str, bytes]) -> bool:
     """Make the copy equal to ``source``. True when a file changed."""
     current = read_files(link) if link.is_dir() else {}
-    if current == source and (link / RECORD).is_file():
+    if current == source and (link / RECORD).is_file() and (link / IGNORE).is_file():
         return False
     for name, data in source.items():
         if current.get(name) != data:
@@ -87,6 +90,7 @@ def write_copy(link: Path, source: dict[str, bytes]) -> bool:
         (link / name).unlink()
     record = {name: sha256(data) for name, data in source.items()}
     link.mkdir(parents=True, exist_ok=True)
+    (link / IGNORE).write_text("*\n", encoding="utf-8", newline="\n")
     (link / RECORD).write_text(json.dumps(record, indent=1) + "\n", encoding="utf-8", newline="\n")
     return True
 

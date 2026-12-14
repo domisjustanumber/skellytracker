@@ -1,6 +1,7 @@
 """The versions, change notes and releases of tools/release.py (decision 0001).
 
-The tests of ``bump`` run bumpver and towncrier. They skip when the dev group does not have them.
+The tests of ``bump`` run bumpver and towncrier. They skip when the dev group does not have them, or
+when the repository does not take the unit ``towncrier.toml``.
 """
 
 from __future__ import annotations
@@ -13,6 +14,11 @@ import pytest
 import release as rl
 
 V = rl.Version.parse
+TOWNCRIER_TOML = Path(rl.__file__).resolve().parents[1] / "towncrier.toml"
+needs_bump_tools = pytest.mark.skipif(
+    not (shutil.which("bumpver") and shutil.which("towncrier") and TOWNCRIER_TOML.is_file()),
+    reason="bumpver, towncrier or towncrier.toml is missing",
+)
 
 
 @pytest.mark.parametrize(
@@ -82,8 +88,8 @@ def repo(tmp_path: Path) -> Path:
         "\"pkg/__init__.py\" = ['__version__ = \"{version}\"']\n",
         encoding="utf-8",
     )
-    tools = Path(rl.__file__).resolve().parent
-    shutil.copy(tools.parent / "towncrier.toml", tmp_path / "towncrier.toml")
+    if TOWNCRIER_TOML.is_file():
+        shutil.copy(TOWNCRIER_TOML, tmp_path / "towncrier.toml")
     (tmp_path / "CHANGELOG.md").write_text("# Changelog\n\n<!-- towncrier release notes start -->\n", encoding="utf-8")
     bumpver, towncrier = shutil.which("bumpver"), shutil.which("towncrier")
     lines = ['[versioning]', 'code_paths = ["pkg/"]']
@@ -134,6 +140,7 @@ def test_a_repository_with_no_bumpver_config_is_not_adopted(tmp_path: Path) -> N
 
 def test_note_refuses_a_second_note_of_the_same_name(repo: Path) -> None:
     assert rl.cmd_note(repo, "patch", "Fix the crash on close.", None) == ["wrote changes/+fix-the-crash-on-close.patch.md"]
+    assert (repo / "changes" / "+fix-the-crash-on-close.patch.md").read_bytes() == b"Fix the crash on close.\n"  # LF on Windows too.
     with pytest.raises(rl.ReleaseError, match="exists"):
         rl.cmd_note(repo, "patch", "Fix the crash on close.", None)
 
@@ -201,7 +208,7 @@ def test_publish_tags_only_the_merged_release_commit(
         rl.cmd_publish(repo, "kit.toml", yes=True, dry_run=False)
 
 
-@pytest.mark.skipif(not (shutil.which("bumpver") and shutil.which("towncrier")), reason="bumpver and towncrier are not installed")
+@needs_bump_tools
 def test_bump_writes_the_files_and_the_changelog_and_commits(repo: Path) -> None:
     rl.cmd_note(repo, "minor", "Add the export of C3D files.", None)
     rl.cmd_note(repo, "patch", "Fix a crash on close.", "42")
@@ -219,7 +226,7 @@ def test_bump_writes_the_files_and_the_changelog_and_commits(repo: Path) -> None
     assert rl.check(repo, tag="v1.3.0-alpha.0")[0] == []
 
 
-@pytest.mark.skipif(not (shutil.which("bumpver") and shutil.which("towncrier")), reason="bumpver and towncrier are not installed")
+@needs_bump_tools
 def test_bump_ignores_an_old_calver_tag(repo: Path) -> None:
     """A version pattern that starts with v makes bumpver read v2025.09.1097 as the current version."""
     config = repo / "pyproject.toml"
@@ -237,8 +244,8 @@ def test_bump_ignores_an_old_calver_tag(repo: Path) -> None:
 @pytest.fixture
 def locked(repo: Path) -> Path:
     """The test repository with a current ``uv.lock`` and a change note, in a commit."""
-    if not all(shutil.which(tool) for tool in ("bumpver", "towncrier", "uv")):
-        pytest.skip("bumpver, towncrier or uv is not installed")
+    if not shutil.which("uv"):
+        pytest.skip("uv is not installed")
     subprocess.run(["uv", "lock"], cwd=repo, check=True, capture_output=True)  # noqa: S607
     rl.cmd_note(repo, "patch", "Fix a crash on close.", None)
     git(repo, "add", "-A")
@@ -246,6 +253,7 @@ def locked(repo: Path) -> Path:
     return repo
 
 
+@needs_bump_tools
 def test_bump_writes_only_the_project_version_in_uv_lock(locked: Path) -> None:
     before = git(locked, "show", "HEAD:uv.lock")
     rl.cmd_bump(locked, "kit.toml", "alpha", False, None, False)
@@ -253,6 +261,7 @@ def test_bump_writes_only_the_project_version_in_uv_lock(locked: Path) -> None:
     assert git(locked, "status", "--porcelain") == ""
 
 
+@needs_bump_tools
 def test_bump_refuses_an_old_uv_lock_and_changes_nothing(locked: Path) -> None:
     lock = locked / "uv.lock"
     lock.write_text(lock.read_text(encoding="utf-8").replace('version = "1.2.3"', 'version = "1.2.2"'), encoding="utf-8", newline="\n")
