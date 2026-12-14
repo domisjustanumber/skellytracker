@@ -166,6 +166,21 @@ The implementation-stage work is in the stages of phase 1 and phase 2 of the
 - **Branch and upstream merge** ([ADR-6Z51](entries/6Z51-working-branch-upstream-merge-and-old-tracker.md)). Open: the
   agreement of the upstream maintainers that the one PR deletes the files of `sfn26` that this branch
   does not have; the content of 2.0.0 with the old code; the citation files of upstream.
+- **Move from the fork to freemocap.** The fork of the user is temporary. After the one PR
+  ([ADR-S008](entries/S008-specs-pin-and-links-to-skellyspecs.md) item 6) merges, no reference can
+  depend on the fork. Open:
+  - Before the merge, agree with the upstream maintainers on a merge commit, not a squash. Tracked
+    files cite commits of the working branch. A squash drops these commits, and then the links of
+    the next item need a new target.
+  - Change the owner in the 12 links to the commit `38ccc3d8`: 9 in the entries 0002 to 0007 and
+    0016, and 3 in the [implementation plan](../specs/sidecar-implementation-plan.md).
+  - Change `repository` of `[skellyspecs_pin]` in `kit.toml` when freemocap has `skellyspecs`.
+  - Change the clone address in `CERTIFY.md`, and the address of this repository in
+    `certify-reports/report-format.md`. The owner of the second text is `skellycertify`. The user
+    decides if `skellycertify` also moves.
+  - In `skellyspecs`, change the links to the copies of the freemocap repositories on the account
+    of the user.
+  - Do not change a link to an exporter repository. The exporters stay on the account of the user.
 - **Frozen smoke test.** At stage 1.11, the frozen smoke test must load the sidecar files with the
   new loader ([ADR-4RWX](entries/4RWX-sessions-and-errors-consolidation.md) item 16).
 
