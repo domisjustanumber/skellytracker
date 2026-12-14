@@ -26,6 +26,14 @@ from test_examples import (
 )
 
 from skellytracker.core.model_spec import load_sidecar, resolve_sidecar_composition
+from skellytracker.core.model_spec.versioning import IMPLEMENTED_SCHEMA_VERSIONS
+
+
+def test_the_implemented_versions_are_the_versions_of_the_changelog() -> None:
+    """V-format.versioning-1: the version headings and the pre-release lines of the sidecar changelog (ADR-J0P4)."""
+    revisions = (EXAMPLES_ROOT.parent / "changelog.md").read_text(encoding="utf-8").split("\n## Revisions\n")[1]
+    versions = re.findall(r"^### (\d+\.\d+\.\d+)$", revisions, re.M) + re.findall(r"^- Pre-release (\S+):", revisions, re.M)
+    assert versions and sorted(IMPLEMENTED_SCHEMA_VERSIONS) == sorted(versions)
 
 
 @pytest.mark.parametrize("path", example_paths(), ids=example_key)

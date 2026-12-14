@@ -1,7 +1,8 @@
 """The `schema_version` values that this release implements.
 
 A host loads only the versions that it implements. There is no legacy reading of an older version.
-A pre-release host also lists its own pre-release value, for example `"2.0.0-rc.1"`.
+`skellyspecs` gives the versions (ADR-J0P4). `"2.0.0"` stays until the reference examples and the files
+of the package have the pre-release value.
 """
 from __future__ import annotations
 
@@ -10,7 +11,7 @@ from typing import Any
 
 from skellytracker.core.model_spec.errors import Failure
 
-IMPLEMENTED_SCHEMA_VERSIONS: tuple[str, ...] = ("2.0.0",)
+IMPLEMENTED_SCHEMA_VERSIONS: tuple[str, ...] = ("2.0.0", "2.0.0-alpha.1")
 
 # SemVer MAJOR.MINOR.PATCH with an optional pre-release tag, and no build metadata.
 _IDENTIFIER = r"(?:0|[1-9]\d*|\d*[A-Za-z-][0-9A-Za-z-]*)"

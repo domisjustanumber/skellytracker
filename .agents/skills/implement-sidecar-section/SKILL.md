@@ -116,13 +116,13 @@ A skellytracker session must land it first, with the skill
 7. Do not plan a legacy reading. The code has one reading of a sidecar: the current text of the
    spec. A host lists an older spec version only while the current text reads that version in the
    same way ([ADR-0QKK](../../../decisions/entries/0QKK-no-legacy-layer.md);
-   [ADR-6GE2](../../../decisions/entries/6GE2-spec-version-follows-skellytracker.md)).
+   [ADR-J0P4](../../../decisions/entries/J0P4-skellyspecs-gives-the-spec-versions-and-the-loaders-take-alpha-1.md)).
 8. List the prerequisites: the work in other sections or in the implementation plan that this section
    needs first. An example is a field of another section that `model.py` does not have yet. Each
    prerequisite is a separate PR before the PR of this section.
 9. The frozen package rejects `schema_version: "2.0.0"`. Stage 1.4 of the
    [implementation plan](../../../specs/sidecar-implementation-plan.md#14-spec-loader-was-n1) moves the version check to
-   SemVer ([ADR-6GE2](../../../decisions/entries/6GE2-spec-version-follows-skellytracker.md)). If a
+   SemVer ([ADR-J0P4](../../../decisions/entries/J0P4-skellyspecs-gives-the-spec-versions-and-the-loaders-take-alpha-1.md)). If a
    test needs a `"2.0.0"` sidecar and the package cannot load one yet, write that work as the first
    prerequisite. If the implementation plan has no item for it, tell the user. Do not design that
    work in this plan.

@@ -82,7 +82,11 @@ def test_a_version_that_the_release_does_not_implement_is_refused_by_name(tmp_pa
     with pytest.raises(SidecarSchemaVersionError, match=str(version).replace(".", r"\.")) as info:
         load(tmp_path, changed(BASES["nms"](), {"schema_version": version}))
     assert info.value.rules == (rule,)
-    assert IMPLEMENTED_SCHEMA_VERSIONS == ("2.0.0",)
+
+
+@pytest.mark.parametrize("version", IMPLEMENTED_SCHEMA_VERSIONS)
+def test_each_implemented_version_loads(tmp_path: Path, version: str) -> None:
+    assert load(tmp_path, changed(BASES["nms"](), {"schema_version": version})).schema_version == version
 
 
 def test_a_sidecar_that_fails_rules_names_each_rule(tmp_path: Path) -> None:

@@ -141,6 +141,14 @@ The implementation-stage work is in the stages of phase 1 and phase 2 of the
   `origin` is the repository of the freemocap organization. `release_branches` of `[versioning]` in
   `kit.toml` has its default, `main`. Before the first release, the user decides the branch
   ([ADR-1Q10](entries/1Q10-the-version-is-semver-from-2-0-0-alpha-0.md)).
+- **The spec versions of `skellyspecs`**
+  ([ADR-J0P4](entries/J0P4-skellyspecs-gives-the-spec-versions-and-the-loaders-take-alpha-1.md)):
+  - When `skellyspecs` has the reference examples with `"2.0.0-alpha.1"`, take them into the package and
+    give the built-in pipelines the same value and the new `sidecar_sha256` values. Then remove
+    `"2.0.0"` from the two loaders until its release.
+  - Add `[tool.skellyspecs]` to `pyproject.toml`, with the versions that the package writes and the
+    majors that it reads. Add a test that compares it with `formats.toml` of the pinned commit
+    (skellyspecs ADR-YA05 item 15).
 - **Build tools of a release.** No installer build runs `tools/write_build_info.py` and
   `tools/check_dist_onnx.py` yet. The build is in the repository freemocap
   ([ADR-J400](entries/J400-no-publish-to-pypi-from-2-0-0.md) item 3).

@@ -44,6 +44,7 @@ These entries are `accepted`.
 | [X08T](entries/X08T-amd-eps-rocm-wheels-and-field-test-offer.md) | AMD: ROCm 10.2 wheels in the `migraphx` pack; no Windows ML `migraphx`; field-test EPs in the prompt | accepted |
 | [1P6H](entries/1P6H-kit-1-0-layout-and-the-skipped-units.md) | The layout of kit 1.0.0: skills in `.agents/skills/`, a local link for Claude Code; the skipped units and their reasons; supersedes Q1NY | accepted |
 | [1Q10](entries/1Q10-the-version-is-semver-from-2-0-0-alpha-0.md) | The version is SemVer from `2.0.0-alpha.0`; the old sidecar loader compares with a fixed CalVer value; `certify()` reports `__version__` | accepted |
+| [J0P4](entries/J0P4-skellyspecs-gives-the-spec-versions-and-the-loaders-take-alpha-1.md) | `skellyspecs` gives the spec versions; the loaders load `2.0.0-alpha.1`, and `2.0.0` until each file has the new value; supersedes 6GE2 | accepted |
 
 ### Proposed
 
