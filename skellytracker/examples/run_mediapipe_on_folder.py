@@ -17,8 +17,8 @@ def run_mediapipe_on_folder(synchronized_videos_folder: Path, output_folder: Pat
 
 if __name__ == "__main__":
     import sys
-    synchronized_videos_folder = Path("/Users/philipqueen/freemocap_data/recording_sessions/freemocap_test_data/synchronized_videos/")
-    output_folder = Path("/Users/philipqueen/freemocap_data/recording_sessions/freemocap_test_data/skellytracker_test/")
+    synchronized_videos_folder = Path.home() / "freemocap_data/recording_sessions/freemocap_test_data/synchronized_videos/"
+    output_folder = Path.home() / "freemocap_data/recording_sessions/freemocap_test_data/skellytracker_test/"
 
     if len(sys.argv) > 1:
         synchronized_videos_folder = Path(sys.argv[1])

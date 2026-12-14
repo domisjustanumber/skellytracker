@@ -85,8 +85,8 @@ def run_rtmpose_on_folder(
 
 
 if __name__ == "__main__":
-    videos_dir = Path("/Users/philipqueen/freemocap_data/recording_sessions/freemocap_test_data/synchronized_videos/")
-    output_dir = Path("/Users/philipqueen/freemocap_data/recording_sessions/freemocap_test_data/skellytracker_rtmpose/")
+    videos_dir = Path.home() / "freemocap_data/recording_sessions/freemocap_test_data/synchronized_videos/"
+    output_dir = Path.home() / "freemocap_data/recording_sessions/freemocap_test_data/skellytracker_rtmpose/"
 
     if len(sys.argv) > 1:
         videos_dir = Path(sys.argv[1])
