@@ -85,6 +85,9 @@ class HostInfo:
     on Windows, `cpuinfo_max_freq` of CPU 0 on Linux, and `hw.cpufrequency_max`, else
     `hw.cpufrequency`, on macOS. It is `None` when the OS gives no value, for example on an Apple
     Silicon Mac.
+
+    `os_release_id` and `os_release_version_id` are `ID` and `VERSION_ID` of `/etc/os-release` on Linux, else None. A
+    rolling distribution, for example Arch Linux, has no `VERSION_ID`.
     """
 
     os_name: str
@@ -95,6 +98,8 @@ class HostInfo:
     os_platform: str | None = None
     os_build: int | str | None = None
     os_label: str | None = None
+    os_release_id: str | None = None
+    os_release_version_id: str | None = None
     native_arch: str | None = None
     cpu_name: str | None = None
     cpu_physical_cores: int | None = None

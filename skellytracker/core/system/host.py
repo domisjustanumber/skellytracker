@@ -131,6 +131,7 @@ def _probe() -> HostInfo:
             return default
 
     os_build, native_arch, container, os_label = None, platform.machine(), None, None
+    os_release: dict = {}
     if sys.platform == "win32":
         from skellytracker.core._hardware import windows as reader
 
@@ -148,14 +149,16 @@ def _probe() -> HostInfo:
         from skellytracker.core._hardware import linux as reader
 
         os_build = platform.release() or None
-        os_label = read("os-release", lambda: platform.freedesktop_os_release().get("PRETTY_NAME"))
+        os_release = read("os-release", platform.freedesktop_os_release, {})
+        os_label = os_release.get("PRETTY_NAME")
         container = read("container", reader.container)
     physical, logical, memory = read("cpu and memory", reader.cores_and_memory, (None, os.cpu_count(), 0))
     nvml_gpus = read("nvml", nvml.read_gpus, [])
     return HostInfo(
         os_name=platform.system(), os_release=platform.release(), os_version=platform.version(),
         arch=platform.machine(), memory_total_bytes=memory, os_platform=platform.platform() or None,
-        os_build=os_build, os_label=os_label, native_arch=native_arch, cpu_name=read("cpu name", reader.cpu_name),
+        os_build=os_build, os_label=os_label, os_release_id=os_release.get("ID"),
+        os_release_version_id=os_release.get("VERSION_ID"), native_arch=native_arch, cpu_name=read("cpu name", reader.cpu_name),
         cpu_physical_cores=physical, cpu_logical_cores=logical,
         cpu_max_frequency_hz=read("cpu frequency", reader.cpu_max_frequency_hz),
         gpus=merge_gpus(nvml_gpus, read("os gpus", reader.gpus, [])),

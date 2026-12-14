@@ -131,15 +131,17 @@ _HRESULT = re.compile(r"(?<![0-9A-Za-z])(?:0[xX]([0-9A-Fa-f]{8})|([89A-F][0-9A-F
 
 
 def error_code(error: BaseException) -> str:
-    """The class name of `error` with no module path, as a reason code: `-` for each character that a reason code cannot
-    hold, no `_` or `-` at the start, at most 80 characters, for example `RuntimeError`."""
-    return re.sub(r"[^A-Za-z0-9_-]", "-", type(error).__name__).lstrip("_-")[:80] or "Exception"
+    """The class name of `error` with no module path, as the fact `error` of a certify report (type `class-name`, from
+    1.13.0-alpha.3): `_` for each other character, at most 80 characters, for example `RuntimeError`. It is never a
+    reason code (rule 3 of section 5.8 of the format of `skellycertify`)."""
+    name = re.sub(r"[^A-Za-z0-9_]", "_", type(error).__name__)[:80]  # the type `class-name` of skellyspecs (section 5.9)
+    return name if re.match(r"[A-Za-z_]", name) else "Exception"
 
 
 def error_numbers(error: BaseException) -> dict:
     """The facts of a caught exception that a certify report can hold: never its message text, a path or an address.
 
-    `error` is the class name of the exception with no module path, in the form of a reason code (rule 3 of
+    `error` is the class name of the exception with no module path, of the type `class-name`, never a reason code (rule 3 of
     section 5.8 of the format of `skellycertify`): `error_code()`. The error number is an integer, when the
     exception has one: `hresult` on Windows (the attribute `hresult`, `winerror` of an `OSError` as
     `HRESULT_FROM_WIN32`, or the first HRESULT of a failure in the text, as the unsigned 32-bit value, for example

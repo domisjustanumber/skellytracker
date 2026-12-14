@@ -43,6 +43,7 @@ These entries are `accepted`.
 | [Q1NY](entries/Q1NY-two-way-kit-sync-in-skellytracker.md) | The two-way kit sync with `kit_sync.py` and `kit.toml`; the kit is a hub; tool values in `kit.toml`; `commit-files`; supersedes P3NK and 2XW6 | accepted |
 | [Z8Q8](entries/Z8Q8-sources-and-research-module-in-the-kit.md) | The sources rules and the research module go into the kit; kit copies of the citation tools from freemocap/project; `research/` is a module here | accepted |
 | [X08T](entries/X08T-amd-eps-rocm-wheels-and-field-test-offer.md) | AMD: ROCm 10.2 wheels in the `migraphx` pack; no Windows ML `migraphx`; field-test EPs in the prompt | accepted |
+| [41Z1](entries/41Z1-certify-format-1-13-0-facts-codec-items-driver-stack-and-templates.md) | Certify format 1.13.0-alpha.3: failure facts in `facts`, `codec` items, `host.os.key`, the driver stack, the template file `certify-templates.toml` | accepted |
 
 ### Proposed
 

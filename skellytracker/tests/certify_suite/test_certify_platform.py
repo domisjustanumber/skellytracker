@@ -74,7 +74,8 @@ def test_each_child_failure_is_a_finding_and_the_report_is_still_written(tmp_pat
     code, out, work = run(tmp_path, commands, timeout=2)
     assert code == cp.EXIT_OK and time.monotonic() - started < 30
     report = module(out)
-    found = {name: (c["result"], c["reason"], c["numbers"].get("exit_code")) for name, c in rows(report).items() if name.count(":") == 1}
+    found = {name: (c["result"], c["reason"], {**c.get("numbers", {}), **c.get("facts", {})}.get("exit_code"))  # a fact on a `fail` (1.13.0)
+             for name, c in rows(report).items() if name.count(":") == 1}
     assert found == {"suite:checkout": ("pass", None, 0), "suite:hardware": ("fail", "crashed", 3),
                      "suite:packs": ("fail", "timed-out", None), "suite:full": ("fail", "bad-output", 0)}
     suite = report["details"]["suite"]
@@ -90,7 +91,7 @@ def test_the_markdown_ends_with_a_json_block_equal_to_the_data(tmp_path):
     text = out.read_text(encoding="utf-8")
     data = cp.report_data(text)
     assert text.startswith("# Certify report\n") and text.endswith("```\n")
-    assert (data["schema"], data["app"], data["note"]) == ("skellycertify.report/1.11.0", None, None)
+    assert (data["schema"], data["app"], data["note"]) == ("skellycertify.report/1.13.0-alpha.3", None, None)
     assert data["modules"][0]["details"]["suite"]["version"] == cp.SUITE_VERSION and data["modules"][0]["kind"] == "full"
     assert cp.render(data) == text
     assert "Checks that did not pass:" not in text and "## Sections" not in text  # no failed check: no table
@@ -219,7 +220,7 @@ def test_a_backtick_run_in_the_data_does_not_break_the_json_fence():
 def test_the_data_block_has_each_check_and_each_summary_item_on_one_line():
     """Section 4.2 of the format 1.10.0, "The lines of the data block": the frame indented, each row on one line."""
     checks = [{"name": "cpu:video", "result": "pass", "reason": None, "numbers": {"cpu_ms": 16.1, "seconds": 5.0}},
-              {"name": "cpu:live", "result": "fail", "reason": "not-finite", "numbers": {"failed_frame": 3}}]
+              {"name": "cpu:live", "result": "fail", "reason": "not-finite", "facts": {"failed_index": 3}}]
     summary = [{"group": "ep", "name": "CPU", "device": None, "result": "record-only"}]
     report = {"created_utc": "2026-11-19T10:00:05Z", "kind": "full", "package": {"name": "skellytracker", "version": "2.0.0"},
               "evidence": {"valid": True, "reasons": []}, "checks": checks, "summary": summary, "details": {"eps": {}, "full": {"timed_calls": 100}}}
@@ -266,7 +267,7 @@ def full_report(created: str = "2026-11-19T10:00:00Z") -> dict:
               {"name": "cuda@10de-2484-0:probe", "result": "pass", "reason": None, "module": "CUDA"},
               {"name": "cuda@10de-2484-0:pair", "result": "pass", "reason": None, "module": "CUDA"}]
     return {"schema": certification.SCHEMA, "id": "3f2b8c1e-9a4d-4e7b-b6a1-0c5d2e8f7a90", **base, "checks": checks,
-            "cleanup": [{"name": "test-image", "result": "fail", "reason": "PermissionError"}],
+            "cleanup": [{"name": "test-image", "result": "fail", "reason": "raised", "facts": {"error": "PermissionError"}}],
             "details": {"pipeline": "p@skellytracker", "eps": {}, "versions": {"ort_version": "1.30.0"}, "scrub": {"exempted_terms": 0}},
             "evidence": {"valid": False, "reasons": [*reasons, "no-check"]}}
 
@@ -282,14 +283,20 @@ def test_the_report_of_section_4_is_the_base_of_the_module(tmp_path, monkeypatch
     assert names[:6] == ["suite:checkout", "suite:checkout:a", "suite:hardware", "suite:hardware:a", "suite:packs", "suite:packs:a"]
     assert names[6:] == ["cpu:pipeline-1", "cuda@10de-2484-0:probe", "cuda@10de-2484-0:pair"] and "suite:full" not in names
     assert report["details"]["versions"] == {"ort_version": "1.30.0"} and report["details"]["suite"]["sections"]["full"]["details"] == {"models": []}
-    assert report["cleanup"][0] == {"name": "test-image", "result": "fail", "reason": "PermissionError"}
+    assert report["cleanup"][0] == {"name": "test-image", "result": "fail", "reason": "raised", "facts": {"error": "PermissionError"}}
     assert "no-check" in report["evidence"]["reasons"] and len(report["evidence"]["reasons"]) == len(set(report["evidence"]["reasons"]))
 
 
 def test_a_check_name_and_a_reason_code_follow_the_contract():
     found = cp.suite_check("suite:packs:a b/c", "fail", None, {"count": 2, "list": ["x"], "version": "1.30.0", "word": "faster"})
     assert found == {"name": "suite:packs:a-b-c", "result": "fail", "reason": "unspecified", "numbers": {"count": 2, "word": "faster"}}
-    assert cp.suite_check("suite:x", "not-run", "catalog-OSError: no file", {})["reason"] == "catalog-OSError--no-file"
+    # 1.13.0: a fixed reason code, and the class name of the exception as the fact `error`
+    assert cp.suite_check("suite:x", "not-run", "catalog-OSError", {}) == {"name": "suite:x", "result": "not-run", "reason": "catalog-raised",
+                                                                         "facts": {"error": "OSError"}}
+    assert cp.suite_check("suite:x", "fail", "RuntimeError", {}) == {"name": "suite:x", "result": "fail", "reason": "raised",
+                                                                    "facts": {"error": "RuntimeError"}}
+    assert cp.suite_check("suite:x", "not-run", "catalog-OSError: no file", {})["reason"] == "raised"
+    assert cp.suite_check("suite:x", "not-run", "over_limit", {})["reason"] == "over-limit"
     assert cp.suite_check("suite:x", "record-only", None, {})["reason"] is None
 
 
@@ -368,7 +375,7 @@ def test_a_cleanup_error_is_a_row_and_the_work_folder_and_the_report_still_go(tm
     report = module(out)
     assert code == cp.EXIT_OK and not work.exists() and not (root / "model.onnx").exists() and outside.exists()
     reasons = [(c["name"], c["reason"]) for c in report["cleanup"]]
-    assert ("remove-windows-packages", "RuntimeError") in reasons and reasons.count(("remove-listed-file", "outside-model-root")) == 2
+    assert ("remove-windows-packages", "raised") in reasons and reasons.count(("remove-listed-file", "outside-model-root")) == 2
     assert len([r for r in reasons if r[0] == "remove-listed-file" and r[1] != "outside-model-root"]) == 1  # the directory
 
 
@@ -381,7 +388,7 @@ def test_a_child_with_a_complete_result_and_a_bad_exit_keeps_its_result(tmp_path
     found = rows(module(out))
     assert (found["suite:checkout"]["result"], found["suite:checkout"]["numbers"]["exit_code"]) == ("pass", 3)
     assert found["suite:checkout:exit"] == {"name": "suite:checkout:exit", "result": "record-only", "reason": "crashed",
-                                            "numbers": {"exit_code": 3}}
+                                            "facts": {"exit_code": 3}}  # 1.13.0-alpha.3: a row with a reason writes its facts
     assert (found["suite:hardware"]["result"], found["suite:hardware:exit"]["reason"]) == ("pass", "timed-out")
     assert (found["suite:packs"]["result"], found["suite:packs"]["reason"]) == ("fail", "crashed") and "suite:packs:a" not in found
 
@@ -663,4 +670,4 @@ def test_a_section_4_that_fails_with_no_report_gives_partial_run(tmp_path):
     _, out, _ = run(tmp_path, {1: emit(PASSING), 2: emit(PASSING), 3: emit(PASSING), 4: emit(failed)}, selected={1, 2, 3, 4})
     report = module(out)
     assert "partial-run" in report["evidence"]["reasons"] and report["evidence"]["valid"] is False
-    assert ("suite:full", "fail", "RuntimeError") in [(c["name"], c["result"], c["reason"]) for c in report["checks"]]
+    assert ("suite:full", "fail", "raised") in [(c["name"], c["result"], c["reason"]) for c in report["checks"]]
