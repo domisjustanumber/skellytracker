@@ -12,7 +12,7 @@
    `v2024.09.1019`, the last CalVer value of `__version__`. It does not read `__version__`.
 4. **The report of `certify()`.** `package.version` is `skellytracker.__version__`, not the version of
    the installed metadata.
-5. **The versions unit of the kit.** This repository takes it, with the exception of the workflow
+5. **The versions unit of the kit.** This repository takes it, with its workflow
    `versions.yml` ([Versions and releases](../../AGENTS.md#versions-and-releases)). `code_paths` is
    `skellytracker/`. towncrier runs with `uvx` at a pinned version, not from the dev group.
 

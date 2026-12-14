@@ -12,13 +12,14 @@ This entry supersedes [ADR-Q1NY](Q1NY-two-way-kit-sync-in-skellytracker.md) in f
    folder gives the source of each skill. The spec skills stay in `.claude/skills/` of
    `../skellyspecs` until that repository takes the same layout.
 2. **Skipped units.** `[sync] skip` of `kit.toml` lists each skipped unit with its reason:
-   - the three workflow files: the user owns `.github/workflows/`;
+   - `doc-checks.yml`, because `tests-fast.yml` runs the same tests;
+   - `secrets.yml`, because this repository has its own file with the same scan;
    - the block `tests`, because the first test run downloads its files
      ([Tests](../../skellytracker/AGENTS.md#tests));
    - the UI style unit, because this repository has no UI.
-   The versions unit and the hook blocks are taken. `default_install_hook_types` stays without
-   post-checkout and post-merge: `tools/graphify_hooks.py install` refuses when another hook has
-   these places ([ADR-87B2](87B2-local-graphify-code-graph.md)). Run `tools/link_skills.py` by hand in
+   The versions unit, with its workflow `versions.yml`, and the hook blocks are taken.
+   `default_install_hook_types` stays without post-checkout and post-merge:
+   `tools/graphify_hooks.py install` refuses when another hook has these places ([ADR-87B2](87B2-local-graphify-code-graph.md)). Run `tools/link_skills.py` by hand in
    each new clone and each new worktree.
 3. **Kept rules of Q1NY that a heading states.** [Section 5](../../AGENTS.md#5-decision-log) states
    the two-way sync, the kit as a hub, the values in `kit.toml`, the kit text and the line ends.
