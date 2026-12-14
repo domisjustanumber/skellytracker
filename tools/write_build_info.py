@@ -3,8 +3,8 @@
 
 Usage: ``python tools/write_build_info.py [ROOT]``
 
-ROOT is the root of the git checkout. The default is the folder above ``tools/``. The release workflow
-``.github/workflows/flit_publish_to_pypi.yml`` runs the tool before ``flit build``. flit puts each file of the
+ROOT is the root of the git checkout. The default is the folder above ``tools/``. A release
+build runs the tool before it builds the wheel (decision J400). flit puts each file of the
 package folder in the wheel, also a file that git ignores, so the wheel holds the file.
 
 The file has ``COMMIT``, the full commit of ``HEAD``, and ``TREE_MODIFIED = False``. ``certify()`` reads the two

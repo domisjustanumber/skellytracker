@@ -6,9 +6,8 @@ Usage::
     python tools/check_dist_onnx.py [PATH ...]
 
 Each PATH is a wheel (``.whl``), an sdist (``.tar.gz``) or a folder. The tool checks each wheel and
-each sdist directly in a folder. The default PATH is ``dist``. The release workflow
-``.github/workflows/flit_publish_to_pypi.yml`` runs the tool after ``flit build`` and before the
-upload.
+each sdist directly in a folder. The default PATH is ``dist``. A release build
+runs the tool on its wheel (decision J400).
 
 flit puts each file of the package folder in a wheel, also a file that git ignores. An ONNX file of
 the package sidecar root ``skellytracker/core/model_zoo/`` must not go in a release. The tool

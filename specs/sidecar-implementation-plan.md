@@ -155,8 +155,8 @@ declares the implementation stage. The working branch goes to upstream `developm
 
 ### 1.2 Package layout
 
-**Status: DONE (2026-11-16).** The release workflow runs the check `tools/check_dist_onnx.py` after
-`flit build`. Stage 2.3 moves `core/detectors/shared/`. Stage 2.4 deletes `core/tracker/`.
+**Status: DONE (2026-11-16).** A release build runs the check `tools/check_dist_onnx.py` on its wheel
+([ADR-J400](../decisions/entries/J400-no-publish-to-pypi-from-2-0-0.md)). Stage 2.3 moves `core/detectors/shared/`. Stage 2.4 deletes `core/tracker/`.
 
 ### 1.3 Hardware and EP API
 

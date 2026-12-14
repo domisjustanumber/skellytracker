@@ -142,6 +142,9 @@ The implementation-stage work is in the stages of phase 1 and phase 2 of the
   The versions unit waits for the fix of the release tool in the kit. Then remove its units and
   `local-hooks` from `skip`, and run `pull`
   ([ADR-1P6H](entries/1P6H-kit-1-0-layout-and-the-skipped-units.md) item 2).
+- **Build tools of a release.** No installer build runs `tools/write_build_info.py` and
+  `tools/check_dist_onnx.py` yet. The build is in the repository freemocap
+  ([ADR-J400](entries/J400-no-publish-to-pypi-from-2-0-0.md) item 3).
 - **Rulings of 2026-11-23**
   ([ADR-4JAW](entries/4JAW-rulings-of-2026-11-23-on-sessions-the-certify-prompt-and-linux.md)):
   - Item 3 is not built: set `enable_cuda_graph` to `1` in the defaults of `trt-rtx` in the EP

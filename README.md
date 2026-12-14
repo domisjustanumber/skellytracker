@@ -10,11 +10,13 @@ Apple Silicon (arm64). macOS on Intel (x86_64) is not supported.
 The base package includes ONNX Runtime 1.30 for the CPU and the OpenCV trackers (ArUco, ChArUco):
 
 ```bash
-pip install skellytracker
-
-# Or with uv
-uv add skellytracker
+git clone https://github.com/freemocap/skellytracker.git
+cd skellytracker
+uv sync
 ```
+
+Version 2.0.0 and later versions are not on PyPI. `pip install skellytracker` gives an old version with a
+different API.
 
 Add an extra to enable more trackers:
 
@@ -23,8 +25,7 @@ Add an extra to enable more trackers:
 | `mediapipe` | The MediaPipe trackers (pose, hands, face) |
 
 ```bash
-pip install "skellytracker[mediapipe]"
-uv add "skellytracker[mediapipe]"
+uv sync --extra mediapipe
 ```
 
 The ONNX trackers run on the CPU. On macOS, they can also run on CoreML. A plain install gives the

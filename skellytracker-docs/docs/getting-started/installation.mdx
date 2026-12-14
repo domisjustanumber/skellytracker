@@ -18,17 +18,10 @@ macOS on Intel (x86_64) is not supported.
 
 ## Install the package
 
-:::warning 2.0.0 is not released
-skellytracker 2.0.0 is not released. The package on PyPI does not have the API of these pages. Until
-the release, [install from source](#install-from-source).
+:::warning 2.0.0 is not on PyPI
+skellytracker 2.0.0 is not released. Version 2.0.0 and later versions are not published on PyPI. The
+package on PyPI does not have the API of these pages. [Install from source](#install-from-source).
 :::
-
-```bash
-pip install skellytracker
-
-# Or with uv
-uv add skellytracker
-```
 
 The base package includes ONNX Runtime 1.30. ONNX Runtime gives these execution providers (EPs):
 
@@ -41,8 +34,7 @@ The base package includes ONNX Runtime 1.30. ONNX Runtime gives these execution 
 The pipelines `mediapipe-holistic-tasks@skellytracker` and `mediapipe-hands-tasks@skellytracker` need the extra `mediapipe`:
 
 ```bash
-pip install "skellytracker[mediapipe]"
-uv add "skellytracker[mediapipe]"
+uv sync --extra mediapipe
 ```
 
 At the first run, MediaPipe downloads its model file to `~/.freemocap/skellytracker-models`.

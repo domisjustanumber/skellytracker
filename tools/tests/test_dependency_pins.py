@@ -41,8 +41,6 @@ PYPROJECT = tomllib.loads((REPO_ROOT / "pyproject.toml").read_text(encoding="utf
 PROJECT = PYPROJECT["project"]
 UV = PYPROJECT["tool"]["uv"]
 PYTHON = "3.13.18"
-# The publish workflow only builds the pure-Python wheel and the sdist with flit.
-NOT_TESTED_WORKFLOWS = {"flit_publish_to_pypi.yml"}
 
 
 def requirements() -> dict[str, list[Requirement]]:
@@ -107,7 +105,6 @@ def test_one_python_patch_release() -> None:
     versions = {
         (path.name, line.split(":", 1)[1].strip().strip("'\""))
         for path in sorted((REPO_ROOT / ".github" / "workflows").glob("*.yml"))
-        if path.name not in NOT_TESTED_WORKFLOWS
         for line in path.read_text(encoding="utf-8").splitlines()
         if line.strip().startswith("python-version:")
     }
