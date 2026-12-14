@@ -28,6 +28,8 @@ or PR number, or ``+`` and a short slug when there is none.
 - ``note`` writes a change note.
 - ``bump`` needs a clean working tree. It runs towncrier and bumpver, runs ``check`` and commits with
   the message ``Release <tag>.`` It makes no tag and does not push: the commit goes into a release PR.
+  It also writes the new version in ``uv.lock`` when there is one. It refuses a ``uv.lock`` that is
+  already out of date, so that the release commit changes no dependency.
 - ``check`` fails when a version file does not hold the current version, when a file in
   ``changes/`` has a bad name, when ``--tag`` is not the tag of the current version, or when the
   branch changes a path of ``code_paths`` since ``--notes BASE`` and adds no change note.
@@ -36,6 +38,10 @@ or PR number, or ``+`` and a short slug when there is none.
   note: the note came after the release. It shows the commit and the tag and asks. Then it makes the
   annotated tag and pushes only the tag. Without a terminal it pushes only with ``--yes``. An agent
   gives ``--yes`` only after the user said yes.
+
+Only a repository of the GitHub organization of the kit (freemocap/project) bumps a version and
+releases. ``bump`` and ``publish`` refuse each other ``remote``, for example a fork. A fork makes development builds, and a
+development build needs no new version.
 
 The table ``[versioning]`` of ``kit.toml`` has these keys. Each comment gives the default::
 
@@ -80,6 +86,7 @@ DEFAULTS = {
     "bumpver": ["uv", "run", "bumpver"],
     "towncrier": ["uv", "run", "towncrier"],
 }
+RELEASE_OWNER = "freemocap/project".split("/")[0]  # The organization that owns the kit repository.
 CHANGES = "changes"
 KINDS = ("patch", "minor", "major")
 STAGES = ("alpha", "beta", "rc")
@@ -192,6 +199,15 @@ def git(root: Path, *args: str, check: bool = True) -> str:
     if check and out.returncode != 0:
         raise ReleaseError(f"git {' '.join(args)}: {out.stderr.strip()}")
     return out.stdout.strip() if out.returncode == 0 else ""
+
+
+def refuse_a_fork(root: Path, remote: str) -> None:
+    url = git(root, "remote", "get-url", "--push", remote, check=False)
+    if not re.search(rf"github\.com[/:]{RELEASE_OWNER}/[^/]+/?$", url, re.IGNORECASE):
+        raise ReleaseError(
+            f"the remote {remote} is not a repository of the {RELEASE_OWNER} organization, and only those release."
+            " For a development build, run the installer workflow of the fork; it needs no new version"
+        )
 
 
 def run(root: Path, command: list[str]) -> None:
@@ -371,8 +387,11 @@ def cmd_bump(root: Path, config: str, pre: str | None, final: bool, given: str |
         # Without --ignore-vcs-tag, an old CalVer tag such as v2025.09.1097 counts as the current version.
         [*values["bumpver"], "update", "--set-version", bv.prefix + str(new), "--ignore-vcs-tag", "--no-commit", "--no-tag-commit", "--no-push"],
     ]
+    if (root / "uv.lock").is_file():  # It holds the project version. An old one fails `uv sync --locked`.
+        steps = [["uv", "lock", "--check"], *steps, ["uv", "lock"]]
     if dry_run:
         return [f"bump: {current} -> {new}, tag {tag}", *(" ".join(s) for s in steps), f"git commit -m 'Release {tag}.'"]
+    refuse_a_fork(root, values["remote"])
     if git(root, "status", "--porcelain", "--", "."):
         raise ReleaseError("the working tree has changes; commit or stash them first")
     if git(root, "rev-parse", "--verify", "--quiet", f"refs/tags/{tag}", check=False):
@@ -394,6 +413,7 @@ def cmd_publish(root: Path, config: str, yes: bool, dry_run: bool) -> list[str]:
         raise ReleaseError("no bumpver config")
     tag = values["tag_prefix"] + str(bv.version)
     remote = values["remote"]
+    refuse_a_fork(root, remote)
     head = git(root, "rev-parse", "HEAD")
     if git(root, "status", "--porcelain"):
         raise ReleaseError("the working tree has changes; commit or stash them first")

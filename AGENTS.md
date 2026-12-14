@@ -460,6 +460,8 @@ Change the text of a kit template outside its units by hand when a rule of this 
 - Do not edit a version number by hand. `tools/release.py bump` writes it, through bumpver.
 - A change that alters what a user or a caller gets needs a change note in `changes/`. The kind of
   the note sets the next version. Use the skill `add-change-note`.
+- Only the repository of the organization that owns freemocap/project bumps a version and releases.
+  A fork makes development builds, with no version change and no tag.
 - A release goes through a PR. The tag comes after the merge, on the merged commit, and it needs the
   approval of the user. Use the skill `release-version`.
 - A file format has a spec version that the repository of the specs owns. A release of this

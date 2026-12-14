@@ -12,6 +12,10 @@ Do not edit a version number by hand.
 
 ## Steps
 
+Work in a clone whose `origin` is the repository of the organization that owns freemocap/project:
+`bump` and `publish` refuse a fork. When the user wants an installer from a fork, it is a development build: run the
+installer workflow of the fork by hand, with no version change and no tag.
+
 1. Start from the head of the release branch, with a clean working tree. Make a
    branch for the release PR, with the word of the user, for example `release-2.0.0`.
 2. Run `uv run python tools/release.py next`. Add `--pre alpha`, `--pre beta` or `--pre rc` for a

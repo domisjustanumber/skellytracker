@@ -15,8 +15,7 @@ This entry supersedes [ADR-Q1NY](Q1NY-two-way-kit-sync-in-skellytracker.md) in f
    - the three workflow files: the user owns `.github/workflows/`;
    - the block `tests`, because the first test run downloads its files
      ([Tests](../../skellytracker/AGENTS.md#tests));
-   - the UI style unit, because this repository has no UI;
-   - `tools/move_agent_history.py` and its test, because three of its tests fail on Windows.
+   - the UI style unit, because this repository has no UI.
    The versions unit and the hook blocks are taken. `default_install_hook_types` stays without
    post-checkout and post-merge: `tools/graphify_hooks.py install` refuses when another hook has
    these places ([ADR-87B2](87B2-local-graphify-code-graph.md)). Run `tools/link_skills.py` by hand in
@@ -55,10 +54,5 @@ This entry supersedes [ADR-Q1NY](Q1NY-two-way-kit-sync-in-skellytracker.md) in f
 
 - The migration took kit commit `7bf7f12b3bf5`. The versions unit came in a second pull, of kit commit
   `130af62de74c`, after the move of the version to SemVer
-  ([ADR-1Q10](1Q10-the-version-is-semver-from-2-0-0-alpha-0.md)). Both are version `1.0.0-alpha.0`.
-- On Windows 11, `uv run pytest tools/tests` gave 3 failures in `test_move_agent_history.py`, in one
-  run: `/work/camera` is not an absolute path on Windows.
-
-## Open work
-
-- Take `tools/move_agent_history.py` only when a worktree of this repository must move.
+  ([ADR-1Q10](1Q10-the-version-is-semver-from-2-0-0-alpha-0.md)). A third pull took kit commit
+  `2fb52f517e25`. Each one is version `1.0.0-alpha.0`.

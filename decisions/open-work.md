@@ -137,9 +137,9 @@ The implementation-stage work is in the stages of phase 1 and phase 2 of the
   ([ADR-1P6H](entries/1P6H-kit-1-0-layout-and-the-skipped-units.md)). The link repairs in 0031, NB91,
   QPS7 and Z05A pin the commit `0d88941` of that branch. When the PR merges with a different SHA,
   pin the merged commit, and run `uv run python tools/kit_sync.py pull`.
-- **First release with the release tool.** `tools/release.py publish` pushes the tag to the remote
-  `origin` from the branch `main`. These are the defaults of `[versioning]` in `kit.toml`. Before the
-  first release, the user decides the remote and the branch
+- **First release with the release tool.** `tools/release.py` bumps and publishes only in a clone whose
+  `origin` is the repository of the freemocap organization. `release_branches` of `[versioning]` in
+  `kit.toml` has its default, `main`. Before the first release, the user decides the branch
   ([ADR-1Q10](entries/1Q10-the-version-is-semver-from-2-0-0-alpha-0.md)).
 - **Build tools of a release.** No installer build runs `tools/write_build_info.py` and
   `tools/check_dist_onnx.py` yet. The build is in the repository freemocap
