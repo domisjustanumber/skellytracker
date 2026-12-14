@@ -1,45 +1,46 @@
 #!/usr/bin/env python3
-# script-purpose: tool (links .claude/skills to .agents/skills for Claude Code)
-"""Make ``.claude/skills`` a link to ``.agents/skills`` (decision 0001).
+# script-purpose: tool (gives .claude/skills the skills of .agents/skills for Claude Code)
+"""Give ``.claude/skills`` the skills of ``.agents/skills``, as a link or a copy (decision 0001).
 
 Usage::
 
-    python tools/link_skills.py [ROOT]            # make the link when it is missing
-    python tools/link_skills.py --check [ROOT]    # refuse a real folder, warn when the link is missing
+    python tools/link_skills.py [ROOT]
 
-The skills of a repository are in ``.agents/skills/<name>/SKILL.md``, one copy only. Codex and
-other agents read that folder. Claude Code reads ``.claude/skills``, so each clone has a link from
-``.claude/skills`` to ``.agents/skills``. git does not track the link: ``.gitignore`` has the line
-``/.claude/skills``, and each system makes its own link.
+The skills of a repository are in ``.agents/skills/<name>/SKILL.md``. Codex and other agents read
+that folder. Claude Code reads only ``.claude/skills``. git does not track ``.claude/skills``:
+``.gitignore`` names it, and each clone and each worktree makes its own.
 
-- On Linux and macOS the link is a symbolic link with the relative target ``../.agents/skills``.
-- On Windows the link is a directory junction. A junction needs no administrator rights and no
-  developer mode. The tool tries a symbolic link first and makes a junction when Windows refuses it.
+- The tool first tries a symbolic link with the relative target ``../.agents/skills``.
+- When Windows refuses the link, the tool makes a copy. It does not make a directory junction: git
+  writes and deletes through a junction, so ``git worktree remove`` and a checkout of an old commit
+  fail. The tool replaces a junction of an older version with the copy.
 
-The pre-commit hook runs the tool after each checkout and each merge, so that a new clone or a new
-worktree gets the link. Run it once by hand after the first ``uv run pre-commit install``.
+The hook ``skills-link`` runs the tool at each commit, checkout and merge, and each run updates the
+copy. Between two runs, the copy can be older than ``.agents/skills``.
 
-``--check`` exits 1 when ``.claude/skills`` is a real folder: a skill there is a second copy that
-the other agents do not read. Move each skill to ``.agents/skills``, delete the folder, and run the
-tool. ``--check`` only warns when the link is missing, because CI has no link. A link to another
-target is refused in both modes: delete it and run the tool. Standard library only.
+Edit a skill only in ``.agents/skills``. The file ``.kit-copy.json`` in the copy holds the SHA-256
+of each copied file. When a file of the copy has an edit, or is new, the tool changes nothing, names
+the file and exits 1. It also exits 1 for a real folder that it did not make, and for a link to
+another folder. Standard library only.
 """
 
 from __future__ import annotations
 
+import hashlib
+import json
 import os
-import subprocess
 import sys
 from pathlib import Path
 
 SKILLS = Path(".agents/skills")
 LINK = Path(".claude/skills")
 TARGET = Path("../.agents/skills")
+RECORD = ".kit-copy.json"
 
 
 def is_link(path: Path) -> bool:
     """True for a symbolic link or a Windows directory junction."""
-    return path.is_symlink() or (hasattr(path, "is_junction") and path.is_junction())
+    return path.is_symlink() or path.is_junction()
 
 
 def points_to_skills(root: Path) -> bool:
@@ -49,60 +50,97 @@ def points_to_skills(root: Path) -> bool:
         return False
 
 
-def make_link(root: Path) -> None:
-    link = root / LINK
-    link.parent.mkdir(exist_ok=True)
-    try:
-        link.symlink_to(TARGET, target_is_directory=True)
-    except OSError:
-        if os.name != "nt":
-            raise
-        # Windows refuses a symbolic link without developer mode. A junction needs an absolute target.
-        out = subprocess.run(  # noqa: S603
-            ["cmd", "/c", "mklink", "/J", str(link), str((root / SKILLS).resolve())],  # noqa: S607
-            capture_output=True,
-            text=True,
-            check=False,
-        )
-        if out.returncode:
-            raise OSError(out.stderr.strip() or out.stdout.strip()) from None
+def read_files(folder: Path) -> dict[str, bytes]:
+    """Each file under ``folder``, by its POSIX path. Python cache files and the record do not count."""
+    return {
+        path.relative_to(folder).as_posix(): path.read_bytes()
+        for path in sorted(folder.rglob("*"))
+        if path.is_file() and "__pycache__" not in path.parts and path.name != RECORD
+    }
 
 
-def run(root: Path, check: bool) -> int:
+def sha256(data: bytes) -> str:
+    return hashlib.sha256(data).hexdigest()
+
+
+def edited_files(link: Path, source: dict[str, bytes]) -> list[str]:
+    """The files of the copy that the tool did not write.
+
+    A missing file is not an edit: a checkout of a commit that tracks ``.claude/skills`` removes files.
+    A file that equals its source is not an edit: an earlier run can stop before it writes the record.
+    """
+    record = json.loads((link / RECORD).read_text(encoding="utf-8"))
+    return [name for name, data in read_files(link).items() if data != source.get(name) and record.get(name) != sha256(data)]
+
+
+def write_copy(link: Path, source: dict[str, bytes]) -> bool:
+    """Make the copy equal to ``source``. True when a file changed."""
+    current = read_files(link) if link.is_dir() else {}
+    if current == source and (link / RECORD).is_file():
+        return False
+    for name, data in source.items():
+        if current.get(name) != data:
+            path = link / name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(data)
+    for name in current.keys() - source.keys():
+        (link / name).unlink()
+    record = {name: sha256(data) for name, data in source.items()}
+    link.mkdir(parents=True, exist_ok=True)
+    (link / RECORD).write_text(json.dumps(record, indent=1) + "\n", encoding="utf-8", newline="\n")
+    return True
+
+
+def run(root: Path) -> int:
     link = root / LINK
     if not (root / SKILLS).is_dir():
-        print(f"skills link: no {SKILLS.as_posix()} folder, nothing to link")
+        print(f"skills link: no {SKILLS.as_posix()} folder, nothing to do")
         return 0
     if is_link(link):
-        if points_to_skills(root):
+        if not points_to_skills(root):
+            print(f"skills link: {LINK.as_posix()} is a link to another folder; delete it and run tools/link_skills.py")
+            return 1
+        if link.is_symlink():
             return 0
-        print(f"skills link: {LINK.as_posix()} is a link to another folder; delete it and run tools/link_skills.py")
-        return 1
+        link.rmdir()  # A junction: this removes only the link and not the files of its target.
+    source = read_files(root / SKILLS)
     if link.exists():
-        print(
-            f"skills link: {LINK.as_posix()} is a real folder; move each skill to {SKILLS.as_posix()},"
-            " delete the folder and run tools/link_skills.py"
-        )
-        return 1
-    if check:
-        print(f"skills link: warning: no {LINK.as_posix()} link; Claude Code finds no skill until you run tools/link_skills.py")
-        return 0
-    try:
-        make_link(root)
-    except OSError as error:
-        print(f"skills link: cannot make {LINK.as_posix()}: {error}")
-        return 1
-    print(f"skills link: made {LINK.as_posix()} -> {SKILLS.as_posix()}")
+        if not (link / RECORD).is_file():
+            print(
+                f"skills link: {LINK.as_posix()} is a real folder; move each skill to {SKILLS.as_posix()},"
+                " delete the folder and run tools/link_skills.py"
+            )
+            return 1
+        if edited := edited_files(link, source):
+            print(
+                f"skills link: {LINK.as_posix()} is a copy, and these files in it have an edit: {', '.join(edited)}."
+                f" Move the edit to {SKILLS.as_posix()}, delete {LINK.as_posix()} and run tools/link_skills.py"
+            )
+            return 1
+    else:
+        link.parent.mkdir(exist_ok=True)
+        try:
+            link.symlink_to(TARGET, target_is_directory=True)
+        except OSError:
+            if os.name != "nt":
+                raise
+        else:
+            print(f"skills link: made {LINK.as_posix()} -> {SKILLS.as_posix()}")
+            return 0
+    if write_copy(link, source):
+        print(f"skills link: copied {SKILLS.as_posix()} to {LINK.as_posix()}")
     return 0
 
 
 def main(argv: list[str]) -> int:
-    args = [a for a in argv if a != "--check"]
-    if len(args) > 1 or any(a.startswith("-") for a in args):
+    if len(argv) > 1 or any(a.startswith("-") for a in argv):
         print(__doc__.split("\n\n")[1])
         return 2
-    root = Path(args[0]) if args else Path.cwd()
-    return run(root, "--check" in argv)
+    try:
+        return run(Path(argv[0]) if argv else Path.cwd())
+    except OSError as error:
+        print(f"skills link: cannot make {LINK.as_posix()}: {error}")
+        return 1
 
 
 if __name__ == "__main__":

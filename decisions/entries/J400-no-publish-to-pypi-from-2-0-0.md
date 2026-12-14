@@ -1,6 +1,6 @@
 # J400 — No workflow publishes to PyPI; 2.0.0 and later ship only through the installers
 
-**Status:** accepted, 2026-12-14 (user; PR: pending). It stays `accepted`: no absorb document states item 1.
+**Status:** absorbed into [`AGENTS.md#versions-and-releases`](../../AGENTS.md#versions-and-releases), [`tools/write_build_info.py`](../../tools/write_build_info.py), [`tools/check_dist_onnx.py`](../../tools/check_dist_onnx.py), 2026-12-14 (user; PR: pending).
 
 ## Decision
 

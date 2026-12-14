@@ -104,7 +104,8 @@ A spec change must land before the stage of phase 1 that implements it. There is
   - The byte copy of the `parity/` files of a `model` bundle is in
     `skellytracker/tests/sidecar/fixtures/parity/<model_id>/`. The format and the gate of these
     reference files are in the spec.
-  - The spec version stays the skellytracker version.
+  - `skellyspecs` steps each spec version by its own rules. A release of this repository does not
+    change it (freemocap/project ADR-3N10).
 - The root [decision log](decisions/README.md) is in `decisions/`. The sidecar spec has its own
   [log](../skellyspecs/model-sidecars/decisions/README.md) in `model-sidecars/decisions/` of
   `../skellyspecs` ([section 5](#5-decision-log)).
@@ -129,10 +130,10 @@ A spec change must land before the stage of phase 1 that implements it. There is
 Load the skill that matches the task.
 If your agent does not support skills, read the file `.agents/skills/<skill>/SKILL.md`.
 The rules in this file also apply.
-The skills are only in `.agents/skills/`.
-Claude Code reads `.claude/skills`, which is a local link to that folder.
-Run `uv run python tools/link_skills.py` once in each clone to make the link.
-Do not add a skill to `.claude/skills`.
+Edit and add skills only in `.agents/skills/`.
+Claude Code reads `.claude/skills`, a local link to that folder, or a generated copy on Windows.
+Run `uv run python tools/link_skills.py` once in each clone and each worktree to make it. The hook
+`skills-link` then updates it.
 An imported skill comes from another repository. Its folder has an `UPSTREAM.toml` that names the
 source. [`.agents/skills/README.md`](.agents/skills/README.md) gives the source of each skill.
 Do not edit an imported skill. `tools/upstream_skills.py check` fails when its text is not the
@@ -168,6 +169,8 @@ run ([ADR-AD33](decisions/entries/AD33-bundles-are-untrusted-input.md)).
 | [`change-ep-versions`](.agents/skills/change-ep-versions/SKILL.md) | this repository | Change a version of an EP wheel or of ONNX Runtime, or an `ep-` dependency group of `pyproject.toml` |
 | [`lanes-and-worktrees`](.agents/skills/lanes-and-worktrees/SKILL.md) | this repository | Give work to a sub-agent or a lane, and make or remove a worktree. A kit skill. This repository states no way of work, so the way "one checkout" of the skill applies |
 | [`kit-or-local`](.agents/skills/kit-or-local/SKILL.md) | this repository | Decide if a change of a kit text or of a text of the certify contract stays here or goes to its owner as a request. A kit skill |
+| [`add-change-note`](.agents/skills/add-change-note/SKILL.md) | this repository | Write the change note of a change that a user or a caller can see. A kit skill |
+| [`release-version`](.agents/skills/release-version/SKILL.md) | this repository | Find the next version, release it, or fix a failed version check. A kit skill |
 | [`writing-for-agents`](.agents/skills/writing-for-agents/SKILL.md) | this repository | Write or review a skill, an `AGENTS.md` or a `CLAUDE.md`. An imported skill |
 
 Before you change a version of an EP wheel or of ONNX Runtime, load the skill
@@ -182,7 +185,7 @@ Use `uv run` for project commands. Do not depend on an activated virtual environ
 ```sh
 uv sync --all-extras                        # dev tools, MediaPipe; ONNX Runtime and onnx are base dependencies
 uv run pre-commit install                   # hooks; once per clone, and again after .pre-commit-config.yaml changes
-uv run python tools/link_skills.py          # the local link .claude/skills; once per clone and per worktree
+uv run python tools/link_skills.py          # the local .claude/skills; once per clone and per worktree
 uv run python tools/run_checks.py           # the checks before each commit; stops at the first failure
 uv run python tools/graphify_hooks.py install  # optional code graph; in each checkout, and again after tools/graphify_hook.sh changes
 uv run pytest -m "not video"                # package tests and doc tests; must pass
@@ -447,6 +450,24 @@ Change the text of a kit template outside its units by hand when a rule of this 
 - Before you commit, load the [`commit-files`](.agents/skills/commit-files/SKILL.md) skill and the
   [`stack-commit`](.agents/skills/stack-commit/SKILL.md) skill. Both apply. Before you rebase, push
   or write a PR body, load the [`stack-commit`](.agents/skills/stack-commit/SKILL.md) skill.
+
+### Versions and releases
+
+<!-- kit:versions -->
+- The version of this repository is SemVer: `MAJOR.MINOR.PATCH`, with the pre-release forms
+  `-alpha.N`, `-beta.N` and `-rc.N` only. The release tag is `v<version>`. Python metadata holds
+  the PEP 440 form of the same version. `__version__` holds the SemVer form, with no `v`.
+- Do not edit a version number by hand. `tools/release.py bump` writes it, through bumpver.
+- A change that alters what a user or a caller gets needs a change note in `changes/`. The kind of
+  the note sets the next version. Use the skill `add-change-note`.
+- A release goes through a PR. The tag comes after the merge, on the merged commit, and it needs the
+  approval of the user. Use the skill `release-version`.
+- A file format has a spec version that the repository of the specs owns. A release of this
+  repository does not change it.
+<!-- /kit -->
+
+2.0.0 and each later version ship only through the installers. No workflow publishes to PyPI
+([ADR-J400](decisions/entries/J400-no-publish-to-pypi-from-2-0-0.md)).
 
 ## 7. Tool Calls
 

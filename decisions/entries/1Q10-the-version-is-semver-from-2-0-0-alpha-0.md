@@ -1,6 +1,6 @@
 # 1Q10 — The version of skellytracker is SemVer, from 2.0.0-alpha.0
 
-**Status:** accepted, 2026-12-14 (user; PR: pending). It stays `accepted` until the block `versions` of the kit states item 1.
+**Status:** accepted, 2026-12-14 (user; PR: pending). It stays `accepted`: no absorb document states item 3 and item 4.
 
 ## Decision
 
@@ -12,8 +12,9 @@
    `v2024.09.1019`, the last CalVer value of `__version__`. It does not read `__version__`.
 4. **The report of `certify()`.** `package.version` is `skellytracker.__version__`, not the version of
    the installed metadata.
-5. **The versions unit of the kit.** It stays skipped until the kit fixes its release tool. A later
-   pull takes it ([ADR-1P6H](1P6H-kit-1-0-layout-and-the-skipped-units.md) item 2).
+5. **The versions unit of the kit.** This repository takes it, with the exception of the workflow
+   `versions.yml` ([Versions and releases](../../AGENTS.md#versions-and-releases)). `code_paths` is
+   `skellytracker/`. towncrier runs with `uvx` at a pinned version, not from the dev group.
 
 ## Reason
 

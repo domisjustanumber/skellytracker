@@ -137,11 +137,10 @@ The implementation-stage work is in the stages of phase 1 and phase 2 of the
   ([ADR-1P6H](entries/1P6H-kit-1-0-layout-and-the-skipped-units.md)). The link repairs in 0031, NB91,
   QPS7 and Z05A pin the commit `0d88941` of that branch. When the PR merges with a different SHA,
   pin the merged commit, and run `uv run python tools/kit_sync.py pull`.
-- **Skipped units of the kit.** The kit tests of `link_skills.py` and `move_agent_history.py` fail on
-  Windows. When the kit fixes them, remove these units from `skip` of `kit.toml` and run `pull`.
-  The versions unit waits for the fix of the release tool in the kit. Then remove its units and
-  `local-hooks` from `skip`, and run `pull`
-  ([ADR-1P6H](entries/1P6H-kit-1-0-layout-and-the-skipped-units.md) item 2).
+- **First release with the release tool.** `tools/release.py publish` pushes the tag to the remote
+  `origin` from the branch `main`. These are the defaults of `[versioning]` in `kit.toml`. Before the
+  first release, the user decides the remote and the branch
+  ([ADR-1Q10](entries/1Q10-the-version-is-semver-from-2-0-0-alpha-0.md)).
 - **Build tools of a release.** No installer build runs `tools/write_build_info.py` and
   `tools/check_dist_onnx.py` yet. The build is in the repository freemocap
   ([ADR-J400](entries/J400-no-publish-to-pypi-from-2-0-0.md) item 3).

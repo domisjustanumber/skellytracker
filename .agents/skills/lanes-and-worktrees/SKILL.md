@@ -71,7 +71,8 @@ Each lane that leaves open work adds an item to `open-work.md`. The limit of tha
 - It gets the code, the rule text and the words of the user, but not the conclusions of the agent that
   did the work. When you give it a doubt, tell it to try to show that the doubt is wrong.
 - It changes no file. It reports each finding with its rank, a failure scenario and its location.
-- Work with low risk merges on green after one review round. Work that can damage hardware or data
+- Work with low risk is ready to merge on green after one review round. The merge needs the word of
+  the user. Work that can damage hardware or data
   gets a design review before the build, and a new review of each blocking fix. `AGENTS.md` says which
   work has that risk.
 

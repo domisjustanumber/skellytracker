@@ -116,7 +116,8 @@ def check(root: Path) -> list[str]:
 
 def release_key(tag: str) -> tuple[int, int, int]:
     match = RELEASE.match(tag)
-    assert match
+    if match is None:
+        raise UpstreamError(f"{tag}: not a release tag")
     return tuple(int(n) for n in match.groups())  # type: ignore[return-value]
 
 
@@ -153,8 +154,7 @@ def upstream_files(source: Path, commit: str, path: str, licence: str) -> dict[s
 
 def write_config(folder: Path, upstream: dict, files: dict[str, bytes]) -> None:
     lines = [HEADER, "[upstream]"]
-    for key in ("repo", "path", "tag", "commit", "licence"):
-        lines.append(f'{key} = "{upstream[key]}"')
+    lines += [f'{key} = "{upstream[key]}"' for key in ("repo", "path", "tag", "commit", "licence")]
     lines += ["", "[files]"]
     lines += [f'"{name}" = "{sha256(files[name])}"' for name in sorted(files)]
     (folder / CONFIG).write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")

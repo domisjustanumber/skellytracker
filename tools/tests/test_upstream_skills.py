@@ -22,8 +22,8 @@ def git(cwd, *args, date=None):
     environment = None
     if date is not None:
         environment = {**os.environ, "GIT_COMMITTER_DATE": f"{date} +0000", "GIT_AUTHOR_DATE": f"{date} +0000"}
-    subprocess.run(
-        ["git", "-c", "user.name=Tester", "-c", "user.email=tester@example.invalid", *args],
+    subprocess.run(  # noqa: S603
+        ["git", "-c", "user.name=Tester", "-c", "user.email=tester@example.invalid", *args],  # noqa: S607
         cwd=cwd,
         check=True,
         capture_output=True,

@@ -175,8 +175,8 @@ recorded_objects.npy
 # Local working notes (decision 0001)
 plans/
 
-# Claude Code: .claude/skills is a local link to .agents/skills (tools/link_skills.py).
-# The link, local settings and worktrees stay out of git.
+# Claude Code: .claude/skills is a local link to .agents/skills, or a copy (tools/link_skills.py).
+# That folder, local settings and worktrees stay out of git.
 .claude/
 
 # Secrets and private data (decision 0001). Never commit them.

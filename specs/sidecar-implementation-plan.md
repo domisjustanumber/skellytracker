@@ -1072,8 +1072,8 @@ the user decides if 2.0.0 ships with the old code ([ADR-6Z51](../decisions/entri
   of the list `models` of `ep_catalog.yaml`. The SHA-256 values do not change
   ([ADR-XM9C](../decisions/entries/XM9C-rulings-of-2026-11-23-on-ci-models-frames-and-upstream-reports.md) item 3).
 - Gate: the full suite passes. The ruff rule review and the test coverage review are done.
-- **The first package release.** Added on 2026-11-03. The spec version is the skellytracker
-  version. The spec has no `vNEXT`, and the open target is `2.0.0`
+- **The first package release.** Added on 2026-11-03. `skellyspecs` steps the spec version
+  (freemocap/project ADR-3N10). The spec has no `vNEXT`, and the open target is `2.0.0`
   ([ADR-6GE2](../decisions/entries/6GE2-spec-version-follows-skellytracker.md)). Thus 2.5 is
   the first package release that ships the spec: the skellytracker `2.0.0` release, after stage 2.4. It is the first
   release that loads `"2.0.0"`, thus the new loader of stage 1.4 comes before it (the item SemVer `schema_version` of 1.4). The parts of the former M7, M8, M9 and M11 that apply before `vNEXT` are moot. In the other text of this plan, `vNEXT` means the open target `2.0.0`.

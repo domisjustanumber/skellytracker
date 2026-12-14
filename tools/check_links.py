@@ -5,6 +5,9 @@ except `-` and `_`; each space becomes `-`; a repeated heading gets `-1`,
 `-2`, ... appended. Links inside fenced code blocks and inline code are
 skipped.
 
+A link into `.claude/skills/` is an error: git does not track that folder, so the link is broken in CI
+and on GitHub. Link to `.agents/skills/`.
+
 In each `AGENTS.md`, `notes/`, `.agents/skills/` and folder named `decisions`, a
 GitHub `blob`, `tree` or `commit` link must pin a full 40-character SHA
 (decision 0001).
@@ -126,6 +129,9 @@ def check_file(path: Path, root: Path) -> list[str]:
             continue  # http:, https:, mailto:, ...
         file_part, _, anchor = target.partition("#")
         file_part = unquote(file_part)
+        if Path(os.path.normpath(path.parent / file_part)).is_relative_to(root / ".claude" / "skills"):
+            errors.append(f"{where}: git does not track .claude/skills; link to .agents/skills: {target}")
+            continue
         dest = path if not file_part else (path.parent / file_part).resolve()
         if not dest.exists():
             errors.append(f"{where}: missing file {target}")
@@ -155,7 +161,7 @@ def repo_files(root: Path) -> list[str]:
             return sorted({n for n in done.stdout.decode("utf-8").split("\0") if n})
     names = []
     for folder, dirs, found in os.walk(root):
-        # .git and .venv hold no doc. .agents/ holds the skills. .claude/skills is only a link to them.
+        # .git and .venv hold no doc. .agents/ holds the skills. .claude/skills only repeats them.
         dirs[:] = sorted(d for d in dirs if d == ".agents" or not d.startswith("."))
         names.extend((Path(folder) / n).relative_to(root).as_posix() for n in sorted(found))
     return names

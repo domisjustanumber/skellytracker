@@ -65,6 +65,8 @@ STAYING_TESTS = {
     "test_other_systems.py",
     "test_private_data.py",
     "test_private_data_allowed_url.py",
+    "test_link_skills.py",
+    "test_release.py",
     "test_upstream_skills.py",
     "test_run_checks.py",
 }

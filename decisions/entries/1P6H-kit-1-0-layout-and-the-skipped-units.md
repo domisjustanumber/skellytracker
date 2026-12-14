@@ -1,4 +1,4 @@
-# 1P6H — This repository takes the layout of kit 1.0.0, with its skills in .agents/skills, and skips the versions unit
+# 1P6H — This repository takes the layout of kit 1.0.0, with its skills in .agents/skills
 
 **Status:** accepted, 2026-12-14 (user; PR: pending). It stays `accepted`: no absorb document states item 2 and item 4.
 
@@ -13,19 +13,14 @@ This entry supersedes [ADR-Q1NY](Q1NY-two-way-kit-sync-in-skellytracker.md) in f
    `../skellyspecs` until that repository takes the same layout.
 2. **Skipped units.** `[sync] skip` of `kit.toml` lists each skipped unit with its reason:
    - the three workflow files: the user owns `.github/workflows/`;
-   - the versions unit. The version of this repository was CalVer at the pull. It is SemVer now
-     ([ADR-1Q10](1Q10-the-version-is-semver-from-2-0-0-alpha-0.md)). The pull after the kit fixes its
-     release tool takes these units;
-   - the block `local-hooks`, because it holds the hook of `tools/release.py` and the post-checkout
-     and post-merge hook `skills-link-make`. `tools/graphify_hooks.py install` refuses when another
-     hook has these places ([ADR-87B2](87B2-local-graphify-code-graph.md)). The local block holds each
-     other hook. Run `tools/link_skills.py` by hand in each clone and each worktree;
-   - the table of skill sources, because it links skills that this repository does not take;
    - the block `tests`, because the first test run downloads its files
      ([Tests](../../skellytracker/AGENTS.md#tests));
    - the UI style unit, because this repository has no UI;
-   - `tools/move_agent_history.py`, its test and the test of `tools/link_skills.py`, because the two
-     test files fail on Windows. Take them when the kit fixes the tests.
+   - `tools/move_agent_history.py` and its test, because three of its tests fail on Windows.
+   The versions unit and the hook blocks are taken. `default_install_hook_types` stays without
+   post-checkout and post-merge: `tools/graphify_hooks.py install` refuses when another hook has
+   these places ([ADR-87B2](87B2-local-graphify-code-graph.md)). Run `tools/link_skills.py` by hand in
+   each new clone and each new worktree.
 3. **Kept rules of Q1NY that a heading states.** [Section 5](../../AGENTS.md#5-decision-log) states
    the two-way sync, the kit as a hub, the values in `kit.toml`, the kit text and the line ends.
    [Section 2](../../AGENTS.md#2-skills) states that `commit-files` and `stack-commit` both apply to
@@ -55,27 +50,15 @@ This entry supersedes [ADR-Q1NY](Q1NY-two-way-kit-sync-in-skellytracker.md) in f
 
 - The user: migrate now, on the working branch, before the first kit release.
 - `tools/kit_sync.py` of the old layout does not find the kit in its new folder.
-- The version of this repository was CalVer, `v2024.09.1019`, at the pull. `tools/release.py` accepts only SemVer.
 
 ## Evidence
 
-Kit commit `7bf7f12b3bf5`, version `1.0.0-alpha.0`, 2026-12-14. `tools/release.py check` of that
-commit ran one time on a copy of `pyproject.toml` and `skellytracker/__init__.py` with an empty
-`[versioning]` table. It ended with exit status 1 and this line:
-`pyproject.toml: current_version 'v2024.09.1019' does not match 'vYYYY.0M.BUILD[-TAG]'`.
-The hook `versions` runs this command on each commit, and `versions.yml` runs it on each PR and on
-each release tag. The kit says that the check passes with no bumpver config. This repository has one.
-
-On Windows 11, `uv run pytest tools/tests` gave 4 failures in the kit tests, in one run: 3 in
-`test_move_agent_history.py` (`/work/camera` is not an absolute path on Windows) and 1 in
-`test_link_skills.py` (WinError 1314).
-
-## Alternatives rejected
-
-- Delete `[tool.bumpver]` so that the check passes: the version config is the work of the user.
-- Take the skills `add-change-note` and `release-version` now: their commands fail here.
+- The migration took kit commit `7bf7f12b3bf5`. The versions unit came in a second pull, of kit commit
+  `130af62de74c`, after the move of the version to SemVer
+  ([ADR-1Q10](1Q10-the-version-is-semver-from-2-0-0-alpha-0.md)). Both are version `1.0.0-alpha.0`.
+- On Windows 11, `uv run pytest tools/tests` gave 3 failures in `test_move_agent_history.py`, in one
+  run: `/work/camera` is not an absolute path on Windows.
 
 ## Open work
 
-- Take the versions unit after the kit fixes its release tool ([open-work.md](../open-work.md)).
-- Take the skipped tests after the kit fixes them ([open-work.md](../open-work.md)).
+- Take `tools/move_agent_history.py` only when a worktree of this repository must move.

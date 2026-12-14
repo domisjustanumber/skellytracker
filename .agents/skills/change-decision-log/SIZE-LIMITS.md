@@ -10,7 +10,8 @@ This file is part of the skill [`change-decision-log`](SKILL.md). Read it when
 - When the read path or an index is at 90% of its limit or more, first absorb each accepted entry
   whose rules the absorb documents state. Then write each rule that no absorb document states in the
   absorb document where it belongs, and absorb its entry.
-- The size limit of an `open-work.md`, `OPEN_WORK_LIMIT`, is a hard limit. It stays as it is. Keep
+- The size limit of an `open-work.md`, `OPEN_WORK_LIMIT`, is a hard limit. It stays as it is: do not
+  propose a higher limit. Keep
   the wording of each item: only a major consolidation of entries rewords items to make them
   shorter. When an `open-work.md` reaches its limit again and again, add rules that absorb items or
   move items out.
@@ -30,4 +31,5 @@ When an `open-work.md` is at 90% of its limit or more, move items out by kind.
 5. A question for the user stays until the user answers it.
 
 The normative documents of this repository are these: the sidecar spec and the pipeline spec, the model addition workflow, the exporter guide and the templates of `../skellyspecs/model-sidecars/templates/`. Each of them holds its own
-lists. When a normative document has no such list, add it.
+lists. When a normative document has no such list, add it as a subsection of a last section "Not built,
+not verified, weak points".
