@@ -1,16 +1,16 @@
 # VCQ7 — A skill for the citation of entries
 
-**Status:** absorbed into [`cite-entries/SKILL.md#cite-decision-entries`](../../.claude/skills/cite-entries/SKILL.md#cite-decision-entries), [`AGENTS.md#2-skills`](../../AGENTS.md#2-skills), [`stack-commit/SKILL.md#commit-rebase-and-push-on-the-working-branch`](../../.claude/skills/stack-commit/SKILL.md#commit-rebase-and-push-on-the-working-branch), 2026-11-12 (absorb sweep, user; PR: pending).
+**Status:** absorbed into [`cite-entries/SKILL.md#cite-decision-entries`](../../.agents/skills/cite-entries/SKILL.md#cite-decision-entries), [`AGENTS.md#2-skills`](../../AGENTS.md#2-skills), [`stack-commit/SKILL.md#commit-rebase-and-push-on-the-working-branch`](../../.agents/skills/stack-commit/SKILL.md#commit-rebase-and-push-on-the-working-branch), 2026-11-12 (absorb sweep, user; PR: pending).
 
 ## Decision
 
-1. **The skill.** [`cite-entries`](../../.claude/skills/cite-entries/SKILL.md) gives the steps to
+1. **The skill.** [`cite-entries`](../../.agents/skills/cite-entries/SKILL.md) gives the steps to
    apply the citation rule of [section 5](../../AGENTS.md#5-decision-log) of `AGENTS.md`. The rule
    stays in section 5. The skill holds the forms, the steps for lists, tables and paths, and a check
    before a reply is sent.
 2. **Its triggers.** An agent loads it before it sends a reply, or writes a plan, a PR body or a
    commit message, that names an entry. The [section 2](../../AGENTS.md#2-skills) table lists it.
-   [`stack-commit`](../../.claude/skills/stack-commit/SKILL.md) tells the agent to load it before a
+   [`stack-commit`](../../.agents/skills/stack-commit/SKILL.md) tells the agent to load it before a
    commit message or a PR body.
 3. **No hook.** No hook or test checks the citations of replies or commit messages for now. The user
    decides on a hook when the skill is not enough.
@@ -34,3 +34,5 @@
 - **A test that scans the tracked Markdown.** The tracked files are almost clean, so it guards a
   place that does not leak.
 - **Restate the rule in the skill.** The rule then has two homes. The skill links section 5.
+
+_Edited 2026-12-14 (this PR): link repair._

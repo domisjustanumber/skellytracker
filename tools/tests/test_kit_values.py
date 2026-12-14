@@ -1,4 +1,4 @@
-"""The values of this repository in ``kit.toml`` keep the checks that the old tools of this repository had (ADR-Q1NY).
+"""The values of this repository in ``kit.toml`` keep the checks that the old tools of this repository had (ADR-1P6H).
 
 Before the two-way kit sync, ``check_private_data.py`` and ``check_links.py`` held these values as
 constants, and their tests checked them. The kit tests do not check the values of this repository.

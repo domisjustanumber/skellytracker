@@ -5,7 +5,7 @@
 * text=auto eol=lf
 # /kit
 # "decision 0001" in the kit block above is the kit entry 0001 of freemocap/project. In this
-# repository, the LF rule is in decision Q1NY.
+# repository, the LF rule is in decision 1P6H.
 
 # Sidecars and fragments are hashed byte for byte, so they must have LF line endings
 # on every machine (see decisions/entries/0016-sidecar-catalogs.md).

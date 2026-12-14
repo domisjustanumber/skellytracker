@@ -1,12 +1,12 @@
 # V6G2 — The implementation stage starts at the rebuild at the gate of phase 0
 
-**Status:** absorbed into [`AGENTS.md#1-purpose`](../../AGENTS.md#1-purpose), [`stack-commit/SKILL.md#spec-build-stage`](../../.claude/skills/stack-commit/SKILL.md#spec-build-stage), [`after-spec-build.md#the-working-branch-and-the-pr-branches`](../../.claude/skills/stack-commit/after-spec-build.md#the-working-branch-and-the-pr-branches), [`sidecar-files.md#independence`](../../../skellyspecs/model-sidecars/model-addition-workflow/sidecar-files.md#independence), [`hand-over.md#patches`](../../../skellyspecs/model-sidecars/model-addition-workflow/hand-over.md#patches), [`validation-and-publishing.md#publishing`](../../../skellyspecs/model-sidecars/model-addition-workflow/validation-and-publishing.md#publishing), 2026-11-17 (absorb pass, user; PR: pending).
+**Status:** absorbed into [`AGENTS.md#1-purpose`](../../AGENTS.md#1-purpose), [`stack-commit/SKILL.md#spec-build-stage`](../../.agents/skills/stack-commit/SKILL.md#spec-build-stage), [`after-spec-build.md#the-working-branch-and-the-pr-branches`](../../.agents/skills/stack-commit/after-spec-build.md#the-working-branch-and-the-pr-branches), [`sidecar-files.md#independence`](../../../skellyspecs/model-sidecars/model-addition-workflow/sidecar-files.md#independence), [`hand-over.md#patches`](../../../skellyspecs/model-sidecars/model-addition-workflow/hand-over.md#patches), [`validation-and-publishing.md#publishing`](../../../skellyspecs/model-sidecars/model-addition-workflow/validation-and-publishing.md#publishing), 2026-11-17 (absorb pass, user; PR: pending).
 
 ## Decision
 
 1. **Declaration.** The project enters the implementation stage
    ([Stages](../../../skellyspecs/model-sidecars/model-addition-workflow/README.md#stages)) at the
-   [rebuild at the gate](../../.claude/skills/stack-commit/after-spec-build.md#rebuild-at-the-gate)
+   [rebuild at the gate](../../.agents/skills/stack-commit/after-spec-build.md#rebuild-at-the-gate)
    of phase 0. This entry lands in the last commit before the rebuild. From the rebuild, each stage
    of phase 1 of the [implementation plan](../../specs/sidecar-implementation-plan.md) changes the
    package code in one stacked PR, from `dom/54-dependencies`
@@ -32,7 +32,7 @@
 5. **The git rules of the spec-build stage.** The commit of this entry also deletes them, because no
    commit comes between this entry and the rebuild:
    - the section "Spec-build stage" of `stack-commit`, with a link to
-     [`after-spec-build.md`](../../.claude/skills/stack-commit/after-spec-build.md) in its place. Its
+     [`after-spec-build.md`](../../.agents/skills/stack-commit/after-spec-build.md) in its place. Its
      rules that stay, the CI read and the old PR references, get their own headings in the skill;
    - the bullet of the two spec-build PRs in [section 6](../../AGENTS.md#6-git-rules) of `AGENTS.md`,
      and the spec-build clause of the test fix in section 3;
@@ -59,3 +59,5 @@
 - **Keep the spec-build clauses as history.** Git history keeps them. Dead rules cost read path.
 - **Only defect fixes to the spec until the exporter checkpoint.** It adds a rule that no stage
   needs.
+
+_Edited 2026-12-14 (this PR): link repair._

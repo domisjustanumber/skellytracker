@@ -1,6 +1,6 @@
 # Q1NY — This repository takes the two-way kit sync: tools/kit_sync.py, kit.toml and the kit units
 
-**Status:** accepted, 2026-11-23 (user; PR: pending).
+**Status:** accepted, 2026-11-23 (user; PR: pending); superseded by [1P6H](1P6H-kit-1-0-layout-and-the-skipped-units.md), 2026-12-14 (user; PR: pending).
 
 ## Decision
 
@@ -19,8 +19,8 @@ This entry supersedes [ADR-P3NK](P3NK-bootstrap-kit-in-freemocap-project.md) and
 3. **Values.** The values of the check tools are in the tables of `kit.toml`, not in the tools: the
    module logs, the old log folder, the target branch, the limits, the allowed addresses, the link
    folders, the golden paths and the other-systems exemptions.
-4. **Skills.** The kit skill [`commit-files`](../../.claude/skills/commit-files/SKILL.md) gives the
-   steps before a commit. [`stack-commit`](../../.claude/skills/stack-commit/SKILL.md) keeps only the
+4. **Skills.** The kit skill [`commit-files`](../../.agents/skills/commit-files/SKILL.md) gives the
+   steps before a commit. [`stack-commit`](../../.agents/skills/stack-commit/SKILL.md) keeps only the
    rules that `commit-files` does not hold. Both apply to each commit.
 5. **Kept rules of P3NK.** The kit stays in `agents-and-adr-process/` of freemocap/project (section 5).
    `tests/test_agents_and_adr_kit.py` of freemocap/project holds the tests that read only the kit:
@@ -29,7 +29,7 @@ This entry supersedes [ADR-P3NK](P3NK-bootstrap-kit-in-freemocap-project.md) and
    old kit folder keeps its link repair to a full-SHA permalink in freemocap/project. A plain-text
    path in an older entry stays.
 6. **Kept rules of 2XW6.** The [Rules](../README.md#rules) and the
-   [Rules](../../.claude/skills/change-decision-log/SKILL.md#rules) of the skill state the read
+   [Rules](../../.agents/skills/change-decision-log/SKILL.md#rules) of the skill state the read
    rules, the absorb documents, the restatement, the status changes and the citation forms. The
    [workflow](../../../skellyspecs/model-sidecars/model-addition-workflow/README.md#model-addition-workflow) is
    normative. Section 5 states the entry, ID, citation, commit-subject, module-log, spec-log,
@@ -54,7 +54,7 @@ This entry supersedes [ADR-P3NK](P3NK-bootstrap-kit-in-freemocap-project.md) and
      of the attribution hook.
    - A new implementation-stage item goes in the not-started stage that it belongs to, or in a new
      stage before the release stage. A done plan item is removed
-     ([Step 7](../../.claude/skills/implement-sidecar-section/SKILL.md#step-7-update-the-traceability)).
+     ([Step 7](../../.agents/skills/implement-sidecar-section/SKILL.md#step-7-update-the-traceability)).
      The rules of the coverage note are complete: the note is retired
      ([ADR-Z0CC](Z0CC-exporter-coverage-measurements.md)).
    - The absorb-document rule is now kit text, with the normative documents of this repository as a
@@ -81,3 +81,5 @@ This entry supersedes [ADR-P3NK](P3NK-bootstrap-kit-in-freemocap-project.md) and
 
 - `(decision 0001)` in a kit unit is the kit entry 0001, not
   [ADR-0001](0001-decision-log-and-agents-md.md) of this log.
+
+_Edited 2026-12-14 (this PR): link repair._

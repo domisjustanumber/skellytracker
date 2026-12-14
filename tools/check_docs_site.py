@@ -66,7 +66,7 @@ PUBLIC_API_FILES = (
     "skellytracker/REASON_CODES.md",
     "skellytracker/core/model_zoo/pipelines/*.yaml",
 )
-SKILL = ".claude/skills/update-docs-site/SKILL.md"
+SKILL = ".agents/skills/update-docs-site/SKILL.md"
 # An exported name that is not public API, with its reason. Empty: the page names each export.
 UNDOCUMENTED: dict[str, str] = {}
 WORDS = (re.compile(r"\bmachines?\b", re.IGNORECASE), re.compile(r"\bPCs?\b"))

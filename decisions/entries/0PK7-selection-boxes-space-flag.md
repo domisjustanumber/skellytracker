@@ -1,6 +1,6 @@
 # 0PK7 — Each selection vector case names the space of its boxes
 
-**Status:** absorbed into [`post.det.selection.nms.yaml`](../../../skellyspecs/model-sidecars/vectors/post.object.selection.nms.yaml), [`post.det.selection.top_k.yaml`](../../../skellyspecs/model-sidecars/vectors/post.object.selection.top_k.yaml), [`post.det.selection.none.yaml`](../../../skellyspecs/model-sidecars/vectors/post.object.selection.none.yaml), [`post_det_decode.py`](../../../skellyspecs/tools/vector_formulas/post_object_decode.py), [`test_vectors.py`](../../../skellyspecs/tools/tests/test_vectors.py), [`implement-sidecar-section/SKILL.md#outputs`](../../.claude/skills/implement-sidecar-section/SKILL.md#outputs), 2026-11-10 (user; PR: pending).
+**Status:** absorbed into [`post.det.selection.nms.yaml`](../../../skellyspecs/model-sidecars/vectors/post.object.selection.nms.yaml), [`post.det.selection.top_k.yaml`](../../../skellyspecs/model-sidecars/vectors/post.object.selection.top_k.yaml), [`post.det.selection.none.yaml`](../../../skellyspecs/model-sidecars/vectors/post.object.selection.none.yaml), [`post_det_decode.py`](../../../skellyspecs/tools/vector_formulas/post_object_decode.py), [`test_vectors.py`](../../../skellyspecs/tools/tests/test_vectors.py), [`implement-sidecar-section/SKILL.md#outputs`](../../.agents/skills/implement-sidecar-section/SKILL.md#outputs), 2026-11-10 (user; PR: pending).
 
 ## Decision
 
@@ -80,3 +80,5 @@ This entry supersedes no entry. It adds one key to the selection case form of
   [ADR-8DSW](8DSW-vector-files-are-the-case-source.md) item 2.
 
 _Edited 2026-11-11 (this PR): link repair._
+
+_Edited 2026-12-14 (this PR): link repair._

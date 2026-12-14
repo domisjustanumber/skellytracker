@@ -1,13 +1,13 @@
 # EY4F — The acceptance gate checks the fp16 GPU placement of each model
 
-**Status:** absorbed into [`proposal-gate.md#steps`](../../.claude/skills/implement-sidecar-section/proposal-gate.md#steps), [`proposal-gate.md#a-model-with-the-verdict-describes`](../../.claude/skills/implement-sidecar-section/proposal-gate.md#a-model-with-the-verdict-describes), [`proposal-gate.md#the-first-models`](../../.claude/skills/implement-sidecar-section/proposal-gate.md#the-first-models), 2026-11-12 (absorb at 90%; PR: pending).
+**Status:** absorbed into [`proposal-gate.md#steps`](../../.agents/skills/implement-sidecar-section/proposal-gate.md#steps), [`proposal-gate.md#a-model-with-the-verdict-describes`](../../.agents/skills/implement-sidecar-section/proposal-gate.md#a-model-with-the-verdict-describes), [`proposal-gate.md#the-first-models`](../../.agents/skills/implement-sidecar-section/proposal-gate.md#the-first-models), 2026-11-12 (absorb at 90%; PR: pending).
 
 ## Decision
 
 This entry adds a skellytracker check to the exporter rules of
 [ADR-NPX6](NPX6-newest-opset-and-fp16-gpu-placement-check.md). It does not change them.
 
-1. **The check.** Step 5 of the [acceptance gate](../../.claude/skills/implement-sidecar-section/proposal-gate.md)
+1. **The check.** Step 5 of the [acceptance gate](../../.agents/skills/implement-sidecar-section/proposal-gate.md)
    (the model gate) also runs each fp16 file of the model on the EP packs `cuda` and `trt-rtx`, at
    each published batch form, on a host with an NVIDIA GPU. It reads the count of the nodes of each
    session on the CPU EP and their op types
@@ -35,3 +35,5 @@ This entry adds a skellytracker check to the exporter rules of
 - **The exporter kit only.** A CPU node of an exporter with no GPU then lands.
 - **A sidecar field for the placement.** The placement depends on the ONNX Runtime version, the EP
   pack and the GPU, not on the meaning of the sidecar.
+
+_Edited 2026-12-14 (this PR): link repair._

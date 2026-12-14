@@ -1,6 +1,6 @@
 # FJG4 — The Evidence table in its own file, two more exits for evidence, and a skill for log changes
 
-**Status:** absorbed into [Rules](../README.md#rules), [`change-decision-log`: Steps](../../.claude/skills/change-decision-log/SKILL.md#steps), [`change-decision-log`: Rules](../../.claude/skills/change-decision-log/SKILL.md#rules), [Decision Log](../../AGENTS.md#5-decision-log), [`tools/check_decision_log.py`](../../tools/check_decision_log.py), 2026-11-23 (user, "Q55 yes, and include changes 2 and 3. Also make a skill out of rules with an appropriate hook."; absorb at landing; PR: pending).
+**Status:** absorbed into [Rules](../README.md#rules), [`change-decision-log`: Steps](../../.agents/skills/change-decision-log/SKILL.md#steps), [`change-decision-log`: Rules](../../.agents/skills/change-decision-log/SKILL.md#rules), [Decision Log](../../AGENTS.md#5-decision-log), [`tools/check_decision_log.py`](../../tools/check_decision_log.py), 2026-11-23 (user, "Q55 yes, and include changes 2 and 3. Also make a skill out of rules with an appropriate hook."; absorb at landing; PR: pending).
 
 This entry supersedes [ADR-J9QT](J9QT-evidence-table-off-the-read-path.md).
 
@@ -71,3 +71,5 @@ This entry supersedes [ADR-J9QT](J9QT-evidence-table-off-the-read-path.md).
 ## Open work
 
 - No agent examined which of the Active entries the absorb documents now state in full.
+
+_Edited 2026-12-14 (this PR): link repair._

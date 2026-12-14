@@ -13,13 +13,13 @@ is new.
 1. **One PR.** The spec-build work goes to `development` in one PR from
    `dom/sidecar-implementation`. The user opens it and writes its body.
    [`AGENTS.md`](../../AGENTS.md#6-git-rules) and
-   [Spec-build stage](../../.claude/skills/stack-commit/SKILL.md#spec-build-stage) state it, with the
+   [Spec-build stage](../../.agents/skills/stack-commit/SKILL.md#spec-build-stage) state it, with the
    root files that the PR holds.
-2. **No new branch.** [Spec-build stage](../../.claude/skills/stack-commit/SKILL.md#spec-build-stage)
+2. **No new branch.** [Spec-build stage](../../.agents/skills/stack-commit/SKILL.md#spec-build-stage)
    states it.
 3. **One kind of change in each commit.**
-   [Spec-build stage](../../.claude/skills/stack-commit/SKILL.md#spec-build-stage) and
-   [Commit groups](../../.claude/skills/stack-commit/SKILL.md#commit-groups) state it, with the
+   [Spec-build stage](../../.agents/skills/stack-commit/SKILL.md#spec-build-stage) and
+   [Commit groups](../../.agents/skills/stack-commit/SKILL.md#commit-groups) state it, with the
    commit group and the valid tree after its last commit.
 4. **The reading.** "The same PR" means the same commit group. A PR of one kind means a commit of
    that kind. [`AGENTS.md`](../../AGENTS.md#6-git-rules) states it.
@@ -31,17 +31,17 @@ is new.
    the defect, and its fix waits for the implementation stage
    ([Phase 3](../../../skellyspecs/model-sidecars/model-addition-workflow/phase-3-skellytracker.md) item 5).
 6. **No rebase below the base.**
-   [Spec-build stage](../../.claude/skills/stack-commit/SKILL.md#spec-build-stage) and
-   [One worktree and frozen PRs](../../.claude/skills/stack-commit/SKILL.md#one-worktree-and-frozen-prs)
+   [Spec-build stage](../../.agents/skills/stack-commit/SKILL.md#spec-build-stage) and
+   [One worktree and frozen PRs](../../.agents/skills/stack-commit/SKILL.md#one-worktree-and-frozen-prs)
    state it. Thus #81 and the `dom/NN-*` branches stay valid and frozen.
-7. **PR references.** [Spec-build stage](../../.claude/skills/stack-commit/SKILL.md#spec-build-stage)
+7. **PR references.** [Spec-build stage](../../.agents/skills/stack-commit/SKILL.md#spec-build-stage)
    states it.
 8. **End.** This exception ends when the user opens the PR. Then this entry is `done`. The steps of
    `.claude/skills/stack-commit/after-spec-build.md` then apply.
 9. **Read the CI before a push.** Before a push request, the session reads the last fork CI runs of
    the working branch and reports a red run. An empty list is not a pass. After each push, it reads
    the CI result of that push before the next push.
-   [Spec-build stage](../../.claude/skills/stack-commit/SKILL.md#spec-build-stage) gives the
+   [Spec-build stage](../../.agents/skills/stack-commit/SKILL.md#spec-build-stage) gives the
    commands.
 
 ## Reason
@@ -79,3 +79,5 @@ is new.
 ## Not repeated
 
 - Do not rebase below the base commit. The cited #81 SHAs and the `dom/NN-*` branches change.
+
+_Edited 2026-12-14 (this PR): link repair._

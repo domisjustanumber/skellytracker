@@ -1,6 +1,6 @@
 # W823 — Absorb each entry in the commit group that states its rules; restate kept rules by link
 
-**Status:** absorbed into [`change-decision-log`: Rules](../../.claude/skills/change-decision-log/SKILL.md#rules), [`template.md#decision-log-entry-template`](../template.md#decision-log-entry-template), [`stack-commit/SKILL.md#commit-groups`](../../.claude/skills/stack-commit/SKILL.md#commit-groups), [`change-sidecar-spec/SKILL.md#procedure-b-land-an-accepted-proposal`](../../../skellyspecs/.claude/skills/change-sidecar-spec/SKILL.md#procedure-b-land-an-accepted-proposal), [`change-sidecar-spec/SKILL.md#procedure-d-another-spec-edit`](../../../skellyspecs/.claude/skills/change-sidecar-spec/SKILL.md#procedure-d-another-spec-edit), [`change-pipeline-spec/SKILL.md#procedure-b-land-an-accepted-node-proposal`](../../../skellyspecs/.claude/skills/change-pipeline-spec/SKILL.md#procedure-b-land-an-accepted-node-proposal), [`change-pipeline-spec/SKILL.md#procedure-d-another-pipeline-spec-edit`](../../../skellyspecs/.claude/skills/change-pipeline-spec/SKILL.md#procedure-d-another-pipeline-spec-edit), 2026-11-12 (user; PR: pending).
+**Status:** absorbed into [`change-decision-log`: Rules](../../.agents/skills/change-decision-log/SKILL.md#rules), [`template.md#decision-log-entry-template`](../template.md#decision-log-entry-template), [`stack-commit/SKILL.md#commit-groups`](../../.agents/skills/stack-commit/SKILL.md#commit-groups), [`change-sidecar-spec/SKILL.md#procedure-b-land-an-accepted-proposal`](../../../skellyspecs/.claude/skills/change-sidecar-spec/SKILL.md#procedure-b-land-an-accepted-proposal), [`change-sidecar-spec/SKILL.md#procedure-d-another-spec-edit`](../../../skellyspecs/.claude/skills/change-sidecar-spec/SKILL.md#procedure-d-another-spec-edit), [`change-pipeline-spec/SKILL.md#procedure-b-land-an-accepted-node-proposal`](../../../skellyspecs/.claude/skills/change-pipeline-spec/SKILL.md#procedure-b-land-an-accepted-node-proposal), [`change-pipeline-spec/SKILL.md#procedure-d-another-pipeline-spec-edit`](../../../skellyspecs/.claude/skills/change-pipeline-spec/SKILL.md#procedure-d-another-pipeline-spec-edit), 2026-11-12 (user; PR: pending).
 
 ## Decision
 
@@ -52,3 +52,5 @@
 - **Make the implementation plan an absorb document.** [ADR-5EVP](5EVP-absorb-across-documents.md)
   item 3 rejects it. The plan mixes rules with dated status, and the user can delete it.
 - **A package API document now.** It must stay in sync with code that does not exist yet.
+
+_Edited 2026-12-14 (this PR): link repair._

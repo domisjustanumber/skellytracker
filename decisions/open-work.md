@@ -134,9 +134,14 @@ The implementation-stage work is in the stages of phase 1 and phase 2 of the
   ([ADR-88ZB](entries/88ZB-gpu-jpeg-decoder-component-of-the-ep-catalog.md)).
 - **Kit PR in freemocap/project.** The kit is on the branch `dom/agents-and-adr-kit` of
   freemocap/project, in a PR for its owner
-  ([ADR-Q1NY](entries/Q1NY-two-way-kit-sync-in-skellytracker.md)). The link repairs in 0031, NB91,
+  ([ADR-1P6H](entries/1P6H-kit-1-0-layout-and-the-skipped-units.md)). The link repairs in 0031, NB91,
   QPS7 and Z05A pin the commit `0d88941` of that branch. When the PR merges with a different SHA,
   pin the merged commit, and run `uv run python tools/kit_sync.py pull`.
+- **Skipped units of the kit.** The kit tests of `link_skills.py` and `move_agent_history.py` fail on
+  Windows. When the kit fixes them, remove these units from `skip` of `kit.toml` and run `pull`.
+  The version of this repository is CalVer. The commit that moves it to
+  SemVer also removes the versions units from `skip` of `kit.toml` and pulls them
+  ([ADR-1P6H](entries/1P6H-kit-1-0-layout-and-the-skipped-units.md) item 2).
 - **Rulings of 2026-11-23**
   ([ADR-4JAW](entries/4JAW-rulings-of-2026-11-23-on-sessions-the-certify-prompt-and-linux.md)):
   - Item 3 is not built: set `enable_cuda_graph` to `1` in the defaults of `trt-rtx` in the EP

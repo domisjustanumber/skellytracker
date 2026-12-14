@@ -210,6 +210,9 @@ ignore = ["ISC004"]
 "*/tests/*" = ["S101"]
 # A kit file: the copy of freemocap/project (ADR-Z8Q8).
 "tools/check_references.py" = ["PERF401"]
+# Kit files (ADR-1P6H).
+"tools/upstream_skills.py" = ["S101", "PERF401"]
+"tools/tests/test_upstream_skills.py" = ["S101", "S603", "S607"]
 
 [project.entry-points.pyinstaller40]
 hook-dirs = "skellytracker._pyinstaller:get_hook_dirs"

@@ -1,6 +1,6 @@
 # J6N5 — EP wheel versions in `pyproject.toml`; `ep_lock.yaml` made from `uv.lock`
 
-**Status:** absorbed into [`skellytracker/AGENTS.md#onnx-runtime`](../../skellytracker/AGENTS.md#onnx-runtime), [`AGENTS.md#2-skills`](../../AGENTS.md#2-skills), [`change-ep-versions`](../../.claude/skills/change-ep-versions/SKILL.md#change-a-version-of-an-ep-wheel-or-of-onnx-runtime), [`tools/ep_catalog.py`](../../tools/ep_catalog.py), [`tools/tests/test_dependency_pins.py`](../../tools/tests/test_dependency_pins.py), [`pyproject.toml`](../../pyproject.toml), [`sidecar-implementation-plan.md#26-ep-install-from-one-source-and-the-offline-installers`](../../specs/sidecar-implementation-plan.md#26-ep-install-from-one-source-and-the-offline-installers), 2026-12-07 (PR: pending). Accepted 2026-12-07 (user).
+**Status:** absorbed into [`skellytracker/AGENTS.md#onnx-runtime`](../../skellytracker/AGENTS.md#onnx-runtime), [`AGENTS.md#2-skills`](../../AGENTS.md#2-skills), [`change-ep-versions`](../../.agents/skills/change-ep-versions/SKILL.md#change-a-version-of-an-ep-wheel-or-of-onnx-runtime), [`tools/ep_catalog.py`](../../tools/ep_catalog.py), [`tools/tests/test_dependency_pins.py`](../../tools/tests/test_dependency_pins.py), [`pyproject.toml`](../../pyproject.toml), [`sidecar-implementation-plan.md#26-ep-install-from-one-source-and-the-offline-installers`](../../specs/sidecar-implementation-plan.md#26-ep-install-from-one-source-and-the-offline-installers), 2026-12-07 (PR: pending). Accepted 2026-12-07 (user).
 
 This entry changes the rule "Do not add a GPU package to `pyproject.toml`" of
 [ONNX Runtime](../../skellytracker/AGENTS.md#onnx-runtime) and the catalog files of item 1 of
@@ -81,3 +81,5 @@ commit that implements item 1 changes the text of the rule.
 
 The stage [2.6](../../specs/sidecar-implementation-plan.md#26-ep-install-from-one-source-and-the-offline-installers)
 of the implementation plan.
+
+_Edited 2026-12-14 (this PR): link repair._

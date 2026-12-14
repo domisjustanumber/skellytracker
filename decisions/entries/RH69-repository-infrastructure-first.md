@@ -9,11 +9,11 @@ changes item 1 of BH7C and the part of item 2 that names the content of `dom/52-
 headings state the other rules of BH7C:
 [Install and Test](../../AGENTS.md#3-install-and-test),
 [Git Rules](../../AGENTS.md#6-git-rules),
-[Commit groups](../../.claude/skills/stack-commit/SKILL.md#commit-groups),
-[One worktree and frozen PRs](../../.claude/skills/stack-commit/SKILL.md#one-worktree-and-frozen-prs),
-[Rebuild at the gate](../../.claude/skills/stack-commit/after-spec-build.md#rebuild-at-the-gate),
-[The working branch and the PR branches](../../.claude/skills/stack-commit/after-spec-build.md#the-working-branch-and-the-pr-branches)
-and [Add a commit](../../.claude/skills/stack-commit/after-spec-build.md#add-a-commit).
+[Commit groups](../../.agents/skills/stack-commit/SKILL.md#commit-groups),
+[One worktree and frozen PRs](../../.agents/skills/stack-commit/SKILL.md#one-worktree-and-frozen-prs),
+[Rebuild at the gate](../../.agents/skills/stack-commit/after-spec-build.md#rebuild-at-the-gate),
+[The working branch and the PR branches](../../.agents/skills/stack-commit/after-spec-build.md#the-working-branch-and-the-pr-branches)
+and [Add a commit](../../.agents/skills/stack-commit/after-spec-build.md#add-a-commit).
 
 1. **`dom/52-process`** holds the repository infrastructure of the final files: the CI workflows,
    `.gitleaks.toml`, `.gitignore`, `.gitattributes`, and the checks that need no spec file and no
@@ -43,3 +43,5 @@ and [Add a commit](../../.claude/skills/stack-commit/after-spec-build.md#add-a-c
 
 - **BH7C as written.** Its process PR would be stripped forms that the spec PR puts back.
 - **One PR.** It would hold about 79,000 added lines, and no part of it could merge alone.
+
+_Edited 2026-12-14 (this PR): link repair._

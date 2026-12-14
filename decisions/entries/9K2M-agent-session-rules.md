@@ -1,6 +1,6 @@
 # 9K2M — Agent session rules: one commit for each call, questions to the user, sub-agent briefs, spec changes that the user decides
 
-**Status:** absorbed into [`stack-commit/SKILL.md#commit-commands`](../../.claude/skills/stack-commit/SKILL.md#commit-commands), [`ask-the-user/SKILL.md#steps`](../../.claude/skills/ask-the-user/SKILL.md#steps), [`ask-the-user/SKILL.md#check-before-you-send`](../../.claude/skills/ask-the-user/SKILL.md#check-before-you-send), [`brief-subagent/SKILL.md#the-brief`](../../.claude/skills/brief-subagent/SKILL.md#the-brief), [`brief-subagent/SKILL.md#the-result`](../../.claude/skills/brief-subagent/SKILL.md#the-result), [`change-sidecar-spec/SKILL.md#procedure-d-another-spec-edit`](../../../skellyspecs/.claude/skills/change-sidecar-spec/SKILL.md#procedure-d-another-spec-edit), 2026-11-12 (absorb sweep, user; PR: pending); superseded by [C3E5](C3E5-one-place-for-the-form-of-a-question.md), 2026-11-15 (user; PR: pending).
+**Status:** absorbed into [`stack-commit/SKILL.md#commit-commands`](../../.agents/skills/stack-commit/SKILL.md#commit-commands), [`ask-the-user/SKILL.md#steps`](../../.agents/skills/ask-the-user/SKILL.md#steps), [`ask-the-user/SKILL.md#check-before-you-send`](../../.agents/skills/ask-the-user/SKILL.md#check-before-you-send), [`brief-subagent/SKILL.md#the-brief`](../../.agents/skills/brief-subagent/SKILL.md#the-brief), [`brief-subagent/SKILL.md#the-result`](../../.agents/skills/brief-subagent/SKILL.md#the-result), [`change-sidecar-spec/SKILL.md#procedure-d-another-spec-edit`](../../../skellyspecs/.claude/skills/change-sidecar-spec/SKILL.md#procedure-d-another-spec-edit), 2026-11-12 (absorb sweep, user; PR: pending); superseded by [C3E5](C3E5-one-place-for-the-form-of-a-question.md), 2026-11-15 (user; PR: pending).
 
 ## Decision
 
@@ -43,3 +43,5 @@ A retrospective of the pipeline-spec session of 2026-11-11 found these failures:
 ## Open work
 
 [open-work.md](../open-work.md)
+
+_Edited 2026-12-14 (this PR): link repair._

@@ -12,6 +12,8 @@ repos:
   # /kit
   - repo: local
     hooks:
+      # This block is local text: kit.toml skips it. The kit block also has the hook `versions`, which needs a
+      # SemVer version, and the hook `skills-link-make`, which takes the post-checkout hook of tools/graphify_hooks.py.
       # kit:local-hooks
       # Only the files of the commit. The doc test and CI check each file of the repo.
       - id: private-data
@@ -53,6 +55,13 @@ repos:
         language: system
         stages: [commit-msg]
         verbose: true
+      # A real .claude/skills folder: a second copy of the skills. A missing link only gives a warning.
+      - id: skills-link
+        name: skills link
+        entry: uv run python tools/link_skills.py --check
+        language: system
+        pass_filenames: false
+        always_run: true
       # /kit
       # The hooks of this repository. In the kit block above, the entry ID hook is decision gtwq and
       # the AI attribution hook is decision p3n3.

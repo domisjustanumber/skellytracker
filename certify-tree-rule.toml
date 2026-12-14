@@ -9,7 +9,7 @@ allowed = [
   "**/node_modules/**", ".pytest_cache/**", ".ruff_cache/**", ".mypy_cache/**", "*.egg-info/**", "*.log",
   "plans/**", ".private-terms", "certify-report-*.md", ".certify-work/**", "dist/.gitignore",
   # editors
-  ".vscode/**", ".idea/**", ".cursor/**", ".claude/**",
+  ".vscode/**", ".idea/**", ".cursor/**", ".claude/**", ".agents/**",
   # docs
   "*.md", "LICENSE", "CITATION.cff", "references.bib", "CODEOWNERS", "docs/**", "*-docs/**",
   # decisions, specs, research

@@ -1,6 +1,6 @@
 # Y753 — Pipeline templates without links, vectors for `first_of` and `concat`, and the skellybench tap flag
 
-**Status:** absorbed into [`AGENTS.md#5-decision-log`](../../AGENTS.md#5-decision-log), [`implement-pipeline-node/SKILL.md#stage`](../../.claude/skills/implement-pipeline-node/SKILL.md#stage), [`timing.md#implementer-guidance`](../../../skellyspecs/tracker-pipelines/timing.md#implementer-guidance), [`first_of.md#implementer-guidance`](../../../skellyspecs/tracker-pipelines/nodes/first_of.md#implementer-guidance), [`merge.md#implementer-guidance`](../../../skellyspecs/tracker-pipelines/nodes/merge.md#implementer-guidance), [`README.md#section-status`](../../../skellyspecs/tracker-pipelines/README.md#section-status), 2026-11-17 (absorb pass, user; PR: pending).
+**Status:** absorbed into [`AGENTS.md#5-decision-log`](../../AGENTS.md#5-decision-log), [`implement-pipeline-node/SKILL.md#stage`](../../.agents/skills/implement-pipeline-node/SKILL.md#stage), [`timing.md#implementer-guidance`](../../../skellyspecs/tracker-pipelines/timing.md#implementer-guidance), [`first_of.md#implementer-guidance`](../../../skellyspecs/tracker-pipelines/nodes/first_of.md#implementer-guidance), [`merge.md#implementer-guidance`](../../../skellyspecs/tracker-pipelines/nodes/merge.md#implementer-guidance), [`README.md#section-status`](../../../skellyspecs/tracker-pipelines/README.md#section-status), 2026-11-17 (absorb pass, user; PR: pending).
 
 ## Decision
 
@@ -32,3 +32,5 @@
   record tap or a replay tap is then not possible from skellybench.
 - Item 4: a vector file is the one place that a host reads the cases of a section. The named tests
   were a second place for the same kind of case.
+
+_Edited 2026-12-14 (this PR): link repair._

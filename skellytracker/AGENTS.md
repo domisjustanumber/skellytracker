@@ -189,7 +189,7 @@ legacy path puts the old points in the raw names of `wholebody.keypoints` and ca
   `pyproject.toml` and `uv.lock`, and it uses the network. Run `uv lock` and then `--refresh` after each change
   of the catalog, of an `ep-` group or of an ONNX Runtime pin. Commit `pyproject.toml`, `uv.lock` and
   `ep_lock.yaml` in one commit. The skill
-  [`change-ep-versions`](../.claude/skills/change-ep-versions/SKILL.md) gives the steps, and the pre-commit
+  [`change-ep-versions`](../.agents/skills/change-ep-versions/SKILL.md) gives the steps, and the pre-commit
   hook `ep-lock` runs `tools/ep_catalog.py --check`
   ([ADR-J6N5](../decisions/entries/J6N5-ep-wheel-versions-in-pyproject.md) items 2 to 4).
 - The pack `migraphx` holds ROCm 10.2 from the wheels of AMD: `rocm-sdk-core`, `rocm-sdk-libraries` and one device wheel

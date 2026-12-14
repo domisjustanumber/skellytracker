@@ -1,6 +1,6 @@
 # 8ACK — A checklist of the hardware runs, off the read path
 
-**Status:** absorbed into [`change-decision-log`: Rules](../../.claude/skills/change-decision-log/SKILL.md#rules), [Hardware runs](../hardware-runs.md#hardware-runs), 2026-11-23 (absorb at landing; PR: pending).
+**Status:** absorbed into [`change-decision-log`: Rules](../../.agents/skills/change-decision-log/SKILL.md#rules), [Hardware runs](../hardware-runs.md#hardware-runs), 2026-11-23 (absorb at landing; PR: pending).
 
 ## Decision
 
@@ -40,3 +40,5 @@
 ## Open work
 
 See [open-work.md](../open-work.md).
+
+_Edited 2026-12-14 (this PR): link repair._

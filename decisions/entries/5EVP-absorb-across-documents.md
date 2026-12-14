@@ -1,6 +1,6 @@
 # 5EVP — Absorb an entry across the absorb documents
 
-**Status:** absorbed into [`change-decision-log`: Rules](../../.claude/skills/change-decision-log/SKILL.md#rules), [`tools/check_decision_log.py`](../../tools/check_decision_log.py), 2026-11-10 (user; PR: pending).
+**Status:** absorbed into [`change-decision-log`: Rules](../../.agents/skills/change-decision-log/SKILL.md#rules), [`tools/check_decision_log.py`](../../tools/check_decision_log.py), 2026-11-10 (user; PR: pending).
 
 ## Decision
 
@@ -62,3 +62,5 @@ This entry supersedes no entry. It changes the absorb rules of the [Rules](../RE
   gain.
 - **One absorb document, with a consolidation at 90%.** A consolidation copies the rules that have
   no home into a new entry that cannot be absorbed.
+
+_Edited 2026-12-14 (this PR): link repair._

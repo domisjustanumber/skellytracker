@@ -1,6 +1,6 @@
 # 995P — An absorbed status links the headings that state the rules
 
-**Status:** absorbed into [`change-decision-log`: Rules](../../.claude/skills/change-decision-log/SKILL.md#rules), [`check_decision_log.py`](../../tools/check_decision_log.py), [`change-sidecar-spec/SKILL.md#procedure-b-land-an-accepted-proposal`](../../../skellyspecs/.claude/skills/change-sidecar-spec/SKILL.md#procedure-b-land-an-accepted-proposal), 2026-11-10 (user; PR: pending).
+**Status:** absorbed into [`change-decision-log`: Rules](../../.agents/skills/change-decision-log/SKILL.md#rules), [`check_decision_log.py`](../../tools/check_decision_log.py), [`change-sidecar-spec/SKILL.md#procedure-b-land-an-accepted-proposal`](../../../skellyspecs/.claude/skills/change-sidecar-spec/SKILL.md#procedure-b-land-an-accepted-proposal), 2026-11-10 (user; PR: pending).
 
 ## Decision
 
@@ -48,3 +48,5 @@ This entry supersedes no entry. It makes item 2 of
   the rule.
 - **The entry stays `accepted` when its status is too long.** It keeps a stated entry on the read
   path.
+
+_Edited 2026-12-14 (this PR): link repair._

@@ -32,7 +32,7 @@ again when this exception ends.
    PR. They stay as written after the PR opens.
 8. **End.** This exception ends when the user opens the PR. Then this entry is `done`.
 
-The [`stack-commit`](../../.claude/skills/stack-commit/SKILL.md#spec-build-stage) skill gives the
+The [`stack-commit`](../../.agents/skills/stack-commit/SKILL.md#spec-build-stage) skill gives the
 steps for this stage.
 
 ## Reason
@@ -64,3 +64,5 @@ steps for this stage.
 - Do not rebase below the base commit. The cited #81 SHAs and the `dom/NN-*` branches change.
 
 _Edited 2026-10-29 (this PR): link repair._
+
+_Edited 2026-12-14 (this PR): link repair._

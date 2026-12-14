@@ -1,6 +1,6 @@
 # 99FH — A package test is a tool, and `pyproject.toml` is an absorb document beside a test
 
-**Status:** absorbed into [`change-decision-log`: Rules](../../.claude/skills/change-decision-log/SKILL.md#rules), [`tools/check_decision_log.py`](../../tools/check_decision_log.py), 2026-11-17 (user, "yes to all" on question L3 of 2026-11-17; PR: pending).
+**Status:** absorbed into [`change-decision-log`: Rules](../../.agents/skills/change-decision-log/SKILL.md#rules), [`tools/check_decision_log.py`](../../tools/check_decision_log.py), 2026-11-17 (user, "yes to all" on question L3 of 2026-11-17; PR: pending).
 
 ## Decision
 
@@ -52,3 +52,5 @@
   read path.
 - **Each config file as an absorb document.** Only `pyproject.toml` holds rules today. A new file
   needs its own decision.
+
+_Edited 2026-12-14 (this PR): link repair._

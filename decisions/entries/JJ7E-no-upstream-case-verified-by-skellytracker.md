@@ -1,6 +1,6 @@
 # JJ7E — A vector case with no upstream output is verified when skellytracker agrees and its note names the spec rule
 
-**Status:** absorbed into [`sidecar-files.md#independence`](../../../skellyspecs/model-sidecars/model-addition-workflow/sidecar-files.md#independence), [`proposal-gate.md#steps`](../../.claude/skills/implement-sidecar-section/proposal-gate.md#steps), 2026-11-12 (absorb sweep, user; PR: pending).
+**Status:** absorbed into [`sidecar-files.md#independence`](../../../skellyspecs/model-sidecars/model-addition-workflow/sidecar-files.md#independence), [`proposal-gate.md#steps`](../../.agents/skills/implement-sidecar-section/proposal-gate.md#steps), 2026-11-12 (absorb sweep, user; PR: pending).
 
 ## Decision
 
@@ -34,3 +34,5 @@ does not change the other items of 6J8E.
 ## Open work
 
 See [open-work.md](../open-work.md).
+
+_Edited 2026-12-14 (this PR): link repair._

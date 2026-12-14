@@ -104,8 +104,8 @@ Rules for each stage:
   the timestamp defect when it comes back
   ([ADR-NHM3](../decisions/entries/NHM3-phases-to-the-exporter-checkpoint.md) item 9).
 - Each commit has one kind of change. Load the skills
-  [`commit-files`](../.claude/skills/commit-files/SKILL.md) and
-  [`stack-commit`](../.claude/skills/stack-commit/SKILL.md) before a commit.
+  [`commit-files`](../.agents/skills/commit-files/SKILL.md) and
+  [`stack-commit`](../.agents/skills/stack-commit/SKILL.md) before a commit.
 
 Reason for the order: the old detectors call `load_sidecar` at import (for example
 `rtmpose_body_detector.py`). A change of `core/sidecar/` in place makes them fail at import. A
@@ -463,7 +463,7 @@ Open:
 
 - **`selection: none` and `selection: top_k` (Part B): blocked.** These decodes are not written.
   Step 3 of the skill
-  [`implement-sidecar-section`](../.claude/skills/implement-sidecar-section/SKILL.md) blocks each
+  [`implement-sidecar-section`](../.agents/skills/implement-sidecar-section/SKILL.md) blocks each
   one, because the three conditions are true:
   - no reference example uses the section
     ([Models and sections](../../skellyspecs/model-sidecars/TRACEABILITY.md#models-and-sections));
@@ -603,7 +603,7 @@ Open:
 The items of the stage:
 
 This stage implements the node types of the pipeline spec. Use the skill
-[`implement-pipeline-node`](../.claude/skills/implement-pipeline-node/SKILL.md) for each node type
+[`implement-pipeline-node`](../.agents/skills/implement-pipeline-node/SKILL.md) for each node type
 ([ADR-Y753](../decisions/entries/Y753-pipeline-templates-glue-vectors-and-taps-flag.md) item 2).
 
 - **Config.** Move `PipelineConfig` and the node configs, with the union keyed on `type`, from

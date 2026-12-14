@@ -1,13 +1,13 @@
 # C3E5 — The skill `ask-the-user` is the one place for the form of a question; an entry that is not pushed can change
 
-**Status:** absorbed into [`ask-the-user/SKILL.md#steps`](../../.claude/skills/ask-the-user/SKILL.md#steps), [`ask-the-user/SKILL.md#the-first-message`](../../.claude/skills/ask-the-user/SKILL.md#the-first-message), [`ask-the-user/SKILL.md#changes-to-rules`](../../.claude/skills/ask-the-user/SKILL.md#changes-to-rules), [`ask-the-user/SKILL.md#the-explanation`](../../.claude/skills/ask-the-user/SKILL.md#the-explanation), [`ask-the-user/SKILL.md#check-before-you-send`](../../.claude/skills/ask-the-user/SKILL.md#check-before-you-send), [`hand-over.md#decision-questions`](../../../skellyspecs/model-sidecars/model-addition-workflow/hand-over.md#decision-questions), [`change-decision-log`: Rules](../../.claude/skills/change-decision-log/SKILL.md#rules), [`stack-commit/SKILL.md#commit-commands`](../../.claude/skills/stack-commit/SKILL.md#commit-commands), [`brief-subagent/SKILL.md#the-brief`](../../.claude/skills/brief-subagent/SKILL.md#the-brief), [`brief-subagent/SKILL.md#the-result`](../../.claude/skills/brief-subagent/SKILL.md#the-result), [`change-sidecar-spec/SKILL.md#procedure-d-another-spec-edit`](../../../skellyspecs/.claude/skills/change-sidecar-spec/SKILL.md#procedure-d-another-spec-edit), 2026-11-15 (user; PR: pending).
+**Status:** absorbed into [`ask-the-user/SKILL.md#steps`](../../.agents/skills/ask-the-user/SKILL.md#steps), [`ask-the-user/SKILL.md#the-first-message`](../../.agents/skills/ask-the-user/SKILL.md#the-first-message), [`ask-the-user/SKILL.md#changes-to-rules`](../../.agents/skills/ask-the-user/SKILL.md#changes-to-rules), [`ask-the-user/SKILL.md#the-explanation`](../../.agents/skills/ask-the-user/SKILL.md#the-explanation), [`ask-the-user/SKILL.md#check-before-you-send`](../../.agents/skills/ask-the-user/SKILL.md#check-before-you-send), [`hand-over.md#decision-questions`](../../../skellyspecs/model-sidecars/model-addition-workflow/hand-over.md#decision-questions), [`change-decision-log`: Rules](../../.agents/skills/change-decision-log/SKILL.md#rules), [`stack-commit/SKILL.md#commit-commands`](../../.agents/skills/stack-commit/SKILL.md#commit-commands), [`brief-subagent/SKILL.md#the-brief`](../../.agents/skills/brief-subagent/SKILL.md#the-brief), [`brief-subagent/SKILL.md#the-result`](../../.agents/skills/brief-subagent/SKILL.md#the-result), [`change-sidecar-spec/SKILL.md#procedure-d-another-spec-edit`](../../../skellyspecs/.claude/skills/change-sidecar-spec/SKILL.md#procedure-d-another-spec-edit), 2026-11-15 (user; PR: pending).
 
 ## Decision
 
 This entry supersedes [ADR-9K2M](9K2M-agent-session-rules.md) in full. Items 1 to 4 replace 9K2M
 item 2. Item 5 is new. Item 6 restates 9K2M items 1, 3 and 4 by links.
 
-1. **One place.** The skill [`ask-the-user`](../../.claude/skills/ask-the-user/SKILL.md) is the
+1. **One place.** The skill [`ask-the-user`](../../.agents/skills/ask-the-user/SKILL.md) is the
    only document that states how a session presents a question, its options or a report to the
    user. Each other document links the skill. It adds only the content that its own questions
    need. [Decision questions](../../../skellyspecs/model-sidecars/model-addition-workflow/hand-over.md#decision-questions)
@@ -16,26 +16,26 @@ item 2. Item 5 is new. Item 6 restates 9K2M items 1, 3 and 4 by links.
    the form. [ADR-BQZ9](BQZ9-intake-process-consolidation.md) restates that item by a link.
 2. **The first message.** The user must be able to decide from the first message, and "yes"
    accepts the recommendation.
-   [The first message](../../.claude/skills/ask-the-user/SKILL.md#the-first-message) states its
+   [The first message](../../.agents/skills/ask-the-user/SKILL.md#the-first-message) states its
    parts and their order: the question, the options, the line `Changes:` and the recommendation.
    The question and the options give the wording of a rule. An entry ID and an item number go only
    in the line `Changes:` and in
-   [the explanation](../../.claude/skills/ask-the-user/SKILL.md#the-explanation). The session sends
+   [the explanation](../../.agents/skills/ask-the-user/SKILL.md#the-explanation). The session sends
    the explanation only on request. It holds the file and the line of each fact. 9K2M item 2 put
    them in the question.
-3. **Changes to rules.** [Changes to rules](../../.claude/skills/ask-the-user/SKILL.md#changes-to-rules)
+3. **Changes to rules.** [Changes to rules](../../.agents/skills/ask-the-user/SKILL.md#changes-to-rules)
    states the form: the wording of today, the word `becomes`, and the new wording in quotation
    marks.
-4. **Reports.** [Steps](../../.claude/skills/ask-the-user/SKILL.md#steps) states when a session
+4. **Reports.** [Steps](../../.agents/skills/ask-the-user/SKILL.md#steps) states when a session
    reports and does not ask: the user already made the decision, or item 5 applies. A report starts
    with `FYI —`. A question that depends on an open question waits for the next message.
 5. **An entry that is not pushed.** An entry in a commit that is not pushed to a remote can change
    in that commit, in each part. The session makes the correction and reports it. It writes no new
    entry and asks no question. The four edits of the [Rules](../README.md#rules) apply from the
    first push.
-6. **Rules that stay.** [Commit commands](../../.claude/skills/stack-commit/SKILL.md#commit-commands),
-   [The brief](../../.claude/skills/brief-subagent/SKILL.md#the-brief),
-   [The result](../../.claude/skills/brief-subagent/SKILL.md#the-result) and
+6. **Rules that stay.** [Commit commands](../../.agents/skills/stack-commit/SKILL.md#commit-commands),
+   [The brief](../../.agents/skills/brief-subagent/SKILL.md#the-brief),
+   [The result](../../.agents/skills/brief-subagent/SKILL.md#the-result) and
    [Procedure D](../../../skellyspecs/.claude/skills/change-sidecar-spec/SKILL.md#procedure-d-another-spec-edit)
    state 9K2M items 1, 3 and 4.
 
@@ -72,3 +72,5 @@ changes an earlier decision, found these problems. The questions come from the s
 ## Open work
 
 [open-work.md](../open-work.md)
+
+_Edited 2026-12-14 (this PR): link repair._

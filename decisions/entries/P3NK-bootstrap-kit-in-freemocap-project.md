@@ -1,6 +1,6 @@
 # P3NK — The bootstrap kit moves to freemocap/project; the sync tool stays here
 
-**Status:** absorbed into [`AGENTS.md#5-decision-log`](../../AGENTS.md#5-decision-log), `tools/sync_bootstrap_kit.py`, `tools/tests/test_bootstrap_kit.py`, [`change-decision-log`: Rules](../../.claude/skills/change-decision-log/SKILL.md#rules), 2026-11-10 (user; PR: pending); superseded by [Q1NY](Q1NY-two-way-kit-sync-in-skellytracker.md), 2026-11-23 (user; PR: pending).
+**Status:** absorbed into [`AGENTS.md#5-decision-log`](../../AGENTS.md#5-decision-log), `tools/sync_bootstrap_kit.py`, `tools/tests/test_bootstrap_kit.py`, [`change-decision-log`: Rules](../../.agents/skills/change-decision-log/SKILL.md#rules), 2026-11-10 (user; PR: pending); superseded by [Q1NY](Q1NY-two-way-kit-sync-in-skellytracker.md), 2026-11-23 (user; PR: pending).
 
 ## Decision
 
@@ -57,3 +57,5 @@
 - **`agent-guidance/` of freemocap/project.** The user chose a root folder.
 
 _Edited 2026-11-23 (this PR): link repair._
+
+_Edited 2026-12-14 (this PR): link repair._

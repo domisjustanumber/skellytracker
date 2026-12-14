@@ -1,6 +1,6 @@
 # S3VQ — Citation markers and `references.bib` for external documents; the DLC entries go to `DLC-Exporter`
 
-**Status:** absorbed into [`AGENTS.md#5-decision-log`](../../AGENTS.md#5-decision-log), [`SKILL.md#rules-of-this-repository`](../../.claude/skills/change-decision-log/SKILL.md#rules-of-this-repository), [`research/AGENTS.md#research-notes`](../../research/AGENTS.md#research-notes), [`test_references_repo.py`](../../tools/tests/test_references_repo.py), 2026-12-02 (user).
+**Status:** absorbed into [`AGENTS.md#5-decision-log`](../../AGENTS.md#5-decision-log), [`SKILL.md#rules-of-this-repository`](../../.agents/skills/change-decision-log/SKILL.md#rules-of-this-repository), [`research/AGENTS.md#research-notes`](../../research/AGENTS.md#research-notes), [`test_references_repo.py`](../../tools/tests/test_references_repo.py), 2026-12-02 (user).
 
 ## Decision
 
@@ -63,3 +63,5 @@
   `pyproject.toml` has a per-file ignore for it.
 
 _Edited 2026-12-02 (this PR): link repair._
+
+_Edited 2026-12-14 (this PR): link repair._

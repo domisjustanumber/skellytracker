@@ -1,6 +1,6 @@
 # T41E — Reference files of a `model` bundle: `parity/parity.yaml` and one array file for each size and precision
 
-**Status:** absorbed into [Reference files](../../../skellyspecs/model-sidecars/model-addition-workflow/parity.md#reference-files), [Manifest](../../../skellyspecs/model-sidecars/model-addition-workflow/parity.md#manifest), [Array files](../../../skellyspecs/model-sidecars/model-addition-workflow/parity.md#array-files), [The gate on the reference files](../../../skellyspecs/model-sidecars/model-addition-workflow/parity.md#the-gate-on-the-reference-files), [Payload](../../../skellyspecs/model-sidecars/model-addition-workflow/hand-over.md#payload), [Tracked records](../../../skellyspecs/model-sidecars/model-addition-workflow/hand-over.md#tracked-records), [Acceptance gate: Steps](../../.claude/skills/implement-sidecar-section/proposal-gate.md#steps), [`intake_bundle.py`](../../../skellyspecs/tools/intake_bundle.py), 2026-11-23 (user; PR: pending). It was `accepted` on 2026-11-23.
+**Status:** absorbed into [Reference files](../../../skellyspecs/model-sidecars/model-addition-workflow/parity.md#reference-files), [Manifest](../../../skellyspecs/model-sidecars/model-addition-workflow/parity.md#manifest), [Array files](../../../skellyspecs/model-sidecars/model-addition-workflow/parity.md#array-files), [The gate on the reference files](../../../skellyspecs/model-sidecars/model-addition-workflow/parity.md#the-gate-on-the-reference-files), [Payload](../../../skellyspecs/model-sidecars/model-addition-workflow/hand-over.md#payload), [Tracked records](../../../skellyspecs/model-sidecars/model-addition-workflow/hand-over.md#tracked-records), [Acceptance gate: Steps](../../.agents/skills/implement-sidecar-section/proposal-gate.md#steps), [`intake_bundle.py`](../../../skellyspecs/tools/intake_bundle.py), 2026-11-23 (user; PR: pending). It was `accepted` on 2026-11-23.
 
 ## Decision
 
@@ -82,3 +82,5 @@ crop comparison and the file sizes came from short checks that are not tracked.
   then passes.
 - **Each box needs a partner.** The gate run of [ADR-GPW6](GPW6-model-gate-of-the-first-models.md)
   found rows that only one side keeps, each with a cause in the export error.
+
+_Edited 2026-12-14 (this PR): link repair._

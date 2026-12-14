@@ -13,7 +13,7 @@ rejected and a "Not repeated" section for pitfalls already found. Entries 0002 t
 the spec log, are backfilled. They record decisions made before this log existed, and they cite the original sources.
 When a decision changes, add a new entry that supersedes the old entry in full. The body of a
 decided entry changes only by the edits that the skill
-[`change-decision-log`](../.claude/skills/change-decision-log/SKILL.md) allows. To write an entry,
+[`change-decision-log`](../.agents/skills/change-decision-log/SKILL.md) allows. To write an entry,
 load that skill and use [template.md](template.md).
 
 ## Index
@@ -40,9 +40,9 @@ These entries are `accepted`.
 | [0GHT](entries/0GHT-python-3-13-in-each-environment.md) | Python 3.13 in each environment; `fill` requires `--root` and refuses the hand-over folder | accepted |
 | [7F3E](entries/7F3E-older-python-only-in-the-export-environment-of-an-exporter.md) | An older Python only in the isolated export environment of an exporter; judge an ONNX file by its content, not by its export stack | accepted |
 | [G682](entries/G682-exporter-guide-rulings-of-2026-11-23.md) | Exporter guide: its parts, the path source, the YOLOX and RTMW test run, and the Python 3.13 route of the OpenMMLab conversion | accepted |
-| [Q1NY](entries/Q1NY-two-way-kit-sync-in-skellytracker.md) | The two-way kit sync with `kit_sync.py` and `kit.toml`; the kit is a hub; tool values in `kit.toml`; `commit-files`; supersedes P3NK and 2XW6 | accepted |
 | [Z8Q8](entries/Z8Q8-sources-and-research-module-in-the-kit.md) | The sources rules and the research module go into the kit; kit copies of the citation tools from freemocap/project; `research/` is a module here | accepted |
 | [X08T](entries/X08T-amd-eps-rocm-wheels-and-field-test-offer.md) | AMD: ROCm 10.2 wheels in the `migraphx` pack; no Windows ML `migraphx`; field-test EPs in the prompt | accepted |
+| [1P6H](entries/1P6H-kit-1-0-layout-and-the-skipped-units.md) | The layout of kit 1.0.0: skills in `.agents/skills/`, a local link for Claude Code; the skipped units; the versions unit waits for SemVer; supersedes Q1NY | accepted |
 
 ### Proposed
 
@@ -77,7 +77,7 @@ implementation-stage work is in the [implementation plan](../specs/sidecar-imple
 - Delete an open-work item when the work is done. Put a dated fact in `open-work.md` or in an
   entry, not in `AGENTS.md`.
 - Before you add or change an entry, a status or a row of a table, load the skill
-  [`change-decision-log`](../.claude/skills/change-decision-log/SKILL.md). It gives the rules for
+  [`change-decision-log`](../.agents/skills/change-decision-log/SKILL.md). It gives the rules for
   each change to a log.
 <!-- /kit -->
 

@@ -1,7 +1,7 @@
 """The term check of ``check_private_data.py`` lets each reviewed address through (ADR-Y14H item 12; ADR-T0C1 item 1).
 
 The addresses are the items of ``allowed_term_urls`` in the table ``[check_private_data]`` of
-``kit.toml`` (ADR-Q1NY). The kit does not copy this file: the address belongs only to this
+``kit.toml`` (ADR-1P6H). The kit does not copy this file: the address belongs only to this
 repository. The tests use a fake term and a fake address, so that they do not depend on the local
 file ``.private-terms``.
 """

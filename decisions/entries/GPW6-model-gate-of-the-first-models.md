@@ -5,7 +5,7 @@
 ## Decision
 
 1. **What ran.** The model gate of the
-   [acceptance gate](../../.claude/skills/implement-sidecar-section/proposal-gate.md) (step 5) ran
+   [acceptance gate](../../.agents/skills/implement-sidecar-section/proposal-gate.md) (step 5) ran
    on the Windows test host for the two package sidecars of `core/model_zoo/`. The script
    [`gpw6_first_models_gate.py`](../scripts/gpw6_first_models_gate.py) ran the generic detectors on
    the 22 published b3 ONNX files and compared them with the upstream reference output of the
@@ -82,3 +82,5 @@
 - Gate R7 is a measured gate of the exporter. Its three negative controls did not run again here.
 - Not measured: Linux, macOS, the CoreML EP, a first session start with an empty operating-system
   file cache, and a conversion to a batch other than 1.
+
+_Edited 2026-12-14 (this PR): link repair._

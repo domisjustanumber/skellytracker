@@ -16,7 +16,7 @@ paths = ['''^kit\.toml$''']
 regexes = ['''^[0-9a-f]{64}$''']
 # /kit
 
-# In this repository, the gitleaks rule is in decision 0030, and the kit sync is in decision Q1NY.
+# In this repository, the gitleaks rule is in decision 0030, and the kit sync is in decision 1P6H.
 # "decision 0001" in the kit block above is the kit entry 0001 of freemocap/project.
 # The allowlists of this repository. Each one holds only a reviewed false positive, with its reason.
 

@@ -93,7 +93,7 @@ def test_staged_reminder() -> None:
     assert cds.staged_reminder(["skellytracker/core/model_zoo/pipelines/new.pipeline.yaml", "README.md"]) == (
         "docs site: the commit changes skellytracker/core/model_zoo/pipelines/new.pipeline.yaml and no file under"
         " skellytracker-docs/. If a page states a changed fact, load the skill update-docs-site"
-        " (.claude/skills/update-docs-site/SKILL.md)."
+        " (.agents/skills/update-docs-site/SKILL.md)."
     )
     assert cds.staged_reminder(["pyproject.toml", "skellytracker-docs/docs/intro.mdx"]) is None
     assert cds.staged_reminder(["skellytracker/core/pipelines/run.py"]) is None
