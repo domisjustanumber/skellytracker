@@ -130,7 +130,7 @@ stopped it.
 
 ## Read the report
 
-The report file has the format `skellycertify.report/1.11.0` of the repository `skellycertify`. It
+The report file has the format `skellycertify.report/1.13.0-alpha.2` of the repository `skellycertify`. It
 has these parts:
 
 - One line with the package, its version, the time of the run and if the report is valid as evidence.
@@ -147,9 +147,10 @@ has these parts:
   for each component, for example `MediaPipe`. The full level has no MediaPipe check, so the report
   of this suite has no component table.
 - The line `Cameras: not checked on this system.`
-- The line `Checks that did not pass:` and a table with one row for each check that failed. A check
-  that did not run (`not run`) also has a row when its EP failed. A report with no such check has
-  no such table.
+- The line `Checks that did not pass:` and a table `| Package | Module | Reason |` with the reason of
+  each check that failed, as a short text. A check that did not run also has a row when its EP
+  failed. Checks with the same module and the same reason have one row. A report with no such check
+  has no such table.
 - The heading `## Data` and a JSON block. It holds each check and each fact of the run. Each check
   and each summary item is on one line. The value `seconds` is the length of the sections of the run. A value that
   is the same in each check, for example a limit, is in `details` one time. Its list
@@ -162,14 +163,13 @@ format). That part thus shows each text with the form of an IPv4 address, for ex
 `2.1.0.5`, with a space for each dot: `2 1 0 5`. The JSON block keeps the exact value.
 
 The column `Module` of that table holds the EP of the check, for example `CUDA`. A check of the
-suite has no module. The column `Test` holds the check name:
+suite has no module. The JSON block holds the name of each check:
 
 - `suite:<slug>` is the result of a section of the suite: `suite:checkout` (1), `suite:hardware` (2),
-  `suite:packs` (3) and `suite:full` (4). `suite:full` is in the table only when section 4 gave no
+  `suite:packs` (3) and `suite:full` (4). `suite:full` is in the report only when section 4 gave no
   result of `certify("full")`.
 - `suite:<slug>:<name>` is one check of a section, for example `suite:packs:cuda`.
-- Each other row is a check of `certify("full")`, for example `cuda@10de-2484-0:probe`. A name with no
-  `:` is the check of one EP on one GPU.
+- Each other name is a check of `certify("full")`, for example `cuda@10de-2484-0:probe`.
 
 The result of a check is one of these:
 
@@ -180,7 +180,7 @@ The result of a check is one of these:
 | `not-run` | The test did not run. The reason says why, for example `not-selected`. |
 | `record-only` | The check only recorded facts, for example a time. |
 
-`skellytracker/REASON_CODES.md` gives the meaning of each reason code.
+`skellytracker/REASON_CODES.md` gives the meaning and the text of each reason code.
 
 A `fail` is useful to the project. Do not run the suite again to get a `pass`. Send the report
 as it is.

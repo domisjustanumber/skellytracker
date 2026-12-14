@@ -4,9 +4,96 @@ This file is the list of the reason codes of `skellytracker.certify()`
 ([ADR-P0JZ](../decisions/entries/P0JZ-certify-contract-in-each-package.md)).
 The contract `report-format.md` of the repository `skellycertify` owns the common codes, and section 5.4
 of the contract asks each package to keep the list of its own codes.
-Add a code to this list in the commit that adds the code to a check.
+Add a code to this list, and its text to [Texts for the person](#texts-for-the-person), in the commit that adds the code to a check.
 The list holds the codes of the levels `quick` and `full`, and the codes of the certify suite
 `skellytracker/tests/certify_suite/certify_platform.py` (see [The certify suite](#the-certify-suite)).
+
+## Texts for the person
+
+The table `Checks that did not pass:` of a report file shows these texts (section 5.4 of the contract, format 1.12.0;
+[ADR-A0Z2](../decisions/entries/A0Z2-certify-format-1-13-0-facts-texts-and-host-fields.md)). freemocap reads this table
+from the installed package: keep the header of the table, and write each code in its own row. A text that starts with
+`A note for the team` gives no row. A text has at most 200 characters, and no `|`, `<` or address. The texts of the
+common codes are those of section 5.3 of the contract. A code that is not in this table, for example the class name of an exception
+or `catalog-<ExceptionClass>`, shows as `did not pass a check`. A code of `evidence.reasons`, `summary` or `cleanup` only has
+no text. `module` in a text is the EP or MediaPipe, as in the column `Module`.
+
+| Code | Text for the person |
+|---|---|
+| `timed-out` | The check took longer than its time limit. |
+| `crashed` | The check stopped with an error. |
+| `bad-output` | The check gave a result that cannot be read. |
+| `hung-at-exit` | The check did not close after it finished. |
+| `cancelled` | The run was cancelled before this check ended. |
+| `not-selected` | This check was not selected for the run. |
+| `over-budget` | The time limit of the run ended before this check. |
+| `abandoned` | A note for the team: no row. |
+| `no-check` | No JPEG check gave a result. |
+| `no-result` | The check gave no result. |
+| `test-media-missing` | The test frames file is missing or damaged. |
+| `models-missing` | A model file or a part that this check needs is not on this system. |
+| `video-not-passed` | The video check did not pass, so this check did not run. |
+| `cpu-reference-missing` | The video check on the CPU did not pass, so there was no result to compare with. |
+| `probe-not-passed` | The first check on the GPU did not pass, so this check did not run. |
+| `gpu-not-usable` | This module cannot use the selected GPU. |
+| `ep-os` | This module does not run on this operating system. |
+| `ep-no-device` | This system has no GPU that can run this module. |
+| `ep-cc-too-low` | This GPU is too old for this module. |
+| `ep-driver-too-old` | The GPU driver is too old. Update the driver. |
+| `ep-gfx-target-unknown` | The GPU driver does not give the type of this GPU. |
+| `ep-gfx-target-unsupported` | This module does not support this type of GPU. |
+| `ep-not-installed` | This module is not installed. |
+| `ep-stale` | The installed files of this module are from another version. Install it again. |
+| `probe-l2-failed` | The module did not start on this GPU. |
+| `probe-l3-failed` | A small test model did not run correctly on this GPU. |
+| `outputs-not-comparable` | The selected pipeline has no output that this check can compare. |
+| `no-person-on-cpu` | The CPU found no person in a test frame. |
+| `no-person` | The module found no person in a test frame. |
+| `people-differ` | The module and the CPU found different people in a test frame. |
+| `box-differs` | The module put a person in a different place than the CPU. |
+| `scores-differ` | The module was much less sure of a body point than the CPU. |
+| `no-point-to-compare` | No body point was clear enough to compare with the CPU. |
+| `keypoints-differ` | The module put a body point in a different place than the CPU. |
+| `not-finite` | The module gave a value that is not a valid number. |
+| `partial-placement` | A part of the work ran on the CPU, not on the GPU. |
+| `ok` | A note for the team: no row. |
+| `over_limit` | The result is too different from the expected result. |
+| `mismatch` | The result is not equal to the expected result. |
+| `refused` | The GPU did not decode a valid JPEG image. |
+| `not_refused` | The GPU decoded a JPEG image that it must refuse. |
+| `warning_given` | The test run gave a warning that it must not give. |
+| `decoder_not_opened` | The GPU JPEG decoder is installed, but it did not start. |
+| `ep_not_present` | This module is not installed, or it cannot use the GPU. |
+| `no_gpu_decode_on_ep` | A note for the team: no row. |
+| `component_not_installed` | The GPU JPEG decoder is not installed. |
+| `sidecar_not_available` | The description file of a model did not load. |
+| `models_not_available` | The model files are not on this system. |
+| `raised` | The check stopped with an error. |
+| `recorded` | A note for the team: no row. |
+| `unspecified` | The check gave no reason. |
+| `no-isolated-store` | The test folder of the run was not ready, so this check did not run. |
+| `differences-flagged` | A note for the team: no row. |
+| `no-git` | A note for the team: no row. |
+| `modified-tree` | A note for the team: no row. |
+| `telemetry-on` | A note for the team: no row. |
+| `python-mismatch` | This package does not support the installed Python version. |
+| `packages-differ` | An installed package is missing or has a different version than the lock file. |
+| `no-lock` | The lock file of the checkout is missing. |
+| `tool-missing` | A tool of the operating system is missing. |
+| `tool-failed` | A tool of the operating system stopped with an error. |
+| `parse-failed` | The output of a tool of the operating system cannot be read. |
+| `not-offered` | Windows does not offer this module for this system. |
+| `install-offline` | The download of the module had no connection. |
+| `install-hash-mismatch` | A downloaded file of the module was damaged. |
+| `install-disk-full` | The disk has no space for the module. |
+| `install-path-guard` | The folder path of the module is too long for Windows. |
+| `install-failed` | The install of the module stopped with an error. |
+| `install-cancelled` | The install of the module was cancelled. |
+| `package-not-removed` | Windows did not remove the package of the module. |
+| `package-in-use` | An open app uses the package of the module. Close the app, then remove the package again. |
+| `package-unknown` | The installed package of the module is not known, so nothing was removed. |
+| `package-name-mismatch` | The package on this system is not the one that the run installed, so it stays. |
+| `record-refused` | The install record of the module is not valid, so nothing was removed. |
 
 ## Common codes that this package uses
 
@@ -15,7 +102,7 @@ The format owns these codes (section 5.3 of the contract).
 | Code | Where | Meaning |
 |---|---|---|
 | `timed-out` | check | The child process of the check ran longer than its time limit. |
-| `crashed` | check | The child process ended with no result. `numbers.exit_code` holds its exit code. |
+| `crashed` | check | The child process ended with no result. `facts.exit_code` holds its exit code. |
 | `hung-at-exit` | check `<name>:exit` | The child process gave its result and did not end. The package stopped it. |
 | `cancelled` | check, `evidence.reasons` | The caller set `cancel`. |
 | `over-budget` | check | Level `quick`: the check did not start, because its time estimate is more than the time that is left of `QUICK_BUDGET_SECONDS` (65 s), or the end of the budget stopped its child process. Its result is `not-run`. An EP check that is `not-run` stores no result. |
@@ -40,6 +127,7 @@ The certify suite writes `bad-output`, `not-selected` and `partial-run`.
 | `reviewed` | `summary`, `details.skipped` | Level `quick`: the EP on the GPU has a reviewed pass for the version set of this release, so the run has no check for it. The summary item has the result `skipped`. It is a reason of the format for a summary item, not a reason of a check. The key `mediapipe:smoke` of `details.skipped` has it when a row of the list `mediapipe` of `ep_evidence.yaml` records a pass for this MediaPipe version, Python version and OS key. The `component` summary item `MediaPipe` then has the result `skipped` and this reason. |
 | `not-installed` | `summary` | Level `quick`: MediaPipe is not installed. The check `mediapipe:smoke` is `not-run` with `models-missing`, and the `component` summary item `MediaPipe` has the result `skipped` and this reason. It is a reason of the format (format 1.6.0) for a `component` item only, not a reason of a check. |
 | a code of `REASONS` | check `<ep>:jpeg-decode`, `<ep>:jpeg-preprocess`, `<ep>:jpeg`, `<ep>:jpeg:<name>` | A reason code of the JPEG certification, for example `component_not_installed` or `over_limit`. The tuple `REASONS` of `core/decode/certification.py` is the list. [Reason codes of the JPEG certification](#reason-codes-of-the-jpeg-certification) gives each code. |
+| `no-result` | check `<ep>:jpeg-decode`, `<ep>:jpeg-preprocess` and each check of a pipeline run | The child process of the check ended, but it gave no result for this check. |
 | `gpu-not-usable` | check | The caller named the EP and a GPU with the option `device`, and the EP cannot use that GPU. |
 | `ep-<code>` | check | The EP cannot run on this host. `<code>` is the reason code of the EP state, or the state: `ep-os`, `ep-no-device`, `ep-cc-too-low`, `ep-driver-too-old`, `ep-gfx-target-unknown`, `ep-gfx-target-unsupported`, `ep-not-installed`, `ep-stale`. The quick check installs nothing. |
 | `probe-l2-failed` | check `<ep>:probe` | The EP did not register, or it lists no device for the GPU. |
@@ -56,14 +144,14 @@ The certify suite writes `bad-output`, `not-selected` and `partial-run`.
 | `keypoints-differ` | check `<ep>:video` | Frame 0 only: a keypoint is farther than `keypoint_box_fraction_max` of the box diagonal from the CPU EP result. On a later frame, the keypoint difference is a record only. |
 | `not-finite` | check `<ep>:video`, `<ep>:live`, `cpu:live`, `mediapipe:smoke` | On `<ep>:video`: a value of the EP result is not finite where the CPU EP result is finite. On `<ep>:live` and `cpu:live`: a box of a person, or a point with a score, is not finite. On `mediapipe:smoke`: a point that MediaPipe found has a value that is not finite, or a score is not finite. A missing point has NaN values: that is normal. |
 | `partial-placement` | check `<ep>:video` | Some nodes of the pipeline ran on the CPU EP, not on the EP. |
-| `<ExceptionClass>` | check, `cleanup` | A setup step, a cleanup step or a pipeline run raised this exception class, for example `EpUnavailableError` or `DownloadError`. A setup step gives `not-run`. A pipeline run of `cpu:video`, `cpu:live`, `<ep>:video`, `<ep>:live` or `mediapipe:smoke` gives `fail`. The class name has no module path. A check also writes it as `numbers.error`, with the error number when the exception has one (see [Fixed values in `numbers`](#fixed-values-in-numbers)). The report never holds the message. |
+| `<ExceptionClass>` | check, `cleanup` | A setup step, a cleanup step or a pipeline run raised this exception class, for example `EpUnavailableError` or `DownloadError`. A setup step gives `not-run`. A pipeline run of `cpu:video`, `cpu:live`, `<ep>:video`, `<ep>:live` or `mediapipe:smoke` gives `fail`. The class name has no module path. A check also writes it as `error`, with the error number when the exception has one (see [Facts of a failure](#facts-of-a-failure)). The report never holds the message. |
 
 ## Fixed values in `numbers`
 
 | Field | Values | Meaning |
 |---|---|---|
 | `speed_against_cpu` | `faster`, `slower`, `similar` | Level `quick` only: the warm call of the pipeline on the EP against the warm call on the CPU EP, in the check `<ep>:video` (`ep_ms` of the check, `cpu_ms` of `cpu:video`: the fastest call after the first). `similar` is within 20 %. It is a record only. At the level `full`, a check `<ep>:pipeline-<n>` gives `against_cpu`: its median over the median of the CPU EP. |
-| `error`, `<form>.error` | the class name of an exception | A check that caught an exception: the class name with no module path, in the form of a reason code (`error_numbers()` of `core/errors.py`). The same check writes the error number as an integer when the exception has one: `hresult` on Windows (the unsigned 32-bit value, for example `2289696773` for `0x887A0005`), `errno` of an `OSError` on Linux and macOS, or `code`, the return code of the library. It never writes the message text. |
+| `error`, `<form>.error` | the class name of an exception | A check that caught an exception and that did not fail, for example a `not-run` or a `record-only` check. The error number is beside it. A check that failed has them in [`facts`](#facts-of-a-failure). |
 
 A number that is the same in each row of a run is in `details` one time, not in `numbers` (rule 6 of section 5.8 of
 the contract): `details.frames` (the count of the test frames of each session check), `details.thresholds` (the
@@ -73,8 +161,21 @@ the JPEG checks: `limit`, `limit_mean`, `frames`, `kept_ratio` and `other_ids` a
 `max_difference_limit` (the resize limit of `max_difference` of a preprocess graph check), `buffers`, `items`,
 `repeats` and `nodes` by the name of the check when the checks have different values). `people_cpu` of frame 0 is in
 `cpu:video` one time.
-A flag is a boolean, and "no value" is null. A failure on one frame or one repeat writes its index from 0, for example
-`failed_frame` or `failed_repeat`, with the numbers of that item.
+A flag is a boolean, and "no value" is null. A `record-only` check that stops at one repeat writes its index from 0 as
+`failed_repeat`.
+
+## Facts of a failure
+
+A check with the result `fail` has `facts` (sections 5.8 and 5.9 of the contract, format 1.13.0). The facts tell why the
+check failed. The measurements stay in `numbers`. The field `failure_facts` of `core/eps/certify_checks.yaml` gives the facts
+of each check. A fact with no value is absent.
+
+| Fact | Meaning |
+|---|---|
+| `error` | The class name of the exception with no module path (`error_numbers()` of `core/errors.py`). It never holds the message text. |
+| `hresult`, `errno`, `code` | The error number when the exception has one: the unsigned 32-bit value on Windows, for example `2289696773` for `0x887A0005`; `errno` of an `OSError` on Linux and macOS; or the return code of the library. |
+| `exit_code` | The exit code of the child process of the check or of the section. |
+| `failed_index` | The index from 0 of the first frame or repeat that failed. `numbers` holds the numbers of that frame. |
 
 ## Check names
 
@@ -88,8 +189,8 @@ with no `:` ([ADR-C15Y](../decisions/entries/C15Y-certify-format-1-11-0-tree-rul
 |---|---|
 | `cpu:video`, `cpu:live` | The CPU reference, one time for the run, in one child process: the pipeline on the CPU EP on the 30 test frames of the package in the running mode `video`, then in the running mode `live`. `cpu:video` passes when each frame has a person. `cpu:live` passes when its outputs are finite. They run first, at the two levels. The CPU EP has no EP check. |
 | `<ep>:probe` | The L3 probe of the EP (`verify()`) on the GPU, in a child process. It fails when `max_abs_diff` is more than `details.thresholds.probe_max_abs_diff` of the EP. |
-| `<ep>:video` | The pipeline on the EP on the test frames in the running mode `video`, in a child process. Frame 0 is compared with frame 0 of `cpu:video` with each threshold. A later frame fails only on `people-differ`, `not-finite` or `box-differs`. The first frame that fails gives the reason. `numbers` holds the numbers of frame 0 with no `people_cpu`, or of the first frame that failed with its index `failed_frame` and its `people_cpu`, and `later_keypoint_box_fraction_max`: the worst keypoint difference of the later frames, a record only. A failure `partial-placement` adds `cpu_nodes`. |
-| `<ep>:live` | The pipeline on the EP on the test frames in the running mode `live`, in a child process. It passes when each frame has finite outputs and a person. A failure `not-finite` or `no-person` writes `failed_frame`. |
+| `<ep>:video` | The pipeline on the EP on the test frames in the running mode `video`, in a child process. Frame 0 is compared with frame 0 of `cpu:video` with each threshold. A later frame fails only on `people-differ`, `not-finite` or `box-differs`. The first frame that fails gives the reason. `numbers` holds the numbers of frame 0 with no `people_cpu`, or of the first frame that failed (`facts.failed_index`) with its `people_cpu`, and `later_keypoint_box_fraction_max`: the worst keypoint difference of the later frames, a record only. A failure `partial-placement` adds `cpu_nodes`. |
+| `<ep>:live` | The pipeline on the EP on the test frames in the running mode `live`, in a child process. It passes when each frame has finite outputs and a person. A failure `not-finite` or `no-person` writes `facts.failed_index`. |
 | `<ep>:jpeg-decode`, `<ep>:jpeg-preprocess` | Only on `cuda` and `trt-rtx`: the two quick checks of the GPU frame path (`run_jpeg_quick_checks()` of `core/decode/certification.py`), in one child process. They never change `<ep>:pair`. |
 | `<ep>:pair` | The roll-up check of the EP on one GPU: it runs no test. It passes only when `<ep>:probe`, `<ep>:video` and `<ep>:live` pass. Else it has the result and the reason of the first of them that failed, or else of the first that did not run. |
 | `<ep>:probe:exit`, `<ep>:video:exit`, `<ep>:live:exit`, `cpu:live:exit`, `mediapipe:smoke:exit` | The check `exit` of the contract for a child that gave its result and did not end cleanly. |
@@ -195,7 +296,7 @@ The tuple `REASONS` of `core/decode/certification.py` holds these codes. They ar
 | `component_not_installed` | The GPU JPEG decoder component of the EP is not installed. |
 | `sidecar_not_available` | A package sidecar does not load. |
 | `models_not_available` | The ONNX files of the built-in pipeline are not on this system. |
-| `raised` | The check raised an exception. `numbers.error` holds its class name. |
+| `raised` | The check raised an exception. `facts.error` holds its class name, or `numbers.error` on a `record-only` row. |
 | `recorded` | A record-only check recorded its numbers. |
 
 ## The certify suite
@@ -211,7 +312,7 @@ changes each character that a check name cannot hold to `-`.
 
 | Check | Meaning |
 |---|---|
-| `suite:<slug>` | The result of a section, with the reason code of the section. `numbers` holds `seconds` and `exit_code` of the child process of the section. Section 4 gives `suite:full` only when it gave no module report. |
+| `suite:<slug>` | The result of a section, with the reason code of the section. `numbers` holds `seconds` of the child process of the section. Its `exit_code` is in `numbers`, or in `facts` when the section failed. Section 4 gives `suite:full` only when it gave no module report. |
 | `suite:<slug>:<name>` | One check of a section, with its reason code. `numbers` holds its other number fields. |
 | `suite:checkout:checkout`, `suite:checkout:python`, `suite:checkout:packages`, `suite:checkout:onnx-stack`, `suite:checkout:telemetry-switch` | Section 1: the git checkout, the Python version and the packages against `uv.lock`, the ONNX Runtime stack, and `ORT_DISABLE_TELEMETRY`. |
 | `suite:hardware:probe-host`, `suite:hardware:eps-state`, `suite:hardware:<method>` | Section 2: `probe_host()`, `eps.status()` with `eps.recommend()`, and each OS tool, for example `nvidia-smi` or `cim-video-controller`. |

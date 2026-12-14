@@ -74,7 +74,7 @@ def test_each_child_failure_is_a_finding_and_the_report_is_still_written(tmp_pat
     code, out, work = run(tmp_path, commands, timeout=2)
     assert code == cp.EXIT_OK and time.monotonic() - started < 30
     report = module(out)
-    found = {name: (c["result"], c["reason"], c["numbers"].get("exit_code")) for name, c in rows(report).items() if name.count(":") == 1}
+    found = {name: (c["result"], c["reason"], {**c["numbers"], **c.get("facts", {})}.get("exit_code")) for name, c in rows(report).items() if name.count(":") == 1}
     assert found == {"suite:checkout": ("pass", None, 0), "suite:hardware": ("fail", "crashed", 3),
                      "suite:packs": ("fail", "timed-out", None), "suite:full": ("fail", "bad-output", 0)}
     suite = report["details"]["suite"]
@@ -90,15 +90,15 @@ def test_the_markdown_ends_with_a_json_block_equal_to_the_data(tmp_path):
     text = out.read_text(encoding="utf-8")
     data = cp.report_data(text)
     assert text.startswith("# Certify report\n") and text.endswith("```\n")
-    assert (data["schema"], data["app"], data["note"]) == ("skellycertify.report/1.11.0", None, None)
+    assert (data["schema"], data["app"], data["note"]) == ("skellycertify.report/1.13.0-alpha.2", None, None)
     assert data["modules"][0]["details"]["suite"]["version"] == cp.SUITE_VERSION and data["modules"][0]["kind"] == "full"
     assert cp.render(data) == text
     assert "Checks that did not pass:" not in text and "## Sections" not in text  # no failed check: no table
     assert text.splitlines()[2].startswith("skellytracker ") and " · full run · " in text and " UTC · not valid as evidence: " in text
     checks = data["modules"][0]["checks"]
     checks[0].update(result="fail", reason="crashed")
-    table = cp.render(data).split("Checks that did not pass:\n\n| Package | Module | Test | Result | Reason |\n|---|---|---|---|---|\n")[1]
-    assert table.split("\n\n")[0] == f"| skellytracker |  | {checks[0]['name']} | fail | crashed |"  # a check of the suite has no module
+    table = cp.render(data).split("Checks that did not pass:\n\n| Package | Module | Reason |\n|---|---|---|\n")[1]
+    assert table.split("\n\n")[0] == "| skellytracker |  | The check stopped with an error. |"  # a check of the suite has no module
 
 
 def test_the_markdown_of_format_1_4_0_shows_the_benchmarks_a_reviewed_item_the_not_run_checks_and_an_incomplete_run():
@@ -132,10 +132,16 @@ Cameras: not checked on this system.
 
 Checks that did not pass:
 
-| Package | Module | Test | Result | Reason |
-|---|---|---|---|---|
-| skellytracker | DirectML | directml@10de-2484-0:video | fail | box-differs |
-| skellytracker | DirectML | directml@10de-2484-0:live | not run | video-not-passed |"""  # `cuda` has no summary item: its `not-run` check has no row
+| Package | Module | Reason |
+|---|---|---|
+| skellytracker | DirectML | The module put a person in a different place than the CPU. |
+| skellytracker | DirectML | The video check did not pass, so this check did not run. |"""  # `cuda` has no summary item: its `not-run` check has no row
+    # one row for identical rows, the fixed text for a code with no text, and no row for a note for the team
+    report["checks"] = [{"name": name, "module": "CUDA", "result": "fail", "reason": reason} for name, reason in
+                        (("a", "crashed"), ("b", "raised"), ("c", "PermissionError"), ("d", "telemetry-on"))]
+    text = cp.render({"schema": "s", "app": None, "modules": [report], "note": None}).split("\n\n## Data")[0]
+    assert text.split("|---|---|---|\n")[-1] == ("| skellytracker | CUDA | The check stopped with an error. |\n"
+                                                "| skellytracker | CUDA | did not pass a check |")
 
 
 def test_the_markdown_gives_the_system_list_and_the_gpu_table_from_the_summary_items():
@@ -219,7 +225,7 @@ def test_a_backtick_run_in_the_data_does_not_break_the_json_fence():
 def test_the_data_block_has_each_check_and_each_summary_item_on_one_line():
     """Section 4.2 of the format 1.10.0, "The lines of the data block": the frame indented, each row on one line."""
     checks = [{"name": "cpu:video", "result": "pass", "reason": None, "numbers": {"cpu_ms": 16.1, "seconds": 5.0}},
-              {"name": "cpu:live", "result": "fail", "reason": "not-finite", "numbers": {"failed_frame": 3}}]
+              {"name": "cpu:live", "result": "fail", "reason": "not-finite", "facts": {"failed_index": 3}}]
     summary = [{"group": "ep", "name": "CPU", "device": None, "result": "record-only"}]
     report = {"created_utc": "2026-11-19T10:00:05Z", "kind": "full", "package": {"name": "skellytracker", "version": "2.0.0"},
               "evidence": {"valid": True, "reasons": []}, "checks": checks, "summary": summary, "details": {"eps": {}, "full": {"timed_calls": 100}}}

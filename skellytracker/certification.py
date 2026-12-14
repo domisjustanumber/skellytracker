@@ -20,7 +20,7 @@ always worth an offer (`has_failure`). A pass alone gives no prompt. A new repor
 each older report of a pass that it repeats, when the user did not hand that report in.
 
 The two functions are `skellytracker.certify` and `skellytracker.certify_plan`. They obey the contract
-`report-format.md` of the repository `skellycertify`, format `skellycertify.report/1.11.0`. An application that
+`report-format.md` of the repository `skellycertify`, format `skellycertify.report/1.13.0-alpha.2`. An application that
 runs its own check on the test frames reads them with `certify_frames()` of this module. The reason codes
 of this package are in `skellytracker/REASON_CODES.md`. The list of the check names of this package (section 5.7
 of the contract) is `core/eps/certify_checks.yaml`. A plain `import skellytracker` imports this
@@ -46,7 +46,7 @@ import uuid
 from collections.abc import Callable, Sequence
 from pathlib import Path, PurePosixPath
 
-SCHEMA = "skellycertify.report/1.11.0"
+SCHEMA = "skellycertify.report/1.13.0-alpha.2"
 SUMMARY_NAMES = {"trt-rtx": "TensorRT RTX", "cuda": "CUDA", "directml": "DirectML", "coreml": "Core ML", "amdgpu": "AMD GPU",
                  "migraphx": "MIGraphX", "cpu": "CPU"}  # the short fixed name of each EP in `summary`; a name never changes
 RAN = ("pass", "fail", "record-only")
@@ -91,12 +91,16 @@ SEMVER = re.compile(r"^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)"
 COMMIT = re.compile(r"^[0-9a-f]{40}$")
 OS_NAMES = {"Darwin": "macOS"}
 ARCHES = {"amd64": "x86_64", "x64": "x86_64", "aarch64": "arm64"}
+OS_KEY = re.compile(r"^[a-z0-9][a-z0-9._-]{0,31}-[a-z0-9][a-z0-9._]{0,31}-(x86_64|arm64)$")  # section 3.10 of the contract
 PATH_PATTERN = re.compile(r"(?:\b[A-Za-z]:[\\/]|\\\\[^\\\s]|/(?:home|Users|root)/|~[\\/])[^\s\"'|,;]*")
 # the numbers of `compare_results()` that `<ep>:video` keeps: the values of frame 0, or of the first frame that failed
 COMPARED_NUMBERS = ("people_cpu", "people_ep", "box_iou_min", "points_compared", "keypoint_px_max", "keypoint_box_fraction_max",
                     "keypoint_box_fraction_median", "keypoint_box_fraction_p99")
 TIMING = re.compile(r"^(.+):(pipeline-\d+)$")  # the name of a pipeline timing of the level `full`: the label and the stage
 FRAME_CHECK = re.compile(r":(?:video|live|pipeline-\d+)$|^mediapipe:smoke$")  # the checks that read the test frames file
+# rule 9 of section 5.8 of the contract: the names of the checks of this module, and the failure fact of each one (section 5.9)
+FAILURE_FACTS = {"error": "error", "hresult": "hresult", "errno": "errno", "code": "code", "exit_code": "exit_code",
+                 "failed_frame": "failed_index", "first_unequal": "failed_index"}
 REASON_CODE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_-]{0,79}$")  # section 5.2 of the contract: a string of `numbers` has this form
 # the numbers of a JPEG check that are the same in each row of that check: `details.jpeg` holds them one time (rule 6 of
 # section 5.8 of the contract)
@@ -243,14 +247,14 @@ def certify(level: str, progress: Callable[[dict], object] | None = None, cancel
       a box IoU under `box_iou_min` (`box-differs`): its keypoint difference is a record only (ADR-R0EB
       item 3). The first frame that fails gives the reason. With no CPU reference, it is `not-run` with
       `cpu-reference-missing`. Its `numbers` hold the numbers of frame 0 with no `people_cpu` (`cpu:video` has it),
-      or of the first frame that failed with its index `failed_frame`, `later_keypoint_box_fraction_max` (the worst keypoint difference of the later
+      or of the first frame that failed with its index in `facts.failed_index`, `later_keypoint_box_fraction_max` (the worst keypoint difference of the later
       frames), `ep_ms`, `cpu_nodes` on `partial-placement`, and at the level `quick` `speed_against_cpu` (`faster`,
       `slower` or `similar`, against `cpu_ms` of `cpu:video`): a rough figure, a record only that never
       changes the result. `details.thresholds` gives the thresholds one time.
     - `<ep>:live`: the pipeline on the EP on the frames in `live`, with a rising `timestamp_ms`. It
       passes when each frame has finite outputs and a person. It fails with the error of the run, with
       `not-finite` on an output that is not finite, and with `no-person` on a frame with no person, with the
-      index of the first frame that failed in `failed_frame`. It compares nothing. It starts only after
+      index of the first frame that failed in `facts.failed_index`. It compares nothing. It starts only after
       `<ep>:video` passed, else it is `not-run` with `video-not-passed`.
     It downloads nothing (ADR-X7WD item 6): the installer of the application brings the model files and the EP
     packs. With a model file that is not on this host, each of these checks
@@ -358,8 +362,12 @@ def certify(level: str, progress: Callable[[dict], object] | None = None, cancel
     `record` prove `tree_modified: false`.
     A false with an other `tree_check` adds the evidence reason `tree-not-checked`. `host.memory_bytes` and the memory of each GPU are in bytes, rounded down to a whole MiB
     (section 3.3). Each float of `numbers` has 4 significant digits. A flag is a boolean, and "no value" is null. A report
-    holds no message text. A check that catches an exception writes
-    `error_numbers()` of `core/errors.py` in `numbers`: `error`, the class name, and the error number when it has one.
+    holds no message text. A check that catches an exception gives
+    `error_numbers()` of `core/errors.py`: `error`, the class name, and the error number when it has one. A check that is
+    `fail` has these values, the `exit_code` of its child and the index of the first item that failed (`failed_index`) in
+    `facts` (section 5.9 of the contract, `_move_facts()`). Each other check has them in `numbers`. `host.os.key` is the OS
+    key of section 3.10, for example `windows-11-x86_64`, and `host.os.distro` is the `ID` of a Linux distribution. Each
+    GPU has `driver_stack` (`GpuInfo`). The run writes no `codec` item: the relay refuses that group (ADR-A0Z2).
     Each check that starts a child has `seconds`. `details.versions` gives `python` (`<major>.<minor>`), the ONNX
     Runtime versions, `mediapipe` when the report has `mediapipe:smoke`, and at the level `full` `numpy` and `opencv`
     of the JPEG child. `details.eps.<label>.amd_gfx_target` gives the ROCm target of an AMD GPU on Linux
@@ -451,6 +459,8 @@ def certify(level: str, progress: Callable[[dict], object] | None = None, cancel
     sender.send("cleaning-up", None, report["checks"], None)
     for row in report["checks"]:  # after the run: the JPEG checks of the level `full` and the `exit` checks join during it
         row["module"] = _module(row["name"])
+        if row["result"] == "fail":
+            _move_facts(row)
         if row.get("numbers"):  # rule 6 of section 5.8 of the contract: no more digits than the meaning needs
             row["numbers"] = {name: _significant(value) for name, value in row["numbers"].items()}
     report["details"]["skipped"] = {label: "reviewed" for label, *_ in skipped} | ({MEDIAPIPE_CHECK: "reviewed"} if smoke == "reviewed" else {})
@@ -1074,6 +1084,15 @@ def _probe(report: dict, label: str, key: str, device_key: str | None, sender: _
     row["numbers"] = numbers
     if verdict.exit_reason_code:
         _add_exit(report, row["name"], verdict.exit_reason_code)
+
+
+def _move_facts(row: dict) -> None:
+    """Move the values of `FAILURE_FACTS` of a check that failed from `numbers` to `facts` (rule 9 of section 5.8 of the
+    contract). A fact with no value is left out. The measurements stay in `numbers`."""
+    numbers = row.pop("numbers", None) or {}
+    facts = {FAILURE_FACTS[name]: numbers.pop(name) for name in FAILURE_FACTS if name in numbers}
+    facts = {name: value for name, value in facts.items() if value is not None}
+    row.update({**({"numbers": numbers} if numbers else {}), **({"facts": facts} if facts else {})})
 
 
 def _row(report: dict, name: str) -> dict:
@@ -1784,6 +1803,27 @@ def _judge(listing: str, changes: str, ignored: str, rule: dict | None) -> bool:
                for path in filter(None, ignored.split("\0")))
 
 
+def _os_key(host) -> tuple[str | None, str | None]:
+    """`(key, distro)` of `host.os`: the OS key of section 3.10 of the contract, and the `ID` of a Linux distribution.
+
+    A part that the host does not give, and a key of an other form, give None."""
+    distro = None
+    if host.os_name == "Windows":
+        name, version = "windows", None if host.os_build is None else "11" if int(host.os_build) >= 22000 else "10"
+    elif host.os_name == "Darwin":
+        name, version = "macos", None if host.os_build is None else str(host.os_build).split(".")[0]
+    else:
+        try:
+            release = platform.freedesktop_os_release()
+        except OSError:
+            return None, None
+        name = release["ID"].lower()
+        version = release.get("VERSION_ID", "rolling").lower().replace("-", "_")
+        distro = name if REASON_CODE.match(name) else None
+    key = f"{name}-{version}-{ARCHES.get(host.arch.lower(), host.arch.lower())}"
+    return key if version and OS_KEY.match(key) else None, distro
+
+
 def _host(host) -> dict:
     """The block `host` of section 3.3 of the contract. Each memory value is in bytes, rounded down to a whole MiB."""
     from skellytracker.core.eps import evidence
@@ -1791,11 +1831,13 @@ def _host(host) -> dict:
     def whole_mib(value):
         return value if value is None else value // MIB * MIB
 
+    key, distro = _os_key(host)
     return {"os": {"name": OS_NAMES.get(host.os_name, host.os_name), "release": host.os_release, "version": host.os_version,
-                   "build": host.os_build, "label": host.os_label, "arch": ARCHES.get(host.arch.lower(), host.arch.lower())},
+                   "build": host.os_build, "label": host.os_label, "arch": ARCHES.get(host.arch.lower(), host.arch.lower()),
+                   "key": key, "distro": distro},
             "cpu": {"name": host.cpu_name}, "memory_bytes": whole_mib(host.memory_total_bytes),
-            "gpus": [{"vendor": gpu.vendor, "name": gpu.name, "id": evidence.gpu_id(gpu), "driver_version": gpu.driver_version,
-                      "vram_bytes": whole_mib(gpu.vram_total_bytes), "shared_memory_bytes": whole_mib(gpu.shared_memory_bytes)}
+            "gpus": [{"vendor": gpu.vendor, "name": gpu.name, "id": evidence.gpu_id(gpu), "driver_stack": gpu.driver_stack,
+                      "driver_version": gpu.driver_version, "vram_bytes": whole_mib(gpu.vram_total_bytes), "shared_memory_bytes": whole_mib(gpu.shared_memory_bytes)}
                      for gpu in host.gpus]}
 
 

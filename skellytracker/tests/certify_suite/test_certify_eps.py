@@ -199,7 +199,7 @@ def test_the_frame_removes_the_package_of_section_3_also_after_a_crash(tmp_path,
     cp.run_suite(fakes, {3}, out, yes=True, work=work, interactive=False, command=lambda section, _work: [sys.executable, "-c", crash])
     checks = [c for c in cp.report_data(out.read_text(encoding="utf-8"))["modules"][0]["checks"] if c["name"].startswith("suite:")]
     assert removed == [added] and kept in packages and not work.exists()
-    assert checks == [{"name": "suite:packs", "result": "fail", "reason": "crashed", "numbers": checks[0]["numbers"]},
+    assert checks == [{"name": "suite:packs", "result": "fail", "reason": "crashed", "numbers": checks[0]["numbers"], "facts": {"exit_code": 3}},
                       {"name": f"suite:packs:remove-{added}", "result": "pass", "reason": None}]
 
 
