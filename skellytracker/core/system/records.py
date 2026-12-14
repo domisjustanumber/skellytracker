@@ -9,6 +9,7 @@ from dataclasses import dataclass
 from typing import Literal
 
 GpuVendor = Literal["nvidia", "amd", "intel", "apple", "other"]
+DriverStack = Literal["nvidia", "wddm", "rocm", "apple"]
 
 
 @dataclass(frozen=True)
@@ -31,6 +32,11 @@ class GpuInfo:
     `None` when DXCore does not give it. On Linux it is the fact that the kernel driver states (`amdgpu`, `i915`, `xe`),
     and `None` for each other driver. On macOS it is `None`. `amd_gfx_target` is the ROCm target of an AMD GPU on Linux,
     for example `gfx1100`, from the value `gfx_target_version` of the kernel driver. It is `None` when the driver gives none.
+    `driver_stack` names the stack whose version is in `driver_version`. `nvidia`: the NVIDIA version on each OS, for
+    example `610.88`. `wddm`: the four-part Windows version of each other GPU on Windows. `rocm`: the ROCm release of an AMD
+    GPU on a Linux host with ROCm. `apple`: the macOS version, because macOS holds the GPU driver. It is `None` for each
+    other GPU on Linux, where `driver_version` is the version of the kernel module or `None`, and for a version in another
+    form than its stack has.
     """
 
     key: str
@@ -44,6 +50,7 @@ class GpuInfo:
     is_software: bool | None = None
     luid: int | None = None
     driver_version: str | None = None
+    driver_stack: DriverStack | None = None
     vram_total_bytes: int | None = None
     shared_memory_bytes: int | None = None
     amd_gfx_target: str | None = None

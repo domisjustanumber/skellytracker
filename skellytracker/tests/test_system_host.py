@@ -57,6 +57,33 @@ def test_merge_keeps_the_os_facts_and_other_vendors(monkeypatch):
     assert other.vendor == "amd" and other.driver_version == "32.0.16.1088" and other.nvidia is None
 
 
+@pytest.mark.parametrize(("vendor", "version", "os_name", "expected"), [
+    ("nvidia", "610.88", "Windows", ("nvidia", "610.88")),
+    ("nvidia", "32.0.16.1088", "Windows", ("nvidia", "610.88")),  # the DXGI value, when NVML gives nothing
+    ("nvidia", "580.95.05", "Linux", ("nvidia", "580.95.05")),
+    ("nvidia", None, "Linux", (None, None)),  # for example the `nouveau` driver
+    ("intel", "32.0.101.7088", "Windows", ("wddm", "32.0.101.7088")),
+    ("amd", "32.0.21025.1024", "Windows", ("wddm", "32.0.21025.1024")),
+    ("amd", "6.8.5", "Linux", ("rocm", "10.2.0")),
+    ("intel", None, "Linux", (None, None)),
+    ("amd", None, "Darwin", ("apple", "26.1")),
+    ("apple", None, "Darwin", ("apple", "26.1")),
+])
+def test_the_driver_stack_names_the_stack_of_the_driver_version(vendor, version, os_name, expected):
+    gpu = host_module.with_driver_stack(GpuInfo(key="x", vendor=vendor, driver_version=version), os_name, macos="26.1", rocm="10.2.0")
+    assert (gpu.driver_stack, gpu.driver_version) == expected
+
+
+def test_an_amd_gpu_on_linux_with_no_rocm_keeps_the_version_of_the_kernel_module():
+    gpu = host_module.with_driver_stack(GpuInfo(key="x", vendor="amd", driver_version="6.8.5"), "Linux")
+    assert (gpu.driver_stack, gpu.driver_version) == (None, "6.8.5")
+
+
+def test_the_nvidia_form_of_a_windows_driver_version():
+    assert host_module.nvidia_driver_version("31.0.15.5222") == "552.22"
+    assert host_module.nvidia_driver_version("32.0.101.7088") == "32.0.101.7088"  # an Intel version has other part lengths
+
+
 def test_merge_keeps_is_integrated_of_the_os_gpu(monkeypatch):
     install_nvml(monkeypatch, FakeNvml([nvml_gpu()]))
     dedicated = dataclasses.replace(adapter("0000:01:00.0", luid=5), is_integrated=False)  # DXCore `IsIntegrated` on Windows

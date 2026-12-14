@@ -294,22 +294,15 @@ def run_method(name: str, source, parser: Callable[[str], dict], timeout: float 
 # --------------------------------------------------------------------------------------------
 
 
-def nvidia_driver(version: str) -> str:
-    """The NVIDIA form of a Windows driver version: `32.0.16.1088` -> `610.88`. Other texts do not change."""
-    match = re.fullmatch(r"\d+\.\d+\.(\d{2})\.(\d{4})", version)  # an Intel or AMD version has other part lengths
-    if match is None:
-        return version
-    digits = (match[1] + match[2])[-5:]
-    return f"{digits[:3]}.{digits[3:]}"
-
-
 def same(field: str, ours, theirs) -> bool:
     a, b = (" ".join(str(value).split()).casefold() for value in (ours, theirs))
     if field == "os_label":
         a, b = a.removeprefix("microsoft "), b.removeprefix("microsoft ")
         return a.startswith(b) or b.startswith(a)
     if field == "driver_version":
-        return nvidia_driver(a) == nvidia_driver(b)
+        from skellytracker.core.system.host import nvidia_driver_version
+
+        return nvidia_driver_version(a) == nvidia_driver_version(b)
     return a == b
 
 
