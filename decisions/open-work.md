@@ -139,8 +139,8 @@ The implementation-stage work is in the stages of phase 1 and phase 2 of the
   pin the merged commit, and run `uv run python tools/kit_sync.py pull`.
 - **Skipped units of the kit.** The kit tests of `link_skills.py` and `move_agent_history.py` fail on
   Windows. When the kit fixes them, remove these units from `skip` of `kit.toml` and run `pull`.
-  The version of this repository is CalVer. The commit that moves it to
-  SemVer also removes the versions units from `skip` of `kit.toml` and pulls them
+  The versions unit waits for the fix of the release tool in the kit. Then remove its units and
+  `local-hooks` from `skip`, and run `pull`
   ([ADR-1P6H](entries/1P6H-kit-1-0-layout-and-the-skipped-units.md) item 2).
 - **Rulings of 2026-11-23**
   ([ADR-4JAW](entries/4JAW-rulings-of-2026-11-23-on-sessions-the-certify-prompt-and-linux.md)):

@@ -9,8 +9,8 @@ skip = [
     # The user owns .github/workflows/. This repository does not take the kit workflows.
     ".github/workflows/doc-checks.yml",
     ".github/workflows/secrets.yml",
-    # The versions unit. tools/release.py accepts only SemVer, and [tool.bumpver] of pyproject.toml is CalVer.
-    # Take these units in the commit that moves the version to SemVer.
+    # The versions unit. The kit changes how tools/release.py makes a tag. Take these units in the pull after
+    # that change (ADR-1Q10).
     ".github/workflows/versions.yml",
     "AGENTS.md#versions",
     "tools/release.py",

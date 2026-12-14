@@ -831,7 +831,7 @@ def test_the_full_level_keeps_the_ep_checks_when_a_child_ends_or_the_video_check
 def test_a_version_that_is_not_semver_gives_no_version(monkeypatch):
     monkeypatch.setattr(package_certification, "_commit", lambda: (COMMIT, False, "git", RULE_SHA))
     for version, reasons in (("2.0.0", []), ("2.0.0-rc.1", []), ("v2024.09.1019", ["no-version"]), ("2.0.0rc1", ["no-version"])):
-        monkeypatch.setattr(package_certification.importlib.metadata, "version", lambda name, v=version: v)
+        monkeypatch.setattr(skellytracker, "__version__", version)
         package, found = package_certification._package()
         assert package["version"] == version and found == reasons
 
@@ -843,7 +843,7 @@ def test_the_commit_comes_from_the_build_info_then_a_git_url_then_git_else_none(
     assert package_certification._commit() == (COMMIT, False, "build-file", None)
     package, reasons = package_certification._package()
     assert (package["tree_modified"], package["tree_check"], "tree_rule" in package) == (False, "build-file", False)
-    assert reasons in (["tree-not-checked"], ["no-version", "tree-not-checked"])  # a value that only the build wrote
+    assert reasons == ["tree-not-checked"]  # a value that only the build wrote
     monkeypatch.delitem(sys.modules, "skellytracker._build_info")
     monkeypatch.delattr(skellytracker, "_build_info")
     # an install from a git URL: the commit of its PEP 610 record, and no check of the installed files
@@ -892,7 +892,7 @@ def test_the_record_check_of_an_installed_wheel_proves_the_tree(monkeypatch, tmp
     assert package_certification._commit() == (None, False, "record", None)  # a wheel of a local folder: no commit
     text["direct_url.json"] = json.dumps({"url": "x", "vcs_info": {"vcs": "git", "commit_id": COMMIT}})
     assert package_certification._commit() == (COMMIT, False, "record", None)  # an install from a git URL
-    assert package_certification._package()[1] in ([], ["no-version"])
+    assert package_certification._package()[1] == []  # `__version__` is SemVer
     text["direct_url.json"] = None
     for built, modified in ((False, False), (None, None), (True, True)):  # the tree state that the build wrote also counts
         monkeypatch.setitem(sys.modules, "skellytracker._build_info", types.SimpleNamespace(COMMIT=COMMIT, TREE_MODIFIED=built))

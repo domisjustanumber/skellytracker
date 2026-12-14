@@ -10,11 +10,13 @@ from pathlib import Path
 
 from pydantic import ValidationError
 
-from skellytracker import __version__ as _INSTALLED_VERSION
 from skellytracker.core.sidecar.errors import SidecarSchemaVersionError, SidecarValidationError
 from skellytracker.core.sidecar.model import SidecarModel
 from skellytracker.core.sidecar.resolution import resolve_sidecar_composition
 from skellytracker.core.sidecar.versioning import is_schema_version_supported
+
+# The last CalVer version of skellytracker. The package version is SemVer now, and this old format reads only CalVer (ADR-1Q10).
+_LAST_CALVER_VERSION = "v2024.09.1019"
 
 
 def load_sidecar(path: Path, cache_dir: Path | None = None) -> SidecarModel:
@@ -45,10 +47,10 @@ def load_sidecar(path: Path, cache_dir: Path | None = None) -> SidecarModel:
             file_path=path,
         )
 
-    if not is_schema_version_supported(sidecar.schema_version, _INSTALLED_VERSION):
+    if not is_schema_version_supported(sidecar.schema_version, _LAST_CALVER_VERSION):
         raise SidecarSchemaVersionError(
-            f"Sidecar schema_version {sidecar.schema_version!r} is newer than the installed "
-            f"skellytracker version {_INSTALLED_VERSION!r}. Upgrade skellytracker to load this sidecar.",
+            f"Sidecar schema_version {sidecar.schema_version!r} is newer than "
+            f"{_LAST_CALVER_VERSION!r}, the last version of the old sidecar format.",
             file_path=path,
         )
 

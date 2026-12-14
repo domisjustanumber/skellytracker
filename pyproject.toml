@@ -191,15 +191,15 @@ exclude-dependencies = ["opencv-python"]
 Homepage = "https://github.com/freemocap/skellytracker"
 
 [tool.bumpver]
-current_version = "v2024.09.1019"
-version_pattern = "vYYYY.0M.BUILD[-TAG]"
-commit_message = "Bump version {old_version} -> {new_version}"
-commit = true
-tag = true
-push = true
+current_version = "2.0.0-alpha.0"
+version_pattern = "MAJOR.MINOR.PATCH[-TAG.NUM]"
+commit = false
+tag = false
+push = false
 
 [tool.bumpver.file_patterns]
-"skellytracker/__init__.py" = ["{version}"]
+"pyproject.toml" = ['current_version = "{version}"']
+"skellytracker/__init__.py" = ['__version__ = "{version}"']
 
 [tool.ruff.lint]
 # The rule set of ruff 0.15: ruff 0.16 made the default set much larger, and ISC004 left preview.

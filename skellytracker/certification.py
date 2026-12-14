@@ -1606,12 +1606,10 @@ def _base_report(level: str, created: str, host) -> tuple[dict, list[str]]:
 
 def _package() -> tuple[dict, list[str]]:
     """The block `package` and its evidence reasons: `no-version`, `no-commit` and `modified-tree`."""
-    try:
-        version = importlib.metadata.version("skellytracker")
-    except importlib.metadata.PackageNotFoundError:
-        version = None
+    from skellytracker import __version__ as version  # the metadata has the PEP 440 form `2.0.0a0`; the contract needs SemVer (ADR-1Q10)
+
     commit, modified, check, rule = _commit()
-    reasons = [code for code, bad in (("no-version", not (version and SEMVER.match(version))),
+    reasons = [code for code, bad in (("no-version", not SEMVER.match(version)),
                                       ("no-commit", not (commit and COMMIT.match(commit))),
                                       ("modified-tree", modified is not False),
                                       ("tree-not-checked", modified is False and check not in TREE_PROVED)) if bad]

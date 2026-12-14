@@ -43,6 +43,7 @@ These entries are `accepted`.
 | [Z8Q8](entries/Z8Q8-sources-and-research-module-in-the-kit.md) | The sources rules and the research module go into the kit; kit copies of the citation tools from freemocap/project; `research/` is a module here | accepted |
 | [X08T](entries/X08T-amd-eps-rocm-wheels-and-field-test-offer.md) | AMD: ROCm 10.2 wheels in the `migraphx` pack; no Windows ML `migraphx`; field-test EPs in the prompt | accepted |
 | [1P6H](entries/1P6H-kit-1-0-layout-and-the-skipped-units.md) | The layout of kit 1.0.0: skills in `.agents/skills/`, a local link for Claude Code; the skipped units; the versions unit waits for SemVer; supersedes Q1NY | accepted |
+| [1Q10](entries/1Q10-the-version-is-semver-from-2-0-0-alpha-0.md) | The version is SemVer from `2.0.0-alpha.0`; the old sidecar loader compares with a fixed CalVer value; `certify()` reports `__version__` | accepted |
 
 ### Proposed
 

@@ -12,8 +12,8 @@ repos:
   # /kit
   - repo: local
     hooks:
-      # This block is local text: kit.toml skips it. The kit block also has the hook `versions`, which needs a
-      # SemVer version, and the hook `skills-link-make`, which takes the post-checkout hook of tools/graphify_hooks.py.
+      # This block is local text: kit.toml skips it. The kit block also has the hook `versions`
+      # of the skipped versions unit, and the hook `skills-link-make`, which takes the post-checkout hook of tools/graphify_hooks.py.
       # kit:local-hooks
       # Only the files of the commit. The doc test and CI check each file of the repo.
       - id: private-data

@@ -411,8 +411,8 @@ Not in this stage:
 
 - The section [License and training data](../../skellyspecs/model-sidecars/common/license.md) is `draft`, so the
   `2.0.0` release (stage 2.5) also needs its graduation or its removal from the release.
-- The bump of skellytracker to `2.0.0` and the SemVer pattern of `bumpver` in `pyproject.toml` are
-  the work of the user. They are not items of this plan.
+- The bump of skellytracker from `2.0.0-alpha.0` to `2.0.0` is the work of the user. It is not an
+  item of this plan ([ADR-1Q10](../decisions/entries/1Q10-the-version-is-semver-from-2-0-0-alpha-0.md)).
 
 ### 1.5 Spec processing (was N2)
 

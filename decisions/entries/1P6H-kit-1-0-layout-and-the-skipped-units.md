@@ -13,8 +13,9 @@ This entry supersedes [ADR-Q1NY](Q1NY-two-way-kit-sync-in-skellytracker.md) in f
    `../skellyspecs` until that repository takes the same layout.
 2. **Skipped units.** `[sync] skip` of `kit.toml` lists each skipped unit with its reason:
    - the three workflow files: the user owns `.github/workflows/`;
-   - the versions unit, until the version of this repository is SemVer. The commit that moves
-     `[tool.bumpver]` of `pyproject.toml` to SemVer also takes these units;
+   - the versions unit. The version of this repository was CalVer at the pull. It is SemVer now
+     ([ADR-1Q10](1Q10-the-version-is-semver-from-2-0-0-alpha-0.md)). The pull after the kit fixes its
+     release tool takes these units;
    - the block `local-hooks`, because it holds the hook of `tools/release.py` and the post-checkout
      and post-merge hook `skills-link-make`. `tools/graphify_hooks.py install` refuses when another
      hook has these places ([ADR-87B2](87B2-local-graphify-code-graph.md)). The local block holds each
@@ -54,7 +55,7 @@ This entry supersedes [ADR-Q1NY](Q1NY-two-way-kit-sync-in-skellytracker.md) in f
 
 - The user: migrate now, on the working branch, before the first kit release.
 - `tools/kit_sync.py` of the old layout does not find the kit in its new folder.
-- The version of this repository is CalVer, `v2024.09.1019`. `tools/release.py` accepts only SemVer.
+- The version of this repository was CalVer, `v2024.09.1019`, at the pull. `tools/release.py` accepts only SemVer.
 
 ## Evidence
 
@@ -76,5 +77,5 @@ On Windows 11, `uv run pytest tools/tests` gave 4 failures in the kit tests, in 
 
 ## Open work
 
-- Take the versions unit with the move to SemVer ([open-work.md](../open-work.md)).
+- Take the versions unit after the kit fixes its release tool ([open-work.md](../open-work.md)).
 - Take the skipped tests after the kit fixes them ([open-work.md](../open-work.md)).

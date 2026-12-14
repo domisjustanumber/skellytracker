@@ -6,7 +6,7 @@ import os
 os.environ.setdefault("ORT_DISABLE_TELEMETRY", "1")
 
 __package_name__ = "skellytracker"
-__version__ = "v2024.09.1019"
+__version__ = "2.0.0-alpha.0"
 
 __author__ = """Skelly FreeMoCap"""
 __email__ = "info@freemocap.org"
