@@ -1,6 +1,6 @@
 # C3E5 — The skill `ask-the-user` is the one place for the form of a question; an entry that is not pushed can change
 
-**Status:** absorbed into [`ask-the-user/SKILL.md#steps`](../../.agents/skills/ask-the-user/SKILL.md#steps), [`ask-the-user/SKILL.md#the-first-message`](../../.agents/skills/ask-the-user/SKILL.md#the-first-message), [`ask-the-user/SKILL.md#changes-to-rules`](../../.agents/skills/ask-the-user/SKILL.md#changes-to-rules), [`ask-the-user/SKILL.md#the-explanation`](../../.agents/skills/ask-the-user/SKILL.md#the-explanation), [`ask-the-user/SKILL.md#check-before-you-send`](../../.agents/skills/ask-the-user/SKILL.md#check-before-you-send), [`hand-over.md#decision-questions`](../../../skellyspecs/model-sidecars/model-addition-workflow/hand-over.md#decision-questions), [`change-decision-log`: Rules](../../.agents/skills/change-decision-log/SKILL.md#rules), [`stack-commit/SKILL.md#commit-commands`](../../.agents/skills/stack-commit/SKILL.md#commit-commands), [`brief-subagent/SKILL.md#the-brief`](../../.agents/skills/brief-subagent/SKILL.md#the-brief), [`brief-subagent/SKILL.md#the-result`](../../.agents/skills/brief-subagent/SKILL.md#the-result), [`change-sidecar-spec/SKILL.md#procedure-d-another-spec-edit`](../../../skellyspecs/.claude/skills/change-sidecar-spec/SKILL.md#procedure-d-another-spec-edit), 2026-11-15 (user; PR: pending).
+**Status:** absorbed into [`ask-the-user/SKILL.md#steps`](../../.agents/skills/ask-the-user/SKILL.md#steps), [`ask-the-user/SKILL.md#the-first-message`](../../.agents/skills/ask-the-user/SKILL.md#the-first-message), [`ask-the-user/SKILL.md#changes-to-rules`](../../.agents/skills/ask-the-user/SKILL.md#changes-to-rules), [`ask-the-user/SKILL.md#the-explanation`](../../.agents/skills/ask-the-user/SKILL.md#the-explanation), [`ask-the-user/SKILL.md#check-before-you-send`](../../.agents/skills/ask-the-user/SKILL.md#check-before-you-send), [`hand-over.md#decision-questions`](../../../skellyspecs/model-sidecars/model-addition-workflow/hand-over.md#decision-questions), [`change-decision-log`: Rules](../../.agents/skills/change-decision-log/SKILL.md#rules), [`stack-commit/SKILL.md#commit-commands`](../../.agents/skills/stack-commit/SKILL.md#commit-commands), [`brief-subagent/SKILL.md#the-brief`](../../.agents/skills/brief-subagent/SKILL.md#the-brief), [`brief-subagent/SKILL.md#the-result`](../../.agents/skills/brief-subagent/SKILL.md#the-result), [`change-sidecar-spec/SKILL.md#procedure-d-another-spec-edit`](../../../skellyspecs/.agents/skills/change-sidecar-spec/SKILL.md#procedure-d-another-spec-edit), 2026-11-15 (user; PR: pending).
 
 ## Decision
 
@@ -36,7 +36,7 @@ item 2. Item 5 is new. Item 6 restates 9K2M items 1, 3 and 4 by links.
 6. **Rules that stay.** [Commit commands](../../.agents/skills/stack-commit/SKILL.md#commit-commands),
    [The brief](../../.agents/skills/brief-subagent/SKILL.md#the-brief),
    [The result](../../.agents/skills/brief-subagent/SKILL.md#the-result) and
-   [Procedure D](../../../skellyspecs/.claude/skills/change-sidecar-spec/SKILL.md#procedure-d-another-spec-edit)
+   [Procedure D](../../../skellyspecs/.agents/skills/change-sidecar-spec/SKILL.md#procedure-d-another-spec-edit)
    state 9K2M items 1, 3 and 4.
 
 ## Reason

@@ -9,8 +9,8 @@ This entry supersedes [ADR-Q1NY](Q1NY-two-way-kit-sync-in-skellytracker.md) in f
 1. **Layout.** The kit is in `repo-kit/` of freemocap/project. The skills of this repository are in
    `.agents/skills/`, and `.claude/skills` is a local link that git ignores
    ([Section 2](../../AGENTS.md#2-skills)). [`README.md`](../../.agents/skills/README.md) of that
-   folder gives the source of each skill. The spec skills stay in `.claude/skills/` of
-   `../skellyspecs` until that repository takes the same layout.
+   folder gives the source of each skill. The spec skills are in `.agents/skills/` of
+   `../skellyspecs`, which has the same layout.
 2. **Skipped units.** `[sync] skip` of `kit.toml` lists each skipped unit with its reason:
    - `doc-checks.yml`, because `tests-fast.yml` runs the same tests;
    - the block `tests`, because the first test run downloads its files
@@ -58,5 +58,4 @@ This entry supersedes [ADR-Q1NY](Q1NY-two-way-kit-sync-in-skellytracker.md) in f
   ([ADR-1Q10](1Q10-the-version-is-semver-from-2-0-0-alpha-0.md)). A third pull took kit commit
   `2fb52f517e25`, and a fourth took `ffa076995d77`. Each one is version `1.0.0-alpha.0`.
 - The certify report format moved from `skellycertify` to `certify-reports/report-format.md` of
-  `skellyspecs`. The fourth pull changed the values of `kit.toml` that name it. The pinned commit
-  of `skellyspecs` does not have this file yet.
+  `skellyspecs`. The fourth pull changed the values of `kit.toml` that name it.

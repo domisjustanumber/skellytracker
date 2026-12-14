@@ -1,6 +1,6 @@
 # 6GE2 — Spec version follows the skellytracker version
 
-**Status:** absorbed into [`versioning.md#behaviour`](../../../skellyspecs/model-sidecars/format/versioning.md#behaviour), [`versioning.md#semantics`](../../../skellyspecs/model-sidecars/format/versioning.md#semantics), [`versioning.md#validation-rules`](../../../skellyspecs/model-sidecars/format/versioning.md#validation-rules), [`versioning.md#authoring-guidance`](../../../skellyspecs/model-sidecars/format/versioning.md#authoring-guidance), [`changelog.md#revisions`](../../../skellyspecs/model-sidecars/changelog.md#revisions), [`changelog.md#scope-of-this-revision`](../../../skellyspecs/model-sidecars/changelog.md#scope-of-this-revision), [`spec-edit-rules.md#the-open-target`](../../../skellyspecs/.claude/skills/change-sidecar-spec/spec-edit-rules.md#the-open-target), [`spec-edit-rules.md#changelogmd`](../../../skellyspecs/.claude/skills/change-sidecar-spec/spec-edit-rules.md#changelogmd), [`spec-edit-rules.md#rule-ids-and-section-ids`](../../../skellyspecs/.claude/skills/change-sidecar-spec/spec-edit-rules.md#rule-ids-and-section-ids), [`validation-and-publishing.md#publishing`](../../../skellyspecs/model-sidecars/model-addition-workflow/validation-and-publishing.md#publishing), [`model-sidecar/README.md#core-properties`](../../../skellyspecs/model-sidecars/README.md#core-properties), [`test_changelog_revision.py`](../../../skellyspecs/tools/tests/test_changelog_revision.py), 2026-11-10 (user; PR: pending); superseded by [J0P4](J0P4-skellyspecs-gives-the-spec-versions-and-the-loaders-take-alpha-1.md), 2026-12-14 (user; PR: pending).
+**Status:** absorbed into [`versioning.md#behaviour`](../../../skellyspecs/model-sidecars/format/versioning.md#behaviour), [`versioning.md#semantics`](../../../skellyspecs/model-sidecars/format/versioning.md#semantics), [`versioning.md#validation-rules`](../../../skellyspecs/model-sidecars/format/versioning.md#validation-rules), [`versioning.md#authoring-guidance`](../../../skellyspecs/model-sidecars/format/versioning.md#authoring-guidance), [`changelog.md#revisions`](../../../skellyspecs/model-sidecars/changelog.md#revisions), [`changelog.md#scope-of-this-revision`](../../../skellyspecs/model-sidecars/changelog.md#scope-of-this-revision), [`spec-edit-rules.md#the-open-target`](../../../skellyspecs/.agents/skills/change-sidecar-spec/spec-edit-rules.md#the-open-target), [`spec-edit-rules.md#changelogmd`](../../../skellyspecs/.agents/skills/change-sidecar-spec/spec-edit-rules.md#changelogmd), [`spec-edit-rules.md#rule-ids-and-section-ids`](../../../skellyspecs/.agents/skills/change-sidecar-spec/spec-edit-rules.md#rule-ids-and-section-ids), [`validation-and-publishing.md#publishing`](../../../skellyspecs/model-sidecars/model-addition-workflow/validation-and-publishing.md#publishing), [`model-sidecar/README.md#core-properties`](../../../skellyspecs/model-sidecars/README.md#core-properties), [`test_changelog_revision.py`](../../../skellyspecs/tools/tests/test_changelog_revision.py), 2026-11-10 (user; PR: pending); superseded by [J0P4](J0P4-skellyspecs-gives-the-spec-versions-and-the-loaders-take-alpha-1.md), 2026-12-14 (user; PR: pending).
 
 ## Decision
 
@@ -44,7 +44,7 @@ workflow commit of [ADR-0QKK](0QKK-no-legacy-layer.md) item 6.
    - SS2E item 2: [Revisions](../../../skellyspecs/model-sidecars/changelog.md#revisions), and the docstring
      of `tools/tests/test_changelog_revision.py`.
    - SS2E item 3: the
-     [`change-sidecar-spec` skill](../../../skellyspecs/.claude/skills/change-sidecar-spec/spec-edit-rules.md#changelogmd).
+     [`change-sidecar-spec` skill](../../../skellyspecs/.agents/skills/change-sidecar-spec/spec-edit-rules.md#changelogmd).
    - SS2E item 4: [Behaviour](../../../skellyspecs/model-sidecars/format/versioning.md#behaviour) and
      [Authoring guidance](../../../skellyspecs/model-sidecars/format/versioning.md#authoring-guidance), with
      the ban of item 4. The workflow commit of [ADR-0QKK](0QKK-no-legacy-layer.md) item 6
@@ -86,3 +86,5 @@ workflow commit of [ADR-0QKK](0QKK-no-legacy-layer.md) item 6.
 
 - **The spec-owned `"1"` with revision `1.N`.** Two numbers for one contract.
 - **Renumber the rules until the first release.** An exporter intake would cite a rule that moved.
+
+_Edited 2026-12-14 (this PR): link repair._
