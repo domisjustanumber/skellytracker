@@ -17,7 +17,7 @@ proposal (6J8E item 6).
 1. **Triage.** Ask the user if skellytracker implements the `recorded` proposal for acceptance. Use
    the skill [`ask-the-user`](../ask-the-user/SKILL.md).
 2. **Plan.** Do steps 1 to 4 of [`implement-sidecar-section`](SKILL.md). Use the proposed text of
-   the record (part 2 of `specs/model-sidecar/proposals/<slug>/proposal.md`), not the current spec
+   the record (part 2 of `../skellyspecs/model-sidecars/proposals/<slug>/proposal.md`), not the current spec
    text.
 3. **Apply the patch.** If the record has `skellytracker.patch`, follow
    [Patch review](../../../../skellyspecs/model-sidecars/model-addition-workflow/hand-over.md#patch-review).

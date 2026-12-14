@@ -34,16 +34,25 @@ gives the order of the steps, the inputs, the outputs and the stop points.
 
 | Output | Where |
 |---|---|
-| The code of each step | `skellytracker/`, for example a function under `skellytracker/core/detectors/processing/` and a validator in `skellytracker/core/sidecar/model.py` |
+| The code of each step | `skellytracker/`, for example a function under `skellytracker/core/detectors/processing/` and a rule in `skellytracker/core/model_spec/rules.py` |
 | The line `Implements: <section-id>` | The docstring of each implementing function |
-| The adapter | An entry in `PACKAGE_RUNNERS` of `skellytracker/tests/spec/test_package_vectors.py` that runs the implementing function on one case of `specs/model-sidecar/vectors/<section-id>.yaml` |
+| The adapter | An entry in `PACKAGE_RUNNERS` of `skellytracker/tests/spec/test_package_vectors.py` that runs the implementing function on one case of `../skellyspecs/model-sidecars/vectors/<section-id>.yaml` |
 | The new front matter | `implemented_by`, `status` and `tests` of the section file |
-| The new `verified_against` | The vector file `specs/model-sidecar/vectors/<section-id>.yaml` |
-| The new traceability matrix | `specs/model-sidecar/TRACEABILITY.md` |
+| The new `verified_against` | The vector file `../skellyspecs/model-sidecars/vectors/<section-id>.yaml` |
+| The new traceability matrix | `../skellyspecs/model-sidecars/TRACEABILITY.md` |
 
 The adapter of a selection section compares `boxes_xyxy` in the space that `boxes_space` of the case
 names (`model_input` or `source`). It does not infer the space from the other keys
 ([ADR-0PK7](../../../decisions/entries/0PK7-selection-boxes-space-flag.md)).
+
+## Exporter repos
+
+An exporter repo is read-only evidence. Read its code, and compare your results with it. The user
+decides each change of an exporter repo. Thus a plan, a report or a PR body of this work states only
+facts about an exporter, and holds no change or proposed fix for it.
+
+When an exporter function is wrong, report these facts to the user: the function as `path:line`, the
+vector case, the result of the function and the result that the normative text gives.
 
 ## Procedure
 
@@ -67,10 +76,10 @@ names (`model_input` or `source`). It does not infer the space from the other ke
 | Evidence | Where to look |
 |---|---|
 | A reference example that uses the section | [`TRACEABILITY.md`](../../../../skellyspecs/model-sidecars/TRACEABILITY.md#models-and-sections), "Models and sections": the row of the section, in the columns of the models whose root holds `example` (see "Models") |
-| Verified vectors | `specs/model-sidecar/vectors/<section-id>.yaml`: `verified_against` at the top of the file, or for each case. `unverified: <reason>` means that no implementation verified the file. |
-| A reference implementation | `specs/model-sidecar/reference/<section_module>.py` |
+| Verified vectors | `../skellyspecs/model-sidecars/vectors/<section-id>.yaml`: `verified_against` at the top of the file, or for each case. `unverified: <reason>` means that no implementation verified the file. |
+| A reference implementation | `../skellyspecs/model-sidecars/reference/<section_module>.py` |
 | An exporter implementation | `external_impl` in the front matter, and "External implementations" in `TRACEABILITY.md` |
-| A bundle that waits to land | `uv run --no-sync python -B tools/intake_bundle.py list --root intakes` ([Hand-over bundles](../../../../skellyspecs/model-sidecars/model-addition-workflow/hand-over.md)): a `model` bundle with `reference/<section_module>.py`, and each `proposal` bundle that changes the section. Read the files. Do not change them. |
+| A bundle that waits to land | `uv run --no-sync python -B ../skellyspecs/tools/intake_bundle.py list --root intakes` ([Hand-over bundles](../../../../skellyspecs/model-sidecars/model-addition-workflow/hand-over.md)): a `model` bundle with `reference/<section_module>.py`, and each `proposal` bundle that changes the section. Read the files. Do not change them. |
 
 If the section has no vector file, the section has no verified vectors.
 
@@ -103,12 +112,12 @@ A skellytracker session must land it first, with the skill
    `load`) and their `status`.
 2. For each step that is not `implemented`, write where the code goes. Use the implementer guidance.
    If the guidance does not say, write `for the implementer` and the open question.
-3. Write the dispatch point, for example a branch in `preprocess_image` in
-   `skellytracker/core/detectors/processing/image_preprocessing.py`. If no code dispatches on the
+3. Write the dispatch point, for example a branch in `resize_image` in
+   `skellytracker/core/detectors/processing/pre/preprocess.py`. If no code dispatches on the
    field of the section yet, write `none yet`. Write where a new dispatch point can go as
    `for the implementer`.
-4. Write the validator changes in `skellytracker/core/sidecar/model.py`, with the rule ID of each
-   validation rule.
+4. Write the validator changes in `skellytracker/core/model_spec/rules.py`, with the rule ID of each
+   validation rule. Write each new field in `skellytracker/core/model_spec/model.py`.
 5. Write the tests: the adapter in `PACKAGE_RUNNERS`, a test for each rule ID, and a golden parity
    test if the implementer guidance names one.
 6. Write the existing code that the change touches. If no code does a step yet (`missing`), write the
@@ -130,12 +139,13 @@ A skellytracker session must land it first, with the skill
 ### Step 5: Port or compare
 
 1. If a reference implementation exists, port it into the package. The package must not import from
-   `specs/`. If the reference module imports another reference module, call the package code of that
+   `../skellyspecs`. If the reference module imports another reference module, call the package code of that
    other section. Do not port it into this section.
-2. If `external_impl` names an exporter function, read it in the exporter repo. Do not change the
-   exporter repo. Compare its results with your code on the vector cases.
+2. If `external_impl` names an exporter function, read it in the exporter repo
+   ([Exporter repos](#exporter-repos)). Compare its results with your code on the vector cases.
 3. If your code does not agree with a reference implementation or with an exporter function, stop.
-   You found a spec defect or a bug. Use the skill
+   You found a spec defect or a bug. If the exporter function is wrong, report it
+   ([Exporter repos](#exporter-repos)). For a spec defect, use the skill
    [`propose-sidecar-change`](../../../../skellyspecs/.claude/skills/propose-sidecar-change/SKILL.md). Do not change the vectors to match
    the code.
 4. From the 2.0.0 pre-release, a proposal gives its code change as `skellytracker.patch`, not as a
@@ -150,13 +160,13 @@ A skellytracker session must land it first, with the skill
 1. Implement each step of the plan from the normative text. Do not keep a legacy reading
    ([ADR-0QKK](../../../decisions/entries/0QKK-no-legacy-layer.md)).
 2. Implement each validation rule of the section. Add a test for each rule ID to
-   `skellytracker/tests/sidecar/test_model_validation.py`.
+   `skellytracker/tests/model_spec/test_model_validation.py`.
 3. Add the line `Implements: <section-id>` to the docstring of each implementing function.
-4. If `tools/tests` has no test that checks the `Implements:` lines, add that test in the same PR.
+4. Run `skellytracker/tests/spec/test_package_traceability.py`. It checks the `Implements:` lines.
 5. Add an adapter to `PACKAGE_RUNNERS` in `skellytracker/tests/spec/test_package_vectors.py`. Its key is the
    `path::symbol` of the implementing function. The adapter runs the function on one case and
    returns the result in the form of `expect`, or `None` when the function cannot run the case. An
-   example is `fit_runner`. Do not add a constant to `tools/make_vectors.py`.
+   example is `fit_runner`. Do not add a constant to `../skellyspecs/tools/make_vectors.py`.
 6. The generic test `test_the_package_agrees_exactly_where_verified_against_names_it` runs the
    adapter on each case of each vector file that names the function in `verified_against`. A case
    that the entry covers must agree with its `expect`. Each other case of that file must differ, or
@@ -165,7 +175,8 @@ A skellytracker session must land it first, with the skill
 7. Every case must pass. Do not edit `expect` by hand.
 8. Add the golden parity test, if the plan has one.
 9. Add the `path::symbol` of the implementing function (the key of its adapter) to
-   `verified_against` in `specs/model-sidecar/vectors/<section-id>.yaml`. Then run `uv run python tools/make_vectors.py`.
+   `verified_against` in `../skellyspecs/model-sidecars/vectors/<section-id>.yaml`. Then run
+   `uv run --directory ../skellyspecs --group specs python tools/make_vectors.py`.
 10. Follow
     [Independence](../../../../skellyspecs/model-sidecars/model-addition-workflow/sidecar-files.md#independence)
     for the implementations that count in `verified_against`.
@@ -180,7 +191,7 @@ A skellytracker session must land it first, with the skill
    - `missing`: no function does the step.
 3. Add the new test files to `tests`.
 4. Regenerate the matrix with `uv run python skellytracker/tests/repo_tools/sidecar_trace_package.py matrix`. Do not edit
-   `specs/model-sidecar/TRACEABILITY.md` by hand.
+   `../skellyspecs/model-sidecars/TRACEABILITY.md` by hand.
 5. If the change completes an item of the [implementation plan](../../../specs/sidecar-implementation-plan.md), delete its bullet
    and add one line to the status of its stage, in the same PR
    ([ADR-5WKW](../../../decisions/entries/5WKW-implementation-work-in-the-plan.md)).
@@ -204,6 +215,6 @@ A skellytracker session must land it first, with the skill
 | Condition | Action |
 |---|---|
 | No reference example uses the section, the vectors are not verified and no reference implementation exists. | Stop after step 3. Do not plan the work. Report the work as blocked, the missing items, the items that end the block and the exporter that owes each item. Do not write the missing items. |
-| Your code does not agree with a reference implementation or an exporter function. | Stop. Use `propose-sidecar-change`. |
+| Your code does not agree with a reference implementation or an exporter function. | Stop. Do item 3 of step 5. |
 | A vector case fails. | Find the cause in the code. Do not change the vector. If the vector does not agree with the text, report a spec defect. |
 | The PR is ready. | Ask the user before the push. |
