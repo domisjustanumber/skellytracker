@@ -1,9 +1,16 @@
 name: Full test suite
 
+# The full set runs on each PR to an upstream branch and by hand, for example on the working branch
+# before its upstream PR. Each push runs only the quick set (ADR-EB5Y).
 on:
   pull_request:
-    branches: [main]
+    branches: [main, development]
   workflow_dispatch:
+
+# A newer push or PR update cancels the older run of the same branch (ADR-EB5Y).
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   test-full:

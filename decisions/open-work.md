@@ -222,4 +222,4 @@ in [8ACK-open-work-facts.md](evidence/8ACK-open-work-facts.md). Build in this or
     file `certify-templates.toml` is optional until it exists.
 
 CI runs `test_eps_session.py` on no Linux runner: `if: runner.os != 'Linux'` in
-`.github/workflows/ep-pack.yml:41`.
+`.github/workflows/ep-pack.yml:48`.

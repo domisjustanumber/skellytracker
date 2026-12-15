@@ -184,6 +184,12 @@ uv run ruff check skellytracker/ tools/ decisions/scripts/  # lint
 - Report each new test or CI failure to the user. Fix the failures of one root cause in one PR. Do
   not put other changes in that PR
   ([ADR-R39S](decisions/entries/R39S-test-fix-on-the-working-branch.md)).
+- CI has two sets ([ADR-EB5Y](decisions/entries/EB5Y-quick-ci-on-each-push-and-full-ci-on-each-upstream-pr.md)).
+  Each push to each branch runs the quick set: lint, the secret scan, the fast tests and the EP pack
+  jobs on Linux and on Windows. A PR to `development` or `main` and a manual run also run the full
+  set: the video tests, the frozen app and the EP pack job on macOS. Run the full set by hand on the
+  working branch before you open its upstream PR. A newer push cancels the older run of the same
+  branch. A PR from an agent branch into the working branch needs a pass of the quick set.
 - CI runs no real model before the 2.0.0 pre-release. The gate on the reference files of a model
   bundle runs on a developer system, and its result is evidence.
 - Send no report to NVIDIA for the nvImageCodec hang, and no report to ONNX Runtime for the exit
