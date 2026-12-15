@@ -305,6 +305,10 @@ def scan_sidecar_roots(
     the top folder of a Hugging Face snapshot. Each sidecar gets the `source` and the `channel` of
     its root: `skellytracker` and `builtin` for the package root, `user` and `user` for the user root
     and for an item of `other_roots`.
+
+    The result stays in a cache of the process. Its key holds the roots and the path, the time and the size of each
+    `.yaml` file of each root, so a new, changed or removed file gives a new scan (ADR-MH5F). A caller must not change
+    the items of the list.
     """
     user = resolve_user_root(user_root)
     places = {lexical_path(package_root): (sources.BUILTIN_SOURCE, "builtin"), user: (sources.USER_SOURCE, "user")}
@@ -312,6 +316,10 @@ def scan_sidecar_roots(
         places.setdefault(source.root, (source.name, source.channel))
     for other in other_roots:
         places.setdefault(lexical_path(other), (sources.USER_SOURCE, "user"))
+    cache_key = (user, lexical_path(package_root), _missing_extra("onnx"),
+                 tuple((root, place, _yaml_stats(root)) for root, place in places.items()))
+    if (cached := _SCANS.get(cache_key)) is not None:
+        return list(cached)
     by_version: dict[tuple[str, str], list[_Sidecar]] = {}
     for root, (source_name, channel) in places.items():
         if not root.is_dir():
@@ -340,7 +348,21 @@ def scan_sidecar_roots(
         if len({found.root for group_key, group in by_version.items() if group_key[0] == key for found in group}) > 1:
             logger.info("the key %s is in more than one sidecar root; the catalog uses %s", key, versions[0].path)
         result.extend(versions)
-    return result
+    if len(_SCANS) >= _SCAN_CACHE_SIZE:
+        _SCANS.pop(next(iter(_SCANS)))
+    _SCANS[cache_key] = result
+    return list(result)
+
+
+_SCAN_CACHE_SIZE = 8  # the scans of the last roots; a test makes a new root for each test
+_SCANS: dict[tuple[Any, ...], list[_Sidecar]] = {}
+
+
+def _yaml_stats(root: Path) -> tuple[tuple[str, int, int], ...]:
+    """The path, the modification time in ns and the size of each `.yaml` file of a root."""
+    if not root.is_dir():
+        return ()
+    return tuple(sorted((str(path), stat.st_mtime_ns, stat.st_size) for path in root.rglob("*.yaml") for stat in (path.stat(),)))
 
 
 # ---------------------------------------------------------------------------------------------

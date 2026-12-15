@@ -86,6 +86,17 @@ def test_the_user_root_is_the_argument_then_the_variable_then_the_default(tmp_pa
     assert resolve_user_root(tmp_path / "argument") == tmp_path / "argument"
 
 
+def test_a_scan_comes_from_the_cache_until_a_file_of_a_root_changes(root: Path) -> None:
+    """ADR-MH5F: the key of the cache holds the path, the time and the size of each `.yaml` file of each root."""
+    path = put(root, BASES["nms"]())
+    first = catalog.scan_sidecar_roots(root)
+    assert [found.key for found in first] == ["demo@demo-exporter"] and catalog.scan_sidecar_roots(root)[0] is first[0]
+    path.write_text(path.read_text(encoding="utf-8").replace("demo-exporter", "other-exporter"), encoding="utf-8")
+    assert [found.key for found in catalog.scan_sidecar_roots(root)] == ["demo@other-exporter"]
+    path.unlink()
+    assert catalog.scan_sidecar_roots(root) == []
+
+
 def test_an_empty_user_root_gives_the_entries_with_no_sidecar(root: Path) -> None:
     entries = list_detectors(root)
     assert [(entry.key, entry.category) for entry in entries] == [
