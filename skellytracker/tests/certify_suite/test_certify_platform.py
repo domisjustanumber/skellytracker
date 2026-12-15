@@ -98,8 +98,8 @@ def test_the_markdown_ends_with_a_json_block_equal_to_the_data(tmp_path):
     assert text.splitlines()[2].startswith("skellytracker ") and " · full run · " in text and " UTC · not valid as evidence: " in text
     checks = data["modules"][0]["checks"]
     checks[0].update(result="fail", reason="crashed")
-    table = cp.render(data).split("Checks that did not pass:\n\n| Package | Module | Test | Result | Reason |\n|---|---|---|---|---|\n")[1]
-    assert table.split("\n\n")[0] == f"| skellytracker |  | {checks[0]['name']} | fail | crashed |"  # a check of the suite has no module
+    table = cp.render(data).split("Checks that did not pass:\n\n| Package | Module | Reason |\n|---|---|---|\n")[1]
+    assert table.split("\n\n")[0] == "| skellytracker |  | The check stopped with an error. |"  # a check of the suite has no module
 
 
 def test_the_markdown_of_format_1_4_0_shows_the_benchmarks_a_reviewed_item_the_not_run_checks_and_an_incomplete_run():
@@ -133,10 +133,16 @@ Cameras: not checked on this system.
 
 Checks that did not pass:
 
-| Package | Module | Test | Result | Reason |
-|---|---|---|---|---|
-| skellytracker | DirectML | directml@10de-2484-0:video | fail | box-differs |
-| skellytracker | DirectML | directml@10de-2484-0:live | not run | video-not-passed |"""  # `cuda` has no summary item: its `not-run` check has no row
+| Package | Module | Reason |
+|---|---|---|
+| skellytracker | DirectML | The module put a person in a different place than the CPU. |
+| skellytracker | DirectML | The video check did not pass, so this check did not run. |"""  # `cuda` has no summary item: its `not-run` check has no row
+    # one row for identical rows, the fixed text for a code with no text, and no row for a note for the team
+    report["checks"] = [{"name": name, "module": "CUDA", "result": "fail", "reason": reason} for name, reason in
+                        (("a", "crashed"), ("b", "raised"), ("c", "PermissionError"), ("d", "telemetry-on"))]
+    text = cp.render({"schema": "s", "app": None, "modules": [report], "note": None}).split("\n\n## Data")[0]
+    assert text.split("|---|---|---|\n")[-1] == ("| skellytracker | CUDA | The check stopped with an error. |\n"
+                                                "| skellytracker | CUDA | did not pass a check |")
 
 
 def test_the_markdown_gives_the_system_list_and_the_gpu_table_from_the_summary_items():

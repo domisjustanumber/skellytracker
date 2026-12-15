@@ -124,11 +124,6 @@ def test_a_missing_tool_and_a_failing_parser_are_not_run():
         "method": "x", "result": "record-only", "reason_code": None, "seconds": 0, "facts": {"os_build": "6.8.0"}}
 
 
-def test_the_nvidia_driver_form_of_windows():
-    assert ch.nvidia_driver("32.0.16.1088") == "610.88" and ch.nvidia_driver("31.0.15.5222") == "552.22"
-    assert ch.nvidia_driver("32.0.101.7088") == "32.0.101.7088"
-
-
 OURS = {"os_label": "Windows 11 Home 26H2", "os_version": "10.0.26300", "os_build": "26300", "cpu_name": "Fake CPU",
         "cpu_physical_cores": 8, "cpu_logical_cores": 16, "memory_mib": 65219,
         "gpus": [{"vendor_id": "8086", "device_id": "a780", "name": "Intel(R) UHD Graphics 770", "driver_version": "32.0.101.7088",

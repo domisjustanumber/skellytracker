@@ -92,23 +92,16 @@ COMMIT = re.compile(r"^[0-9a-f]{40}$")
 OS_NAMES = {"Darwin": "macOS"}
 ARCHES = {"amd64": "x86_64", "x64": "x86_64", "aarch64": "arm64"}
 KEY_ARCHES = {"x86_64": "x86_64", "amd64": "x86_64", "x64": "x86_64", "arm64": "arm64", "aarch64": "arm64"}  # section 3.10
-OS_KEY = re.compile(r"^[a-z0-9][a-z0-9._-]{0,31}-[a-z0-9][a-z0-9._]{0,31}-(x86_64|arm64)$")
-# the pattern of `driver_version` of each `driver_stack` (section 3.3 of the contract, "Driver of a GPU")
-DRIVER_PATTERNS = {"nvidia": re.compile(r"^\d{3}\.\d{2}(\.\d{2})?$"), "wddm": re.compile(r"^\d{1,5}(\.\d{1,5}){3}$"),
-                   "rocm": re.compile(r"^\d{1,3}\.\d{1,3}(\.\d{1,3})?$"), "mesa": re.compile(r"^\d{1,3}\.\d{1,3}(\.\d{1,3})?$"),
-                   "intel-compute": re.compile(r"^\d{1,3}\.\d{1,3}\.\d{1,6}(\.\d{1,6})?$"),
-                   "apple": re.compile(r"^\d{1,3}(\.\d{1,3}){0,2}$")}
-# the values of `numbers` that a check that fails writes in `facts` (section 5.9 of the contract), by the fact name
-FACT_NUMBERS = {"error": "error", "hresult": "hresult", "errno": "errno", "code": "code", "exit_code": "exit_code",
-                "failed_frame": "failed_index", "failed_repeat": "failed_index"}
-# the short fixed names of the `codec` items of section 3.7 of the contract, by implementation
-CODEC_NAMES = {"nvjpeg": "nvJPEG decode", "libjpeg-turbo": "libjpeg-turbo decode"}
+OS_KEY = re.compile(r"^[a-z0-9][a-z0-9._-]{0,31}-[a-z0-9][a-z0-9._]{0,31}-(x86_64|arm64)$")  # section 3.10 of the contract
 PATH_PATTERN = re.compile(r"(?:\b[A-Za-z]:[\\/]|\\\\[^\\\s]|/(?:home|Users|root)/|~[\\/])[^\s\"'|,;]*")
 # the numbers of `compare_results()` that `<ep>:video` keeps: the values of frame 0, or of the first frame that failed
 COMPARED_NUMBERS = ("people_cpu", "people_ep", "box_iou_min", "points_compared", "keypoint_px_max", "keypoint_box_fraction_max",
                     "keypoint_box_fraction_median", "keypoint_box_fraction_p99")
 TIMING = re.compile(r"^(.+):(pipeline-\d+)$")  # the name of a pipeline timing of the level `full`: the label and the stage
 FRAME_CHECK = re.compile(r":(?:video|live|pipeline-\d+)$|^mediapipe:smoke$")  # the checks that read the test frames file
+# rule 9 of section 5.8 of the contract: the names of the checks of this module, and the failure fact of each one (section 5.9)
+FAILURE_FACTS = {"error": "error", "hresult": "hresult", "errno": "errno", "code": "code", "exit_code": "exit_code",
+                 "failed_frame": "failed_index", "failed_repeat": "failed_index", "first_unequal": "failed_index"}
 REASON_CODE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_-]{0,79}$")  # section 5.2 of the contract: a string of `numbers` has this form
 FIXED_REASON = re.compile(r"^[a-z0-9][a-z0-9-]{0,63}$")  # section 5.2 of the contract, from 1.13.0: a fixed reason code
 CLASS_NAME = re.compile(r"^[A-Za-z_][A-Za-z0-9_]{0,79}$")  # the class name of an exception, the fact `error` (rule 3 of section 5.8)
@@ -257,14 +250,14 @@ def certify(level: str, progress: Callable[[dict], object] | None = None, cancel
       a box IoU under `box_iou_min` (`box-differs`): its keypoint difference is a record only (ADR-R0EB
       item 3). The first frame that fails gives the reason. With no CPU reference, it is `not-run` with
       `cpu-reference-missing`. Its `numbers` hold the numbers of frame 0 with no `people_cpu` (`cpu:video` has it),
-      or of the first frame that failed with its index `failed_frame`, `later_keypoint_box_fraction_max` (the worst keypoint difference of the later
+      or of the first frame that failed with its index in `facts.failed_index`, `later_keypoint_box_fraction_max` (the worst keypoint difference of the later
       frames), `ep_ms`, `cpu_nodes` on `partial-placement`, and at the level `quick` `speed_against_cpu` (`faster`,
       `slower` or `similar`, against `cpu_ms` of `cpu:video`): a rough figure, a record only that never
       changes the result. `details.thresholds` gives the thresholds one time.
     - `<ep>:live`: the pipeline on the EP on the frames in `live`, with a rising `timestamp_ms`. It
       passes when each frame has finite outputs and a person. It fails with the error of the run, with
       `not-finite` on an output that is not finite, and with `no-person` on a frame with no person, with the
-      index of the first frame that failed in `failed_frame`. It compares nothing. It starts only after
+      index of the first frame that failed in `facts.failed_index`. It compares nothing. It starts only after
       `<ep>:video` passed, else it is `not-run` with `video-not-passed`.
     It downloads nothing (ADR-X7WD item 6): the installer of the application brings the model files and the EP
     packs. With a model file that is not on this host, each of these checks
@@ -375,7 +368,11 @@ def certify(level: str, progress: Callable[[dict], object] | None = None, cancel
     holds no message text. A reason code is fixed: a check that catches an exception with no code of the package writes
     the common code `raised` and `error_numbers()` of `core/errors.py`: `error`, the class name, and the error number
     when it has one (`_fixed_reason()`, from 1.13.0-alpha.3). A check that fails or has a reason writes these values,
-    `exit_code` and `failed_index` in `facts`, not in `numbers` (`_failure_facts()`, from 1.13.0).
+    the `exit_code` of its child and the index of the first item that failed (`failed_index`) in `facts`, not in
+    `numbers` (section 5.9 of the contract, `_failure_facts()`). Each other check has them in `numbers`. `host.os.key`
+    is the OS key of section 3.10, for example `windows-11-x86_64`, with the native architecture of the CPU, and
+    `host.os.distro` is the `ID` of a Linux distribution. Each GPU has `driver_stack` (`GpuInfo`). The run writes no
+    `codec` item: the relay refuses that group (ADR-A0Z2).
     Each check that starts a child has `seconds`. `details.versions` gives `python` (`<major>.<minor>`), the ONNX
     Runtime versions, `mediapipe` when the report has `mediapipe:smoke`, and at the level `full` `numpy` and `opencv`
     of the JPEG child. `details.eps.<label>.amd_gfx_target` gives the ROCm target of an AMD GPU on Linux
@@ -711,14 +708,10 @@ def _summary(report: dict, skipped: Sequence[dict] = (), mediapipe_installed: bo
     """The summary items of section 3.7 of the contract, from the checks of the report: the EPs that ran, in the order of the run.
 
     An `ep` item has the result of the row of the pair. The CPU EP has no such row: its item is `fail` when one of its
-    rows failed, else `record-only`, because the CPU EP is the reference of each comparison. When the checks
-    `cpu:jpeg:cpu_decode.*` of the level `full` gave `pass` or `fail`, a `codec` item of the CPU decode follows the item of
-    the CPU EP: `fail` when one failed, else `pass`, with `device` None and the implementation `libjpeg-turbo` (OpenCV
-    `imdecode`). A `gpu-jpeg` item is there only when a GPU JPEG decode check ran for the pair: the check `jpeg-decode` of the level `quick`, or the
+    rows failed, else `record-only`, because the CPU EP is the reference of each comparison. A `gpu-jpeg` item is
+    there only when a GPU JPEG decode check ran for the pair: the check `jpeg-decode` of the level `quick`, or the
     checks `jpeg:gpu_decode.*` of the level `full`, where one `fail` gives `fail`. `device` is the id of the GPU in
-    `host.gpus`, or None. A `codec` item (from the format 1.13.0) follows each `gpu-jpeg` item, with the same result, the
-    implementation `nvjpeg` and the name `nvJPEG decode`. `gpu-jpeg` stays until the format 2.0.0. The items of
-    `skipped` (a pair with a reviewed pass) follow the pairs that ran, before the CPU EP.
+    `host.gpus`, or None. The items of `skipped` (a pair with a reviewed pass) follow the pairs that ran, before the CPU EP.
     The `component` item of `mediapipe:smoke` follows the CPU EP: the result of the check when it ran, or `skipped` with
     `reviewed` when `details.skipped` gives the check as `reviewed`, or `skipped` with `not-installed` when the check is
     in the report and `mediapipe_installed` is false. A `benchmark` item follows for each timing of the level `full` with a median, in the order of the checks.
@@ -737,15 +730,10 @@ def _summary(report: dict, skipped: Sequence[dict] = (), mediapipe_installed: bo
             decode = "fail" if "fail" in found else "pass" if found else None
         if decode:
             items.append({"group": "gpu-jpeg", **pair, "result": decode})
-            items.append({"group": "codec", **pair, "name": CODEC_NAMES["nvjpeg"], **_codec("nvjpeg"), "result": decode})
     items += skipped
     cpu = {result for name, result in rows.items() if name.startswith("cpu:")} & set(RAN)
     if cpu:
         items.append({"group": "ep", "name": SUMMARY_NAMES["cpu"], "device": None, "result": "fail" if "fail" in cpu else "record-only"})
-    decode = {result for name, result in rows.items() if name.startswith("cpu:jpeg:cpu_decode.")} & {"pass", "fail"}
-    if decode:  # the CPU JPEG decode of the level `full`
-        items.append({"group": "codec", "name": CODEC_NAMES["libjpeg-turbo"], "device": None, **_codec("libjpeg-turbo"),
-                      "result": "fail" if "fail" in decode else "pass"})
     smoke = {"group": "component", "name": MEDIAPIPE_MODULE, "device": None}
     if rows.get(MEDIAPIPE_CHECK) in RAN:  # as an EP: a check that is `not-run` has no item
         items.append({**smoke, "result": rows[MEDIAPIPE_CHECK]})
@@ -805,18 +793,13 @@ def _failure_facts(row: dict) -> dict:
     numbers = row.get("numbers")
     if (row.get("result") != "fail" and not row.get("reason")) or not numbers:
         return row
-    facts = {FACT_NUMBERS[name]: numbers.pop(name) for name in list(numbers) if name in FACT_NUMBERS}
+    facts = {FAILURE_FACTS[name]: numbers.pop(name) for name in list(numbers) if name in FAILURE_FACTS}
     facts = {name: value for name, value in facts.items() if value is not None}
     if not numbers:
         del row["numbers"]
     if facts:
         row["facts"] = facts
     return row
-
-
-def _codec(implementation: str) -> dict:
-    """The fields of a `codec` item of a JPEG decode (section 3.7 of the contract, from 1.13.0)."""
-    return {"codec": "jpeg", "direction": "decode", "implementation": implementation}
 
 
 def _module(name: str) -> str:
@@ -1869,26 +1852,6 @@ def _judge(listing: str, changes: str, ignored: str, rule: dict | None) -> bool:
                for path in filter(None, ignored.split("\0")))
 
 
-def _host(host) -> dict:
-    """The block `host` of section 3.3 of the contract. Each memory value is in bytes, rounded down to a whole MiB."""
-    from skellytracker.core.eps import evidence
-
-    def whole_mib(value):
-        return value if value is None else value // MIB * MIB
-
-    distro = (host.os_release_id or "").lower() if host.os_name == "Linux" else ""
-    gpus = []
-    for gpu in host.gpus:
-        stack, version = _driver_of(gpu, host)
-        gpus.append({"vendor": gpu.vendor, "name": gpu.name, "id": evidence.gpu_id(gpu), "driver_version": version,
-                     "driver_stack": stack, "vram_bytes": whole_mib(gpu.vram_total_bytes),
-                     "shared_memory_bytes": whole_mib(gpu.shared_memory_bytes)})
-    return {"os": {"name": OS_NAMES.get(host.os_name, host.os_name), "release": host.os_release, "version": host.os_version,
-                   "build": host.os_build, "label": host.os_label, "arch": ARCHES.get(host.arch.lower(), host.arch.lower()),
-                   "key": _os_key(host), "distro": distro if REASON_CODE.match(distro) else None},
-            "cpu": {"name": host.cpu_name}, "memory_bytes": whole_mib(host.memory_total_bytes), "gpus": gpus}
-
-
 def _os_key(host) -> str | None:
     """`host.os.key` of section 3.10 of the contract: `<id>-<version>-<arch>` in lower case, or None.
 
@@ -1914,36 +1877,21 @@ def _os_key(host) -> str | None:
     return key if key and OS_KEY.match(key) else None
 
 
-def _driver_of(gpu, host) -> tuple[str | None, str | None]:
-    """`driver_stack` and `driver_version` of a GPU of `host.gpus` (section 3.3 of the contract, from 1.13.0).
+def _host(host) -> dict:
+    """The block `host` of section 3.3 of the contract. Each memory value is in bytes, rounded down to a whole MiB."""
+    from skellytracker.core.eps import evidence
 
-    A stack is given only when the version has the pattern of that stack. Else the stack is None and the version stays
-    as the probe read it. NVIDIA: the NVIDIA driver version on each OS. On Windows with no NVML, the four-part
-    Windows version gives it: the last five digits of its last two parts, for example `32.0.15.9144` gives `591.44`.
-    macOS: `apple`, with the macOS version, because macOS holds the GPU driver. Windows: `wddm` with the Windows
-    driver version of an other GPU. Linux: `rocm` with the ROCm release of an AMD GPU when ROCm is installed. The
-    package reads no Mesa version and no Intel compute runtime version yet, so other Linux GPUs have no stack.
-    """
-    from skellytracker.core.system.host import rocm_version
+    def whole_mib(value):
+        return value if value is None else value // MIB * MIB
 
-    version = gpu.driver_version
-    if host.os_name == "Darwin":
-        stack, version = "apple", None if host.os_build is None else str(host.os_build)
-    elif gpu.vendor == "nvidia":
-        parts = (version or "").split(".")
-        if len(parts) == 4 and all(part.isdigit() for part in parts):  # the Windows form of an NVIDIA driver
-            digits = (parts[2] + parts[3].zfill(4))[-5:]
-            version = f"{digits[:3]}.{digits[3:]}"
-        stack = "nvidia"
-    elif host.os_name == "Windows":
-        stack = "wddm"
-    elif host.os_name == "Linux" and gpu.vendor == "amd" and (rocm := rocm_version()):
-        stack, version = "rocm", rocm
-    else:
-        return None, gpu.driver_version
-    if version is None or not DRIVER_PATTERNS[stack].match(version):
-        return None, gpu.driver_version
-    return stack, version
+    distro = (host.os_release_id or "").lower() if host.os_name == "Linux" else ""
+    return {"os": {"name": OS_NAMES.get(host.os_name, host.os_name), "release": host.os_release, "version": host.os_version,
+                   "build": host.os_build, "label": host.os_label, "arch": ARCHES.get(host.arch.lower(), host.arch.lower()),
+                   "key": _os_key(host), "distro": distro if REASON_CODE.match(distro) else None},
+            "cpu": {"name": host.cpu_name}, "memory_bytes": whole_mib(host.memory_total_bytes),
+            "gpus": [{"vendor": gpu.vendor, "name": gpu.name, "id": evidence.gpu_id(gpu), "driver_stack": gpu.driver_stack,
+                      "driver_version": gpu.driver_version, "vram_bytes": whole_mib(gpu.vram_total_bytes), "shared_memory_bytes": whole_mib(gpu.shared_memory_bytes)}
+                     for gpu in host.gpus]}
 
 
 def _private_words() -> list[str]:

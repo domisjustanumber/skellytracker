@@ -5,6 +5,7 @@ raise for missing hardware: the field is `None`, with one line in `probe_errors`
 On macOS, it runs no external command: `sysctlbyname` and IOKit, through `ctypes`, give the values.
 """
 
+import dataclasses
 import functools
 import os
 import platform
@@ -63,7 +64,7 @@ ROCM_VERSION_FILE = "/opt/rocm/.info/version"
 
 @functools.cache
 def rocm_version(path: str = ROCM_VERSION_FILE) -> str | None:
-    """The ROCm release of a Linux host as `major.minor`, for example `10.2`, from `/opt/rocm/.info/version`; else None.
+    """The ROCm release of a Linux host, for example `10.2.0`, from `/opt/rocm/.info/version`; else None.
 
     It reads one file and makes no GPU call. The file holds for example `10.2.0-15`.
     shortcut: only the default ROCm folder; read `ROCM_PATH` when a supported host installs ROCm elsewhere.
@@ -72,10 +73,41 @@ def rocm_version(path: str = ROCM_VERSION_FILE) -> str | None:
         return None
     try:
         with open(path, encoding="utf-8") as handle:
-            match = re.match(r"\s*(\d+)\.(\d+)", handle.read(64))
+            match = re.match(r"\s*(\d+\.\d+(?:\.\d+)?)", handle.read(64))
     except OSError:
         return None
-    return f"{match.group(1)}.{match.group(2)}" if match else None
+    return match.group(1) if match else None
+
+
+# the form of `driver_version` of each stack: section 3.3 of the certify report format ("Driver of a GPU")
+DRIVER_FORMS = {"nvidia": r"\d{3}\.\d{2}(\.\d{2})?", "wddm": r"\d{1,5}(\.\d{1,5}){3}", "rocm": r"\d{1,3}\.\d{1,3}(\.\d{1,3})?",
+                "apple": r"\d{1,3}(\.\d{1,3}){0,2}"}
+
+
+def nvidia_driver_version(version: str) -> str:
+    """The NVIDIA form of a Windows driver version: `32.0.16.1088` -> `610.88`. Each other text does not change."""
+    match = re.fullmatch(r"\d+\.\d+\.(\d{2})\.(\d{4})", version)
+    if match is None:
+        return version
+    digits = (match[1] + match[2])[-5:]
+    return f"{digits[:3]}.{digits[3:]}"
+
+
+def with_driver_stack(gpu: GpuInfo, os_name: str, macos: str | None = None, rocm: str | None = None) -> GpuInfo:
+    """`gpu` with `driver_stack`, and with `driver_version` of that stack (`GpuInfo`)."""
+    version = gpu.driver_version
+    if os_name == "Darwin":
+        stack, version = "apple", macos
+    elif gpu.vendor == "nvidia":
+        stack, version = "nvidia", version and nvidia_driver_version(version)
+    elif os_name == "Windows":
+        stack = "wddm"
+    elif gpu.vendor == "amd" and rocm:
+        stack, version = "rocm", rocm
+    else:
+        return gpu
+    known = version is not None and re.fullmatch(DRIVER_FORMS[stack], version)
+    return dataclasses.replace(gpu, driver_version=version, driver_stack=stack if known else None)
 
 
 def merge_gpus(nvml_gpus: list, os_gpus: list[GpuInfo]) -> tuple[GpuInfo, ...]:
@@ -153,7 +185,8 @@ def _probe() -> HostInfo:
         os_label = os_release.get("PRETTY_NAME")
         container = read("container", reader.container)
     physical, logical, memory = read("cpu and memory", reader.cores_and_memory, (None, os.cpu_count(), 0))
-    nvml_gpus = read("nvml", nvml.read_gpus, [])
+    merged = merge_gpus(read("nvml", nvml.read_gpus, []), read("os gpus", reader.gpus, []))
+    gpus = tuple(with_driver_stack(gpu, platform.system(), platform.mac_ver()[0] or None, rocm_version()) for gpu in merged)
     return HostInfo(
         os_name=platform.system(), os_release=platform.release(), os_version=platform.version(),
         arch=platform.machine(), memory_total_bytes=memory, os_platform=platform.platform() or None,
@@ -161,7 +194,7 @@ def _probe() -> HostInfo:
         os_release_version_id=os_release.get("VERSION_ID"), native_arch=native_arch, cpu_name=read("cpu name", reader.cpu_name),
         cpu_physical_cores=physical, cpu_logical_cores=logical,
         cpu_max_frequency_hz=read("cpu frequency", reader.cpu_max_frequency_hz),
-        gpus=merge_gpus(nvml_gpus, read("os gpus", reader.gpus, [])),
+        gpus=gpus,
         virtualization=read("virtualization", reader.virtualization, VirtualizationInfo()),
         container=container, probe_errors=tuple(errors),
     )

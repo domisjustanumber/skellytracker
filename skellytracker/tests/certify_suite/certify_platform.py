@@ -38,7 +38,7 @@ The sections (``SECTIONS``): 1 ``checkout``, the checkout and the versions again
 The report file obeys sections 4.1 and 4.2 of ``report-format.md`` of the repository ``skellycertify``.
 It has the title, the line of the module, the system list, the GPU table, the benchmark table and the component
 table (``| Module | Result |``, only when a module has a ``component`` item) from the ``summary`` items, the camera
-line, the table of the checks that did not pass, the note and, last, one fenced JSON block (``report_data()`` reads it):
+line, the table of the checks that did not pass (its reasons are the texts of ``REASON_CODES.md``), the note and, last, one fenced JSON block (``report_data()`` reads it):
 ``{"schema", "app": null, "modules": [<module report>], "note"}``. The Markdown part prints each value with ``cell()``:
 each match of the IPv4 pattern of rule 20 of section 6 has a space for each dot, for example ``2.1.0.5`` prints
 ``2 1 0 5``. The JSON block keeps the exact value. The one module report is the
@@ -103,9 +103,12 @@ SCRIPT = Path(__file__).resolve()
 WORK_DIR = REPO_ROOT / ".certify-work"
 MODEL_ROOT = REPO_ROOT / "skellytracker" / "core" / "model_zoo"
 REPORT_SCHEMA = "skellycertify.report/1.13.0-alpha.3"  # `SCHEMA` of `skellytracker/certification.py`
-# the values of `numbers` that a check that fails writes in `facts`: `FACT_NUMBERS` of `skellytracker/certification.py`
-FACT_NUMBERS = {"error": "error", "hresult": "hresult", "errno": "errno", "code": "code", "exit_code": "exit_code",
-                "failed_frame": "failed_index", "failed_repeat": "failed_index"}
+# the values of `numbers` that a check that fails or has a reason writes in `facts`: `FAILURE_FACTS` of `skellytracker/certification.py`
+FAILURE_FACTS = {"error": "error", "hresult": "hresult", "errno": "errno", "code": "code", "exit_code": "exit_code",
+                 "failed_frame": "failed_index", "failed_repeat": "failed_index", "first_unequal": "failed_index"}
+REASON_CODES = REPO_ROOT / "skellytracker" / "REASON_CODES.md"
+TEAM_NOTE = "A note for the team"  # the start of a text that gives no row (section 5.3 of the contract)
+NO_TEXT = "did not pass a check"  # a code with no text (section 4.2, part 8)
 SKIPPED_SHOWN = {"reviewed": "already reviewed", "not-installed": "not installed"}  # section 4.2: the display of a `skipped` reason
 # rule 20 of section 6 of the contract: an IPv4 address; the Markdown part prints each match with spaces for the dots
 IPV4 = re.compile(r"\b(?:(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)\.){3}(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)\b")
@@ -640,7 +643,7 @@ def suite_check(name: str, result: str, code, numbers: dict) -> dict:
         numbers["error"] = error
     facts = {}
     if result == "fail" or reason:  # rule 9 of section 5.8 of the contract: a check that fails or has a reason writes its failure facts in `facts`
-        facts = {FACT_NUMBERS[key]: numbers.pop(key) for key in list(numbers) if key in FACT_NUMBERS}
+        facts = {FAILURE_FACTS[key]: numbers.pop(key) for key in list(numbers) if key in FAILURE_FACTS}
         facts = {key: value for key, value in facts.items() if value is not None}
     return {**row, **({"numbers": numbers} if numbers else {}), **({"facts": facts} if facts else {})}
 
@@ -716,6 +719,14 @@ def system_lines(modules: list[dict]) -> list[str]:
                                                         ("RAM", memory and f"{round(memory / 2**30)} GB")) if value]
 
 
+def person_texts() -> dict[str, str | None]:
+    """The text for the person of each reason code: the table "Texts for the person" of `REASON_CODES.md`. A note for
+    the team gives None."""
+    table = REASON_CODES.read_text(encoding="utf-8").split("\n| Code | Text for the person |\n", 1)[1].split("\n\n", 1)[0]
+    rows = re.findall(r"^\| `([^`|]+)` \| ([^|]+) \|$", table, re.MULTILINE)
+    return {code: None if text.startswith(TEAM_NOTE) else text for code, text in rows}
+
+
 def shown(item: dict) -> str:
     """The display of the result of a summary item (section 4.2 of the contract)."""
     if item["result"] == "skipped":
@@ -735,7 +746,8 @@ def render(data: dict) -> str:
         *(["incomplete"] if {"cancelled", "interrupted"} & set(proof["reasons"]) else []),
         "valid as evidence" if proof["valid"] else f"not valid as evidence: {', '.join(proof['reasons'])}"])]
     system = system_lines(modules)
-    gpus, benchmarks, components, cameras, failed, checked, unchecked = [], [], [], [], [], set(), {}
+    texts = person_texts()
+    gpus, benchmarks, components, cameras, failed, checked, unchecked = [], [], [], [], {}, set(), {}
     for m in modules:
         found = {g["id"]: g for g in (m.get("host") or {}).get("gpus") or []}
         unchecked.update({key: gpu for key, gpu in found.items() if key not in unchecked})
@@ -752,15 +764,16 @@ def render(data: dict) -> str:
             checked.update([device] if item["group"] == "ep" else [])
         # each `fail`, and each `not-run` of a module whose summary item is `partial` or `fail`; the module has no `sections`
         weak = {item["name"] for item in m.get("summary") or [] if item.get("result") in ("partial", "fail")}
-        failed += [f"| {cell(m['package']['name'])} | {cell(c.get('module'))} | {cell(c['name'])} | "
-                   f"{'fail' if c['result'] == 'fail' else 'not run'} | {cell(c['reason'])} |"
-                   for c in m["checks"] if c["result"] == "fail" or (c["result"] == "not-run" and c.get("module") in weak)]
+        for c in m["checks"]:
+            text = texts.get(c["reason"], NO_TEXT)
+            if text is not None and (c["result"] == "fail" or (c["result"] == "not-run" and c.get("module") in weak)):
+                failed[f"| {cell(m['package']['name'])} | {cell(c.get('module'))} | {cell(text)} |"] = None  # identical rows are one row
     gpus += [f"| {gpu_cell(gpu)} | | not checked |" for key, gpu in unchecked.items() if key not in checked]
     for part in (system, gpus and ["| GPU | Module | Result |", "|---|---|---|", *gpus],
                  benchmarks and ["| GPU | Module | Stage | ms/frame set | Frame sets/s |", "|---|---|---|---|---|", *benchmarks],
                  components and ["| Module | Result |", "|---|---|", *components],
                  ["| Camera | Result |", "|---|---|", *cameras] if cameras else ["Cameras: not checked on this system."],
-                 failed and ["Checks that did not pass:", "", "| Package | Module | Test | Result | Reason |", "|---|---|---|---|---|", *failed],
+                 failed and ["Checks that did not pass:", "", "| Package | Module | Reason |", "|---|---|---|", *failed],
                  data["note"] and ["Note of the person:", "", *(f"> {cell(line)}" for line in data["note"].splitlines())]):
         if part:
             lines += ["", *part]

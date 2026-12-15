@@ -516,7 +516,7 @@ checks:
     numbers: {unequal: count, first_unequal: "index, or null"}
     details: [jpeg.repeats]
     runs_on: *amd
-    failure_facts: *error_facts
+    failure_facts: *index_facts  # first_unequal goes to failed_index
     question: *amd_question
     end: *amd_end
   - name: "<label>:jpeg:preprocess_graph_amd_ep.output_binding_forms"

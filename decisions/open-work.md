@@ -175,11 +175,10 @@ The implementation-stage work is in the stages of phase 1 and phase 2 of the
   - Change the owner in the 12 links to the commit `38ccc3d8`: 9 in the entries 0002 to 0007 and
     0016, and 3 in the [implementation plan](../specs/sidecar-implementation-plan.md).
   - Change `repository` of `[skellyspecs_pin]` in `kit.toml` when freemocap has `skellyspecs`.
-  - Change the clone address in `CERTIFY.md`, and the address of this repository in
-    `certify-reports/report-format.md`. The owner of the second text is `skellycertify`. The user
-    decides if `skellycertify` also moves.
+  - Change the clone address in `CERTIFY.md`. Its link to `skellycertify` changes only if that
+    repository also moves. The user decides that.
   - In `skellyspecs`, change the links to the copies of the freemocap repositories on the account
-    of the user.
+    of the user, also the address of this repository in `certify-reports/report-format.md`.
   - Do not change a link to an exporter repository. The exporters stay on the account of the user.
 - **Frozen smoke test.** At stage 1.11, the frozen smoke test must load the sidecar files with the
   new loader ([ADR-4RWX](entries/4RWX-sessions-and-errors-consolidation.md) item 16).
@@ -217,6 +216,10 @@ in [8ACK-open-work-facts.md](evidence/8ACK-open-work-facts.md). Build in this or
    [ADR-X7WD](entries/X7WD-certify-levels-rulings-of-2026-11-20.md), and a real run that skips a
    reviewed pair.
 10. [ADR-C15Y](entries/C15Y-certify-format-1-11-0-tree-rule-and-pair-check.md): a `manifest` check for a frozen application.
+11. [ADR-A0Z2](entries/A0Z2-certify-format-1-13-0-facts-texts-and-host-fields.md): the `codec` items
+    of `summary` (section 3.7 of the format) wait until the relay of `skellycertify` accepts the group
+    `codec`: today it refuses the whole report. [ADR-41Z1](entries/41Z1-certify-format-1-13-0-facts-codec-items-driver-stack-and-templates.md)
+    item 5 has the code. `certify-templates.toml` is built (ADR-41Z1 item 6).
 
 CI runs `test_eps_session.py` on no Linux runner: `if: runner.os != 'Linux'` in
 `.github/workflows/ep-pack.yml:41`.

@@ -490,12 +490,12 @@ def test_a_field_test_pack_is_not_in_the_set_hash():
     assert evidence.set_hash(catalog_module.EpCatalog(data, catalog.lock, catalog.revision)) != current
 
 
-def test_rocm_version_reads_major_and_minor(tmp_path, monkeypatch):
+def test_rocm_version_reads_the_release(tmp_path, monkeypatch):
     monkeypatch.setattr(sys, "platform", "linux")
     (tmp_path / "version").write_text("10.2.0-15\n", encoding="utf-8")
     (tmp_path / "bad").write_text("unknown\n", encoding="utf-8")
     host_module.rocm_version.cache_clear()
-    assert host_module.rocm_version(str(tmp_path / "version")) == "10.2"
+    assert host_module.rocm_version(str(tmp_path / "version")) == "10.2.0"
     assert host_module.rocm_version(str(tmp_path / "bad")) is None
     assert host_module.rocm_version(str(tmp_path / "missing")) is None
     monkeypatch.setattr(sys, "platform", "win32")

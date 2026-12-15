@@ -109,6 +109,8 @@ def problems_of(report: dict) -> list[str]:
         if entry is not None and entry["name"].startswith(check_list.JPEG_PREFIX):
             key = check["name"].split("@")[0].split(":")[0]
             found += [] if key in entry["runs_on"] else [f"{check['name']} on a label that the entry does not name"]
+        if check["result"] == "fail" or check.get("reason"):  # 1.13.0-alpha.3: these values are facts, not numbers
+            found += [f"{name} of {check['name']} is a fact" for name in package_certification.FAILURE_FACTS if name in check.get("numbers", {})]
         key = check["name"].split("@")[0].split(":")[0]  # a check of the suite of `skellytracker/tests/certify_suite/certify_platform.py` has no module
         # the name of the summary item of the EP; `mediapipe:smoke` is not an EP
         expected = {"suite": None, "mediapipe": "MediaPipe"}[key] if key in ("suite", "mediapipe") else package_certification.SUMMARY_NAMES[key]
@@ -123,16 +125,13 @@ def problems_of(report: dict) -> list[str]:
     os_info = (report.get("host") or {}).get("os") or {}  # section 3.10: the OS key, or null
     found += [] if os_info.get("key") is None or package_certification.OS_KEY.fullmatch(os_info["key"]) else ["host.os.key"]
     found += [] if os_info.get("distro") is None or REASON.fullmatch(os_info["distro"]) else ["host.os.distro"]
+    found += [f"codec item {item.get('name')!r}" for item in report.get("summary") or [] if item.get("group") == "codec"]  # ADR-A0Z2
     for item in (report.get("host") or {}).get("gpus") or []:  # section 3.3: the driver stack names the form of the version
         stack = item.get("driver_stack")
-        found += [] if stack is None or stack in package_certification.DRIVER_PATTERNS else [f"driver_stack {stack!r}"]
-        if stack is not None and not package_certification.DRIVER_PATTERNS[stack].fullmatch(str(item.get("driver_version"))):
-            found.append(f"driver_version {item.get('driver_version')!r} of {stack}")
-    for item in report.get("summary") or []:  # the group `codec`: one codec, one direction and one implementation
-        if item.get("group") == "codec":
-            found += [] if (item.get("codec") == "jpeg" and item.get("direction") == "decode" and REASON.fullmatch(str(item.get("implementation")))
-                            and item.get("result") in ("pass", "fail", "record-only")) else [f"codec item {item.get('name')!r}"]
+        found += [] if stack is None or stack in host_module.DRIVER_FORMS else [f"driver_stack {stack!r}"]
     for item in (report.get("host") or {}).get("gpus") or []:  # section 3.3
+        form = host_module.DRIVER_FORMS.get(item.get("driver_stack"), ".*")
+        found += [] if re.fullmatch(form, item.get("driver_version") or "") else [f"driver {item.get('driver_version')!r}"]  # 1.13.0
         shared = item.get("shared_memory_bytes")
         found += [] if shared is None or (type(shared) is int and shared >= 0) else [f"shared_memory_bytes {shared!r}"]
     memory = [(report.get("host") or {}).get("memory_bytes"),
@@ -282,10 +281,7 @@ def test_a_quick_pass_gives_a_valid_report_and_records_the_local_pass(quick_host
     assert store.installed_pack_facts(load_catalog(), "trt-rtx")["wheels_match_lock"] is True
     assert report["evidence"] == {"valid": True, "reasons": []} and report["kind"] == "quick"
     assert report["summary"] == [*({"group": group, "name": name, "device": "10de:2484", "result": "pass"} for group, name in (
-        ("ep", "TensorRT RTX"), ("gpu-jpeg", "TensorRT RTX"))),
-        {"group": "codec", "name": "nvJPEG decode", "device": "10de:2484", "codec": "jpeg", "direction": "decode", "implementation": "nvjpeg",
-         "result": "pass"},  # the codec item of the GPU JPEG decode (1.13.0)
-        {"group": "ep", "name": "DirectML", "device": "10de:2484", "result": "pass"},  # `directml` has no GPU JPEG decode
+        ("ep", "TensorRT RTX"), ("gpu-jpeg", "TensorRT RTX"), ("ep", "DirectML"))),  # `directml` has no GPU JPEG decode
         {"group": "ep", "name": "CPU", "device": None, "result": "record-only"},  # the CPU reference ran
         {"group": "component", "name": "MediaPipe", "device": None, "result": "skipped", "reason": "reviewed"}]  # a reviewed row
     assert report["package"] == {"name": "skellytracker", "version": package_certification._package()[0]["version"],
@@ -356,7 +352,7 @@ def test_frame_0_has_each_threshold_and_a_later_frame_fails_only_on_the_people_t
     report = skellytracker.certify("quick", execution_providers=["trt-rtx"])
     assert results(report)[video] == ("pass", None) and results(report)["trt-rtx@10de-2484-0:pair"] == ("pass", None)
     numbers = next(check["numbers"] for check in report["checks"] if check["name"] == video)
-    assert (numbers["keypoint_px_max"], numbers["keypoint_box_fraction_max"]) == (0.0, 0.0) and "failed_frame" not in numbers  # frame 0
+    assert (numbers["keypoint_px_max"], numbers["keypoint_box_fraction_max"]) == (0.0, 0.0)  # frame 0
     assert numbers["later_keypoint_box_fraction_max"] == pytest.approx(3.0 / np.hypot(100.0, 200.0), rel=1e-3)  # 4 significant digits
     fake_sessions(monkeypatch, video={"frames": [frame(shift=3.0), frame(), frame()]})  # frame 0 has each threshold
     assert results(skellytracker.certify("quick", execution_providers=["trt-rtx"]))[video] == ("fail", "keypoints-differ")
@@ -392,6 +388,7 @@ def test_a_failed_live_check_fails_the_roll_up_check_and_is_stored(quick_host, m
     for live, reason, numbers, facts in (({"frames": [frame(), frame(nan=True), frame()]}, "not-finite", {"ep_ms": 6.0}, {"failed_index": 1}),
                                          ({"frames": [frame(), frame(), frame(people=0)]}, "no-person", {"ep_ms": 6.0}, {"failed_index": 2}),
                                          (lambda *a, **k: (None, "crashed", 5), "crashed", {}, {"exit_code": 5}),
+                                         (lambda *a, **k: (None, "crashed", None), "crashed", {}, None),  # no exit code: no `facts`
                                          (error, "raised", {}, error["numbers"])):  # 1.13.0-alpha.3: `raised`, and the class name is a fact
         fake_sessions(monkeypatch, live=live)
         report = skellytracker.certify("quick", execution_providers=["trt-rtx"])
@@ -399,7 +396,7 @@ def test_a_failed_live_check_fails_the_roll_up_check_and_is_stored(quick_host, m
         assert found["trt-rtx@10de-2484-0:live"] == found["trt-rtx@10de-2484-0:pair"] == ("fail", reason) and problems_of(report) == []
         row = next(check for check in report["checks"] if check["name"] == "trt-rtx@10de-2484-0:live")
         assert {name: value for name, value in row["numbers"].items() if name != "seconds"} == numbers and "seconds" in row["numbers"]
-        assert row["facts"] == facts  # section 5.9: the facts of a failure are not numbers
+        assert row.get("facts") == facts  # section 5.9: the facts of a failure are not numbers
         assert store.read_json(store.store_root() / "quick-checks.json")[pair]["result"] == "failed"
 
 
@@ -1267,28 +1264,22 @@ def test_coreml_on_a_mac_needs_its_quick_check_and_its_result_has_the_key_of_the
     assert skellytracker.certify("quick")["details"]["skipped"] == {"coreml": "reviewed", "mediapipe:smoke": "reviewed"}
 
 
-def test_the_summary_lists_each_ep_that_ran_with_its_gpu_jpeg_and_codec_results_and_the_cpu_ep_last():
+def test_the_summary_lists_each_ep_that_ran_with_its_gpu_jpeg_result_and_the_cpu_ep_last():
     eps = {"cuda@10de-2484-0": {"gpu": "10de:2484"}, "trt-rtx@10de-2484-0": {"gpu": "10de:2484"}, "directml@8086-a780-0": {"gpu": "8086:a780"}}
     full = {"details": {"eps": eps}, "checks": [
         {"name": "cpu:pipeline-1", "result": "record-only"}, {"name": "cpu:jpeg", "result": "pass"},
         {"name": "cuda@10de-2484-0:pair", "result": "pass"}, {"name": "cuda@10de-2484-0:jpeg:gpu_decode.a", "result": "pass"},
         {"name": "cuda@10de-2484-0:jpeg:gpu_decode.b", "result": "fail"},
         {"name": "trt-rtx@10de-2484-0:pair", "result": "not-run"},  # an EP that did not run has no item
-        {"name": "directml@8086-a780-0:pair", "result": "fail"}, {"name": "directml@8086-a780-0:jpeg:gpu_decode.a", "result": "not-run"},
-        {"name": "cpu:jpeg:cpu_decode.baseline_420", "result": "pass"}, {"name": "cpu:jpeg:cpu_decode.progressive", "result": "not-run"}]}
-    codec = {"codec": "jpeg", "direction": "decode"}
+        {"name": "directml@8086-a780-0:pair", "result": "fail"}, {"name": "directml@8086-a780-0:jpeg:gpu_decode.a", "result": "not-run"}]}
     assert package_certification._summary(full) == [
         {"group": "ep", "name": "CUDA", "device": "10de:2484", "result": "pass"},
         {"group": "gpu-jpeg", "name": "CUDA", "device": "10de:2484", "result": "fail"},
-        {"group": "codec", "name": "nvJPEG decode", "device": "10de:2484", **codec, "implementation": "nvjpeg", "result": "fail"},
         {"group": "ep", "name": "DirectML", "device": "8086:a780", "result": "fail"},
-        {"group": "ep", "name": "CPU", "device": None, "result": "record-only"},
-        {"group": "codec", "name": "libjpeg-turbo decode", "device": None, **codec, "implementation": "libjpeg-turbo", "result": "pass"}]
-    full["checks"][-2]["result"] = "fail"
-    assert package_certification._summary(full)[-1]["result"] == "fail"  # one CPU decode check that failed fails the CPU codec item
+        {"group": "ep", "name": "CPU", "device": None, "result": "record-only"}]
     quick = {"details": {"eps": eps}, "checks": [{"name": "cuda@10de-2484-0:pair", "result": "pass"},
                                                  {"name": "cuda@10de-2484-0:jpeg-decode", "result": "pass"}]}
-    assert [item["group"] for item in package_certification._summary(quick)] == ["ep", "gpu-jpeg", "codec"]  # no CPU row ran: no CPU item
+    assert [item["group"] for item in package_certification._summary(quick)] == ["ep", "gpu-jpeg"]  # no CPU row ran: no CPU item
     assert package_certification._summary({"details": {}, "checks": []}) == []
     smoke = {"details": {}, "checks": [{"name": "cpu:video", "result": "pass"}, {"name": "mediapipe:smoke", "result": "not-run"}]}
     assert [item["group"] for item in package_certification._summary(smoke)] == ["ep"]  # a `not-run` check: no component item
@@ -1413,7 +1404,7 @@ def test_the_quick_level_runs_the_mediapipe_smoke_run_last_when_no_row_records_a
     assert report["checks"][-1]["module"] == "MediaPipe" and set(report["checks"][-1]["numbers"]) == {"seconds"} and len(calls) == 1
     assert report["details"]["versions"]["mediapipe"] == "1.2.2"  # rule 5 of section 5.8: the version of the library of the check
     assert seen[-1] == ("1.2.2", f"{sys.version_info.major}.{sys.version_info.minor}", "Windows 11")
-    assert [item["name"] for item in report["summary"]] == ["TensorRT RTX", "TensorRT RTX", "nvJPEG decode", "DirectML", "CPU", "MediaPipe"]
+    assert [item["name"] for item in report["summary"]] == ["TensorRT RTX", "TensorRT RTX", "DirectML", "CPU", "MediaPipe"]
     assert report["summary"][-1] == {"group": "component", "name": "MediaPipe", "device": None, "result": "pass"}
     assert report["details"]["skipped"] == {} and len(local_results()) == 2  # it stores nothing
     component = {"fail": {"group": "component", "name": "MediaPipe", "device": None, "result": "fail"}, "pass": report["summary"][-1]}
@@ -1579,7 +1570,7 @@ def test_a_partial_placement_writes_the_count_of_the_cpu_nodes(quick_host, monke
     report = skellytracker.certify("quick", execution_providers=["trt-rtx"])
     video = next(check for check in report["checks"] if check["name"] == "trt-rtx@10de-2484-0:video")
     assert (video["result"], video["reason"], video["numbers"]["cpu_nodes"]) == ("fail", "partial-placement", 3)
-    assert "failed_frame" not in video["numbers"] and video["numbers"]["box_iou_min"] == 1.0  # the numbers of frame 0
+    assert "facts" not in video and video["numbers"]["box_iou_min"] == 1.0  # the numbers of frame 0
 
 
 def test_an_exception_gives_its_class_name_and_its_error_number_and_never_its_text(monkeypatch):
@@ -1652,6 +1643,28 @@ def test_each_entry_of_the_check_list_is_known_to_the_code(quick_host, monkeypat
             continue  # a JPEG entry: above; a check of the suite: `skellytracker/tests/certify_suite/test_certify_platform.py` checks its reports
         levels = {level for name, level in written if check_list.entry_of(name) is entry}
         assert levels == set(entry["level"]), entry["name"]
+
+
+def test_each_code_of_a_check_has_a_text_for_the_person():
+    """Section 5.4 of the contract, 1.12.0, with the reader of freemocap: a table with the two cells `Code` and `Text for the person`."""
+    from pathlib import Path
+
+    from skellytracker.core.decode import certification as jpeg
+
+    text = (Path(package_certification.__file__).parent / "REASON_CODES.md").read_text(encoding="utf-8")
+    table = text.split("\n| Code | Text for the person |\n|---|---|\n", 1)[1].split("\n\n", 1)[0].splitlines()
+    rows = [re.fullmatch(r"\| `([A-Za-z0-9][A-Za-z0-9_-]*)` \| ([^|]+) \|", line) for line in table]
+    assert all(rows)
+    texts = {row[1]: row[2] for row in rows}
+    assert len(texts) == len(rows)
+    for code, shown in texts.items():  # rules 17 and 18 of section 6
+        assert len(shown) <= 200 and re.fullmatch(r"[\w .,:;+=()'%/?·-]+", shown) and "://" not in shown and "www." not in shown.lower(), code
+        assert shown == "A note for the team: no row." or shown[0].isupper() and shown.endswith("."), code
+    codes = {code.replace("_", "-") for code in jpeg.REASONS} | {"ep-" + name for name in re.findall(r"`ep-([a-z-]+)`", text)}  # 1.13.0-alpha.3: dashed
+    for line in text.splitlines():  # each row `| `code` | check ... |` of the tables of codes
+        if match := re.match(r"\| ((?:`[a-z0-9-]+`(?:, )?)+) \| (?:check|.*, check)", line):
+            codes |= set(re.findall(r"`([a-z0-9-]+)`", match[1]))
+    assert codes - texts.keys() == set() and {"models-missing", "ep-not-installed", "tool-failed", "no-result"} <= codes
 
 
 def test_the_jpeg_tables_of_reason_codes_md_agree_with_the_check_list_and_with_reasons():
@@ -1728,26 +1741,10 @@ def test_the_os_key_names_the_os_its_version_and_the_native_architecture():
     assert key(dataclasses.replace(linux, os_release_version_id="2024-1")) == "ubuntu-2024_1-x86_64"
     assert key(dataclasses.replace(linux, os_release_id=None)) is None and key(dataclasses.replace(linux, native_arch="riscv64")) is None
     assert all(package_certification.OS_KEY.fullmatch(value) for value in ("windows-11-x86_64", "macos-15-arm64", "ubuntu-rolling-x86_64"))
-
-
-def test_the_driver_stack_names_the_form_of_the_driver_version(monkeypatch):
-    """Section 3.3 of the format 1.13.0: a stack only when the version has the pattern of that stack."""
-    from skellytracker.core.system import host as system_host
-
-    driver_of, windows = package_certification._driver_of, host()
-    assert driver_of(gpu(driver="591.44"), windows) == ("nvidia", "591.44")
-    assert driver_of(gpu(driver="32.0.15.9144"), windows) == ("nvidia", "591.44")  # the Windows form of an NVIDIA driver
-    assert driver_of(gpu(driver="31.0.15.5222"), windows) == ("nvidia", "552.22")
-    intel = gpu(vendor="intel", driver="31.0.101.5590")
-    assert driver_of(intel, windows) == ("wddm", "31.0.101.5590") and driver_of(gpu(vendor="amd", driver="banana"), windows) == (None, "banana")
-    mac = dataclasses.replace(host(os_name="Darwin", arch="arm64"), os_build="15.1.1")
-    assert driver_of(gpu(vendor="apple", driver=None), mac) == ("apple", "15.1.1")
-    linux = host(os_name="Linux", arch="x86_64")
-    monkeypatch.setattr(system_host, "rocm_version", lambda: "6.4.1")
-    assert driver_of(gpu(vendor="amd", driver="6.8.0"), linux) == ("rocm", "6.4.1")
-    monkeypatch.setattr(system_host, "rocm_version", lambda: None)
-    assert driver_of(gpu(vendor="amd", driver="6.8.0"), linux) == (None, "6.8.0")  # no Mesa reading yet
-    assert driver_of(intel, linux) == (None, "31.0.101.5590")
+    leap = dataclasses.replace(linux, os_release_id="opensuse-leap", os_release_version_id="15-6")
+    assert key(leap) == "opensuse-leap-15_6-x86_64"
+    distro = [package_certification._host(each)["os"]["distro"] for each in (linux, leap, windows)]
+    assert distro == ["ubuntu", "opensuse-leap", None]  # `host.os.distro`: the `ID` of a Linux distribution only
 
 
 def test_the_facts_of_a_failure_leave_numbers_and_a_row_that_did_not_fail_keeps_its_numbers():
@@ -1763,7 +1760,7 @@ def test_the_facts_of_a_failure_leave_numbers_and_a_row_that_did_not_fail_keeps_
 def test_the_suite_and_the_package_move_the_same_numbers_to_facts():
     from skellytracker.tests.certify_suite import certify_platform
 
-    assert certify_platform.FACT_NUMBERS == package_certification.FACT_NUMBERS
+    assert certify_platform.FAILURE_FACTS == package_certification.FAILURE_FACTS
 
 
 def test_a_reason_code_is_fixed_and_a_class_name_becomes_raised_with_the_fact_error():
