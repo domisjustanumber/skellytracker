@@ -8,9 +8,10 @@ import hashlib
 from pathlib import Path
 
 import pytest
+import yaml
 
 from skellytracker.core.model_spec.errors import SidecarParseError, SidecarRefError
-from skellytracker.core.model_spec.resolution import resolve_sidecar_composition
+from skellytracker.core.model_spec.resolution import _UniqueKeyLoader, resolve_sidecar_composition
 
 
 def write(path: Path, text: str) -> str:
@@ -135,6 +136,10 @@ def test_a_duplicate_key_is_refused_at_each_depth(tmp_path: Path) -> None:
     sha256 = write(tmp_path / "fragment.yaml", "x: 1\nx: 1\n")
     write(top, f"part: {ref('fragment.yaml', sha256)}\n")
     refused(top, tmp_path, SidecarParseError, "V-format.composition-6")
+
+
+def test_the_parse_uses_the_libyaml_parser_when_pyyaml_has_it() -> None:
+    assert issubclass(_UniqueKeyLoader, yaml.CSafeLoader) == yaml.__with_libyaml__  # ADR-PX16
 
 
 def test_a_file_that_is_not_yaml_is_a_parse_error(tmp_path: Path) -> None:

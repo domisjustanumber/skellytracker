@@ -43,7 +43,7 @@ from skellytracker.core.model_spec.errors import SidecarError
 from skellytracker.core.model_spec.landmark_schemas import PACKAGE_SIDECAR_ROOT
 from skellytracker.core.model_spec.loader import load_sidecar
 from skellytracker.core.model_spec.model import SidecarModel
-from skellytracker.core.model_spec.resolution import lexical_path, resolve_sidecar_composition
+from skellytracker.core.model_spec.resolution import SAFE_LOADER, lexical_path, resolve_sidecar_composition
 from skellytracker.core.model_spec.sections import applicable_sections, unimplemented_sections
 
 logger = logging.getLogger(__name__)
@@ -227,7 +227,7 @@ def discover_sidecars(sidecar_root: Path) -> list[tuple[Path, dict[Any, Any], by
     for path in sorted(sidecar_root.rglob("*.yaml")):
         try:
             data = path.read_bytes()
-            top = yaml.safe_load(data)
+            top = yaml.load(data, Loader=SAFE_LOADER)  # noqa: S506 (a safe loader)
         except (OSError, yaml.YAMLError):
             continue
         if isinstance(top, dict) and "schema_version" in top and top.get("model_id") == path.stem:

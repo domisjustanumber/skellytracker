@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import hashlib
 import logging
+import os
 from enum import Enum
 from pathlib import Path
 
@@ -38,12 +39,12 @@ def _download_model(url: str, target_path: Path) -> None:
     response = requests.get(url=url, stream=True, timeout=120)
     response.raise_for_status()
 
-    tmp_path = target_path.with_suffix(".tmp")
+    tmp_path = target_path.with_name(f"{target_path.name}.{os.getpid()}.tmp")  # one file for each test worker
     try:
         with open(tmp_path, "wb") as f:
             for chunk in response.iter_content(chunk_size=8192):
                 f.write(chunk)
-        tmp_path.rename(target_path)
+        tmp_path.replace(target_path)
     except Exception:
         if tmp_path.exists():
             tmp_path.unlink()

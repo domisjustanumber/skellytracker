@@ -21,10 +21,12 @@ from skellytracker.core.model_spec.errors import SidecarParseError, SidecarRefEr
 HEX64 = re.compile(r"[0-9a-f]{64}")
 _REF = "$ref"
 _BOM = b"\xef\xbb\xbf"
+# The libyaml parser of the PyYAML wheel, about 9 times faster than the Python parser (ADR-PX16)
+SAFE_LOADER = getattr(yaml, "CSafeLoader", yaml.SafeLoader)
 
 
-class _UniqueKeyLoader(yaml.SafeLoader):
-    """A safe loader that refuses a mapping with a duplicate key."""
+class _UniqueKeyLoader(SAFE_LOADER):
+    """A safe loader that refuses a mapping with a duplicate key. It uses `SAFE_LOADER`."""
 
     def construct_mapping(self, node: yaml.MappingNode, deep: bool = False) -> dict[Any, Any]:
         seen: list[Any] = []
