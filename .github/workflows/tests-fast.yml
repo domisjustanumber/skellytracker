@@ -27,4 +27,7 @@ jobs:
             ~/.cache/skellytracker/models
             ~/.freemocap/skellytracker-models
           key: test-assets-${{ runner.os }}-v1
-      - run: xvfb-run -a uv run pytest -m "not video" -o faulthandler_timeout=300
+      # Four test workers (ADR-PX16). The MediaPipe tests are the hang canary: they run in their own
+      # process, as in tools/run_checks.py.
+      - run: xvfb-run -a uv run pytest -m "not video" -n 4 -o faulthandler_timeout=300 --deselect skellytracker/tests/test_mediapipe_detectors.py
+      - run: xvfb-run -a uv run pytest -m "not video" -o faulthandler_timeout=300 skellytracker/tests/test_mediapipe_detectors.py

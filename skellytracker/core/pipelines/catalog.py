@@ -37,7 +37,7 @@ from skellytracker.core.detectors.catalog import (
     resolve_user_root,
 )
 from skellytracker.core.model_spec.landmark_schemas import PACKAGE_SIDECAR_ROOT
-from skellytracker.core.model_spec.resolution import lexical_path
+from skellytracker.core.model_spec.resolution import SAFE_LOADER, lexical_path
 from skellytracker.core.pipelines._runtime.resolve import MISSING_DEPENDENCY, resolve
 from skellytracker.core.pipelines.loading import load_pipeline_file
 from skellytracker.core.pipelines.warnings import PipelineWarning
@@ -98,7 +98,7 @@ def _version_order(entry: PipelineEntry) -> tuple[int, Version]:
 
 def _read(path: Path, is_package_root: bool, user_root: Path) -> PipelineEntry | None:
     try:
-        top = yaml.safe_load(path.read_bytes())
+        top = yaml.load(path.read_bytes(), Loader=SAFE_LOADER)  # noqa: S506 (a safe loader)
     except (OSError, yaml.YAMLError) as exc:
         top = exc
     if not isinstance(top, dict) or not isinstance(top.get("pipeline_id"), str):

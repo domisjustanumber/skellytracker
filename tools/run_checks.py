@@ -13,7 +13,8 @@ The tool runs these checks in this order, with the Python of the environment tha
 3. ``skellytracker/tests/repo_tools/sidecar_trace_package.py matrix --check``
 4. ``pytest tools/tests -q``. It also runs the private-data check and the camera-media check.
 5. ``pytest -m "not video" skellytracker/tests/test_mediapipe_detectors.py``
-6. ``pytest -m "not video"`` without the MediaPipe file and without ``tools/tests``
+6. ``pytest -m "not video" -n 4`` without the MediaPipe file and without ``tools/tests``, in four
+   test workers of pytest-xdist (decision PX16)
 
 The MediaPipe tests run in their own process. On Windows, one run of all non-video tests can stop
 in them and not finish (the test notes of ``skellytracker/AGENTS.md``). The tool prints each
@@ -45,7 +46,7 @@ CHECKS = [
     [PY, "skellytracker/tests/repo_tools/sidecar_trace_package.py", "matrix", "--check"],
     [PY, "-m", "pytest", "tools/tests", "-q"],
     [PY, "-m", "pytest", "-m", "not video", MEDIAPIPE],
-    [PY, "-m", "pytest", "-m", "not video", "--deselect", MEDIAPIPE, "--deselect", "tools/tests"],
+    [PY, "-m", "pytest", "-m", "not video", "-n", "4", "--deselect", MEDIAPIPE, "--deselect", "tools/tests"],
 ]
 
 
