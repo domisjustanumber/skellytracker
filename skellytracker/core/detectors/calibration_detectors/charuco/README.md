@@ -76,6 +76,10 @@ if result is not None:
 
 Returns `None` when fewer than 6 corners were detected (not enough for a stable pose estimate).
 
+When you have the corner ids and the image points as arrays (for example from `cv2.aruco`), use
+`compute_board_pose_from_points(corner_ids, image_points, board_def, camera_matrix, dist_coeffs)`.
+It drops each point that is not finite, runs in float64 and gives `(rvec, tvec)` as float64 arrays, or `None`.
+
 ### Step 4 — Transform corners to camera coordinates (optional)
 
 If you need the 3D position of each detected corner in the camera's coordinate frame (e.g. to verify reprojection or pass to a solver):

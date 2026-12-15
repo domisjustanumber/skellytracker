@@ -14,6 +14,7 @@ from skellytracker.core.detectors.calibration_detectors.charuco import (
     CharucoDetector,
     CharucoDetectorConfig,
     compute_board_pose,
+    compute_board_pose_from_points,
     to_anipose_camera_row,
 )
 from skellytracker.core.detectors.calibration_detectors.aruco_parameters import (
@@ -162,6 +163,21 @@ def test_compute_board_pose_drops_a_point_that_is_not_finite(board_def, column, 
 def test_compute_board_pose_refuses_camera_values_that_are_not_finite(board_def, camera, distortion):
     keypoints = projected_keypoints(board_def, list(range(board_def.n_corners)))
     assert compute_board_pose(keypoints, board_def, camera, distortion) is None
+
+
+def test_the_pose_from_arrays_drops_a_point_that_is_not_finite_and_refuses_a_bad_id(board_def):
+    """ADR-7Q3R: the ids and the image points as arrays, (N, 1, 2) as OpenCV gives them, and a float64 pose."""
+    image, _ = cv2.projectPoints(board_def.corner_positions_board_frame.astype(np.float64), RVEC, TVEC, CAMERA, np.zeros(5))
+    ids = np.arange(board_def.n_corners).reshape(-1, 1)
+    image[0, 0, 1] = np.nan
+    rvec, tvec = compute_board_pose_from_points(ids, image, board_def, CAMERA, np.zeros(5))
+    assert rvec.dtype == np.float64 and rvec.shape == (3,)
+    assert rvec == pytest.approx(RVEC, rel=1e-6, abs=1e-6) and tvec == pytest.approx(TVEC, rel=1e-6, abs=1e-6)
+    assert compute_board_pose_from_points(ids[:6], image[:6], board_def, CAMERA, np.zeros(5)) is None
+    with pytest.raises(ValueError, match="ids"):
+        compute_board_pose_from_points(ids[:3], image, board_def, CAMERA, np.zeros(5))
+    with pytest.raises(ValueError, match="corner id"):
+        compute_board_pose_from_points(ids - 1, image, board_def, CAMERA, np.zeros(5))
 
 
 def render_board(board_def: CharucoBoardDefinition, px_per_square: int, affine: np.ndarray, margin: int = 60):

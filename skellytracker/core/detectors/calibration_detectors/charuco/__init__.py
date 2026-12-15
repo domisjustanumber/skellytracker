@@ -21,6 +21,7 @@ from skellytracker.core.detectors.calibration_detectors.charuco.charuco_board_se
 )
 from skellytracker.core.detectors.calibration_detectors.charuco.charuco_board_pose import (
     compute_board_pose,
+    compute_board_pose_from_points,
     transform_to_camera_coordinates,
 )
 from skellytracker.core.detectors.calibration_detectors.charuco.charuco_detector import (
@@ -48,6 +49,7 @@ __all__ = [
     "CharucoAnnotatorConfig",
     "CharucoObservationAnnotator",
     "compute_board_pose",
+    "compute_board_pose_from_points",
     "transform_to_camera_coordinates",
     "to_anipose_camera_row",
 ]

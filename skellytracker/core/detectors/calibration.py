@@ -20,7 +20,8 @@ not import this module.
   standard board is in the images (`observe_image`, `search_frame`, `from_images`).
 - `to_anipose_camera_row`: one anipose camera row from the `Keypoints` of the charuco detector.
 - `compute_board_pose`, `transform_to_camera_coordinates`: the pose of the board in one camera, and
-  board points in the coordinates of that camera.
+  board points in the coordinates of that camera. `compute_board_pose_from_points` gives the pose from
+  the ids and the image points of the corners as arrays, in float64 (ADR-7Q3R).
 - `CharucoAnnotator`, `CharucoAnnotatorConfig`: draw the `Keypoints` of the charuco detector.
   They are old annotation code.
 - `CHARUCO_CORNER_TAGS`, `CHARUCO_GRID_TAGS`, `ARUCO_MARKER_TAGS`: the tags of the board parts.
@@ -40,6 +41,7 @@ from skellytracker.core.detectors.calibration_detectors.charuco.charuco_board_de
 from skellytracker.core.detectors.calibration_detectors.charuco.charuco_board_mapping import CHARUCO_BOARD_MAPPING
 from skellytracker.core.detectors.calibration_detectors.charuco.charuco_board_pose import (
     compute_board_pose,
+    compute_board_pose_from_points,
     transform_to_camera_coordinates,
 )
 from skellytracker.core.detectors.calibration_detectors.charuco.charuco_board_selection import (
@@ -60,6 +62,7 @@ __all__ = [
     "CharucoBoardSelector",
     "StandardCharucoBoard",
     "compute_board_pose",
+    "compute_board_pose_from_points",
     "to_anipose_camera_row",
     "transform_to_camera_coordinates",
 ]
