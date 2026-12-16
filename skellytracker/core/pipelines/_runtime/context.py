@@ -3,6 +3,12 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
+TIMESTAMP_RULE = "V-node.smooth_keypoints-3"
+
+
+class TimestampOrderError(ValueError):
+    """A node refuses a `timestamp_ms` that does not increase. The run then refuses the call with `TIMESTAMP_RULE`."""
+
 
 @dataclass(frozen=True)
 class FrameContext:

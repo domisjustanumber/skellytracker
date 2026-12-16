@@ -17,6 +17,7 @@ import numpy as np
 import yaml
 from numpy.typing import NDArray
 
+from skellytracker.core.pipelines._runtime.context import TIMESTAMP_RULE, TimestampOrderError
 from skellytracker.core.pipelines.config import MediapipeTasksParams
 from skellytracker.core.pipelines.values import Group, InstanceKeypoints, PortInfo
 
@@ -36,7 +37,6 @@ _SINGLE = {
     "hand": ("HandLandmarker", "hand", "hand_landmarks"),
     "face": ("FaceLandmarker", "face", "face_landmarks"),
 }
-_TIMESTAMP_RULE = "V-node.smooth_keypoints-3"
 _SIDES = {"Left": 0, "Right": 1}
 """The handedness label of MediaPipe -> the ``side`` of a hand row."""
 
@@ -134,14 +134,14 @@ class MediapipeTasksRunner:
         """Find the landmarks in one BGR image ``(H, W, 3)``.
 
         In the mode ``VIDEO``, ``timestamp_ms`` must increase from call to call. A refused call
-        raises ``ValueError`` before the landmarker call and changes no state. The mode ``IMAGE``
+        raises ``TimestampOrderError`` before the landmarker call and changes no state. The mode ``IMAGE``
         ignores ``timestamp_ms``.
         """
         if self._closed:
             raise RuntimeError("MediapipeTasksRunner is closed")
         if self._video and (timestamp_ms is None or not timestamp_ms > self._last_timestamp_ms):
-            raise ValueError(
-                f"{_TIMESTAMP_RULE}: timestamp_ms must increase: got {timestamp_ms} after {self._last_timestamp_ms}"
+            raise TimestampOrderError(
+                f"{TIMESTAMP_RULE}: timestamp_ms must increase: got {timestamp_ms} after {self._last_timestamp_ms}"
             )
         if self._holistic is not None:
             found = self._holistic.run(image, timestamp_ms)
@@ -196,7 +196,7 @@ def run(
     """Run the node on one frame of one camera.
 
     ``state`` is the runner of the camera. It is a native object, so it is mutable, and the same
-    object comes back. A refused timestamp raises ``ValueError`` before the landmarker call and
+    object comes back. A refused timestamp raises ``TimestampOrderError`` before the landmarker call and
     changes nothing. ``params`` and ``infos`` are not read: no param can change during a run.
     ``inputs["image"]`` is a ``DecodedFrame``: the node reads its host pixels.
     """

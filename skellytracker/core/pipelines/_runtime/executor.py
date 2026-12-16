@@ -32,7 +32,7 @@ from skellytracker.core.eps.session import cpu_thread_count
 from skellytracker.core.errors import CallRefusedError, EpRequestError, SetParamsRefusedError
 from skellytracker.core.pipelines import timing as timing_module
 from skellytracker.core.pipelines._runtime import mediapipe_tasks, onnx_model, sessions, taps
-from skellytracker.core.pipelines._runtime.context import FrameContext
+from skellytracker.core.pipelines._runtime.context import TIMESTAMP_RULE, FrameContext, TimestampOrderError
 from skellytracker.core.pipelines._runtime.resolve import MODULES, ResolvedNode, ResolvedPipeline, resolve
 from skellytracker.core.pipelines.config import BY_TYPE, FRAME, RESERVED_NODE_ID, PipelineConfig
 from skellytracker.core.pipelines.canonical import to_canonical, to_hand_keypoints
@@ -44,7 +44,6 @@ logger = logging.getLogger(__name__)
 
 RUNNING_MODES = ("image", "video", "live")
 INFERENCE_TYPES = ("onnx_model", "mediapipe_tasks")
-TIMESTAMP_RULE = "V-node.smooth_keypoints-3"
 BATCH_LIMITED_BY_STATE = "batch_limited_by_state"
 JPEG_DECODED_ON_CPU = "jpeg_decoded_on_cpu"
 JPEG_DECODER_EPS = frozenset({"cuda", "trt-rtx"})
@@ -662,10 +661,8 @@ class Executor:
                         outputs, state = MODULES[node.type].run(
                             self.params[node_id], inputs, self.states.get((camera_id, node_id)), contexts[camera_id], self.infos[node_id],
                         )
-                    except ValueError as exc:
-                        if str(exc).startswith(TIMESTAMP_RULE):
-                            raise CallRefusedError(f"{node_id}: camera {camera_id!r}: {exc}", TIMESTAMP_RULE) from exc
-                        raise
+                    except TimestampOrderError as exc:
+                        raise CallRefusedError(f"{node_id}: camera {camera_id!r}: {exc}", TIMESTAMP_RULE) from exc
                     new_states[(camera_id, node_id)] = state
                     values[camera_id].update({(node_id, port): value for port, value in outputs.items()})
                 if ready and f"{node_id}.run" in self.spans_on:

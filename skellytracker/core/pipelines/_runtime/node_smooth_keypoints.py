@@ -11,7 +11,7 @@ from typing import Any
 import numpy as np
 from numpy.typing import NDArray
 
-from skellytracker.core.pipelines._runtime.context import FrameContext
+from skellytracker.core.pipelines._runtime.context import TIMESTAMP_RULE, FrameContext, TimestampOrderError
 from skellytracker.core.pipelines.config import SmoothKeypointsParams
 from skellytracker.core.pipelines.values import InstanceKeypoints, PortInfo
 
@@ -111,7 +111,7 @@ def run(
 
     Implements: node.smooth_keypoints
 
-    The function refuses a ``timestamp_ms`` that does not increase with a ``ValueError`` that
+    The function refuses a ``timestamp_ms`` that does not increase with a ``TimestampOrderError`` that
     starts with ``V-node.smooth_keypoints-3``.
     """
     keypoints: InstanceKeypoints = inputs["keypoints"]
@@ -123,7 +123,7 @@ def run(
     if t is None:
         raise ValueError("the node smooth_keypoints needs the timestamp_ms of the frame")
     if state is not None and not t > state.last_t:
-        raise ValueError("V-node.smooth_keypoints-3: timestamp_ms must increase from frame to frame")
+        raise TimestampOrderError(f"{TIMESTAMP_RULE}: timestamp_ms must increase from frame to frame")
     rows, points = keypoints.score.shape
     if state is None:
         state = SmoothKeypointsState(

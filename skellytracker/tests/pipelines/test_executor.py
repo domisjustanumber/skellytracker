@@ -16,6 +16,7 @@ from skellytracker.core.eps.session import cpu_thread_count  # noqa: E402
 from skellytracker.core.errors import CallRefusedError  # noqa: E402
 from skellytracker.core.pipelines import Frame, load_pipeline, start_pipeline, timing  # noqa: E402
 from skellytracker.core.pipelines._runtime import node_smooth_keypoints  # noqa: E402
+from skellytracker.core.pipelines._runtime.context import TimestampOrderError  # noqa: E402
 from skellytracker.core.pipelines._runtime.executor import Executor  # noqa: E402
 from skellytracker.core.pipelines._runtime.resolve import resolve  # noqa: E402
 from skellytracker.core.pipelines.config import PipelineConfig  # noqa: E402
@@ -382,7 +383,7 @@ def test_a_node_that_refuses_a_timestamp_after_other_nodes_ran_refuses_the_call_
 
     def run_node(params, inputs, state, frame, infos):
         if refuse and (frame.image_width, frame.image_height) == (64, 64):  # the last node of the order, for the second camera
-            raise ValueError("V-node.smooth_keypoints-3: timestamp_ms must increase")
+            raise TimestampOrderError("V-node.smooth_keypoints-3: timestamp_ms must increase")
         return real(params, inputs, state, frame, infos)
 
     monkeypatch.setattr(node_smooth_keypoints, "run", run_node)

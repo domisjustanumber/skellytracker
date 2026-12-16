@@ -11,7 +11,7 @@ from __future__ import annotations
 import math
 from typing import Any
 
-from skellytracker.core.pipelines._runtime.context import FrameContext
+from skellytracker.core.pipelines._runtime.context import TIMESTAMP_RULE, FrameContext, TimestampOrderError
 from skellytracker.core.pipelines._runtime.node_boxes_from_points import normalize_radians
 from skellytracker.core.pipelines.config import SmoothBoxesParams
 from skellytracker.core.pipelines.values import InstanceBoxes, PortInfo
@@ -50,7 +50,7 @@ def _one_euro_row(state: Any, roi: list[float], t: float, params: SmoothBoxesPar
         return (corners, (0.0,) * 4, t)
     dt = (t - state[2]) / 1000.0
     if dt <= 0:
-        raise ValueError("V-node.smooth_keypoints-3: timestamp_ms must increase from frame to frame")
+        raise TimestampOrderError(f"{TIMESTAMP_RULE}: timestamp_ms must increase from frame to frame")
     est, d = [], []
     for z, before, slope in zip(corners, state[0], state[1], strict=True):
         a_d = _alpha(params.d_cutoff, dt)
