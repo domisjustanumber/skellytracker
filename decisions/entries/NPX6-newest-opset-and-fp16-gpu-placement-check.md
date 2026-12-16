@@ -1,6 +1,6 @@
 # NPX6 — Exporters use the newest opset and check that each fp16 file runs fully on the GPU
 
-**Status:** absorbed into [`validation-and-publishing.md#opset-and-gpu-placement`](../../../skellyspecs/model-sidecars/model-addition-workflow/validation-and-publishing.md#opset-and-gpu-placement), [`model-intake.md#batch-conversion-check`](../../../skellyspecs/model-sidecars/templates/model-intake.md#batch-conversion-check), [`author-sidecar/SKILL.md#step-5-write-and-check-the-sidecar`](../../../skellyspecs/.claude/skills/author-sidecar/SKILL.md#step-5-write-and-check-the-sidecar), 2026-11-12 (absorb at 90%; PR: pending).
+**Status:** absorbed into [`validation-and-publishing.md#opset-and-gpu-placement`](../../../skellyspecs/model-sidecars/model-addition-workflow/validation-and-publishing.md#opset-and-gpu-placement), [`model-intake.md#batch-conversion-check`](../../../skellyspecs/model-sidecars/templates/model-intake.md#batch-conversion-check), [`author-sidecar/SKILL.md#step-5-write-and-check-the-sidecar`](../../../skellyspecs/.agents/skills/author-sidecar/SKILL.md#step-5-write-and-check-the-sidecar), 2026-11-12 (absorb at 90%; PR: pending).
 
 ## Decision
 
@@ -39,3 +39,5 @@
 
 - **The opset rule only.** A new opset does not prove the placement on each EP.
 - **The placement check only.** An exporter with no GPU then has no rule.
+
+_Edited 2026-12-16 (this PR): link repair._

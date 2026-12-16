@@ -1,6 +1,6 @@
 # QMKS — Draft sections and the coverage columns
 
-**Status:** absorbed into [`model-sidecar/README.md#section-status`](../../../skellyspecs/model-sidecars/README.md#section-status), [`change-sidecar-spec/SKILL.md#procedure-d-another-spec-edit`](../../../skellyspecs/.claude/skills/change-sidecar-spec/SKILL.md#procedure-d-another-spec-edit), [`change-sidecar-spec/SKILL.md#outputs`](../../../skellyspecs/.claude/skills/change-sidecar-spec/SKILL.md#outputs), [`validation-and-publishing.md#publishing`](../../../skellyspecs/model-sidecars/model-addition-workflow/validation-and-publishing.md#publishing), [`hand-over.md#payload`](../../../skellyspecs/model-sidecars/model-addition-workflow/hand-over.md#payload), [`spec-edit-rules.md#examples-and-vectors`](../../../skellyspecs/.claude/skills/change-sidecar-spec/spec-edit-rules.md#examples-and-vectors), [`spec-edit-rules.md#front-matter`](../../../skellyspecs/.claude/skills/change-sidecar-spec/spec-edit-rules.md#front-matter), [`sidecar_trace.py`](../../../skellyspecs/tools/sidecar_trace.py), [`sidecar_normalize.py`](../../skellytracker/core/model_spec/sidecar_normalize.py), 2026-11-10 (user; PR: pending).
+**Status:** absorbed into [`model-sidecar/README.md#section-status`](../../../skellyspecs/model-sidecars/README.md#section-status), [`change-sidecar-spec/SKILL.md#procedure-d-another-spec-edit`](../../../skellyspecs/.agents/skills/change-sidecar-spec/SKILL.md#procedure-d-another-spec-edit), [`change-sidecar-spec/SKILL.md#outputs`](../../../skellyspecs/.agents/skills/change-sidecar-spec/SKILL.md#outputs), [`validation-and-publishing.md#publishing`](../../../skellyspecs/model-sidecars/model-addition-workflow/validation-and-publishing.md#publishing), [`hand-over.md#payload`](../../../skellyspecs/model-sidecars/model-addition-workflow/hand-over.md#payload), [`spec-edit-rules.md#examples-and-vectors`](../../../skellyspecs/.agents/skills/change-sidecar-spec/spec-edit-rules.md#examples-and-vectors), [`spec-edit-rules.md#front-matter`](../../../skellyspecs/.agents/skills/change-sidecar-spec/spec-edit-rules.md#front-matter), [`sidecar_trace.py`](../../../skellyspecs/tools/sidecar_trace.py), [`sidecar_normalize.py`](../../skellytracker/core/model_spec/sidecar_normalize.py), 2026-11-10 (user; PR: pending).
 
 ## Decision
 
@@ -77,3 +77,5 @@
   few sections need.
 
 _Edited 2026-10-29 (this PR): link repair._
+
+_Edited 2026-12-16 (this PR): link repair._

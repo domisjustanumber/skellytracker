@@ -1,6 +1,6 @@
 # 0013 — Spec structure: section files, rule owners, examples, reference implementations, traceability, STE
 
-**Status:** absorbed into [`change-sidecar-spec/SKILL.md#rules-for-each-spec-edit`](../../../skellyspecs/.claude/skills/change-sidecar-spec/SKILL.md#rules-for-each-spec-edit), 2026-10-25 (user; the absorption review); superseded by [TA0G](TA0G-vector-cases-and-reference-modules.md), 2026-10-28 (user; PR: pending).
+**Status:** absorbed into [`change-sidecar-spec/SKILL.md#rules-for-each-spec-edit`](../../../skellyspecs/.agents/skills/change-sidecar-spec/SKILL.md#rules-for-each-spec-edit), 2026-10-25 (user; the absorption review); superseded by [TA0G](TA0G-vector-cases-and-reference-modules.md), 2026-10-28 (user; PR: pending).
 
 The spec is still one file, [`specs/model-sidecar/sidecar-spec.md`](../../../skellyspecs/model-sidecars/sidecar-spec.md). This entry records
 the structure that the split into section files makes. The split is a move change, and the rewrite in
@@ -340,3 +340,5 @@ _Edited 2026-10-28 (this PR): link repair._
 _Edited 2026-10-29 (this PR): link repair._
 
 _Edited 2026-11-11 (this PR): link repair._
+
+_Edited 2026-12-16 (this PR): link repair._

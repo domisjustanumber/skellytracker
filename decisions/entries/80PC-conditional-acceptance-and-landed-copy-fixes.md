@@ -16,7 +16,7 @@
      and the copy approval of each reference file of version N stay.
    - The session records version N in one non-spec commit before the content commit, and deletes
      the closed items
-     ([Record a new version](../../../skellyspecs/.claude/skills/propose-sidecar-change/SKILL.md#record-a-new-version)).
+     ([Record a new version](../../../skellyspecs/.agents/skills/propose-sidecar-change/SKILL.md#record-a-new-version)).
    - The response `accepted` comes only after the condition is met.
    - The `pack` refusal of [ADR-ZXD7](ZXD7-bundle-process.md) item 3 does not change.
 2. **Notes at acceptance.** At acceptance, the heading "Before acceptance" of the entry becomes
@@ -68,3 +68,5 @@
 ## Open work
 
 See [open-work.md](../open-work.md).
+
+_Edited 2026-12-16 (this PR): link repair._
