@@ -1665,7 +1665,8 @@ def test_each_code_of_a_check_has_a_text_for_the_person():
     for line in text.splitlines():  # each row `| `code` | check ... |` of the tables of codes
         if match := re.match(r"\| ((?:`[a-z0-9-]+`(?:, )?)+) \| (?:check|.*, check)", line):
             codes |= set(re.findall(r"`([a-z0-9-]+)`", match[1]))
-    assert {code for code in texts if code.startswith(package_certification.SETUP_PREFIX)} == {
+    jpeg_codes = {code.replace("_", "-") for code in jpeg.REASONS}  # `ep-not-present` is a JPEG reason, not a setup code
+    assert {code for code in texts if code.startswith(package_certification.SETUP_PREFIX)} - jpeg_codes == {
         package_certification.SETUP_PREFIX + code for code in typing.get_args(SetupCode)}
     assert codes - texts.keys() == set() and {"models-missing", "ep-not-installed", "tool-failed", "no-result"} <= codes
 
