@@ -614,7 +614,7 @@ def flag_when_runner(function: Any, case: dict[str, Any]) -> dict[str, Any]:
         rows = len(given) if given else 1
         if kind == "keypoints":
             points = max((len(row["xy"]) for row in given or [] if row), default=1)
-            info = keypoints_info([f"g/p{column}" for column in range(points)], rows)
+            info = keypoints_info(inp.get("point_names") or [f"g/p{column}" for column in range(points)], rows)
             value = xy_keypoints([row and row["xy"] for row in given or [None] * rows], [row is not None for row in given or [None] * rows], info,
                                  [row and row["score"] for row in given or [None] * rows])
         else:
@@ -646,7 +646,7 @@ def gate_runner(function: Any, case: dict[str, Any]) -> dict[str, Any]:
             kind = inp[f"{name}_type"]
             rows = len(item) if isinstance(item, list) else len(other) if isinstance(other, list) else 1
             if kind == "keypoints":
-                infos[name] = keypoints_info([f"g/p{column}" for column in range(points)], rows)
+                infos[name] = keypoints_info(inp.get("point_names") or [f"g/p{column}" for column in range(points)], rows)
             else:
                 infos[name] = PortInfo(
                     kind, max_instances=rows if kind in instance else None, instance_source="person" if kind in instance else None

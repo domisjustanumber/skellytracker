@@ -19,7 +19,7 @@ the preprocessing, the inference and the postprocessing. See [Detectors](../core
 
 | Key | Required | What it holds |
 |---|---|---|
-| `schema_version` | yes | The pipeline spec version, in quotes. Until 2.0.0 is released, the only valid value is `"2.0.0"`. |
+| `schema_version` | yes | The pipeline spec version, in quotes. Until 2.0.0 is released, a file gives the pre-release `"2.0.0-alpha.1"`. |
 | `pipeline_id` | yes | The id of the pipeline. The file name is `<pipeline_id>.pipeline.yaml`. |
 | `source` | yes | `{name, version}`: who made the file, and the version of the file. |
 | `description` | no | Text for people. |
@@ -33,7 +33,7 @@ The key of a pipeline is `<pipeline_id>@<source.name>`, for example
 This is the built-in file `mediapipe-holistic-tasks.pipeline.yaml`:
 
 ```yaml
-schema_version: "2.0.0"
+schema_version: "2.0.0-alpha.1"
 pipeline_id: mediapipe-holistic-tasks
 source: {name: skellytracker, version: "2.0.0"}
 description: |-
@@ -97,8 +97,8 @@ flowchart LR
     C --> O2(["output boxes"])
 ```
 
-The person detector runs on the first frame, then each 150 frames, and on the frame after a lost
-person. On each other frame, the box comes from the points of the previous frame. A One Euro filter
+The person detector runs on the first frame, on the frame after a lost person, and at the latest 150
+frames after the last detection request. On each other frame, the box comes from the points of the previous frame. A One Euro filter
 smooths the box on each frame. RTMW finds 133 whole-body points in the box.
 
 ## Load and check a pipeline

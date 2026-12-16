@@ -21,15 +21,17 @@ separate state for each camera. In the running mode `image`, each `@prev` value 
 
 | Param | Default | Set during run | Description |
 |---|---|---|---|
-| `filter` | `ema` | no | `ema` or `one_euro`. |
-| `previous_weight` | `0.5` | yes | `ema`: the weight of the previous box. `0` passes the input through. |
-| `min_cutoff` | `3.0` | yes | `one_euro`: the minimum cutoff frequency, in Hz. |
-| `beta` | `0.02` | yes | `one_euro`: the speed coefficient, in Hz per px/s. |
-| `d_cutoff` | `1.0` | yes | `one_euro`: the cutoff frequency of the derivative, in Hz. |
-| `reset_after_ms` | `500.0` | no | `one_euro`: start the filter again after this time with no box. |
+| `filter.method` | `one_euro` | no | The filter. `one_euro` is the only method. |
+| `filter.min_cutoff` | `3.0` | yes | The minimum cutoff frequency, in Hz. A smaller value gives a steadier box and more lag. |
+| `filter.beta` | `0.02` | yes | The speed coefficient, in Hz per px/s. |
+| `filter.d_cutoff` | `1.0` | yes | The cutoff frequency of the derivative, in Hz. |
+| `reset_after_ms` | `500.0` | no | Start the filter again after this time with no box. |
+
+`filter` is a param group: one mapping with the `method` and the params of that method. A file that
+writes `filter` must write its `method`.
 
 The built-in pipeline `yolox-rtmw-wholebody` has the node `crop` with
-`{filter: one_euro, min_cutoff: 3.0, beta: 0.02, d_cutoff: 1.0, reset_after_ms: 500}`.
+`{filter: {method: one_euro, min_cutoff: 3.0, beta: 0.02, d_cutoff: 1.0}, reset_after_ms: 500}`.
 
 ## `smooth_keypoints`
 
@@ -38,19 +40,19 @@ constant-velocity Kalman filter.
 
 | Param | Default | Set during run | Description |
 |---|---|---|---|
-| `filter` | `one_euro` | no | `one_euro` or `kalman`. |
-| `min_cutoff` | `1.0` | yes | `one_euro`: the minimum cutoff frequency, in Hz. |
-| `beta` | `0.0` | yes | `one_euro`: the speed coefficient, in Hz per px/s. |
-| `d_cutoff` | `1.0` | yes | `one_euro`: the cutoff frequency of the derivative, in Hz. |
-| `process_noise_pos` | `30.0` | yes | `kalman`: the process noise of the position, in px² per second. |
-| `process_noise_vel` | `2700.0` | yes | `kalman`: the process noise of the velocity, in (px/s)² per second. |
-| `measurement_noise` | `10.0` | yes | `kalman`: the measurement noise, in px². |
+| `filter.method` | `one_euro` | no | `one_euro` or `kalman`. |
+| `filter.min_cutoff` | `1.0` | yes | `one_euro`: the minimum cutoff frequency, in Hz. |
+| `filter.beta` | `0.0` | yes | `one_euro`: the speed coefficient, in Hz per px/s. |
+| `filter.d_cutoff` | `1.0` | yes | `one_euro`: the cutoff frequency of the derivative, in Hz. |
+| `filter.process_noise_pos` | `30.0` | yes | `kalman`: the process noise of the position, in px² per second. |
+| `filter.process_noise_vel` | `2700.0` | yes | `kalman`: the process noise of the velocity, in (px/s)² per second. |
+| `filter.measurement_noise` | `10.0` | yes | `kalman`: the measurement noise, in px². |
 | `max_gap_ms` | none | no | Hold the last value of a missing point for this time. |
 | `max_velocity` | none | yes | Refuse a point that moves faster than this, in pixels per second. |
 | `reset_after_ms` | none | no | Clear the filter state of a row after this time with no valid point. |
 
 - The node changes only x and y. The scores pass through.
-- A file must not write a param of the other filter.
+- The load refuses a param of the other method in `filter`.
 - No built-in pipeline has this node.
 - A `smooth_keypoints` node after the last `onnx_model` node does not make the pipeline stateful.
 
@@ -59,13 +61,12 @@ constant-velocity Kalman filter.
 `redetect_trigger` decides on each frame if a detector must run again. An `onnx_model` node with
 `run_if: <trigger>.redetect` runs only when the flag is true.
 
-- `redetect_interval` (default `1`, set during run): ask for a new detection at least each this
-  many frames.
+- `max_frames_without_redetect` (required, set during run): the maximum number of frames from one
+  detection request to the next. A fitness check can ask earlier. `1` asks on each frame.
 - `fitness_checks`: checks on the previous frame that ask for a new detection. The checks are
-  `min_keypoint_score`, `keypoints_within_bbox_ratio`, `max_frames_without_redetect`,
-  `bbox_area_collapse` and `box_missing`.
+  `min_keypoint_score`, `keypoints_within_bbox_ratio`, `bbox_area_collapse` and `box_missing`.
 
-The built-in pipeline `yolox-rtmw-wholebody` uses `redetect_interval: 150`, `box_missing` and
+The built-in pipeline `yolox-rtmw-wholebody` uses `max_frames_without_redetect: 150`, `box_missing` and
 `bbox_area_collapse`.
 
 ## Change the smoothing
@@ -82,14 +83,14 @@ data = export_pipeline(load_pipeline("yolox-rtmw-wholebody@skellytracker"))
 
 # A slower box filter: less jitter, more lag.
 crop = next(node for node in data["nodes"] if node["id"] == "crop")
-crop["params"]["min_cutoff"] = 1.5
+crop["params"]["filter"]["min_cutoff"] = 1.5
 
 # Smooth the points after the last model. This node does not make the pipeline stateful.
 data["nodes"].append({
     "id": "smooth",
     "type": "smooth_keypoints",
     "inputs": {"keypoints": "wholebody.keypoints"},
-    "params": {"filter": "one_euro", "min_cutoff": 1.0, "beta": 0.0, "max_gap_ms": 200.0},
+    "params": {"filter": {"method": "one_euro", "min_cutoff": 1.0, "beta": 0.0}, "max_gap_ms": 200.0},
 })
 data["outputs"]["wholebody"] = "smooth.keypoints"
 config = load_pipeline(data)
@@ -99,7 +100,7 @@ with start_pipeline(config, camera_ids=[0], running_mode="live", execution_provi
     for index, jpeg in enumerate(jpegs):
         result = run.process(Frame(jpeg, frame_index=index, timestamp_ms=index * 33.3))
         if index == 10:
-            run.set_params("crop", {"beta": 0.05})       # live only: a param marked "set during run"
+            run.set_params("crop", {"filter": {"beta": 0.05}})       # live only: a param marked "set during run"
 print(result["wholebody"].xy[0, 0])
 ```
 

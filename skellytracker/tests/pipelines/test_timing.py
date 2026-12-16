@@ -14,7 +14,8 @@ CONFIG = {
     "pipeline_id": "test",
     "source": {"name": "test", "version": "1"},
     "nodes": [
-        {"id": "trigger", "type": "redetect_trigger", "inputs": {"previous_keypoints": "wholebody.keypoints@prev"}},
+        {"id": "trigger", "type": "redetect_trigger", "inputs": {"previous_keypoints": "wholebody.keypoints@prev"},
+         "params": {"max_frames_without_redetect": 150}},
         {"id": "person", "type": "onnx_model", "inputs": {"image": "frame.image", "run_if": "trigger.redetect"}, "params": {"key": "yolox-person@x", "size": "m"}},
         {"id": "crop", "type": "smooth_boxes", "inputs": {"boxes": "person.boxes"}},
         {"id": "wholebody", "type": "onnx_model", "inputs": {"image": "frame.image", "boxes": "crop.boxes"}, "params": {"key": "rtmw@x", "size": "m"}},
@@ -60,7 +61,7 @@ def test_pipeline_sha256_hashes_only_schema_version_nodes_and_outputs():
 
 def test_pipeline_sha256_uses_the_defaults_of_the_spec():
     written = copy.deepcopy(CONFIG)
-    written["nodes"][2]["params"] = {"filter": "ema"}  # the default, written
+    written["nodes"][2]["params"] = {"filter": {"method": "one_euro", "min_cutoff": 3.0}}  # two defaults, written
     assert timing.pipeline_sha256(PipelineConfig.model_validate(written)) == timing.pipeline_sha256(config())
 
 

@@ -1,10 +1,10 @@
-"""The node ``smooth_boxes``: an EMA or a One Euro filter on the box of each instance row.
+"""The node ``smooth_boxes``: a One Euro filter on the box of each instance row.
 
 Implements: node.smooth_boxes
 
 The state of one camera is a tuple with one item for each row, or ``None`` at the start. An item is
-``None`` (the row has no state), the last output box as a tuple (filter ``ema``), or
-``(est, d, t_prev)`` with the corner estimates and their derivatives (filter ``one_euro``).
+``None`` (the row has no state), or ``(est, d, t_prev)`` with the corner estimates and their
+derivatives.
 """
 from __future__ import annotations
 
@@ -12,29 +12,21 @@ import math
 from typing import Any
 
 from skellytracker.core.pipelines._runtime.context import TIMESTAMP_RULE, FrameContext, TimestampOrderError
-from skellytracker.core.pipelines._runtime.node_boxes_from_points import normalize_radians
 from skellytracker.core.pipelines.config import SmoothBoxesParams
 from skellytracker.core.pipelines.values import InstanceBoxes, PortInfo
 
-# The filter `one_euro` clears its state on an empty input, so the node gets it (Behaviour step 2).
+# The node clears its state on an empty input, so it gets it (Behaviour step 2).
 READS_EMPTY: frozenset[str] = frozenset({"boxes"})
 
 
 def output_info(
     node_id: str, params: SmoothBoxesParams, inputs: dict[str, PortInfo]
 ) -> tuple[dict[str, PortInfo], list[dict[str, Any]]]:
-    """Return the facts of the output ``boxes``: those of the input. The params model checks V-node.smooth_boxes-1.
+    """Return the facts of the output ``boxes``: those of the input.
 
     Implements: node.smooth_boxes
     """
     return {"boxes": inputs["boxes"]}, []
-
-
-def _blend(previous: tuple[float, ...], given: list[float], weight: float) -> tuple[float, ...]:
-    """Return weight x previous + (1 - weight) x given, with the rotation on the short arc (step 6)."""
-    cx, cy, w, h = (weight * a + (1.0 - weight) * b for a, b in zip(previous[:4], given[:4], strict=True))
-    turn = normalize_radians(previous[4] - given[4])
-    return (cx, cy, w, h, normalize_radians(given[4] + weight * turn))
 
 
 def _alpha(cutoff: float, dt: float) -> float:
@@ -43,7 +35,7 @@ def _alpha(cutoff: float, dt: float) -> float:
 
 
 def _one_euro_row(state: Any, roi: list[float], t: float, params: SmoothBoxesParams) -> tuple[Any, ...]:
-    """Return the new state ``(est, d, t_prev)`` of one row for a present box (step 8)."""
+    """Return the new state ``(est, d, t_prev)`` of one row for a present box (steps 5 and 6)."""
     cx, cy, w, h = roi[:4]
     corners = (cx - w / 2.0, cy - h / 2.0, cx + w / 2.0, cy + h / 2.0)
     if state is None or t - state[2] > params.reset_after_ms:
@@ -53,12 +45,12 @@ def _one_euro_row(state: Any, roi: list[float], t: float, params: SmoothBoxesPar
         raise TimestampOrderError(f"{TIMESTAMP_RULE}: timestamp_ms must increase from frame to frame")
     est, d = [], []
     for z, before, slope in zip(corners, state[0], state[1], strict=True):
-        a_d = _alpha(params.d_cutoff, dt)
+        a_d = _alpha(params.filter.d_cutoff, dt)
         slope = a_d * (z - before) / dt + (1.0 - a_d) * slope
-        a = _alpha(params.min_cutoff + params.beta * abs(slope), dt)
+        a = _alpha(params.filter.min_cutoff + params.filter.beta * abs(slope), dt)
         est.append(a * z + (1.0 - a) * before)
         d.append(slope)
-    # Step 8.3: exchange the estimates of two corners that crossed. The derivatives do not move.
+    # Step 6.2: exchange the estimates of two corners that crossed. The derivatives do not move.
     if est[0] > est[2]:
         est[0], est[2] = est[2], est[0]
     if est[1] > est[3]:
@@ -77,27 +69,20 @@ def run(
     if frame.running_mode == "image":
         return {"boxes": boxes}, None
     count = len(boxes.present)
-    one_euro = params.filter == "one_euro"
     if not boxes.present.any():
-        # Step 2: the node does not run. The filter `one_euro` also clears the state of each row.
-        return {"boxes": InstanceBoxes.empty(count)}, None if one_euro else state
+        return {"boxes": InstanceBoxes.empty(count)}, None  # step 2: an empty input clears the state of each row
     rows = list(state) if state is not None else [None] * count
     out = InstanceBoxes.empty(count)
     for i in range(count):
         if not boxes.present[i]:
-            if one_euro:
-                rows[i] = None  # step 4: a row that is not present clears its state
+            rows[i] = None  # step 4: a row that is not present clears its state
             continue
         roi = boxes.boxes[i].tolist()
-        if one_euro:
-            if frame.timestamp_ms is None:
-                raise ValueError("the filter one_euro needs the timestamp_ms of the frame")
-            rows[i] = _one_euro_row(rows[i], roi, frame.timestamp_ms, params)
-            x1, y1, x2, y2 = rows[i][0]
-            out.boxes[i] = ((x1 + x2) / 2.0, (y1 + y2) / 2.0, x2 - x1, y2 - y1, roi[4])
-        else:
-            rows[i] = tuple(roi) if rows[i] is None else _blend(rows[i], roi, params.previous_weight)
-            out.boxes[i] = rows[i]
+        if frame.timestamp_ms is None:
+            raise ValueError("the node smooth_boxes needs the timestamp_ms of the frame")
+        rows[i] = _one_euro_row(rows[i], roi, frame.timestamp_ms, params)
+        x1, y1, x2, y2 = rows[i][0]
+        out.boxes[i] = ((x1 + x2) / 2.0, (y1 + y2) / 2.0, x2 - x1, y2 - y1, roi[4])
         out.instance_score[i], out.class_index[i] = boxes.instance_score[i], boxes.class_index[i]
         out.present[i] = True
     return {"boxes": out}, tuple(rows)

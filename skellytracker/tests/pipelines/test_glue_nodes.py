@@ -202,10 +202,6 @@ def scenarios() -> dict[str, Scenario]:
             node_smooth_boxes, SmoothBoxesParams(), {"boxes": boxes_info()},
             [{"boxes": boxes([box, None])}, {"boxes": boxes([moved, None])}], "boxes",
         ),
-        "smooth_boxes_one_euro": Scenario(
-            node_smooth_boxes, SmoothBoxesParams(filter="one_euro"), {"boxes": boxes_info()},
-            [{"boxes": boxes([box, None])}, {"boxes": boxes([moved, None])}], "boxes",
-        ),
     }
 
 
@@ -240,7 +236,7 @@ def test_a_call_changes_no_input_and_no_state_in_place(name: str) -> None:
         state = new_state
 
 
-@pytest.mark.parametrize("name", ["smooth_keypoints", "smooth_boxes", "smooth_boxes_one_euro"])
+@pytest.mark.parametrize("name", ["smooth_keypoints", "smooth_boxes"])
 def test_a_temporal_node_keeps_a_state_and_none_in_the_running_mode_image(name: str) -> None:
     scenario = scenarios()[name]
     result, state = scenario.module.run(scenario.params, scenario.frames[0], None, frame(), None)
@@ -417,6 +413,14 @@ def test_first_of_gives_the_first_value_that_is_not_empty_with_its_instance_scor
     assert node_first_of.run(NoParams(), values, None, frame(), boxes_info())[0]["value"] is kept
     assert same(node_first_of.run(NoParams(), values[:1], None, frame(), boxes_info())[0]["value"], InstanceBoxes.empty(2))
     assert node_first_of.run(NoParams(), [None, kept], None, frame(), boxes_info())[0]["value"] is kept
+
+
+def test_v_node_gate_5_and_v_node_flag_when_2_points_name_the_points_of_a_keypoints_port() -> None:
+    for points, info, match in ((["body/nope"], kp_info(BODY), "has no point body/nope"), ([BODY[0]], boxes_info(), "points needs a keypoints")):
+        gate_params = GateParams(mode="score_above", threshold=0.5, points=points)
+        refuses("V-node.gate-5", node_gate.output_info, "n", gate_params, {"value": boxes_info(), "condition": info})
+        with pytest.raises(ValueError, match=f"V-node.flag_when-2: n: .*{match}"):
+            node_flag_when.output_info("n", FlagWhenParams(mode="score_above", threshold=0.5, points=points), {"value": info})
 
 
 # ---------------------------------------------------------------------------------------------
@@ -641,7 +645,7 @@ def test_v_node_smooth_keypoints_3_a_timestamp_that_does_not_increase_is_refused
     assert same(state, before)
     box_state = (((1.0, 2.0, 3.0, 4.0), (0.0,) * 4, 40.0),)
     refuses(
-        "V-node.smooth_keypoints-3", node_smooth_boxes.run, SmoothBoxesParams(filter="one_euro"), {"boxes": boxes([[1, 2, 3, 4, 0.0]])},
+        "V-node.smooth_keypoints-3", node_smooth_boxes.run, SmoothBoxesParams(), {"boxes": boxes([[1, 2, 3, 4, 0.0]])},
         box_state, stamped(t),
     )
 
@@ -670,13 +674,12 @@ def test_smooth_keypoints_does_not_run_before_its_first_input_and_holds_the_inst
     assert same(gone["keypoints"], empty)
 
 
-def test_smooth_boxes_passes_the_instance_score_and_keeps_or_clears_its_state_on_an_empty_input() -> None:
+def test_smooth_boxes_passes_the_instance_score_and_clears_its_state_on_an_empty_input() -> None:
     box, empty = boxes([[100, 100, 50, 80, 0.0], None], [0.6, 0.0]), boxes([None, None])
-    for params, kept in ((SmoothBoxesParams(), True), (SmoothBoxesParams(filter="one_euro"), False)):
-        out, state = node_smooth_boxes.run(params, {"boxes": box}, None, stamped(0.0))
-        assert out["boxes"].instance_score.tolist() == [0.6, 0.0] and state is not None
-        out, after = node_smooth_boxes.run(params, {"boxes": empty}, state, stamped(40.0))
-        assert same(out["boxes"], empty) and (after is state if kept else after is None)
+    out, state = node_smooth_boxes.run(SmoothBoxesParams(), {"boxes": box}, None, stamped(0.0))
+    assert out["boxes"].instance_score.tolist() == [0.6, 0.0] and state is not None
+    out, after = node_smooth_boxes.run(SmoothBoxesParams(), {"boxes": empty}, state, stamped(40.0))
+    assert same(out["boxes"], empty) and after is None
     assert node_smooth_boxes.output_info("n", SmoothBoxesParams(), {"boxes": boxes_info()}) == ({"boxes": boxes_info()}, [])
 
 
@@ -691,19 +694,19 @@ def test_smooth_boxes_and_hold_boxes_copy_the_class_index_and_boxes_from_points_
 
 
 def test_v_node_redetect_trigger_2_box_missing_needs_the_input_previous_boxes() -> None:
-    params = RedetectTriggerParams(fitness_checks=[{"check": "box_missing"}])
+    params = RedetectTriggerParams(max_frames_without_redetect=1, fitness_checks=[{"check": "box_missing"}])
     refuses("V-node.redetect_trigger-2", node_redetect_trigger.output_info, "n", params, {})
     outputs, warnings = node_redetect_trigger.output_info("n", params, {"previous_boxes": boxes_info(rows=1)})
     assert (outputs, warnings) == ({"redetect": PortInfo("flag")}, [])
 
 
-def test_redetect_trigger_gives_true_or_false_and_reads_the_interval_at_each_call() -> None:
+def test_redetect_trigger_gives_true_or_false_and_reads_the_maximum_at_each_call() -> None:
     inputs: dict[str, Any] = {}  # no required input: the node runs on each frame
-    out, last = node_redetect_trigger.run(RedetectTriggerParams(redetect_interval=3), inputs, None, frame(0))
+    out, last = node_redetect_trigger.run(RedetectTriggerParams(max_frames_without_redetect=3), inputs, None, frame(0))
     assert out["redetect"] is True and last == 0
-    out, last = node_redetect_trigger.run(RedetectTriggerParams(redetect_interval=3), inputs, last, frame(2))
+    out, last = node_redetect_trigger.run(RedetectTriggerParams(max_frames_without_redetect=3), inputs, last, frame(2))
     assert out["redetect"] is False and last == 0
-    out, last = node_redetect_trigger.run(RedetectTriggerParams(redetect_interval=2), inputs, last, frame(2))
+    out, last = node_redetect_trigger.run(RedetectTriggerParams(max_frames_without_redetect=2), inputs, last, frame(2))
     assert out["redetect"] is True and last == 2
-    out, last = node_redetect_trigger.run(RedetectTriggerParams(redetect_interval=9), inputs, last, frame(3, mode="image"))
+    out, last = node_redetect_trigger.run(RedetectTriggerParams(max_frames_without_redetect=9), inputs, last, frame(3, mode="image"))
     assert out["redetect"] is True and last is None

@@ -37,7 +37,7 @@ This file runs the YOLOX person detector on each frame and smooths its box. Save
 `<user root>/pipelines/person-boxes.pipeline.yaml`:
 
 ```yaml
-schema_version: "2.0.0"
+schema_version: "2.0.0-alpha.1"
 pipeline_id: person-boxes
 source: {name: my-lab, version: "1.0.0"}
 description: The YOLOX person detector on each frame, with smoothed boxes.
@@ -53,7 +53,7 @@ nodes:
   - id: smooth
     type: smooth_boxes
     inputs: {boxes: person.boxes}
-    params: {filter: ema, previous_weight: 0.6}
+    params: {filter: {method: one_euro, min_cutoff: 2.0}}
 outputs:
   boxes: smooth.boxes
 ```

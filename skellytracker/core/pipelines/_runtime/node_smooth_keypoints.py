@@ -12,7 +12,7 @@ import numpy as np
 from numpy.typing import NDArray
 
 from skellytracker.core.pipelines._runtime.context import TIMESTAMP_RULE, FrameContext, TimestampOrderError
-from skellytracker.core.pipelines.config import SmoothKeypointsParams
+from skellytracker.core.pipelines.config import KalmanKeypointFilter, OneEuroKeypointFilter, SmoothKeypointsParams
 from skellytracker.core.pipelines.values import InstanceKeypoints, PortInfo
 
 # After its first input, an empty input is a miss for the gap hold and the reset (Behaviour step 2).
@@ -52,7 +52,7 @@ class SmoothKeypointsState:
 def output_info(
     node_id: str, params: SmoothKeypointsParams, inputs: dict[str, PortInfo]
 ) -> tuple[dict[str, PortInfo], list[dict[str, Any]]]:
-    """Return the facts of the output ``keypoints``: those of the input. The params model checks V-node.smooth_keypoints-1.
+    """Return the facts of the output ``keypoints``: those of the input.
 
     Implements: node.smooth_keypoints
     """
@@ -60,32 +60,36 @@ def output_info(
 
 
 def _initial_cov(params: SmoothKeypointsParams, shape: tuple[int, ...]) -> NDArray[np.float64]:
-    """Return cov_init = diag(10 measurement_noise, 9000) for each axis of each point (step 5)."""
+    """Return cov_init = diag(10 measurement_noise, 9000) for each axis of each point (step 5). Only ``kalman`` uses it."""
     cov = np.zeros((*shape, 4))
-    cov[..., 0] = params.measurement_noise * 10.0
+    if params.filter.method != "kalman":
+        return cov
+    cov[..., 0] = params.filter.measurement_noise * 10.0
     cov[..., 3] = INITIAL_VELOCITY_VARIANCE
     return cov
 
 
 def _one_euro(params: SmoothKeypointsParams, state: SmoothKeypointsState, z: Any, dt: float, detected: Any, hold: Any) -> tuple[Any, ...]:
-    """Return ``(est, d, v, cov)`` after the filter ``one_euro`` (step 7). The masks have the shape ``(I, P, 1)``."""
-    a_d = 1.0 / (1.0 + 1.0 / (2.0 * math.pi * params.d_cutoff * dt))
+    """Return ``(est, d, v, cov)`` after the method ``one_euro`` (step 7). The masks have the shape ``(I, P, 1)``."""
+    given: OneEuroKeypointFilter = params.filter
+    a_d = 1.0 / (1.0 + 1.0 / (2.0 * math.pi * given.d_cutoff * dt))
     d = a_d * (z - state.est) / dt + (1.0 - a_d) * state.d
-    a = 1.0 / (1.0 + 1.0 / (2.0 * math.pi * (params.min_cutoff + params.beta * np.abs(d)) * dt))
+    a = 1.0 / (1.0 + 1.0 / (2.0 * math.pi * (given.min_cutoff + given.beta * np.abs(d)) * dt))
     update = detected & ~np.isnan(state.est[..., :1])
     est = np.where(update, a * z + (1.0 - a) * state.est, np.where(detected, z, np.where(hold, state.est, np.nan)))
     return est, np.where(update, d, state.d), state.v, state.cov
 
 
 def _kalman(params: SmoothKeypointsParams, state: SmoothKeypointsState, z: Any, dt: float, detected: Any, hold: Any) -> tuple[Any, ...]:
-    """Return ``(est, d, v, cov)`` after the filter ``kalman`` (step 8). The masks have the shape ``(I, P, 1)``."""
+    """Return ``(est, d, v, cov)`` after the method ``kalman`` (step 8). The masks have the shape ``(I, P, 1)``."""
+    given: KalmanKeypointFilter = params.filter
     c00, c01, c10, c11 = (state.cov[..., index] for index in range(4))
     p01 = c01 + dt * c11
-    p00 = c00 + dt * c10 + dt * p01 + params.process_noise_pos * dt
-    p11 = c11 + params.process_noise_vel * dt
+    p00 = c00 + dt * c10 + dt * p01 + given.process_noise_pos * dt
+    p11 = c11 + given.process_noise_vel * dt
     p10 = c10 + dt * c11
     predicted = state.est + state.v * dt
-    s = p00 + params.measurement_noise
+    s = p00 + given.measurement_noise
     g0, g1 = p00 / s, p10 / s
     innovation = z - predicted
     has_est = ~np.isnan(state.est[..., :1])
@@ -147,7 +151,7 @@ def run(
             detected = np.where(valid & has_est & ~np.isnan(state.t_detected), near, valid)
         t_detected = np.where(detected, t, state.t_detected)
         hold = ~detected & has_est & (params.max_gap_ms is not None) & (t - t_detected <= (params.max_gap_ms or 0.0))
-        step = _one_euro if params.filter == "one_euro" else _kalman
+        step = _one_euro if params.filter.method == "one_euro" else _kalman
         est, d, v, cov = step(params, state, z, dt, detected[..., None], hold[..., None])
     # Step 5: the first frame of a row. The output is the input.
     new = ~state.has_state

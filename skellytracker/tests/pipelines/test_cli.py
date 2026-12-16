@@ -340,11 +340,14 @@ def test_nodes_lists_the_13_node_types_as_text_and_as_json(capsys: pytest.Captur
     assert [node["type"] for node in nodes] == names
     assert set(nodes[0]) == {"type", "section", "inputs", "outputs", "any_from", "timing_spans", "params", "params_schema"}
     for node in nodes:
-        assert list(node["params_schema"]["properties"]) == [param["name"] for param in node["params"]]
+        assert list(node["params_schema"]["properties"]) == [param["name"] for param in node["params"] if "." not in param["name"]]
         assert node["params_schema"]["additionalProperties"] is False
     assert {node["type"]: node["any_from"] for node in nodes if node["any_from"]} == {"gate": ["value"], "first_of": ["*"]}
     smooth_boxes = next(node for node in nodes if node["type"] == "smooth_boxes")
-    assert smooth_boxes["params_schema"]["properties"]["filter"]["enum"] == ["ema", "one_euro"]
+    assert smooth_boxes["params_schema"]["$defs"]["OneEuroBoxFilter"]["properties"]["method"]["const"] == "one_euro"
+    assert [param["name"] for param in smooth_boxes["params"]] == [
+        "filter", "filter.method", "filter.min_cutoff", "filter.beta", "filter.d_cutoff", "reset_after_ms"
+    ]
 
 
 # ---------------------------------------------------------------------------------------------
