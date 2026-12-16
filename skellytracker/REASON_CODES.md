@@ -14,8 +14,8 @@ The table `Checks that did not pass:` of a report file shows these texts (sectio
 [ADR-A0Z2](../decisions/entries/A0Z2-certify-format-1-13-0-facts-texts-and-host-fields.md)). freemocap reads this table
 from the installed package: keep the header of the table, and write each code in its own row. A text that starts with
 `A note for the team` gives no row. A text has at most 200 characters, and no `|`, `<` or address. The texts of the
-common codes are those of section 5.3 of the contract. A code that is not in this table, for example the class name of an exception
-or `catalog-<ExceptionClass>`, shows as `did not pass a check`. A code of `evidence.reasons`, `summary` or `cleanup` only has
+common codes are those of section 5.3 of the contract. A code that is not in this table shows as `did not pass a check`.
+A code is fixed: an exception with no code of this package gives `raised` (format 1.13.0-alpha.3). A code of `evidence.reasons`, `summary` or `cleanup` only has
 no text. `module` in a text is the EP or MediaPipe, as in the column `Module`.
 
 | Code | Text for the person |
@@ -57,17 +57,17 @@ no text. `module` in a text is the EP or MediaPipe, as in the column `Module`.
 | `not-finite` | The module gave a value that is not a valid number. |
 | `partial-placement` | A part of the work ran on the CPU, not on the GPU. |
 | `ok` | A note for the team: no row. |
-| `over_limit` | The result is too different from the expected result. |
+| `over-limit` | The result is too different from the expected result. |
 | `mismatch` | The result is not equal to the expected result. |
 | `refused` | The GPU did not decode a valid JPEG image. |
-| `not_refused` | The GPU decoded a JPEG image that it must refuse. |
-| `warning_given` | The test run gave a warning that it must not give. |
-| `decoder_not_opened` | The GPU JPEG decoder is installed, but it did not start. |
-| `ep_not_present` | This module is not installed, or it cannot use the GPU. |
-| `no_gpu_decode_on_ep` | A note for the team: no row. |
-| `component_not_installed` | The GPU JPEG decoder is not installed. |
-| `sidecar_not_available` | The description file of a model did not load. |
-| `models_not_available` | The model files are not on this system. |
+| `not-refused` | The GPU decoded a JPEG image that it must refuse. |
+| `warning-given` | The test run gave a warning that it must not give. |
+| `decoder-not-opened` | The GPU JPEG decoder is installed, but it did not start. |
+| `ep-not-present` | This module is not installed, or it cannot use the GPU. |
+| `no-gpu-decode-on-ep` | A note for the team: no row. |
+| `component-not-installed` | The GPU JPEG decoder is not installed. |
+| `sidecar-not-available` | The description file of a model did not load. |
+| `models-not-available` | The model files are not on this system. |
 | `raised` | The check stopped with an error. |
 | `recorded` | A note for the team: no row. |
 | `unspecified` | The check gave no reason. |
@@ -83,6 +83,7 @@ no text. `module` in a text is the EP or MediaPipe, as in the column `Module`.
 | `tool-failed` | A tool of the operating system stopped with an error. |
 | `parse-failed` | The output of a tool of the operating system cannot be read. |
 | `not-offered` | Windows does not offer this module for this system. |
+| `catalog-raised` | The Windows list of modules gave an error, so this check did not run. |
 | `install-offline` | The download of the module had no connection. |
 | `install-hash-mismatch` | A downloaded file of the module was damaged. |
 | `install-disk-full` | The disk has no space for the module. |
@@ -90,6 +91,7 @@ no text. `module` in a text is the EP or MediaPipe, as in the column `Module`.
 | `install-failed` | The install of the module stopped with an error. |
 | `install-cancelled` | The install of the module was cancelled. |
 | `package-not-removed` | Windows did not remove the package of the module. |
+| `cleanup-raised` | The removal of the package of the module stopped with an error. |
 | `package-in-use` | An open app uses the package of the module. Close the app, then remove the package again. |
 | `package-unknown` | The installed package of the module is not known, so nothing was removed. |
 | `package-name-mismatch` | The package on this system is not the one that the run installed, so it stays. |
@@ -102,7 +104,8 @@ The format owns these codes (section 5.3 of the contract).
 | Code | Where | Meaning |
 |---|---|---|
 | `timed-out` | check | The child process of the check ran longer than its time limit. |
-| `crashed` | check | The child process ended with no result. `facts.exit_code` holds its exit code. |
+| `crashed` | check | The child process ended with no result. The fact `exit_code` holds its exit code (format 1.13.0). |
+| `raised` | check, `cleanup` | A setup step, a cleanup step or a pipeline run raised an exception that has no code of this package, for example `EpUnavailableError` or `DownloadError` (format 1.13.0-alpha.3, ADR-9BCA of skellyspecs). A setup step gives `not-run`. A pipeline run of `cpu:video`, `cpu:live`, `<ep>:video`, `<ep>:live` or `mediapipe:smoke` gives `fail`, and so does the roll-up `<label>:pair`. The fact `error` holds the class name with no module path, and the error number is a fact when the exception has one (see [Facts of a failure](#facts-of-a-failure)). The report never holds the message. |
 | `hung-at-exit` | check `<name>:exit` | The child process gave its result and did not end. The package stopped it. |
 | `cancelled` | check, `evidence.reasons` | The caller set `cancel`. |
 | `over-budget` | check | Level `quick`: the check did not start, because its time estimate is more than the time that is left of `QUICK_BUDGET_SECONDS` (65 s), or the end of the budget stopped its child process. Its result is `not-run`. An EP check that is `not-run` stores no result. |
@@ -126,6 +129,7 @@ The certify suite writes `bad-output`, `not-selected` and `partial-run`.
 | `cpu-reference-missing` | check `<ep>:video`, `<ep>:pair` | The check did not start, because `cpu:video` did not pass. The comparison needs the frames of the CPU EP. |
 | `reviewed` | `summary`, `details.skipped` | Level `quick`: the EP on the GPU has a reviewed pass for the version set of this release, so the run has no check for it. The summary item has the result `skipped`. It is a reason of the format for a summary item, not a reason of a check. The key `mediapipe:smoke` of `details.skipped` has it when a row of the list `mediapipe` of `ep_evidence.yaml` records a pass for this MediaPipe version, Python version and OS key. The `component` summary item `MediaPipe` then has the result `skipped` and this reason. |
 | `not-installed` | `summary` | Level `quick`: MediaPipe is not installed. The check `mediapipe:smoke` is `not-run` with `models-missing`, and the `component` summary item `MediaPipe` has the result `skipped` and this reason. It is a reason of the format (format 1.6.0) for a `component` item only, not a reason of a check. |
+| a code of `REASONS` | check `<ep>:jpeg-decode`, `<ep>:jpeg-preprocess`, `<ep>:jpeg`, `<ep>:jpeg:<name>` | A reason code of the JPEG certification, for example `component-not-installed` or `over-limit`. The tuple `REASONS` of `core/decode/certification.py` is the list, and the report writes each code with `-` in place of `_` (`_fixed_reason()`, format 1.13.0). [Reason codes of the JPEG certification](#reason-codes-of-the-jpeg-certification) gives each code. |
 | a code of `REASONS` | check `<ep>:jpeg-decode`, `<ep>:jpeg-preprocess`, `<ep>:jpeg`, `<ep>:jpeg:<name>` | A reason code of the JPEG certification, for example `component_not_installed` or `over_limit`. The tuple `REASONS` of `core/decode/certification.py` is the list. [Reason codes of the JPEG certification](#reason-codes-of-the-jpeg-certification) gives each code. |
 | `no-result` | check `<ep>:jpeg-decode`, `<ep>:jpeg-preprocess` and each check of a pipeline run | The child process of the check ended, but it gave no result for this check. |
 | `gpu-not-usable` | check | The caller named the EP and a GPU with the option `device`, and the EP cannot use that GPU. |
@@ -144,14 +148,14 @@ The certify suite writes `bad-output`, `not-selected` and `partial-run`.
 | `keypoints-differ` | check `<ep>:video` | Frame 0 only: a keypoint is farther than `keypoint_box_fraction_max` of the box diagonal from the CPU EP result. On a later frame, the keypoint difference is a record only. |
 | `not-finite` | check `<ep>:video`, `<ep>:live`, `cpu:live`, `mediapipe:smoke` | On `<ep>:video`: a value of the EP result is not finite where the CPU EP result is finite. On `<ep>:live` and `cpu:live`: a box of a person, or a point with a score, is not finite. On `mediapipe:smoke`: a point that MediaPipe found has a value that is not finite, or a score is not finite. A missing point has NaN values: that is normal. |
 | `partial-placement` | check `<ep>:video` | Some nodes of the pipeline ran on the CPU EP, not on the EP. |
-| `<ExceptionClass>` | check, `cleanup` | A setup step, a cleanup step or a pipeline run raised this exception class, for example `EpUnavailableError` or `DownloadError`. A setup step gives `not-run`. A pipeline run of `cpu:video`, `cpu:live`, `<ep>:video`, `<ep>:live` or `mediapipe:smoke` gives `fail`. The class name has no module path. A check also writes it as `error`, with the error number when the exception has one (see [Facts of a failure](#facts-of-a-failure)). The report never holds the message. |
+
 
 ## Fixed values in `numbers`
 
 | Field | Values | Meaning |
 |---|---|---|
 | `speed_against_cpu` | `faster`, `slower`, `similar` | Level `quick` only: the warm call of the pipeline on the EP against the warm call on the CPU EP, in the check `<ep>:video` (`ep_ms` of the check, `cpu_ms` of `cpu:video`: the fastest call after the first). `similar` is within 20 %. It is a record only. At the level `full`, a check `<ep>:pipeline-<n>` gives `against_cpu`: its median over the median of the CPU EP. |
-| `error`, `<form>.error` | the class name of an exception | A check that caught an exception and that did not fail, for example a `not-run` or a `record-only` check. The error number is beside it. A check that failed has them in [`facts`](#facts-of-a-failure). |
+| `error`, `<form>.error` | the class name of an exception | A check that caught an exception: the class name with no module path, of the type `class-name` of skellyspecs (`error_numbers()` of `core/errors.py`). The same check writes the error number as an integer when the exception has one: `hresult` on Windows (the unsigned 32-bit value, for example `2289696773` for `0x887A0005`), `errno` of an `OSError` on Linux and macOS, or `code`, the return code of the library. It never writes the message text. |
 
 A number that is the same in each row of a run is in `details` one time, not in `numbers` (rule 6 of section 5.8 of
 the contract): `details.frames` (the count of the test frames of each session check), `details.thresholds` (the
@@ -161,21 +165,23 @@ the JPEG checks: `limit`, `limit_mean`, `frames`, `kept_ratio` and `other_ids` a
 `max_difference_limit` (the resize limit of `max_difference` of a preprocess graph check), `buffers`, `items`,
 `repeats` and `nodes` by the name of the check when the checks have different values). `people_cpu` of frame 0 is in
 `cpu:video` one time.
-A flag is a boolean, and "no value" is null. A `record-only` check that stops at one repeat writes its index from 0 as
-`failed_repeat`.
+A flag is a boolean, and "no value" is null. A failure on one frame or one repeat keeps the numbers of that item.
 
 ## Facts of a failure
 
-A check with the result `fail` has `facts` (sections 5.8 and 5.9 of the contract, format 1.13.0). The facts tell why the
-check failed. The measurements stay in `numbers`. The field `failure_facts` of `core/eps/certify_checks.yaml` gives the facts
-of each check. A fact with no value is absent.
+From the format 1.13.0, a check with the result `fail` writes its facts in `facts`, not in `numbers` (rule 9 of section
+5.8 and section 5.9 of the contract). From 1.13.0-alpha.3, a check with a reason writes them too, whatever its result,
+for example a `not-run` setup step that raised (ADR-9BCA of skellyspecs). The facts tell why the check failed. The
+measurements stay in `numbers`. `_failure_facts()` of `skellytracker/certification.py` moves them. The field
+`failure_facts` of `core/eps/certify_checks.yaml` gives the facts of each check. A fact with no value is absent. A row
+with no reason that is not `fail` keeps these values in `numbers`.
 
 | Fact | Meaning |
 |---|---|
-| `error` | The class name of the exception with no module path (`error_numbers()` of `core/errors.py`). It never holds the message text. |
+| `error` | The class name of the exception with no module path, of the type `class-name` of skellyspecs (`error_numbers()` of `core/errors.py`). It never holds the message text. |
 | `hresult`, `errno`, `code` | The error number when the exception has one: the unsigned 32-bit value on Windows, for example `2289696773` for `0x887A0005`; `errno` of an `OSError` on Linux and macOS; or the return code of the library. |
 | `exit_code` | The exit code of the child process of the check or of the section. |
-| `failed_index` | The index from 0 of the first frame or repeat that failed. `numbers` holds the numbers of that frame. |
+| `failed_index` | The index from 0 of the first frame or repeat that failed (`failed_frame`, `failed_repeat` or `first_unequal` of the child). `numbers` holds the numbers of that item. |
 
 ## Check names
 
@@ -279,24 +285,25 @@ On a GPU model with no such row, the check is `record-only`, also for an excepti
 
 ## Reason codes of the JPEG certification
 
-The tuple `REASONS` of `core/decode/certification.py` holds these codes. They are the reasons of the rows
+The tuple `REASONS` of `core/decode/certification.py` holds these codes, with `_` in place of `-`: the report writes `-`, because a
+reason code of the format 1.13.0 has no `_`. They are the reasons of the rows
 `<label>:jpeg:<name>`, `<label>:jpeg`, `<label>:jpeg-decode` and `<label>:jpeg-preprocess`.
 
 | Code | Meaning |
 |---|---|
 | `ok` | The check passed. On a `record-only` row: the pass rule of the check holds, and the result does not count on this hardware. |
-| `over_limit` | A difference is more than the limit of the check. |
+| `over-limit` | A difference is more than the limit of the check. |
 | `mismatch` | A shape, a dtype or a bitwise comparison is not equal. |
 | `refused` | The GPU decoder refused a buffer that it must decode. |
-| `not_refused` | The decoder decoded a buffer that it must refuse. |
-| `warning_given` | The pipeline run gave a warning that the check does not allow. |
-| `decoder_not_opened` | The GPU JPEG decoder is installed, but it did not open. |
-| `ep_not_present` | The EP of the label can have the check, but the EP did not open: it is not installed, or it cannot use the GPU. |
-| `no_gpu_decode_on_ep` | A `gpu_decode` check on an EP with no GPU JPEG decode. `certify()` never writes it, because a label of such an EP has no `gpu_decode` row. `run_jpeg_certification()` with no `names` gives it. |
-| `component_not_installed` | The GPU JPEG decoder component of the EP is not installed. |
-| `sidecar_not_available` | A package sidecar does not load. |
-| `models_not_available` | The ONNX files of the built-in pipeline are not on this system. |
-| `raised` | The check raised an exception. `facts.error` holds its class name, or `numbers.error` on a `record-only` row. |
+| `not-refused` | The decoder decoded a buffer that it must refuse. |
+| `warning-given` | The pipeline run gave a warning that the check does not allow. |
+| `decoder-not-opened` | The GPU JPEG decoder is installed, but it did not open. |
+| `ep-not-present` | The EP of the label can have the check, but the EP did not open: it is not installed, or it cannot use the GPU. |
+| `no-gpu-decode-on-ep` | A `gpu_decode` check on an EP with no GPU JPEG decode. `certify()` never writes it, because a label of such an EP has no `gpu_decode` row. `run_jpeg_certification()` with no `names` gives it. |
+| `component-not-installed` | The GPU JPEG decoder component of the EP is not installed. |
+| `sidecar-not-available` | A package sidecar does not load. |
+| `models-not-available` | The ONNX files of the built-in pipeline are not on this system. |
+| `raised` | The check raised an exception. The fact `error` holds its class name. |
 | `recorded` | A record-only check recorded its numbers. |
 
 ## The certify suite
@@ -341,11 +348,11 @@ changes each character that a check name cannot hold to `-`.
 | `telemetry-on` | check `suite:checkout:telemetry-switch` | `ORT_DISABLE_TELEMETRY` is not `1` or `true`. The check is `record-only`. |
 | `tool-missing`, `tool-failed`, `parse-failed` | check `suite:hardware:<method>` | The OS tool or file is absent, the tool exited with an error, or its output did not parse. |
 | `not-offered` | check `suite:packs:<key>` | The Windows ML catalog does not offer the AMD EP for this system. |
-| `catalog-<ExceptionClass>` | check `suite:packs:<key>` | The Windows ML catalog raised this exception class. |
+| `catalog-raised` | check `suite:packs:<key>` | The Windows ML catalog raised an exception. The fact `error` holds its class name. |
 | `install-<code>` | check `suite:packs:<key>` | The install of the pack failed with this code of `eps.install()`, for example `install-offline`. |
 | a state code of the EP | check `suite:packs:<key>` | The host cannot use the EP, for example `os`, `vendor` or `cc`. |
 | a code of `windows_ml.remove_installed()` | check `suite:packs:remove-<package>` | The Windows ML package did not go, for example `package-not-removed`, `package-in-use`, `package-unknown` or `record-refused`. `package-in-use`: Windows refused the removal with HRESULT 0x80073D02, because a running process uses the package, for example the process of the install. Close that application, then run the removal again. |
-| `cleanup-<ExceptionClass>` | check `suite:packs:remove-<key>` | The removal of the Windows ML packages raised this exception class. |
+| `cleanup-raised` | check `suite:packs:remove-<key>` | The removal of the Windows ML packages raised an exception. The fact `error` holds its class name. |
 | `outside-model-root` | cleanup `remove-listed-file` | A file of the remove list is not inside `skellytracker/core/model_zoo/`. The suite does not delete it. |
 | `not-deleted` | cleanup `delete-work-folder` | The work folder `.certify-work/` did not go. Delete it by hand. |
 | `section-1-not-run` | `evidence.reasons` | Section 1 gave no facts of the checkout. |

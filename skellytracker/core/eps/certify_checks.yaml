@@ -1,4 +1,4 @@
-# The list of the check names of skellytracker: section 5.7 of the format `skellycertify.report/1.13.0-alpha.2`.
+# The list of the check names of skellytracker: section 5.7 of the format `skellycertify.report/1.13.0-alpha.3`.
 #
 # A person writes this file. No code writes it. A new check goes into this list before its code, or in the same commit.
 # The tests of `skellytracker/tests/test_certify.py` check two rules of section 5.7: each check name that a run writes
@@ -15,14 +15,17 @@
 # - `rule`: the pass rule, or `record-only`.
 # - `numbers`: each field of `numbers` with its unit. The units: `ms`, `s`, `MiB`, `count`, `index` (from 0),
 #   `ratio`, `flag` (true or false), `pixel value` (a difference of 8-bit pixel values), `px`, `box fraction` (a part of
-#   the diagonal of the person box), `word` (a fixed word), `class name` (an exception class in the form of a reason
-#   code), `integer`. A value can be null when the entry says so.
-#   A check that catches an exception and does not fail also writes `error` (class name) and, when the error has one,
-#   `hresult`, `errno` or `code`: `error_numbers()` of `core/errors.py`. These are not repeated in each entry.
-# - `failure_facts`: the facts that a `fail` of the check can write in `facts` (sections 5.7 and 5.9 of the format):
-#   `error` (the class name of the exception), `hresult` (the unsigned 32-bit value on Windows), `errno`, `code` (the
-#   return code of the library), `exit_code` (of the child process) and `failed_index` (the first frame or repeat that
-#   failed, from 0). An entry with no `failure_facts` writes no facts. A test checks each run against this field.
+#   the diagonal of the person box), `word` (a fixed word), `class name` (an exception class, the type
+#   `class-name` of skellyspecs), `integer`. A value can be null when the entry says so.
+#   A check that fails writes no failure fact in `numbers`: see `failure_facts`.
+# - `failure_facts`: the facts of section 5.9 of the format that the check can write in `facts` when it fails or has a
+#   reason (from 1.13.0, ADR-P5TB and ADR-9BCA). A check that catches an exception with no code of its own writes the reason `raised` and `error` (class name) and, when the error has one,
+#   `hresult` (the unsigned 32-bit value on Windows), `errno` or `code` (the return code of the library):
+#   `error_numbers()` of `core/errors.py`. A check of a child that crashed writes `exit_code`. A failure on one frame
+#   writes `failed_index`, the index of the first frame that failed. `_failure_facts()` of `skellytracker/certification.py`
+#   moves these values from `numbers` to `facts`. A test checks that each key of `facts` of a run is in the list of its
+#   entry. A check with no reason that does not fail keeps these values in `numbers`.
+#   `&error_facts` and `&index_facts` are YAML anchors: `*error_facts` is the same list.
 # - `details`: the fields of `details` of the report that hold the values that are the same in each row.
 # - `runs_on`: the EP keys of the labels that the check runs on, or `cpu` for the CPU EP, or `mediapipe`, or `suite`.
 # - `device_classes`: only for an experimental check (rule 8 of section 5.8 of the format), with `device_filter`: the
@@ -39,70 +42,71 @@ checks:
     level: [quick, full]
     rule: "pass when the CPU EP finds a person on each test frame; else fail with no-person-on-cpu"
     numbers: {cpu_ms: ms, people_cpu: "count, the people of frame 0", seconds: s}
-    failure_facts: [error, hresult, errno, code, exit_code, failed_index]
     details: [frames]
     runs_on: [cpu]
+    failure_facts: &index_facts [error, hresult, errno, code, exit_code, failed_index]
   - name: "cpu:live"
     level: [quick, full]
     rule: "pass when each box of a person and each point with a score is finite on each frame; else fail with not-finite"
     numbers: {}
-    failure_facts: [error, hresult, errno, code, exit_code, failed_index]
     runs_on: [cpu]
+    failure_facts: *index_facts
   - name: "<label>:probe"
     level: [quick, full]
     rule: "pass when the L3 probe of verify() passes on the GPU: each node on the EP and max_abs_diff at most details.thresholds.probe_max_abs_diff of the EP (l3_atol of the EP catalog); else fail with probe-l2-failed or probe-l3-failed"
     numbers: {seconds: s, max_abs_diff: "absolute difference against the CPU EP"}
-    failure_facts: [exit_code]
     details: [thresholds.probe_max_abs_diff]
     runs_on: [trt-rtx, cuda, directml, coreml, amdgpu, migraphx]
+    failure_facts: &error_facts [error, hresult, errno, code, exit_code]
   - name: "<label>:video"
     level: [quick, full]
     rule: >-
       pass when frame 0 is within each threshold of details.thresholds against frame 0 of cpu:video, each later frame
       has the same people, finite outputs and a box IoU of at least box_iou_min, and no node of the pipeline runs on
       the CPU EP; else fail with the reason of the first frame that failed, or with partial-placement
-    numbers: {people_cpu: "count, only with failed_index (else it is in cpu:video)", people_ep: count, box_iou_min: ratio, points_compared: count,
+    numbers: {people_cpu: "count, only on a frame that failed (else it is in cpu:video)", people_ep: count, box_iou_min: ratio, points_compared: count,
               keypoint_px_max: px, keypoint_box_fraction_max: box fraction, keypoint_box_fraction_median: box fraction,
               keypoint_box_fraction_p99: box fraction, later_keypoint_box_fraction_max: "box fraction, or null",
               ep_ms: ms, cpu_nodes: count, speed_against_cpu: "word (faster, slower or similar), level quick only", seconds: s}
-    failure_facts: [error, hresult, errno, code, exit_code, failed_index]
     details: [thresholds, frames]
     runs_on: [trt-rtx, cuda, directml, coreml, amdgpu, migraphx]
+    failure_facts: *index_facts
   - name: "<label>:live"
     level: [quick, full]
     rule: "pass when each frame has finite outputs and a person; else fail with not-finite or no-person"
     numbers: {ep_ms: ms, seconds: s}
-    failure_facts: [error, hresult, errno, code, exit_code, failed_index]
     details: [frames]
     runs_on: [trt-rtx, cuda, directml, coreml, amdgpu, migraphx]
+    failure_facts: *index_facts
   - name: "<label>:pair"
     level: [quick, full]
     rule: "roll-up check of the pair (named <label> in a report of the format 1.10.0 or earlier): pass only when <label>:probe, <label>:video and <label>:live pass"
     numbers: {}
+    failure_facts: *error_facts  # the reason of a check that failed, with its facts when the reason is `raised`
     runs_on: [trt-rtx, cuda, directml, coreml, amdgpu, migraphx]
   - name: "<label>:jpeg-decode"
     level: [quick]
     rule: "the pass rule of <label>:jpeg:gpu_decode.baseline_422"
     numbers: {max_abs_diff: pixel value, refused: count, seconds: s}
-    failure_facts: [error, hresult, errno, code, exit_code]
     details: [jpeg.limit, jpeg.buffers]
     runs_on: [cuda, trt-rtx]
+    failure_facts: *error_facts
   - name: "<label>:jpeg-preprocess"
     level: [quick]
     rule: "the pass rule of <label>:jpeg:preprocess_graph_ep.yolox_person"
     numbers: {max_difference: pixel value, cpu_nodes: count}
-    failure_facts: [error, hresult, errno, code, exit_code]
     details: [jpeg.items, jpeg.max_difference_limit]
     runs_on: [cuda, trt-rtx]
+    failure_facts: *error_facts
   - name: "<label>:pipeline-<n>"
     level: [full]
     rule: record-only
     numbers: {start_seconds: s, first_call_ms: ms, median_ms: ms, p95_ms: ms, peak_vram_mib: "MiB, or null on the CPU EP and with no reading",
               other_gpu_vram_rise_mib: "MiB, the largest rise of the used VRAM on an NVML GPU that is not the GPU of the run; null on the CPU EP and with one NVML GPU",
               against_cpu: "ratio, on a pair only", seconds: s}
-    failure_facts: [exit_code]
     details: [full.camera_counts, full.warmup_calls, full.timed_calls, full.running_mode]
     runs_on: [cpu, trt-rtx, cuda, directml, coreml, amdgpu, migraphx]
+    failure_facts: *error_facts
     question: "How long does one call of the pipeline take at <n> cameras on this EP and GPU, and how much VRAM does it use? On a system with two or more NVML GPUs: did the run use an other GPU than the GPU that it asked for?"
     source: "the row <ep>:pipeline-<n> of REASON_CODES.md; ADR-X7WD: \"Full is for benchmarking 1) unknown things and 2) this system\""
     end: "none: a timing has no pass rule (section 5.6 of the format)"
@@ -110,15 +114,15 @@ checks:
     level: [full]
     rule: "fail when a check <label>:jpeg:<name> failed, else pass when one passed, else not-run with no-check; a record-only check <label>:jpeg:<name> does not count: the roll-up requires no check that is not judged"
     numbers: {seconds: s}
-    failure_facts: [error, hresult, errno, code, exit_code]
     runs_on: [cpu, cuda, trt-rtx, directml, amdgpu, migraphx]
+    failure_facts: *error_facts
   - name: "mediapipe:smoke"
     level: [quick]
     rule: "pass when each frame has a present row and each point that MediaPipe found has finite values; else fail with not-finite or no-person"
     numbers: {seconds: s}
-    failure_facts: [error, hresult, errno, code, exit_code, failed_index]
     details: [frames]
     runs_on: [mediapipe]
+    failure_facts: *index_facts
   - name: "<check>:exit"
     level: [quick, full]
     rule: record-only
@@ -133,104 +137,104 @@ checks:
     level: [full]
     rule: "pass when the mean abs difference of the CPU decode against the source image is at most jpeg.limit_mean; else fail with over_limit or mismatch"
     numbers: {mean_abs_diff: pixel value, max_abs_diff: pixel value}
-    failure_facts: [error, hresult, errno, code]
     details: [jpeg.limit_mean]
     runs_on: [cpu]
+    failure_facts: *error_facts
   - name: "<label>:jpeg:cpu_decode.baseline_422"
     level: [full]
     rule: "pass when the mean abs difference of the CPU decode against the source image is at most jpeg.limit_mean; else fail with over_limit or mismatch"
     numbers: {mean_abs_diff: pixel value, max_abs_diff: pixel value}
-    failure_facts: [error, hresult, errno, code]
     details: [jpeg.limit_mean]
     runs_on: [cpu]
+    failure_facts: *error_facts
   - name: "<label>:jpeg:cpu_decode.baseline_444"
     level: [full]
     rule: "pass when the mean abs difference of the CPU decode against the source image is at most jpeg.limit_mean; else fail with over_limit or mismatch"
     numbers: {mean_abs_diff: pixel value, max_abs_diff: pixel value}
-    failure_facts: [error, hresult, errno, code]
     details: [jpeg.limit_mean]
     runs_on: [cpu]
+    failure_facts: *error_facts
   - name: "<label>:jpeg:cpu_decode.progressive"
     level: [full]
     rule: "pass when the mean abs difference of the CPU decode against the source image is at most jpeg.limit_mean; else fail with over_limit or mismatch"
     numbers: {mean_abs_diff: pixel value, max_abs_diff: pixel value}
-    failure_facts: [error, hresult, errno, code]
     details: [jpeg.limit_mean]
     runs_on: [cpu]
+    failure_facts: *error_facts
   - name: "<label>:jpeg:cpu_decode.grayscale"
     level: [full]
     rule: "pass when the mean abs difference of the CPU decode against the source image is at most jpeg.limit_mean; else fail with over_limit or mismatch"
     numbers: {mean_abs_diff: pixel value, max_abs_diff: pixel value}
-    failure_facts: [error, hresult, errno, code]
     details: [jpeg.limit_mean]
     runs_on: [cpu]
+    failure_facts: *error_facts
   - name: "<label>:jpeg:cpu_decode.no_dht"
     level: [full]
     rule: "pass when the CPU decode of a JPEG with no DHT segment is within jpeg.limit_mean of the source image; else fail with over_limit"
     numbers: {mean_abs_diff: pixel value, max_abs_diff: pixel value}
-    failure_facts: [error, hresult, errno, code]
     details: [jpeg.limit_mean]
     runs_on: [cpu]
+    failure_facts: *error_facts
   - name: "<label>:jpeg:cpu_decode.rotation_90"
     level: [full]
     rule: "pass when the turned CPU decode equals the turn of the decode; else fail with mismatch"
     numbers: {height: px, width: px}
-    failure_facts: [error, hresult, errno, code]
     runs_on: [cpu]
+    failure_facts: *error_facts
   - name: "<label>:jpeg:cpu_decode.rotation_180"
     level: [full]
     rule: "pass when the turned CPU decode equals the turn of the decode; else fail with mismatch"
     numbers: {height: px, width: px}
-    failure_facts: [error, hresult, errno, code]
     runs_on: [cpu]
+    failure_facts: *error_facts
   - name: "<label>:jpeg:cpu_decode.rotation_270"
     level: [full]
     rule: "pass when the turned CPU decode equals the turn of the decode; else fail with mismatch"
     numbers: {height: px, width: px}
-    failure_facts: [error, hresult, errno, code]
     runs_on: [cpu]
+    failure_facts: *error_facts
   - name: "<label>:jpeg:cpu_decode.size_320x240"
     level: [full]
     rule: "pass when the mean abs difference of the CPU decode against the source image is at most jpeg.limit_mean; else fail with over_limit or mismatch"
     numbers: {mean_abs_diff: pixel value, max_abs_diff: pixel value}
-    failure_facts: [error, hresult, errno, code]
     details: [jpeg.limit_mean]
     runs_on: [cpu]
+    failure_facts: *error_facts
   - name: "<label>:jpeg:cpu_decode.size_640x480"
     level: [full]
     rule: "pass when the mean abs difference of the CPU decode against the source image is at most jpeg.limit_mean; else fail with over_limit or mismatch"
     numbers: {mean_abs_diff: pixel value, max_abs_diff: pixel value}
-    failure_facts: [error, hresult, errno, code]
     details: [jpeg.limit_mean]
     runs_on: [cpu]
+    failure_facts: *error_facts
   - name: "<label>:jpeg:cpu_decode.size_1280x720"
     level: [full]
     rule: "pass when the mean abs difference of the CPU decode against the source image is at most jpeg.limit_mean; else fail with over_limit or mismatch"
     numbers: {mean_abs_diff: pixel value, max_abs_diff: pixel value}
-    failure_facts: [error, hresult, errno, code]
     details: [jpeg.limit_mean]
     runs_on: [cpu]
+    failure_facts: *error_facts
   - name: "<label>:jpeg:cpu_decode.size_1920x1080"
     level: [full]
     rule: "pass when the mean abs difference of the CPU decode against the source image is at most jpeg.limit_mean; else fail with over_limit or mismatch"
     numbers: {mean_abs_diff: pixel value, max_abs_diff: pixel value}
-    failure_facts: [error, hresult, errno, code]
     details: [jpeg.limit_mean]
     runs_on: [cpu]
+    failure_facts: *error_facts
   - name: "<label>:jpeg:cpu_decode.size_720x1280"
     level: [full]
     rule: "pass when the mean abs difference of the CPU decode against the source image is at most jpeg.limit_mean; else fail with over_limit or mismatch"
     numbers: {mean_abs_diff: pixel value, max_abs_diff: pixel value}
-    failure_facts: [error, hresult, errno, code]
     details: [jpeg.limit_mean]
     runs_on: [cpu]
+    failure_facts: *error_facts
   - name: "<label>:jpeg:cpu_decode.truncated"
     level: [full]
     rule: record-only
     numbers: {decoded: flag, max_abs_diff_to_full: pixel value}
-    failure_facts: [error, hresult, errno, code]
     details: [jpeg.kept_ratio]
     runs_on: [cpu]
+    failure_facts: *error_facts
     question: "Does the decoder refuse a JPEG that is cut at half, or return a frame?"
     source: "the rulings of the user of 2026-11-23 (ADR-8N03)"
     end: "The pipeline spec states what a run must do with a cut JPEG. The check then passes when the decoder does that."
@@ -238,134 +242,134 @@ checks:
     level: [full]
     rule: &gpu_compare "pass when the GPU decoder decodes each buffer and the max abs difference against the CPU decode is at most jpeg.limit; else fail with refused, over_limit, mismatch or decoder_not_opened"
     numbers: &gpu_numbers {max_abs_diff: pixel value, refused: count}
-    failure_facts: [error, hresult, errno, code]
     details: &gpu_details [jpeg.limit, jpeg.buffers]
     runs_on: &nvidia [cuda, trt-rtx]
+    failure_facts: *error_facts
   - name: "<label>:jpeg:gpu_decode.baseline_422"
     level: [full]
     rule: *gpu_compare
     numbers: *gpu_numbers
-    failure_facts: [error, hresult, errno, code]
     details: *gpu_details
     runs_on: *nvidia
+    failure_facts: *error_facts
   - name: "<label>:jpeg:gpu_decode.baseline_444"
     level: [full]
     rule: *gpu_compare
     numbers: *gpu_numbers
-    failure_facts: [error, hresult, errno, code]
     details: *gpu_details
     runs_on: *nvidia
+    failure_facts: *error_facts
   - name: "<label>:jpeg:gpu_decode.progressive"
     level: [full]
     rule: *gpu_compare
     numbers: *gpu_numbers
-    failure_facts: [error, hresult, errno, code]
     details: *gpu_details
     runs_on: *nvidia
+    failure_facts: *error_facts
   - name: "<label>:jpeg:gpu_decode.grayscale"
     level: [full]
     rule: *gpu_compare
     numbers: *gpu_numbers
-    failure_facts: [error, hresult, errno, code]
     details: *gpu_details
     runs_on: *nvidia
+    failure_facts: *error_facts
   - name: "<label>:jpeg:gpu_decode.rotation_0"
     level: [full]
     rule: *gpu_compare
     numbers: *gpu_numbers
-    failure_facts: [error, hresult, errno, code]
     details: *gpu_details
     runs_on: *nvidia
+    failure_facts: *error_facts
   - name: "<label>:jpeg:gpu_decode.rotation_90"
     level: [full]
     rule: *gpu_compare
     numbers: *gpu_numbers
-    failure_facts: [error, hresult, errno, code]
     details: *gpu_details
     runs_on: *nvidia
+    failure_facts: *error_facts
   - name: "<label>:jpeg:gpu_decode.rotation_180"
     level: [full]
     rule: *gpu_compare
     numbers: *gpu_numbers
-    failure_facts: [error, hresult, errno, code]
     details: *gpu_details
     runs_on: *nvidia
+    failure_facts: *error_facts
   - name: "<label>:jpeg:gpu_decode.rotation_270"
     level: [full]
     rule: *gpu_compare
     numbers: *gpu_numbers
-    failure_facts: [error, hresult, errno, code]
     details: *gpu_details
     runs_on: *nvidia
+    failure_facts: *error_facts
   - name: "<label>:jpeg:gpu_decode.size_320x240"
     level: [full]
     rule: *gpu_compare
     numbers: *gpu_numbers
-    failure_facts: [error, hresult, errno, code]
     details: *gpu_details
     runs_on: *nvidia
+    failure_facts: *error_facts
   - name: "<label>:jpeg:gpu_decode.size_640x480"
     level: [full]
     rule: *gpu_compare
     numbers: *gpu_numbers
-    failure_facts: [error, hresult, errno, code]
     details: *gpu_details
     runs_on: *nvidia
+    failure_facts: *error_facts
   - name: "<label>:jpeg:gpu_decode.size_1280x720"
     level: [full]
     rule: *gpu_compare
     numbers: *gpu_numbers
-    failure_facts: [error, hresult, errno, code]
     details: *gpu_details
     runs_on: *nvidia
+    failure_facts: *error_facts
   - name: "<label>:jpeg:gpu_decode.size_1920x1080"
     level: [full]
     rule: *gpu_compare
     numbers: *gpu_numbers
-    failure_facts: [error, hresult, errno, code]
     details: *gpu_details
     runs_on: *nvidia
+    failure_facts: *error_facts
   - name: "<label>:jpeg:gpu_decode.size_720x1280"
     level: [full]
     rule: *gpu_compare
     numbers: *gpu_numbers
-    failure_facts: [error, hresult, errno, code]
     details: *gpu_details
     runs_on: *nvidia
+    failure_facts: *error_facts
   - name: "<label>:jpeg:gpu_decode.batch_1"
     level: [full]
     rule: *gpu_compare
     numbers: *gpu_numbers
-    failure_facts: [error, hresult, errno, code]
     details: *gpu_details
     runs_on: *nvidia
+    failure_facts: *error_facts
   - name: "<label>:jpeg:gpu_decode.batch_3"
     level: [full]
     rule: *gpu_compare
     numbers: *gpu_numbers
-    failure_facts: [error, hresult, errno, code]
     details: *gpu_details
     runs_on: *nvidia
+    failure_facts: *error_facts
   - name: "<label>:jpeg:gpu_decode.batch_6"
     level: [full]
     rule: *gpu_compare
     numbers: *gpu_numbers
-    failure_facts: [error, hresult, errno, code]
     details: *gpu_details
     runs_on: *nvidia
+    failure_facts: *error_facts
   - name: "<label>:jpeg:gpu_decode.no_dht_refused"
     level: [full]
     rule: "pass when the GPU decoder refuses a JPEG with no DHT segment; else fail with not_refused"
     numbers: {}
-    failure_facts: [error, hresult, errno, code]
     runs_on: *nvidia
+    failure_facts: *error_facts
   - name: "<label>:jpeg:gpu_decode.truncated_420"
     level: [full]
     rule: record-only
     numbers: {decoded: flag, max_abs_diff_to_full: pixel value}
-    failure_facts: [error, hresult, errno, code]
     details: [jpeg.kept_ratio]
     runs_on: *nvidia
+    failure_facts: *error_facts
     question: "Does the decoder refuse a JPEG that is cut at half, or return a frame?"
     source: "the rulings of the user of 2026-11-23 (ADR-8N03)"
     end: "The pipeline spec states what a run must do with a cut JPEG. The check then passes when the decoder does that."
@@ -373,9 +377,9 @@ checks:
     level: [full]
     rule: record-only
     numbers: {decoded: flag, max_abs_diff_to_full: pixel value}
-    failure_facts: [error, hresult, errno, code]
     details: [jpeg.kept_ratio]
     runs_on: *nvidia
+    failure_facts: *error_facts
     question: "Does the decoder refuse a JPEG that is cut at half, or return a frame?"
     source: "the rulings of the user of 2026-11-23 (ADR-8N03)"
     end: "The pipeline spec states what a run must do with a cut JPEG. The check then passes when the decoder does that."
@@ -383,36 +387,36 @@ checks:
     level: [full]
     rule: &graph_rule "pass when the pixels of the preprocess graph are within the resize limit of the CPU resize (details.jpeg.max_difference_limit: 1 for the compute dtype uint8, 0.05 for float32) and the tensor has the shape and the dtype of the CPU preprocess; else fail with over_limit or mismatch"
     numbers: &graph_numbers {max_difference: pixel value, cpu_nodes: count}
-    failure_facts: [error, hresult, errno, code]
     details: &graph_details [jpeg.items, jpeg.max_difference_limit]
     runs_on: *nvidia
+    failure_facts: *error_facts
   - name: "<label>:jpeg:preprocess_graph_ep.yolox_person_mixed_sizes"
     level: [full]
     rule: *graph_rule
     numbers: *graph_numbers
-    failure_facts: [error, hresult, errno, code]
     details: *graph_details
     runs_on: *nvidia
+    failure_facts: *error_facts
   - name: "<label>:jpeg:preprocess_graph_ep.rtmw_wholebody133"
     level: [full]
     rule: *graph_rule
     numbers: *graph_numbers
-    failure_facts: [error, hresult, errno, code]
     details: *graph_details
     runs_on: *nvidia
+    failure_facts: *error_facts
   - name: "<label>:jpeg:preprocess_graph_ep.rtmw_wholebody133_mixed_sizes"
     level: [full]
     rule: *graph_rule
     numbers: *graph_numbers
-    failure_facts: [error, hresult, errno, code]
     details: *graph_details
     runs_on: *nvidia
+    failure_facts: *error_facts
   - name: "<label>:jpeg:preprocess_graph_ep.node_placement"
     level: [full]
     rule: record-only
     numbers: &placement {"<model>.nodes.<EP name>": count, "<model>.cpu_nodes": count}
-    failure_facts: [error, hresult, errno, code]
     runs_on: *nvidia
+    failure_facts: *error_facts
     question: "Which nodes of the preprocess graph does this EP run on the CPU?"
     source: "the rulings of the user of 2026-11-23 (ADR-8N03)"
     end: "A reviewed report for the EP shows 0 CPU nodes. The check then passes only with 0."
@@ -420,15 +424,15 @@ checks:
     level: [full]
     rule: "pass when each repeat of the graph output, bound into a second session in GPU memory, equals the host route bit for bit; else fail with mismatch"
     numbers: {unequal: count}
-    failure_facts: [error, hresult, errno, code]
     details: [jpeg.repeats]
     runs_on: *nvidia
+    failure_facts: *error_facts
   - name: "<label>:jpeg:pipeline.gpu_auto_vs_cpu"
     level: [full]
     rule: record-only
     numbers: {"auto.<span>_ms": ms, "cpu.<span>_ms": ms}
-    failure_facts: [error, hresult, errno, code]
     runs_on: *nvidia
+    failure_facts: *error_facts
     question: "Is the pipeline faster with the GPU preprocess than with the CPU preprocess on this GPU?"
     source: "the rulings of the user of 2026-11-23 (ADR-8N03)"
     end: "none: a timing has no pass rule (section 5.6 of the format)"
@@ -436,60 +440,60 @@ checks:
     level: [full]
     rule: "pass when two runs of the built-in pipeline with the preprocess place auto on the EP of the label give equal outputs bit for bit; else fail with mismatch"
     numbers: {unequal: count}
-    failure_facts: [error, hresult, errno, code]
     details: [jpeg.frames]
     runs_on: &each_jpeg_ep [cpu, cuda, trt-rtx, directml, amdgpu, migraphx]
+    failure_facts: *error_facts
   - name: "<label>:jpeg:preprocess_graph_amd_ep.yolox_person"
     level: [full]
     rule: &amd_graph "the pass rule of preprocess_graph.*, only on a GPU model with a reviewed pass row of ep_evidence.yaml for the EP and the OS; else record-only, also for an exception (ADR-8N03 item 8)"
     numbers: *graph_numbers
-    failure_facts: [error, hresult, errno, code]
     details: *graph_details
     runs_on: &amd [directml, amdgpu, migraphx]
+    failure_facts: *error_facts
     question: &amd_question "With no reviewed row for the EP and the GPU model: does the GPU frame path give the results of the CPU path on this EP and GPU model?"
     end: &amd_end "A reviewed pass row of ep_evidence.yaml for this EP, this OS and this GPU model. The check is then judged there."
   - name: "<label>:jpeg:preprocess_graph_amd_ep.yolox_person_mixed_sizes"
     level: [full]
     rule: *amd_graph
     numbers: *graph_numbers
-    failure_facts: [error, hresult, errno, code]
     details: *graph_details
     runs_on: *amd
+    failure_facts: *error_facts
     question: *amd_question
     end: *amd_end
   - name: "<label>:jpeg:preprocess_graph_amd_ep.rtmw_wholebody133"
     level: [full]
     rule: *amd_graph
     numbers: *graph_numbers
-    failure_facts: [error, hresult, errno, code]
     details: *graph_details
     runs_on: *amd
+    failure_facts: *error_facts
     question: *amd_question
     end: *amd_end
   - name: "<label>:jpeg:preprocess_graph_amd_ep.rtmw_wholebody133_mixed_sizes"
     level: [full]
     rule: *amd_graph
     numbers: *graph_numbers
-    failure_facts: [error, hresult, errno, code]
     details: *graph_details
     runs_on: *amd
+    failure_facts: *error_facts
     question: *amd_question
     end: *amd_end
   - name: "<label>:jpeg:preprocess_graph_amd_ep.rtmw_wholebody133_far_corner_roi"
     level: [full]
     rule: "the pass rule of preprocess_graph.* for ROIs at the far corner of a 3840x2160 frame, only on a GPU model with a reviewed pass row of ep_evidence.yaml for the EP and the OS; else record-only, also for an exception"
     numbers: *graph_numbers
-    failure_facts: [error, hresult, errno, code]
     details: *graph_details
     runs_on: *amd
+    failure_facts: *error_facts
     question: *amd_question
     end: *amd_end
   - name: "<label>:jpeg:preprocess_graph_amd_ep.node_placement"
     level: [full]
     rule: record-only
     numbers: *placement
-    failure_facts: [error, hresult, errno, code]
     runs_on: *amd
+    failure_facts: *error_facts
     question: "Which nodes of the preprocess graph does this EP run on the CPU?"
     source: "the rulings of the user of 2026-11-23 (ADR-8N03)"
     end: "A reviewed report for the EP shows 0 CPU nodes. The check then passes only with 0."
@@ -497,9 +501,9 @@ checks:
     level: [full]
     rule: record-only
     numbers: {uploaded: flag, unequal: count, median_upload_ms: ms, read_raised: flag, failed_repeat: index}
-    failure_facts: [error, hresult, errno, code]
     details: [jpeg.repeats]
     runs_on: *amd
+    failure_facts: *error_facts
     device_classes: [dedicated GPU]
     device_filter: "GpuInfo.is_integrated (DXCore IsIntegrated on Windows): no row on a directml GPU with true; the check runs with false
       and with null (not known)"
@@ -510,9 +514,9 @@ checks:
     level: [full]
     rule: "on a GPU model with a reviewed pass row of ep_evidence.yaml for the EP and the OS: pass when each repeat of the graph output, bound into a second session, equals the host route bit for bit, else fail with mismatch; else record-only, also for an exception"
     numbers: {unequal: count, first_unequal: "index, or null"}
-    failure_facts: [error, hresult, errno, code, failed_index]
     details: [jpeg.repeats]
     runs_on: *amd
+    failure_facts: *index_facts  # first_unequal goes to failed_index
     question: *amd_question
     end: *amd_end
   - name: "<label>:jpeg:preprocess_graph_amd_ep.output_binding_forms"
@@ -520,8 +524,8 @@ checks:
     rule: record-only
     numbers: {"<form>.works": flag, "<form>.equal_host": "flag, or null when the form raised", "<form>.error": class name,
               "<form>.hresult": integer, "<form>.errno": integer, "<form>.code": integer}
-    failure_facts: [error, hresult, errno, code]
     runs_on: *amd
+    failure_facts: *error_facts
     device_classes: [dedicated GPU]
     device_filter: "GpuInfo.is_integrated (DXCore IsIntegrated on Windows): no row on a directml GPU with true; the check runs with false
       and with null (not known)"
@@ -532,9 +536,9 @@ checks:
     level: [full]
     rule: record-only
     numbers: {bound_device_id: integer, bound_equal_host: flag, other_ids_raise: count, same_adapter: flag}
-    failure_facts: [error, hresult, errno, code]
     details: [jpeg.other_ids]
     runs_on: *amd
+    failure_facts: *error_facts
     question: "Does a binding to an other device id raise, so that a run never reads an other adapter?"
     source: "a comment of amd_device_mapping() of core/decode/certification.py; ADR-W4NW, Evidence: the binding of the device ids 1 and 2 is not recorded"
     end: "A reviewed pass row of ep_evidence.yaml for this EP, this OS and this GPU model. Until then, the result on a GPU model with no row is a record. The EP joins the default EPs of the GPU preprocess only on a GPU model with a row."
@@ -542,9 +546,9 @@ checks:
     level: [full]
     rule: "on a GPU model with a reviewed pass row of ep_evidence.yaml for the EP and the OS: pass when the preprocess place gpu runs the graph of each node on the EP and the run gives no frame warning, else fail with warning_given or mismatch; else record-only, also for an exception"
     numbers: {nodes_on_graph: count}
-    failure_facts: [error, hresult, errno, code]
     details: [jpeg.frames, jpeg.nodes]
     runs_on: *amd
+    failure_facts: *error_facts
     question: *amd_question
     end: *amd_end
   - name: "<label>:jpeg:pipeline_amd_ep.gpu_vs_cpu_preprocess"
@@ -553,9 +557,9 @@ checks:
     numbers: {max_box_px_diff: px, max_box_score_diff: ratio, max_point_px_diff: px, max_point_score_diff: ratio,
               presence_changes: count, box_scores_present: count, point_scores_present: count,
               "gpu.<span>_ms": ms, "cpu.<span>_ms": ms}
-    failure_facts: [error, hresult, errno, code]
     details: [jpeg.frames]
     runs_on: *amd
+    failure_facts: *error_facts
     question: "Is the preprocess graph faster than the CPU preprocess on this GPU with DirectML?"
     source: "ADR-S4MT, Reason: the user wants a certify run on an AMD system to show if the graph is faster there with DirectML"
     end: "none: a timing has no pass rule (section 5.6 of the format)"
@@ -563,18 +567,18 @@ checks:
     level: [full]
     rule: "on a GPU model with a reviewed pass row of ep_evidence.yaml for the EP and the OS: pass when the preprocess place auto uses the CPU preprocess on each node and the run gives no frame warning, else fail with warning_given or mismatch; else record-only, also for an exception"
     numbers: {nodes_on_graph: count}
-    failure_facts: [error, hresult, errno, code]
     details: [jpeg.frames, jpeg.nodes]
     runs_on: *amd
+    failure_facts: *error_facts
     question: *amd_question
     end: *amd_end
   - name: "<label>:jpeg:pipeline_amd_ep.repeat_equal"
     level: [full]
     rule: "on a GPU model with a reviewed pass row of ep_evidence.yaml for the EP and the OS: pass when two runs with the preprocess place gpu give equal outputs bit for bit, else fail with mismatch; else record-only, also for an exception"
     numbers: {unequal: count}
-    failure_facts: [error, hresult, errno, code]
     details: [jpeg.frames]
     runs_on: *amd
+    failure_facts: *error_facts
     question: *amd_question
     end: *amd_end
 
@@ -583,10 +587,11 @@ checks:
     level: [full]
     rule: "the result of the section: fail when a check of it failed or the child of the section crashed, timed out or gave bad output"
     numbers: {seconds: s, exit_code: integer}
-    failure_facts: [exit_code]
     runs_on: [suite]
+    failure_facts: *error_facts
   - name: "suite:<slug>:<name>"
     level: [full]
     rule: "the rule of the check of the section; see the section of the certify suite in REASON_CODES.md"
     numbers: {}
     runs_on: [suite]
+    failure_facts: *error_facts

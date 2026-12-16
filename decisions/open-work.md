@@ -216,10 +216,10 @@ in [8ACK-open-work-facts.md](evidence/8ACK-open-work-facts.md). Build in this or
    [ADR-X7WD](entries/X7WD-certify-levels-rulings-of-2026-11-20.md), and a real run that skips a
    reviewed pair.
 10. [ADR-C15Y](entries/C15Y-certify-format-1-11-0-tree-rule-and-pair-check.md): a `manifest` check for a frozen application.
-11. [ADR-A0Z2](entries/A0Z2-certify-format-1-13-0-facts-texts-and-host-fields.md): two parts of the
-    format 1.13.0 are not built. The `codec` items of `summary` (section 3.7 of the format) wait until
-    the relay of `skellycertify` accepts the group `codec`: today it refuses the whole report. The
-    file `certify-templates.toml` is optional until it exists.
+11. [ADR-A0Z2](entries/A0Z2-certify-format-1-13-0-facts-texts-and-host-fields.md): the `codec` items
+    of `summary` (section 3.7 of the format) wait until the relay of `skellycertify` accepts the group
+    `codec`: today it refuses the whole report. [ADR-41Z1](entries/41Z1-certify-format-1-13-0-facts-codec-items-driver-stack-and-templates.md)
+    item 5 has the code. `certify-templates.toml` is built (ADR-41Z1 item 6).
 
 CI runs `test_eps_session.py` on no Linux runner: `if: runner.os != 'Linux'` in
 `.github/workflows/ep-pack.yml:48`.

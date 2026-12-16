@@ -102,10 +102,13 @@ REPO_ROOT = Path(__file__).resolve().parents[3]
 SCRIPT = Path(__file__).resolve()
 WORK_DIR = REPO_ROOT / ".certify-work"
 MODEL_ROOT = REPO_ROOT / "skellytracker" / "core" / "model_zoo"
-REPORT_SCHEMA = "skellycertify.report/1.13.0-alpha.2"  # `SCHEMA` of `skellytracker/certification.py`
+REPORT_SCHEMA = "skellycertify.report/1.13.0-alpha.3"  # `SCHEMA` of `skellytracker/certification.py`
+# the values of `numbers` that a check that fails or has a reason writes in `facts`: `FAILURE_FACTS` of `skellytracker/certification.py`
+FAILURE_FACTS = {"error": "error", "hresult": "hresult", "errno": "errno", "code": "code", "exit_code": "exit_code",
+                 "failed_frame": "failed_index", "failed_repeat": "failed_index", "first_unequal": "failed_index"}
 REASON_CODES = REPO_ROOT / "skellytracker" / "REASON_CODES.md"
 TEAM_NOTE = "A note for the team"  # the start of a text that gives no row (section 5.3 of the contract)
-NO_TEXT = "did not pass a check"  # a code with no text, for example the class name of an exception (section 4.2, part 8)
+NO_TEXT = "did not pass a check"  # a code with no text (section 4.2, part 8)
 SKIPPED_SHOWN = {"reviewed": "already reviewed", "not-installed": "not installed"}  # section 4.2: the display of a `skipped` reason
 # rule 20 of section 6 of the contract: an IPv4 address; the Markdown part prints each match with spaces for the dots
 IPV4 = re.compile(r"\b(?:(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)\.){3}(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)\b")
@@ -114,6 +117,8 @@ RESULTS = ("pass", "fail", "not-run", "record-only")
 EXIT_OK, EXIT_FAILURE, EXIT_NO_CONSENT, EXIT_CANCELLED = 0, 1, 2, 6  # the exit codes of `skellytracker-eps`
 NOTES_LIMIT = 2000
 REASON = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_-]{0,79}$")  # a reason code of the contract
+FIXED_REASON = re.compile(r"^[a-z0-9][a-z0-9-]{0,63}$")  # a fixed reason code of the contract, from 1.13.0 (section 5.2)
+CLASS_NAME = re.compile(r"^[A-Za-z_][A-Za-z0-9_]{0,79}$")  # the class name of an exception, the fact `error` (rule 3 of section 5.8)
 EXIT_GRACE_SECONDS = 20  # time a child gets to exit after its complete result (`hung-at-exit`); the package has the same value
 
 
@@ -611,14 +616,35 @@ def reason_code(code, result: str) -> str | None:
     return re.sub(r"[^A-Za-z0-9_-]", "-", str(code)).lstrip("_-")[:80] or "unspecified"
 
 
+def fixed_reason(code: str | None) -> tuple[str | None, str | None]:
+    """`code` as a fixed reason code of the format 1.13.0, and the class name of the exception that it held, or None.
+
+    A copy of `_fixed_reason()` of `skellytracker/certification.py`, because the suite runs with no install of the
+    package; a test checks that the two agree. A class name becomes `raised`, and `<prefix>-<ClassName>` becomes
+    `<prefix>-raised`, for example `catalog-raised`.
+    """
+    if code is None or FIXED_REASON.match(code):
+        return code, None
+    if FIXED_REASON.match(code.replace("_", "-")):
+        return code.replace("_", "-"), None
+    prefix, _, name = code.rpartition("-")
+    reason = f"{prefix}-raised" if prefix and FIXED_REASON.match(f"{prefix}-raised") else "raised"
+    return reason, name if CLASS_NAME.match(name) and name != name.lower() else None  # a class name has a capital
+
+
 def suite_check(name: str, result: str, code, numbers: dict) -> dict:
-    """One check of the module report: `-` for each character that a check name cannot hold, and only the numbers that
-    the contract allows (a number, a boolean, None or a reason code). The `exit_code` of a check that failed is in `facts`
-    (rule 9 of section 5.8 of the contract)."""
-    row = {"name": re.sub(r"[^A-Za-z0-9_.:@-]", "-", name)[:128], "result": result, "reason": reason_code(code, result)}
+    """One check of the module report: `-` for each character that a check name cannot hold, a fixed reason code, and
+    only the numbers that the contract allows (a number, a boolean, None or a reason code)."""
+    reason, error = fixed_reason(reason_code(code, result))
+    row = {"name": re.sub(r"[^A-Za-z0-9_.:@-]", "-", name)[:128], "result": result, "reason": reason}
     numbers = {key: value for key, value in numbers.items()
                if value is None or isinstance(value, bool | int | float) or (isinstance(value, str) and REASON.match(value))}
-    facts = {"exit_code": numbers.pop("exit_code")} if result == "fail" and numbers.get("exit_code") is not None else {}
+    if error is not None and numbers.get("error") is None:
+        numbers["error"] = error
+    facts = {}
+    if result == "fail" or reason:  # rule 9 of section 5.8 of the contract: a check that fails or has a reason writes its failure facts in `facts`
+        facts = {FAILURE_FACTS[key]: numbers.pop(key) for key in list(numbers) if key in FAILURE_FACTS}
+        facts = {key: value for key, value in facts.items() if value is not None}
     return {**row, **({"numbers": numbers} if numbers else {}), **({"facts": facts} if facts else {})}
 
 
@@ -663,8 +689,7 @@ def module_report(results: list[dict], selected: set[int], interrupted: bool, cr
     base = {key: value for key, value in base.items() if key != "seconds"}
     return {**base, "kind": "full", "created_utc": created, **({"seconds": round(sum(times), 1)} if times else {}),
             "checks": [*suite_checks(results, report), *base.get("checks", [])],
-            "cleanup": [*base.get("cleanup", []), *({"name": c["name"], "result": c["result"],
-                                                    "reason": reason_code(c["reason_code"], c["result"])} for c in cleanup)],
+            "cleanup": [*base.get("cleanup", []), *(suite_check(c["name"], c["result"], c["reason_code"], {}) for c in cleanup)],
             "details": {**base.get("details", {}), "suite": suite}, "evidence": {"valid": not reasons, "reasons": reasons}}
 
 

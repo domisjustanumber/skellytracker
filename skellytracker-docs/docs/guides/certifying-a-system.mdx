@@ -121,12 +121,13 @@ lists the codes. It also gives the text of each code for a person.
 
 ## The report
 
-The report has the format `skellycertify.report/1.13.0-alpha.2`. It holds:
+The report has the format `skellycertify.report/1.13.0-alpha.3`. It holds:
 
 - `checks`: each check, with `name`, `result`, `reason` and `module` (the EP, for example `CUDA`).
   An EP on a GPU has only the checks that the EP and the GPU can have. For example, two DirectML
   checks of GPU memory of the level `full` do not run on an integrated GPU. They run on a dedicated
-  GPU and on a GPU of an unknown type. A check that failed can have `facts`: the class name of the
+  GPU and on a GPU of an unknown type. A reason is a fixed lower-case code: an error with no code of
+  skellytracker gives `raised`. A check that failed or has a reason can have `facts`: the class name of the
   error in `error`, its error number when it has one, the `exit_code` of the child process, and
   `failed_index`, the index of the first frame that failed. The report never holds the text of the error.
 - `package`: the version and the commit of skellytracker, `tree_modified`, and `tree_check`, how the run found

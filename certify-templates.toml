@@ -1,0 +1,552 @@
+# The template file of skellytracker: failure-text.md of `../skellyspecs/certify-reports/` (ADR-8Q3X of skellyspecs).
+#
+# It has one entry for each reason code that this package writes, other than the common codes of report-format.md 5.3:
+# `common-templates.toml` of skellyspecs holds their entries. `skellytracker/REASON_CODES.md` keeps the meaning of each
+# code for the team. This file gives the text of each code for a person and the sentences of a failure issue.
+# A person writes this file. No code writes it. Each sentence obeys STE (AGENTS.md). Add a code, its line in
+# `REASON_CODES.md` and its entry here in one commit. `skellytracker/tests/test_certify_templates.py` runs the checker
+# `tools/check_certify_templates.py` of `../skellyspecs` on this file with each code that the package can write.
+#
+# A reason code is fixed and lower case, never the class name of an exception (ADR-9BCA of skellyspecs). An exception
+# with no code of this package gives the common code `raised`, and its class name is the fact `error`. The JPEG codes
+# have `-` in place of the `_` of `REASONS` of `core/decode/certification.py`, as the report writes them.
+
+format = "skellycertify.templates/1.0.0-alpha.2"
+package = "skellytracker"
+names = ["TensorRT RTX", "CUDA", "DirectML", "Core ML", "AMD GPU", "MIGraphX", "CPU", "MediaPipe", "nvJPEG decode",
+         "libjpeg-turbo decode"]
+
+[checks]
+"cpu:video" = "CPU reference in video mode"
+"cpu:live" = "CPU reference in live mode"
+"<label>:probe" = "probe"
+"<label>:video" = "pipeline in video mode"
+"<label>:live" = "pipeline in live mode"
+"<label>:pair" = "execution provider"
+"<label>:jpeg-decode" = "GPU JPEG decode"
+"<label>:jpeg-preprocess" = "GPU JPEG preprocess"
+"<label>:pipeline-<n>" = "pipeline timing"
+"<label>:jpeg" = "JPEG certification"
+"mediapipe:smoke" = "MediaPipe smoke test"
+"<check>:exit" = "end of the child process"
+"<label>:jpeg:cpu_decode.baseline_420" = "CPU JPEG decode, baseline 420"
+"<label>:jpeg:cpu_decode.baseline_422" = "CPU JPEG decode, baseline 422"
+"<label>:jpeg:cpu_decode.baseline_444" = "CPU JPEG decode, baseline 444"
+"<label>:jpeg:cpu_decode.progressive" = "CPU JPEG decode, progressive"
+"<label>:jpeg:cpu_decode.grayscale" = "CPU JPEG decode, grayscale"
+"<label>:jpeg:cpu_decode.no_dht" = "CPU JPEG decode, no dht"
+"<label>:jpeg:cpu_decode.rotation_90" = "CPU JPEG decode, rotation 90"
+"<label>:jpeg:cpu_decode.rotation_180" = "CPU JPEG decode, rotation 180"
+"<label>:jpeg:cpu_decode.rotation_270" = "CPU JPEG decode, rotation 270"
+"<label>:jpeg:cpu_decode.size_320x240" = "CPU JPEG decode, size 320 by 240"
+"<label>:jpeg:cpu_decode.size_640x480" = "CPU JPEG decode, size 640 by 480"
+"<label>:jpeg:cpu_decode.size_1280x720" = "CPU JPEG decode, size 1280 by 720"
+"<label>:jpeg:cpu_decode.size_1920x1080" = "CPU JPEG decode, size 1920 by 1080"
+"<label>:jpeg:cpu_decode.size_720x1280" = "CPU JPEG decode, size 720 by 1280"
+"<label>:jpeg:cpu_decode.truncated" = "CPU JPEG decode, truncated"
+"<label>:jpeg:gpu_decode.baseline_420" = "GPU JPEG decode, baseline 420"
+"<label>:jpeg:gpu_decode.baseline_422" = "GPU JPEG decode, baseline 422"
+"<label>:jpeg:gpu_decode.baseline_444" = "GPU JPEG decode, baseline 444"
+"<label>:jpeg:gpu_decode.progressive" = "GPU JPEG decode, progressive"
+"<label>:jpeg:gpu_decode.grayscale" = "GPU JPEG decode, grayscale"
+"<label>:jpeg:gpu_decode.rotation_0" = "GPU JPEG decode, rotation 0"
+"<label>:jpeg:gpu_decode.rotation_90" = "GPU JPEG decode, rotation 90"
+"<label>:jpeg:gpu_decode.rotation_180" = "GPU JPEG decode, rotation 180"
+"<label>:jpeg:gpu_decode.rotation_270" = "GPU JPEG decode, rotation 270"
+"<label>:jpeg:gpu_decode.size_320x240" = "GPU JPEG decode, size 320 by 240"
+"<label>:jpeg:gpu_decode.size_640x480" = "GPU JPEG decode, size 640 by 480"
+"<label>:jpeg:gpu_decode.size_1280x720" = "GPU JPEG decode, size 1280 by 720"
+"<label>:jpeg:gpu_decode.size_1920x1080" = "GPU JPEG decode, size 1920 by 1080"
+"<label>:jpeg:gpu_decode.size_720x1280" = "GPU JPEG decode, size 720 by 1280"
+"<label>:jpeg:gpu_decode.batch_1" = "GPU JPEG decode, batch 1"
+"<label>:jpeg:gpu_decode.batch_3" = "GPU JPEG decode, batch 3"
+"<label>:jpeg:gpu_decode.batch_6" = "GPU JPEG decode, batch 6"
+"<label>:jpeg:gpu_decode.no_dht_refused" = "GPU JPEG decode, no dht refused"
+"<label>:jpeg:gpu_decode.truncated_420" = "GPU JPEG decode, truncated 420"
+"<label>:jpeg:gpu_decode.truncated_422" = "GPU JPEG decode, truncated 422"
+"<label>:jpeg:preprocess_graph_ep.yolox_person" = "GPU preprocess graph, yolox person"
+"<label>:jpeg:preprocess_graph_ep.yolox_person_mixed_sizes" = "GPU preprocess graph, yolox person mixed sizes"
+"<label>:jpeg:preprocess_graph_ep.rtmw_wholebody133" = "GPU preprocess graph, rtmw wholebody133"
+"<label>:jpeg:preprocess_graph_ep.rtmw_wholebody133_mixed_sizes" = "GPU preprocess graph, rtmw wholebody133 mixed sizes"
+"<label>:jpeg:preprocess_graph_ep.node_placement" = "GPU preprocess graph, node placement"
+"<label>:jpeg:preprocess_graph_ep.device_handover" = "GPU preprocess graph, device handover"
+"<label>:jpeg:pipeline.gpu_auto_vs_cpu" = "JPEG pipeline, gpu auto vs cpu"
+"<label>:jpeg:pipeline.repeat_equal" = "JPEG pipeline, repeat equal"
+"<label>:jpeg:preprocess_graph_amd_ep.yolox_person" = "AMD preprocess graph, yolox person"
+"<label>:jpeg:preprocess_graph_amd_ep.yolox_person_mixed_sizes" = "AMD preprocess graph, yolox person mixed sizes"
+"<label>:jpeg:preprocess_graph_amd_ep.rtmw_wholebody133" = "AMD preprocess graph, rtmw wholebody133"
+"<label>:jpeg:preprocess_graph_amd_ep.rtmw_wholebody133_mixed_sizes" = "AMD preprocess graph, rtmw wholebody133 mixed sizes"
+"<label>:jpeg:preprocess_graph_amd_ep.rtmw_wholebody133_far_corner_roi" = "AMD preprocess graph, rtmw wholebody133 far corner roi"
+"<label>:jpeg:preprocess_graph_amd_ep.node_placement" = "AMD preprocess graph, node placement"
+"<label>:jpeg:preprocess_graph_amd_ep.frame_upload" = "AMD preprocess graph, frame upload"
+"<label>:jpeg:preprocess_graph_amd_ep.device_handover" = "AMD preprocess graph, device handover"
+"<label>:jpeg:preprocess_graph_amd_ep.output_binding_forms" = "AMD preprocess graph, output binding forms"
+"<label>:jpeg:preprocess_graph_amd_ep.device_mapping" = "AMD preprocess graph, device mapping"
+"<label>:jpeg:pipeline_amd_ep.gpu_preprocess_no_frame_warning" = "AMD JPEG pipeline, gpu preprocess no frame warning"
+"<label>:jpeg:pipeline_amd_ep.gpu_vs_cpu_preprocess" = "AMD JPEG pipeline, gpu vs cpu preprocess"
+"<label>:jpeg:pipeline_amd_ep.auto_cpu_preprocess_no_warning" = "AMD JPEG pipeline, auto cpu preprocess no warning"
+"<label>:jpeg:pipeline_amd_ep.repeat_equal" = "AMD JPEG pipeline, repeat equal"
+"suite:<slug>" = "certify suite section"
+"suite:<slug>:<name>" = "certify suite check"
+
+# --- Codes of the checks of `certify()` ------------------------------------------------------------------------
+
+[codes.abandoned]
+meaning = "The caller set `abandon`. The run stopped and wrote no report file."
+results = ["not-run"]
+text = "The app closed before this check ended."
+
+[codes.no-check]
+meaning = "No check of the JPEG certification passed or failed on the EP."
+results = ["not-run"]
+text = "No JPEG check ran on this item."
+
+[codes.test-media-missing]
+meaning = "The test frames file of the package is absent, or its sha256 is wrong."
+results = ["not-run"]
+text = "The test images of skellytracker are missing or damaged. Install skellytracker again."
+
+[codes.video-not-passed]
+meaning = "The check did not start, because the check `<ep>:video` did not pass."
+results = ["not-run"]
+text = "This check did not run, because the video check of the same item did not pass."
+
+[codes.cpu-reference-missing]
+meaning = "The check did not start, because `cpu:video` did not pass."
+results = ["not-run"]
+text = "This check did not run, because the CPU reference did not pass."
+
+[codes.gpu-not-usable]
+meaning = "The caller named an EP and a GPU, and the EP cannot use that GPU."
+results = ["not-run"]
+text = "This execution provider cannot use the selected GPU."
+
+[codes.ep-os]
+meaning = "The EP is not for this OS or platform."
+results = ["not-run"]
+text = "This execution provider is not available on this operating system."
+
+[codes.ep-no-device]
+meaning = "No GPU of this host can run the EP."
+results = ["not-run"]
+text = "No GPU on this computer can use this execution provider."
+
+[codes.ep-cc-too-low]
+meaning = "The compute capability of the NVIDIA GPU is lower than the EP needs."
+results = ["not-run"]
+text = "This GPU is too old for this execution provider."
+
+[codes.ep-driver-too-old]
+meaning = "The GPU driver is older than the EP needs."
+results = ["not-run"]
+text = "The GPU driver is too old for this execution provider. Install a newer driver."
+
+[codes.ep-gfx-target-unknown]
+meaning = "The package cannot read the ROCm target of the AMD GPU."
+results = ["not-run"]
+text = "skellytracker cannot identify this AMD GPU for this execution provider."
+
+[codes.ep-gfx-target-unsupported]
+meaning = "The EP pack has no build for the ROCm target of the AMD GPU."
+results = ["not-run"]
+text = "This execution provider does not support this AMD GPU."
+
+[codes.ep-not-installed]
+meaning = "The pack of the EP is not installed. The quick check installs nothing."
+results = ["not-run"]
+text = "This execution provider is not installed."
+
+[codes.ep-stale]
+meaning = "The installed pack of the EP is not the version of the catalog."
+results = ["not-run"]
+text = "The installed execution provider is out of date. Install it again."
+
+[codes.probe-not-passed]
+meaning = "The check did not start, because the probe of the EP did not pass."
+results = ["not-run"]
+text = "This check did not run, because the probe of the same item did not pass."
+
+[codes.models-missing]
+meaning = "A model file or an extra of the pipeline is not on this host. No level downloads a model."
+results = ["not-run"]
+text = "A model file of the pipeline is not on this computer."
+
+[codes.outputs-not-comparable]
+meaning = "The pipeline has no output `boxes` or no output `wholebody`."
+results = ["not-run"]
+team_note = true
+
+[codes.probe-l2-failed]
+meaning = "The EP did not register, or it lists no device for the GPU."
+results = ["fail"]
+text = "The execution provider did not start on this GPU."
+summary = "{item_name} does not start on {gpu_name} with {os_name}. Tracking cannot use this execution provider on this GPU."
+affects.all = "This failure occurs with all drivers seen so far."
+affects.drivers = "This failure occurs with {failing_drivers}. It does not occur with {passing_drivers}."
+fix.driver = "Use {newest_passing_driver} until a release with a fix is available."
+fix.other = "Use {other_item_name} on this GPU until a release with a fix is available."
+fix.none = "No workaround is known. Wait for a release with a fix."
+
+[codes.probe-l3-failed]
+meaning = "The trial session on the probe model failed: a node is not on the EP, or the output differs from the CPU EP."
+results = ["fail"]
+text = "The execution provider gave wrong results in a short test on this GPU."
+summary = "{item_name} gives wrong results in the probe on {gpu_name} with {os_name}. Tracking cannot use this execution provider on this GPU."
+affects.all = "This failure occurs with all drivers seen so far."
+affects.drivers = "This failure occurs with {failing_drivers}. It does not occur with {passing_drivers}."
+fix.driver = "Use {newest_passing_driver} until a release with a fix is available."
+fix.other = "Use {other_item_name} on this GPU until a release with a fix is available."
+fix.none = "No workaround is known. Wait for a release with a fix."
+
+[codes.no-result]
+meaning = "The child process ended and gave no result for this check."
+results = ["fail"]
+text = "The check ended with no result."
+summary = "The {check_text} check of {item_name} ends with no result on {os_name}."
+affects.all = "This failure occurs with all drivers seen so far."
+affects.drivers = "This failure occurs with {failing_drivers}. It does not occur with {passing_drivers}."
+fix.driver = "Use {newest_passing_driver} until a release with a fix is available."
+fix.none = "No workaround is known. Wait for a release with a fix."
+
+[codes.no-person-on-cpu]
+meaning = "The CPU EP found no person on a test frame."
+results = ["fail"]
+text = "The CPU did not find the person in a test image."
+summary = "The CPU reference of {package} finds no person in a test image on {os_name}. The GPU checks cannot compare their results."
+affects.all = "This failure does not depend on a GPU driver."
+fix.none = "No workaround is known. Wait for a release with a fix."
+
+[codes.no-person]
+meaning = "The EP, or MediaPipe, found no person on a test frame."
+results = ["fail"]
+text = "The tracker did not find the person in a test image."
+summary = "{item_name} finds no person in a test image in the {check_text} check on {os_name}. Tracking with this item gives no result."
+affects.all = "This failure occurs with all drivers seen so far."
+affects.drivers = "This failure occurs with {failing_drivers}. It does not occur with {passing_drivers}."
+fix.driver = "Use {newest_passing_driver} until a release with a fix is available."
+fix.other = "Use {other_item_name} on this GPU until a release with a fix is available."
+fix.none = "No workaround is known. Wait for a release with a fix."
+
+[codes.people-differ]
+meaning = "The EP and the CPU EP found a different set of persons on a frame."
+results = ["fail"]
+text = "The GPU found different people than the CPU in a test image."
+summary = "{item_name} finds different people than the CPU on {gpu_name} with {os_name}. Tracking results on this GPU are not correct."
+affects.all = "This failure occurs with all drivers seen so far."
+affects.drivers = "This failure occurs with {failing_drivers}. It does not occur with {passing_drivers}."
+fix.driver = "Use {newest_passing_driver} until a release with a fix is available."
+fix.other = "Use {other_item_name} on this GPU until a release with a fix is available."
+fix.none = "No workaround is known. Wait for a release with a fix."
+
+[codes.box-differs]
+meaning = "A box IoU is less than `box_iou_min`."
+results = ["fail"]
+text = "The GPU put a person box in a different place than the CPU."
+summary = "{item_name} puts a person box in a different place on {gpu_name} with {os_name}."
+affects.all = "This failure occurs with all drivers seen so far."
+affects.drivers = "This failure occurs with {failing_drivers}. It does not occur with {passing_drivers}."
+fix.driver = "Use {newest_passing_driver} until a release with a fix is available."
+fix.other = "Use {other_item_name} on this GPU until a release with a fix is available."
+fix.none = "No workaround is known. Wait for a release with a fix."
+
+[codes.scores-differ]
+meaning = "Frame 0 only: a keypoint score on the EP is much lower than on the CPU EP."
+results = ["fail"]
+text = "The GPU gave much lower keypoint scores than the CPU."
+summary = "{item_name} gives much lower keypoint scores than the CPU on {gpu_name} with {os_name}."
+affects.all = "This failure occurs with all drivers seen so far."
+affects.drivers = "This failure occurs with {failing_drivers}. It does not occur with {passing_drivers}."
+fix.driver = "Use {newest_passing_driver} until a release with a fix is available."
+fix.other = "Use {other_item_name} on this GPU until a release with a fix is available."
+fix.none = "No workaround is known. Wait for a release with a fix."
+
+[codes.no-point-to-compare]
+meaning = "Frame 0 only: no keypoint has a score of `score_min` or more in the two results."
+results = ["fail"]
+text = "The GPU and the CPU found no keypoints to compare."
+summary = "{item_name} and the CPU find no keypoints to compare on {gpu_name} with {os_name}."
+affects.all = "This failure occurs with all drivers seen so far."
+affects.drivers = "This failure occurs with {failing_drivers}. It does not occur with {passing_drivers}."
+fix.driver = "Use {newest_passing_driver} until a release with a fix is available."
+fix.none = "No workaround is known. Wait for a release with a fix."
+
+[codes.keypoints-differ]
+meaning = "Frame 0 only: a keypoint is farther than `keypoint_box_fraction_max` of the box diagonal from the CPU EP result."
+results = ["fail"]
+text = "The GPU put a keypoint too far from the CPU result."
+summary = "{item_name} puts keypoints too far from the CPU result on {gpu_name} with {os_name}. Tracking results on this GPU are not correct."
+affects.all = "This failure occurs with all drivers seen so far."
+affects.drivers = "This failure occurs with {failing_drivers}. It does not occur with {passing_drivers}."
+fix.driver = "Use {newest_passing_driver} until a release with a fix is available."
+fix.other = "Use {other_item_name} on this GPU until a release with a fix is available."
+fix.none = "No workaround is known. Wait for a release with a fix."
+
+[codes.not-finite]
+meaning = "A box, a point with a score, or a value of the result is not finite."
+results = ["fail"]
+text = "The tracker gave a value that is not a number."
+summary = "{item_name} gives values that are not numbers in the {check_text} check on {os_name}."
+affects.all = "This failure occurs with all drivers seen so far."
+affects.drivers = "This failure occurs with {failing_drivers}. It does not occur with {passing_drivers}."
+fix.driver = "Use {newest_passing_driver} until a release with a fix is available."
+fix.other = "Use {other_item_name} on this GPU until a release with a fix is available."
+fix.none = "No workaround is known. Wait for a release with a fix."
+
+[codes.partial-placement]
+meaning = "Some nodes of the pipeline ran on the CPU EP, not on the EP."
+results = ["fail"]
+text = "Part of the tracking ran on the CPU, not on the GPU."
+summary = "{item_name} runs part of the pipeline on the CPU on {gpu_name} with {os_name}. Tracking on this GPU is slower."
+affects.all = "This failure occurs with all drivers seen so far."
+affects.drivers = "This failure occurs with {failing_drivers}. It does not occur with {passing_drivers}."
+fix.driver = "Use {newest_passing_driver} until a release with a fix is available."
+fix.other = "Use {other_item_name} on this GPU until a release with a fix is available."
+fix.none = "No workaround is known. Wait for a release with a fix."
+
+# --- Codes of the JPEG certification (`REASONS` of `core/decode/certification.py`) ------------------------------
+
+[codes.ok]
+meaning = "The check passed. On a `record-only` row: the pass rule holds, and the result does not count on this hardware."
+results = ["record-only"]
+text = "The check passed."
+
+[codes.over-limit]
+meaning = "A difference is more than the limit of the check."
+results = ["fail", "record-only"]
+text = "The result differed from the reference by more than the limit."
+summary = "The {check_text} check of {item_name} is over its limit on {os_name}."
+affects.all = "This failure occurs with all drivers seen so far."
+affects.drivers = "This failure occurs with {failing_drivers}. It does not occur with {passing_drivers}."
+fix.driver = "Use {newest_passing_driver} until a release with a fix is available."
+fix.other = "Use {other_item_name} on this GPU until a release with a fix is available."
+fix.none = "No workaround is known. Wait for a release with a fix."
+
+[codes.mismatch]
+meaning = "A shape, a dtype or a bitwise comparison is not equal."
+results = ["fail", "record-only"]
+text = "The result did not match the reference."
+summary = "The {check_text} check of {item_name} does not match the reference on {os_name}."
+affects.all = "This failure occurs with all drivers seen so far."
+affects.drivers = "This failure occurs with {failing_drivers}. It does not occur with {passing_drivers}."
+fix.driver = "Use {newest_passing_driver} until a release with a fix is available."
+fix.other = "Use {other_item_name} on this GPU until a release with a fix is available."
+fix.none = "No workaround is known. Wait for a release with a fix."
+
+[codes.refused]
+meaning = "The GPU decoder refused a buffer that it must decode."
+results = ["fail", "record-only"]
+text = "The GPU decoder refused an image that it must decode."
+summary = "The GPU JPEG decoder of {item_name} refuses a valid image on {gpu_name} with {os_name}."
+affects.all = "This failure occurs with all drivers seen so far."
+affects.drivers = "This failure occurs with {failing_drivers}. It does not occur with {passing_drivers}."
+fix.driver = "Use {newest_passing_driver} until a release with a fix is available."
+fix.none = "No workaround is known. Wait for a release with a fix."
+
+[codes.not-refused]
+meaning = "The decoder decoded a buffer that it must refuse."
+results = ["fail", "record-only"]
+text = "The GPU decoder decoded an image that it must refuse."
+summary = "The GPU JPEG decoder of {item_name} decodes a damaged image on {gpu_name} with {os_name}."
+affects.all = "This failure occurs with all drivers seen so far."
+affects.drivers = "This failure occurs with {failing_drivers}. It does not occur with {passing_drivers}."
+fix.driver = "Use {newest_passing_driver} until a release with a fix is available."
+fix.none = "No workaround is known. Wait for a release with a fix."
+
+[codes.warning-given]
+meaning = "The pipeline run gave a warning that the check does not allow."
+results = ["fail", "record-only"]
+text = "The pipeline gave a warning that the check does not allow."
+summary = "The {check_text} check of {item_name} gives a warning on {os_name}."
+affects.all = "This failure occurs with all drivers seen so far."
+affects.drivers = "This failure occurs with {failing_drivers}. It does not occur with {passing_drivers}."
+fix.driver = "Use {newest_passing_driver} until a release with a fix is available."
+fix.none = "No workaround is known. Wait for a release with a fix."
+
+[codes.decoder-not-opened]
+meaning = "The GPU JPEG decoder is installed, but it did not open."
+results = ["fail"]
+text = "The GPU JPEG decoder did not open."
+summary = "The GPU JPEG decoder of {item_name} does not open on {gpu_name} with {os_name}. The frames use the CPU decoder."
+affects.all = "This failure occurs with all drivers seen so far."
+affects.drivers = "This failure occurs with {failing_drivers}. It does not occur with {passing_drivers}."
+fix.driver = "Use {newest_passing_driver} until a release with a fix is available."
+fix.none = "No workaround is known. Wait for a release with a fix."
+
+[codes.ep-not-present]
+meaning = "The EP of the label can have the check, but the EP did not open."
+results = ["not-run"]
+text = "This check did not run, because the execution provider did not start."
+
+[codes.no-gpu-decode-on-ep]
+meaning = "A `gpu_decode` check on an EP with no GPU JPEG decode. `certify()` never writes it."
+results = ["not-run"]
+team_note = true
+
+[codes.component-not-installed]
+meaning = "The GPU JPEG decoder component of the EP is not installed."
+results = ["not-run"]
+text = "The GPU JPEG decoder is not installed."
+
+[codes.sidecar-not-available]
+meaning = "A package sidecar does not load."
+results = ["not-run"]
+team_note = true
+
+[codes.models-not-available]
+meaning = "The ONNX files of the built-in pipeline are not on this system."
+results = ["not-run"]
+text = "A model file of the pipeline is not on this computer."
+
+[codes.recorded]
+meaning = "A record-only check recorded its numbers."
+results = ["record-only"]
+team_note = true
+
+[codes.unspecified]
+meaning = "A `fail` or a `not-run` of the suite that has no reason code."
+results = ["fail", "not-run"]
+team_note = true
+summary = "A check of the certify suite of {package} fails with no reason on {os_name}."
+affects.all = "This failure occurs with all drivers seen so far."
+fix.none = "No workaround is known. Wait for a release with a fix."
+
+[codes.no-isolated-store]
+meaning = "The isolated EP store of the work folder is not set. The section does not run."
+results = ["not-run"]
+team_note = true
+
+[codes.differences-flagged]
+meaning = "A value of skellytracker differs from the value of an OS tool. The section only records it."
+results = ["record-only"]
+team_note = true
+
+[codes.no-git]
+meaning = "Git is not on the host or the folder is not a git checkout."
+results = ["record-only"]
+team_note = true
+
+[codes.modified-tree]
+meaning = "The tree rule of the package finds a change of code that the commit does not hold."
+results = ["fail", "record-only"]
+text = "The skellytracker folder has changes that are not in a commit."
+summary = "The checkout of {package} has changes of code that no commit holds on {os_name}. The report is not evidence."
+affects.all = "This failure does not depend on a GPU driver."
+fix.none = "Run the suite again on a clean checkout."
+
+[codes.python-mismatch]
+meaning = "The Python version is not in `requires-python` of `uv.lock`."
+results = ["fail"]
+text = "The Python version is not the version that skellytracker needs."
+summary = "The certify suite of {package} runs on a Python version that the lock file does not allow."
+affects.all = "This failure does not depend on a GPU driver."
+fix.none = "Run the suite again with the Python version of the lock file."
+
+[codes.packages-differ]
+meaning = "An installed package has a version that differs from `uv.lock`, or a required package is missing."
+results = ["fail"]
+text = "An installed package is not the version that skellytracker needs."
+summary = "The certify suite of {package} finds packages that differ from the lock file on {os_name}."
+affects.all = "This failure does not depend on a GPU driver."
+fix.none = "Run the suite again after a sync of the packages to the lock file."
+
+[codes.no-lock]
+meaning = "The checkout has no `uv.lock`."
+results = ["not-run", "record-only"]
+team_note = true
+
+[codes.telemetry-on]
+meaning = "`ORT_DISABLE_TELEMETRY` is not `1` or `true`."
+results = ["record-only"]
+team_note = true
+
+[codes.tool-missing]
+meaning = "The OS tool or file of a hardware check is absent."
+results = ["fail", "record-only"]
+team_note = true
+summary = "A system tool of the hardware checks of {package} is missing on {os_name}."
+affects.all = "This failure occurs with all drivers seen so far."
+fix.none = "No workaround is known. The rest of the report is still correct."
+
+[codes.tool-failed]
+meaning = "The OS tool of a hardware check exited with an error. The fact `exit_code` holds its exit code."
+results = ["fail", "record-only"]
+team_note = true
+summary = "A system tool of the hardware checks of {package} stops with an error on {os_name}."
+affects.all = "This failure occurs with all drivers seen so far."
+fix.none = "No workaround is known. The rest of the report is still correct."
+
+[codes.parse-failed]
+meaning = "The output of the OS tool of a hardware check did not parse."
+results = ["fail", "record-only"]
+team_note = true
+summary = "The certify suite of {package} cannot read the output of a system tool on {os_name}."
+affects.all = "This failure occurs with all drivers seen so far."
+fix.none = "No workaround is known. The rest of the report is still correct."
+
+[codes.not-offered]
+meaning = "The Windows ML catalog does not offer the AMD EP for this system."
+results = ["not-run"]
+text = "Windows does not offer this execution provider for this computer."
+
+[codes.package-not-removed]
+meaning = "A Windows ML package that the suite installed did not go."
+results = ["fail"]
+text = "A Windows package that the check installed was not removed."
+summary = "The certify suite of {package} cannot remove a Windows ML package that it installed on {os_name}."
+affects.all = "This failure does not depend on a GPU driver."
+fix.none = "Remove the package in the Windows settings, then run the suite again."
+
+[codes.package-in-use]
+meaning = "Windows refused the removal of a Windows ML package with HRESULT 0x80073D02, because a process uses it."
+results = ["fail"]
+text = "A Windows package that the check installed is in use. Close the app that uses it, then remove it."
+summary = "The certify suite of {package} cannot remove a Windows ML package that is in use."
+affects.all = "This failure does not depend on a GPU driver."
+fix.none = "Close the app that uses the package, then run the removal again."
+
+[codes.package-unknown]
+meaning = "The suite does not know the name of a Windows ML package that it installed."
+results = ["fail"]
+team_note = true
+summary = "The certify suite of {package} does not know the name of a Windows ML package."
+affects.all = "This failure does not depend on a GPU driver."
+fix.none = "Remove the package in the Windows settings, then run the suite again."
+
+[codes.record-refused]
+meaning = "The record of the Windows ML installs did not load."
+results = ["fail"]
+team_note = true
+summary = "The certify suite of {package} cannot read its record of Windows ML installs on {os_name}."
+affects.all = "This failure does not depend on a GPU driver."
+fix.none = "No workaround is known. Wait for a release with a fix."
+
+[codes.outside-model-root]
+meaning = "A file of the remove list is not inside `skellytracker/core/model_zoo/`. The suite does not delete it."
+results = ["fail"]
+team_note = true
+summary = "The certify suite of {package} finds a file to remove outside its model folder on {os_name}."
+affects.all = "This failure does not depend on a GPU driver."
+fix.none = "No workaround is known. Wait for a release with a fix."
+
+[codes.not-deleted]
+meaning = "The work folder `.certify-work/` did not go."
+results = ["fail"]
+text = "The work folder of the check was not deleted. Delete the folder .certify-work by hand."
+summary = "The certify suite of {package} cannot delete its work folder on {os_name}."
+affects.all = "This failure does not depend on a GPU driver."
+fix.none = "Delete the folder .certify-work by hand."
+
+# --- More exception classes of the package ------------------------------------------------------------------------
+
+[codes.catalog-raised]
+meaning = "The Windows ML catalog raised an exception. The fact `error` holds its class name."
+results = ["not-run"]
+text = "The Windows list of execution providers gave an error."
+
+[codes.cleanup-raised]
+meaning = "The removal of the Windows ML packages raised an exception. The fact `error` holds its class name."
+results = ["fail"]
+text = "Windows did not remove a package that the check installed."
+summary = "The removal of a Windows package fails with an error on {os_name}."
+affects.all = "This failure occurs with all drivers seen so far."
+fix.none = "No workaround is known. Remove the package in the Windows settings."
