@@ -5,6 +5,7 @@ function here starts one in the background. An EP flow has no licence accept ste
 plan shows a plain licence link.
 """
 
+import errno
 import fnmatch
 import hashlib
 import importlib.metadata
@@ -189,14 +190,14 @@ def _install_pack(catalog: EpCatalog, planned: PlannedPack, progress, cancel, fr
         report(0, done)
         wheels.append(path)
     if shutil.disk_usage(root).free < planned.disk_bytes:
-        raise OSError(28, "disk-full")
+        raise OSError(errno.ENOSPC, "disk-full")
     names = []
     for path in wheels:
         with zipfile.ZipFile(path) as archive:
             names += archive.namelist()
     guard = store.path_guard(final, names)  # before the unpack: a path that is too long must not be written
     if guard is not None:
-        raise ValueError(f"path-guard: {guard}")
+        raise _download.DownloadError("path-guard", f"path-guard: {guard}")
     staging = root / ".staging" / uuid.uuid4().hex
     try:
         files: list = []
@@ -291,9 +292,7 @@ def install(plan: InstallPlan, *, progress: Callable[[InstallProgress], None] | 
             except _download.DownloadError as error:
                 failed.append((key, error.code, str(error)))
             except (OSError, ValueError, zipfile.BadZipFile) as error:
-                text = str(error)
-                code = "disk-full" if "disk-full" in text or getattr(error, "errno", None) == 28 else "path-guard" if text.startswith("path-guard") else "failed"
-                failed.append((key, code, text))
+                failed.append((key, "disk-full" if getattr(error, "errno", None) == errno.ENOSPC else "failed", str(error)))
     return InstallResult(tuple(ok), tuple(f for f in failed if f[0] not in components), tuple(cancelled),
                          warnings=tuple(f for f in failed if f[0] in components))
 

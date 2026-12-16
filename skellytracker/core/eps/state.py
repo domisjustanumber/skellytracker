@@ -78,7 +78,7 @@ def _device_checks(catalog, key: str, host) -> tuple[DeviceCheck, ...]:
         ready = state[0] in USABLE_STATES
         certified = evidence.certified(key, gpu, gate.OS_LABELS.get(host.os_name, host.os_name))
         local = gate.local_result(catalog, key, gpu, host.os_name)
-        code = gate.check_reason(catalog, key, gpu, host.os_name) if ready else (state[1] or state[0]).replace("_", "-")
+        code = gate.check_reason(catalog, key, gpu, host.os_name) if ready else store.reason_code(state)
         found.append(DeviceCheck(device_key, gpu.name, certified, local, ready and code is None,
                                  gate.local_cause(catalog, key, gpu, host.os_name), code))
     return tuple(found)

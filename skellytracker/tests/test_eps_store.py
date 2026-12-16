@@ -9,6 +9,7 @@ import subprocess
 import sys
 import threading
 import time
+import types
 import urllib.request
 import zipfile
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -395,6 +396,13 @@ def test_a_long_store_path_is_refused_with_the_reason(fake_pack, tmp_path, monke
     monkeypatch.setenv(store.STORE_VARIABLE, str(root))
     (code, message), = [failure[1:] for failure in installer.install(fake_pack(), verify=False).failed]  # the refused component is a warning
     assert code == "path-guard" and store.STORE_VARIABLE in message and not (root / "cuda-cu13").exists()
+
+
+def test_a_full_disk_is_refused_with_its_code(fake_pack, ep_store, monkeypatch):
+    plan = fake_pack()
+    monkeypatch.setattr(installer.shutil, "disk_usage", lambda path: types.SimpleNamespace(free=0))
+    assert {failure[1] for failure in installer.install(plan, verify=False).failed} == {"disk-full"}
+    assert not (ep_store / "cuda-cu13").exists()
 
 
 def test_cancel_and_core_mismatch(fake_pack, monkeypatch):

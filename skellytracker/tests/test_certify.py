@@ -15,6 +15,7 @@ import threading
 import time
 import tomllib
 import types
+import typing
 from pathlib import Path
 
 import numpy as np
@@ -24,7 +25,7 @@ import skellytracker
 from skellytracker import certification as package_certification
 from skellytracker.core.eps import _download, certification, cli, evidence, installer, recommendation, state, store, verification
 from skellytracker.core.eps.catalog import load_catalog
-from skellytracker.core.eps.records import Verdict
+from skellytracker.core.eps.records import SetupCode, Verdict
 from skellytracker.core.system import host as host_module
 from skellytracker.tests import check_list, child_fakes, hw_fakes
 from skellytracker.tests.hw_fakes import gpu, host
@@ -1647,6 +1648,8 @@ def test_each_code_of_a_check_has_a_text_for_the_person():
     for line in text.splitlines():  # each row `| `code` | check ... |` of the tables of codes
         if match := re.match(r"\| ((?:`[a-z0-9-]+`(?:, )?)+) \| (?:check|.*, check)", line):
             codes |= set(re.findall(r"`([a-z0-9-]+)`", match[1]))
+    assert {code for code in texts if code.startswith(package_certification.SETUP_PREFIX)} == {
+        package_certification.SETUP_PREFIX + code for code in typing.get_args(SetupCode)}
     assert codes - texts.keys() == set() and {"models-missing", "ep-not-installed", "tool-failed", "no-result"} <= codes
 
 

@@ -82,6 +82,7 @@ PIPELINE_SECONDS = 10  # not calibrated: the estimate of the pipeline timing at 
 JPEG_FULL_SECONDS = 20  # not calibrated: the estimate of the JPEG certification of one EP; 12 to 26 s on one RTX 3070 host
 JPEG_FULL_TIMEOUT_SECONDS = 600.0
 PROGRESS_INTERVAL = 0.1  # the contract allows at most 10 progress messages each second
+SETUP_PREFIX = "ep-"  # before a `SetupCode` of `core/eps/records.py`: the reason of an EP that cannot start on this host
 RUNNABLE_STATES = ("builtin", "ready", "installed_unverified", "untested-ort", "not_ready", "field_test")
 COMPARED_OUTPUTS = ("boxes", "wholebody")  # the outputs that `compare_results()` compares
 CHILD_FAILURES = {"timed-out": "timed-out", "crashed": "crashed", "no-result": "crashed"}  # a child with no result
@@ -903,7 +904,9 @@ def _selection(catalog, host, execution_providers, device=None, *, skip_certifie
 
 
 def _setup_reason(state: tuple) -> str | None:
-    return None if state[0] in RUNNABLE_STATES else "ep-" + (state[1] or state[0]).replace("_", "-")
+    from skellytracker.core.eps import store
+
+    return None if state[0] in RUNNABLE_STATES else SETUP_PREFIX + store.reason_code(state)
 
 
 def _pipeline(catalog, pipeline) -> tuple[dict, str, str | None]:

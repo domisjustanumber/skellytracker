@@ -13,6 +13,11 @@ from skellytracker.core.system.records import HostInfo
 Options = tuple[tuple[str, str], ...]
 PackState = Literal["builtin", "ready", "installed_unverified", "untested-ort", "not_ready", "stale", "not_installed", "unsupported",
                     "field_test"]  # `field_test`: a `field-test` EP with no opt-in in the EP store (ADR-Z5X7)
+SetupCode = Literal["os", "no-device", "cc-too-low", "driver-too-old", "gfx-target-unknown", "gfx-target-unsupported", "not-installed", "stale"]
+"""Why an EP cannot start on a GPU at all. A certification report shows each one as `ep-<code>`."""
+ReasonCode = Literal[SetupCode, "field-test", "path-guard", "files", "verify-failed", "untested-ort", "quick-check-needed", "quick-check-failed", "unclean-exits"]
+"""Each reason code of `DeviceCheck` and `PackStatus`. The last three are of the check rule (`gate.py`)."""
+InstallErrorCode = Literal["offline", "http-error", "hash-mismatch", "disk-full", "path-guard", "core-mismatch", "verify-failed", "failed"]
 USABLE_STATES = ("builtin", "ready", "installed_unverified", "untested-ort")
 ComponentState = Literal["installed", "missing", "other_version"]  # no state blocks the EP (ADR-88ZB)
 
@@ -60,7 +65,7 @@ class DeviceCheck:
     local_result: Literal["passed", "failed"] | None = None
     usable: bool = False
     local_cause: Literal["unclean-exits"] | None = None
-    reason_code: str | None = None
+    reason_code: ReasonCode | None = None
 
 
 @dataclass(frozen=True)
@@ -183,10 +188,10 @@ class InstallResult:
     """
 
     ok: tuple[str, ...] = ()
-    failed: tuple[tuple[str, str, str], ...] = ()
+    failed: tuple[tuple[str, InstallErrorCode, str], ...] = ()
     cancelled: tuple[str, ...] = ()
     needs_worker_restart: bool = False
-    warnings: tuple[tuple[str, str, str], ...] = ()
+    warnings: tuple[tuple[str, InstallErrorCode, str], ...] = ()
 
 
 @dataclass(frozen=True)
@@ -308,7 +313,7 @@ class PackStatus:
     state: PackState
     source: Literal["pypi", "azure", "amd", "windows-ml", "builtin"] = "builtin"
     catalog_status: str = "ready"
-    reason_code: str | None = None
+    reason_code: ReasonCode | None = None
     reason: str | None = None
     download_bytes: int = 0
     disk_bytes: int = 0

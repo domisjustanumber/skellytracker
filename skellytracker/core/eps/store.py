@@ -50,7 +50,7 @@ import platformdirs
 
 from skellytracker.core.eps import catalog as catalog_module
 from skellytracker.core.eps.catalog import EpCatalog
-from skellytracker.core.eps.records import ComponentState, PackState
+from skellytracker.core.eps.records import ComponentState, PackState, ReasonCode
 
 PATH_LIMIT = 240  # a longer DLL path fails registration on Windows, also with long paths enabled
 STORE_VARIABLE = "SKELLYTRACKER_EP_STORE"
@@ -255,7 +255,7 @@ def windows_ml_installs() -> dict:
     return read_json(store_root() / "windows-ml.json") or {}
 
 
-def _verdict_state(catalog: EpCatalog, pack: dict, gpu, device_key, os_build) -> tuple[PackState, str | None, str | None]:
+def _verdict_state(catalog: EpCatalog, pack: dict, gpu, device_key, os_build) -> tuple[PackState, ReasonCode | None, str | None]:
     """The state of an installed EP from its stored verification result and its ONNX Runtime claim."""
     verdict = read_verdicts().get(verdict_key(catalog, pack, gpu, device_key, os_build))
     if verdict is not None and not verdict["ok"] and verdict["level"] == "L2":
@@ -284,7 +284,7 @@ def warn_once(key: str, text: str) -> None:
         logger.warning(text)
 
 
-def files_reason(folder: Path, manifest: dict, pack_id: str) -> tuple[str, str] | None:
+def files_reason(folder: Path, manifest: dict, pack_id: str) -> tuple[ReasonCode, str] | None:
     """`(reason code, reason)` when a file of an installed pack or component is too long, missing or changed; else `None`."""
     files = manifest.get("files", [])
     guard = path_guard(folder, [entry[0] for entry in files])
@@ -318,7 +318,7 @@ def component_state(catalog: EpCatalog, key: str) -> ComponentState | None:
 
 
 def pack_state(catalog: EpCatalog, key: str, gpu=None, device_key: str | None = None,
-               os_build=None) -> tuple[PackState, str | None, str | None]:
+               os_build=None) -> tuple[PackState, ReasonCode | None, str | None]:
     """The state of an EP key for one GPU of this host: `(state, reason code, reason)`.
 
     It loads no library and uses no network. `gpu` is the `GpuInfo` of the device, or `None` when
@@ -364,3 +364,8 @@ def pack_state(catalog: EpCatalog, key: str, gpu=None, device_key: str | None = 
     if damage is not None:
         return "not_ready", *damage
     return _verdict_state(catalog, pack, gpu, device_key, os_build)
+
+
+def reason_code(state: tuple[PackState, ReasonCode | None, str | None]) -> ReasonCode:
+    """The reason code of a result of `pack_state()` that is not usable: its own code, else its state as a code."""
+    return state[1] or state[0].replace("_", "-")

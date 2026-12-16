@@ -25,6 +25,7 @@ from collections.abc import Callable
 from pathlib import Path
 
 from skellytracker.core.eps import store
+from skellytracker.core.eps.records import InstallErrorCode
 
 CHUNK = 1 << 16
 WAITS = (1, 2, 4, 8, 16)  # seconds before each new attempt
@@ -34,9 +35,12 @@ LINUX_BUNDLES = ("/etc/ssl/cert.pem", "/etc/ssl/certs/ca-certificates.crt", "/et
 
 
 class DownloadError(Exception):
-    """A download that failed. `code` is `offline`, `http-error`, `hash-mismatch` or `disk-full`."""
+    """A download that failed. `code` is `offline`, `http-error`, `hash-mismatch` or `disk-full`.
 
-    def __init__(self, code: str, message: str) -> None:
+    An install also raises it with `path-guard`, for a file path that is too long.
+    """
+
+    def __init__(self, code: InstallErrorCode, message: str) -> None:
         super().__init__(message)
         self.code = code
 

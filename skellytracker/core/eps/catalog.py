@@ -17,7 +17,7 @@ from dataclasses import dataclass
 
 import yaml
 
-from skellytracker.core.eps.records import Options
+from skellytracker.core.eps.records import Options, ReasonCode
 from skellytracker.core.errors import EpRequestError
 
 POSITIVE_INT = "positive-int"
@@ -156,7 +156,7 @@ class EpCatalog:
             return not low <= version_tuple(core)[: len(high)] <= high
         return core not in ort.get("verified_by_us", ())
 
-    def floors_reason(self, pack: dict, gpu) -> tuple[str, str] | None:
+    def floors_reason(self, pack: dict, gpu) -> tuple[ReasonCode, str] | None:
         """Why a GPU (`GpuInfo`) does not pass the floors of a pack: `(reason code, reason)`, or `None`."""
         requires = pack.get("requires", {})
         if requires.get("vendor") and gpu.vendor != requires["vendor"]:

@@ -23,6 +23,7 @@ import re
 from skellytracker.core.eps import catalog as catalog_module
 from skellytracker.core.eps import evidence, store
 from skellytracker.core.eps.catalog import EpCatalog
+from skellytracker.core.eps.records import ReasonCode
 from skellytracker.core.errors import EpUnavailableError
 
 OS_LABELS = {"Darwin": "macOS"}  # `HostInfo.os_name` -> the `os` of a row of `ep_evidence.yaml`
@@ -115,7 +116,7 @@ def local_cause(catalog: EpCatalog, key: str, gpu, os_name: str) -> str | None:
     return "unclean-exits" if isinstance(row, dict) and row.get("result") == "failed" and row.get("cause") == "unclean-exits" else None
 
 
-def check_reason(catalog: EpCatalog, key: str, gpu, os_name: str) -> str | None:
+def check_reason(catalog: EpCatalog, key: str, gpu, os_name: str) -> ReasonCode | None:
     """None when the rule lets the EP run on the GPU, else `quick-check-failed`, `unclean-exits` or `quick-check-needed`.
 
     It does not read the state of the pack. An EP with no GPU row, for example `cpu`, has no rule: call it only

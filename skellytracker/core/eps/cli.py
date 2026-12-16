@@ -275,6 +275,7 @@ def ask(question: str) -> str | None:
 def cmd_certify(args) -> int:
     """Run the quick level of `skellytracker.certify()` on one EP, and print the checks or the module report."""
     import skellytracker
+    from skellytracker.certification import SETUP_PREFIX
 
     report = skellytracker.certify("quick", execution_providers=[args.key])
     as_json = args.json
@@ -292,7 +293,7 @@ def cmd_certify(args) -> int:
         return errors.EXIT_FAILURE
     if any(row["reason"] == "cancelled" for row in rows):
         return errors.EXIT_CANCELLED
-    return errors.EXIT_EP_UNAVAILABLE if any((row["reason"] or "").startswith("ep-") for row in rows) else errors.EXIT_FAILURE
+    return errors.EXIT_EP_UNAVAILABLE if any((row["reason"] or "").startswith(SETUP_PREFIX) for row in rows) else errors.EXIT_FAILURE
 
 
 def cmd_verify(args) -> int:
