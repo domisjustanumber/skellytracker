@@ -105,8 +105,18 @@ def _resolve_from_huggingface(
     return Path(path)
 
 
-def _download_to_temp(url: str, *, suffix: str, expected_sha256: str | None, filename_for_progress: str) -> str:
-    """Download `url` to a temp file, verify its bytes against `expected_sha256` if given.
+def _move_into_cache(finished: str, cached: Path) -> None:
+    """Move a finished temp file of the cache folder to its cached name, so a reader never sees a part of it."""
+    try:
+        os.replace(finished, cached)
+    except PermissionError:
+        # Windows refuses the replace while another process has the file open: that process finished it first.
+        if not cached.exists():
+            raise
+
+
+def _download_to_temp(url: str, *, folder: Path, suffix: str, expected_sha256: str | None, filename_for_progress: str) -> str:
+    """Download `url` to a temp file in `folder`, verify its bytes against `expected_sha256` if given.
 
     Returns the temp file path. Caller owns cleanup of the returned path.
     """
@@ -115,7 +125,7 @@ def _download_to_temp(url: str, *, suffix: str, expected_sha256: str | None, fil
     total_size = int(response.headers.get("content-length", 0))
 
     hasher = hashlib.sha256() if expected_sha256 else None
-    tmp = tempfile.NamedTemporaryFile(delete=False, suffix=suffix)
+    tmp = tempfile.NamedTemporaryFile(delete=False, suffix=suffix, dir=folder)
     try:
         with tqdm(
             total=total_size, unit="B", unit_scale=True, unit_divisor=1024,
@@ -127,7 +137,8 @@ def _download_to_temp(url: str, *, suffix: str, expected_sha256: str | None, fil
                     hasher.update(chunk)
                 pbar.update(len(chunk))
         tmp.close()
-    except Exception:
+    except BaseException:  # also Ctrl+C: the temp file is in the cache folder
+        tmp.close()  # Windows does not delete an open file
         os.unlink(tmp.name)
         raise
 
@@ -149,6 +160,7 @@ def _resolve_from_url(
     expected_sha256: str | None = None,
 ) -> Path:
     cache = Path(cache_dir) if cache_dir else _default_cache()
+    cache.mkdir(parents=True, exist_ok=True)
     filename = url.rsplit("/", 1)[-1]
 
     if filename.endswith(".onnx"):
@@ -158,10 +170,9 @@ def _resolve_from_url(
             return cached_onnx
 
         logger.info(f"Downloading model from {url} ...")
-        tmp_path = _download_to_temp(url, suffix=".tmp", expected_sha256=expected_sha256, filename_for_progress=filename)
+        tmp_path = _download_to_temp(url, folder=cache, suffix=".tmp", expected_sha256=expected_sha256, filename_for_progress=filename)
         try:
-            cache.mkdir(parents=True, exist_ok=True)
-            shutil.move(tmp_path, str(cached_onnx))
+            _move_into_cache(tmp_path, cached_onnx)
         finally:
             if os.path.exists(tmp_path):
                 os.unlink(tmp_path)
@@ -177,18 +188,20 @@ def _resolve_from_url(
         return cached_onnx
 
     logger.info(f"Downloading model from {url} ...")
-    tmp_path = _download_to_temp(url, suffix=".zip", expected_sha256=expected_sha256, filename_for_progress=filename)
+    tmp_path = _download_to_temp(url, folder=cache, suffix=".zip", expected_sha256=expected_sha256, filename_for_progress=filename)
+    extracted = f"{tmp_path}.onnx.tmp"
     try:
-        cache.mkdir(parents=True, exist_ok=True)
         with zipfile.ZipFile(tmp_path, "r") as zf:
             onnx_names = [n for n in zf.namelist() if n.endswith(".onnx")]
             if not onnx_names:
                 raise RuntimeError(f"No .onnx found in zip: {url}")
-            with zf.open(onnx_names[0]) as src:
-                cached_onnx.write_bytes(src.read())
+            with zf.open(onnx_names[0]) as src, open(extracted, "wb") as dst:
+                shutil.copyfileobj(src, dst)
+        _move_into_cache(extracted, cached_onnx)
     finally:
-        if os.path.exists(tmp_path):
-            os.unlink(tmp_path)
+        for path in (tmp_path, extracted):
+            if os.path.exists(path):
+                os.unlink(path)
 
     logger.info(f"Model cached: {cached_onnx}")
     return cached_onnx
