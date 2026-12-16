@@ -17,7 +17,7 @@ from skellytracker.core.pipelines.values import PortInfo
 # The node has no required input, so it runs on each frame (Behaviour step 1).
 READS_EMPTY: frozenset[str] = frozenset()
 # The default of each field of each check (Fields).
-DEFAULTS = {"threshold": {"min_keypoint_score": 0.3, "keypoints_within_bbox_ratio": 0.5}, "n_frames": 30,
+DEFAULTS = {"threshold": {"min_keypoint_score": 0.3, "keypoints_within_bbox_ratio": 0.5},
             "min_area_ratio": 0.25, "expand_ratio": 1.10, "min_score": 0.0}
 
 
@@ -73,14 +73,12 @@ def _area_collapsed(row: list[list[float]], roi: list[float], check: FitnessChec
     return expected > 0 and width * grow * height * grow < _field(check, "min_area_ratio") * expected
 
 
-def _fails(check: FitnessCheck, frames_since: int, row: list[list[float]] | None, roi: list[float] | None, connected: bool) -> bool:
+def _fails(check: FitnessCheck, row: list[list[float]] | None, roi: list[float] | None, connected: bool) -> bool:
     """Return true when one fitness check fails for one instance row (Behaviour step 6).
 
     ``connected`` is true when ``previous_keypoints`` is connected. A row of ``None`` is missing.
     """
     kind = check.check
-    if kind == "max_frames_without_redetect":
-        return frames_since >= _field(check, "n_frames")
     if kind == "box_missing":
         return roi is None
     if row is None:
@@ -105,7 +103,7 @@ def run(
     if frame.running_mode == "image":
         return {"redetect": True}, None
     n, last = frame.frame_index, state
-    hit = last is None or n - last >= params.redetect_interval
+    hit = last is None or n - last >= params.max_frames_without_redetect
     if not hit:
         keypoints, boxes = inputs.get("previous_keypoints"), inputs.get("previous_boxes")
         count = max(0 if keypoints is None else len(keypoints.present), 0 if boxes is None else len(boxes.present))
@@ -115,7 +113,7 @@ def run(
                 row = [[x, y, score] for (x, y), score in zip(keypoints.xy[i].tolist(), keypoints.score[i].tolist(), strict=True)]
             if boxes is not None and i < len(boxes.present) and boxes.present[i]:
                 roi = boxes.boxes[i].tolist()
-            if any(_fails(check, n - last, row, roi, "previous_keypoints" in inputs) for check in params.fitness_checks):
+            if any(_fails(check, row, roi, "previous_keypoints" in inputs) for check in params.fitness_checks):
                 hit = True
                 break
     return {"redetect": hit}, n if hit else last

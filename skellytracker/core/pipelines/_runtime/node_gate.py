@@ -20,6 +20,16 @@ INSTANCE_TYPES = ("boxes", "keypoints")
 FLAG_MODES = ("is_true", "is_false")
 
 
+def check_points(rule: str, node_id: str, points: list[str] | None, name: str, info: PortInfo) -> None:
+    """Check that the port ``name`` is a ``keypoints`` port with each point of ``points`` (V-node.gate-5, V-node.flag_when-2)."""
+    if points is None:
+        return
+    if info.port_type != "keypoints":
+        raise ValueError(f"{rule}: {node_id}: points needs a keypoints {name}, not {info.port_type}")
+    if unknown := sorted(set(points) - set(info.point_names or ())):
+        raise ValueError(f"{rule}: {node_id}: {name} has no point {', '.join(unknown)}")
+
+
 def output_info(
     node_id: str, params: GateParams, inputs: dict[str, PortInfo]
 ) -> tuple[dict[str, PortInfo], list[dict[str, Any]]]:
@@ -27,8 +37,8 @@ def output_info(
 
     Implements: node.gate
 
-    It checks V-node.gate-2, -3 and -4. The params model checks -1. The output has the facts of the
-    input ``value``.
+    It checks V-node.gate-2, -3, -4 and -5. The params model checks -1, and the mode of -5. The output
+    has the facts of the input ``value``.
     """
     value, condition = inputs["value"], inputs["condition"]
     if params.mode in FLAG_MODES and condition.port_type != "flag":
@@ -37,6 +47,7 @@ def output_info(
         raise ValueError(f"V-node.gate-2: {node_id}: {params.mode} needs a boxes or keypoints condition, not {condition.port_type}")
     if condition.port_type in INSTANCE_TYPES and value.max_instances != condition.max_instances:
         raise ValueError(f"V-node.gate-3: {node_id}: value has {value.max_instances} rows and condition has {condition.max_instances}")
+    check_points("V-node.gate-5", node_id, params.points, "condition", condition)
     return {"value": value}, []
 
 
@@ -45,11 +56,13 @@ def prepare(node_id: str, params: GateParams, inputs_info: dict[str, PortInfo], 
     return dict(inputs_info)
 
 
-def _row_score(condition: Any, i: int) -> float:
-    """Return the score of one present row of ``condition`` (Fields, "Score of a row")."""
+def _row_score(condition: Any, i: int, points: list[str] | None) -> float:
+    """Return the score of one present row of ``condition`` (Fields, "Score of a row"). Only the points of ``points`` count."""
     if isinstance(condition, InstanceBoxes):
         return float(condition.instance_score[i])
     valid = ~np.isnan(condition.xy[i]).any(axis=1)
+    if points is not None:
+        valid &= np.isin(condition.point_names, points)
     seen = condition.score[i][valid].tolist()
     return sum(seen) / len(seen) if seen else 0.0
 
@@ -60,7 +73,7 @@ def _passes(params: GateParams, condition: Any, rows: list[int]) -> bool:
         return not rows
     if params.mode == "is_present":
         return bool(rows)
-    return any(_row_score(condition, i) > params.threshold for i in rows)
+    return any(_row_score(condition, i, params.points) > params.threshold for i in rows)
 
 
 def keep_rows(value: Any, keep: np.ndarray) -> Any:

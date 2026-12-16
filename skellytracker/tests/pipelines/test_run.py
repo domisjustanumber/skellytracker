@@ -178,7 +178,7 @@ def test_an_other_session_error_during_a_call_passes_through_and_the_run_stays_o
 
 
 def params_pipeline(tap: bool = False) -> dict[str, Any]:
-    """`detector_pipeline` with a box from the keypoints (`expand_ratio` can change) and an `ema` filter with a state."""
+    """`detector_pipeline` with a box from the keypoints (`expand_ratio` can change) and a box filter with a state."""
     data = detector_pipeline()
     data["nodes"] += [
         {"id": "box", "type": "boxes_from_points", "inputs": {"keypoints": "body.keypoints"}},
@@ -193,9 +193,12 @@ def params_pipeline(tap: bool = False) -> dict[str, Any]:
 @pytest.mark.parametrize(("node_id", "params", "match"), [
     ("nope", {"expand_ratio": 2.0}, "'nope' is not a node of the run"),
     ("box", {"zoom": 2.0}, "'zoom' is not a param of the node box"),
-    ("box", {"points": ["body/a"]}, "the param 'points' of the node box cannot change during a run"),
-    ("crop", {"filter": "one_euro"}, "the param 'filter' of the node crop cannot change"),
-    ("person", {"max_instances": 1}, "the param 'max_instances' of the node person cannot change"),
+    ("box", {"points": ["body/a"]}, "the param 'points' of the node box .* cannot change during a run"),
+    ("crop", {"filter": "one_euro"}, "the value of 'filter' of the node crop .* must be a mapping"),
+    ("crop", {"filter": {"method": "one_euro"}}, "the param 'filter.method' of the node crop .* cannot change"),
+    ("crop", {"filter": {"min_cutof": 1.0}}, "'filter.min_cutof' is not a param of the node crop"),
+    ("crop", {"filter": {"min_cutoff": 0.0}}, "crop: .*min_cutoff"),  # a value outside the range
+    ("person", {"max_instances": 1}, "the param 'max_instances' of the node person .* cannot change"),
     ("box", {"expand_ratio": "wide"}, "box: .*expand_ratio"),  # a value that is not of the type
     ("box", {"min_previous_ratio": 2.0}, "box: .*min_previous_ratio"),  # a value outside the range
     ("box", {"expand_ratio": 2.0, "min_previous_ratio": 2.0}, "min_previous_ratio"),  # one bad value refuses the whole call
@@ -245,14 +248,19 @@ def test_a_param_change_applies_from_the_next_call_to_each_camera_and_resets_no_
         run.set_params("box", {"expand_ratio": 2.0, "shift_x": 0.0})
         assert all(run._executor.states[(camera, "crop")] is states[camera] for camera in cameras)
         second = call(run, {camera: Frame(image(1), 1, 33.0) for camera in cameras})
-        run.set_params("crop", {"previous_weight": 0.0})  # a second change keeps the first change
+        run.set_params("crop", {"filter": {"min_cutoff": 1e9}})  # a second change keeps the first change
+        assert run._executor.params["crop"].filter.model_dump() == {"method": "one_euro", "min_cutoff": 1e9, "beta": 0.02, "d_cutoff": 1.0}
+        run.set_params("crop", {"filter": {"beta": 0.5}})  # a change of one param of a group keeps the other params
+        assert run._executor.params["crop"].filter.model_dump() == {"method": "one_euro", "min_cutoff": 1e9, "beta": 0.5, "d_cutoff": 1.0}
         third = call(run, {camera: Frame(image(1), 2, 66.0) for camera in cameras})
     for camera in cameras:
         size = first[camera]["box.boxes"].boxes[0, 2:4]
         np.testing.assert_allclose(second[camera]["box.boxes"].boxes[0, 2:4], 2 * size)
-        # The `ema` filter still has the box of the first frame: new = 0.5 x previous + 0.5 x input.
-        np.testing.assert_allclose(second[camera]["crop.boxes"].boxes[0, 2:4], 1.5 * size)
-        np.testing.assert_allclose(third[camera]["crop.boxes"].boxes[0, 2:4], 2 * size)
+        # The filter still has the box of the first frame, so the second box is between the two inputs.
+        smoothed = second[camera]["crop.boxes"].boxes[0, 2:4]
+        assert (size < smoothed).all() and (smoothed < 2 * size).all()
+        # A very large cutoff passes the input.
+        np.testing.assert_allclose(third[camera]["crop.boxes"].boxes[0, 2:4], 2 * size, rtol=1e-6)
         np.testing.assert_allclose(third[camera]["box.boxes"].boxes[0, 2:4], 2 * size)
 
 

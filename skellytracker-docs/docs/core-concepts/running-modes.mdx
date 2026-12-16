@@ -51,7 +51,7 @@ with start_pipeline(config, camera_ids=[0], running_mode="video", execution_prov
 
 # live: each frame needs a timestamp_ms that increases
 with start_pipeline(config, camera_ids=[0], running_mode="live", execution_provider="cpu") as run:
-    run.set_params("trigger", {"redetect_interval": 10})   # before the first call
+    run.set_params("trigger", {"max_frames_without_redetect": 10})   # before the first call
     start = time.monotonic()
     for index, data in enumerate(jpegs):
         stamp = (time.monotonic() - start) * 1000.0
@@ -68,8 +68,8 @@ with start_pipeline(config, camera_ids=[0], running_mode="live", execution_provi
 The run keeps the state between frames. You do not pass state in or out.
 
 - A pipeline is stateful when it has an `@prev` input, or a temporal node upstream of an
-  `onnx_model` node. The temporal nodes are `smooth_boxes`, `smooth_keypoints`, `redetect_trigger`,
-  and `mediapipe_tasks` in the landmarker mode `VIDEO`.
+  `onnx_model` node. The temporal nodes are `smooth_boxes`, `smooth_keypoints`, `associate`,
+  `redetect_trigger`, and `mediapipe_tasks` in the landmarker mode `VIDEO`.
 - Each temporal node keeps a separate state for each camera. In `live`, a camera that a call does
   not hold keeps its state.
 - In `video`, a stateful pipeline runs at batch = camera count. The run gives the warning
@@ -90,6 +90,8 @@ accepts the next call.
 
 - Before the first `process` or `process_batch` call, the run accepts the change in each mode.
 - After that call, the run accepts the change only in `live`, and only with no `record` tap.
+- For a param group, for example `filter`, give only the params to change: `{"filter": {"beta": 0.05}}`.
+  The `method` cannot change.
 - A change applies from the next call, to each camera. It does not reset the state of a node.
 - A refused change raises `SetParamsRefusedError` and changes no param.
 

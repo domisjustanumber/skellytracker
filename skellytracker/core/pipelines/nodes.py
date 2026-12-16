@@ -6,7 +6,9 @@ The texts of a param are the texts of the node tables of the pipeline spec
 (`tracker-pipelines/nodes/<type>.md`). A doc test compares them with the committed tables.
 
 `NodeTypeInfo.params_schema` is `Params.model_json_schema()` of the node type. It gives the same
-params as `params`, in the same order. `params` keeps the texts of the node tables.
+params as `params`, in the same order. A param group, for example `filter`, is one object of the
+schema. In `params`, the params of the group follow it, with the names `<group>.<param>`. `params`
+keeps the texts of the node tables.
 `params_schema` gives the types, the enums, the bounds and the defaults as data, so that an editor
 makes its param fields from it. `NodeTypeInfo.any_from` holds the names of `NodeType.any_from`: the
 inputs that give an output with two or more port types its type (ADR-4WR9).
@@ -14,8 +16,10 @@ inputs that give an output with two or more port types its type (ADR-4WR9).
 from __future__ import annotations
 
 from dataclasses import dataclass
+from types import UnionType
 from typing import Any
 
+from pydantic import BaseModel
 from pydantic_core import to_jsonable_python
 
 from skellytracker.core.pipelines.config import NODE_TYPES, VARIADIC
@@ -51,6 +55,7 @@ class NodeParam:
     """One param of a node type.
 
     `type` and `range` are the texts of the columns "Type" and "Range" of the node table.
+    The name of a param of a group is `<group>.<param>`, for example `filter.min_cutoff`.
     `default` is the default as plain JSON data. It is None for a required param: read `required`.
     """
 
@@ -90,7 +95,21 @@ def _type_text(annotation: Any, module: str) -> str:
     return str(annotation).replace("typing.", "").replace(f"{module}.", "")
 
 
-def _param(name: str, field: Any, module: str) -> NodeParam:
+def _fields(fields: dict[str, Any], prefix: str = "") -> list[tuple[str, Any, list[Any]]]:
+    """Return the name, the field and the types of each param. The params of a group follow the group."""
+    rows = []
+    for name, field in fields.items():
+        rows.append((prefix + name, field, [field.annotation]))
+        nested: dict[str, tuple[str, Any, list[Any]]] = {}
+        for kind in field.annotation.__args__ if isinstance(field.annotation, UnionType) else (field.annotation,):
+            if isinstance(kind, type) and issubclass(kind, BaseModel):
+                for row in _fields(kind.model_fields, f"{prefix}{name}."):
+                    nested.setdefault(row[0], (row[0], row[1], []))[2].extend(row[2])
+        rows += nested.values()
+    return rows
+
+
+def _param(name: str, field: Any, types: list[Any], module: str) -> NodeParam:
     extra = field.json_schema_extra if isinstance(field.json_schema_extra, dict) else {}
     bounds = [
         f"{text} {getattr(item, attr)}" for item in field.metadata for attr, text in _BOUNDS if getattr(item, attr, None) is not None
@@ -98,7 +117,7 @@ def _param(name: str, field: Any, module: str) -> NodeParam:
     required = field.is_required()
     return NodeParam(
         name=name,
-        type=_type_text(field.annotation, module),
+        type=" | ".join(_type_text(kind, module) for kind in types),
         range=", ".join(bounds),
         default=None if required else to_jsonable_python(field.get_default(call_default_factory=True)),
         required=required,
@@ -120,7 +139,7 @@ def list_node_types() -> list[NodeTypeInfo]:
             outputs=tuple(NodePort(name, "output", kind, False) for name, kind in node.outputs.items()),
             any_from=tuple(node.any_from),
             timing_spans=tuple(node.timing_spans),
-            params=tuple(_param(name, field, node.__module__) for name, field in node.Params.model_fields.items()),
+            params=tuple(_param(name, field, types, node.__module__) for name, field, types in _fields(node.Params.model_fields)),
             params_schema=node.Params.model_json_schema(),
         )
         for node in NODE_TYPES

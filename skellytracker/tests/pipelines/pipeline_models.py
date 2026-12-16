@@ -145,7 +145,7 @@ def tracking_pipeline() -> dict[str, Any]:
     nodes = [
         {"id": "trigger", "type": "redetect_trigger",
          "inputs": {"previous_keypoints": "body.keypoints@prev", "previous_boxes": "crop.boxes@prev"},
-         "params": {"redetect_interval": 3, "fitness_checks": [{"check": "box_missing"}]}},
+         "params": {"max_frames_without_redetect": 3, "fitness_checks": [{"check": "box_missing"}]}},
         {"id": "person", "type": "onnx_model", "inputs": {"image": "frame.image", "run_if": "trigger.redetect"}, "params": {"key": OBJECT_KEY, "size": "n", **cpu}},
         {"id": "detected_box", "type": "first_of", "inputs": ["person.boxes", "detected_box.value@prev"]},
         {"id": "points_box", "type": "boxes_from_points",

@@ -18,7 +18,8 @@ READS_EMPTY: frozenset[str] = frozenset({"value"})
 
 
 def output_info(node_id: str, params: FlagWhenParams, inputs: dict[str, PortInfo]) -> tuple[dict[str, PortInfo], list[dict[str, Any]]]:
-    """Return the facts of the output ``flag``. The params model checks V-node.flag_when-1."""
+    """Return the facts of the output ``flag``. Check V-node.flag_when-2. The params model checks -1, and the mode of -2."""
+    node_gate.check_points("V-node.flag_when-2", node_id, params.points, "value", inputs["value"])
     return {"flag": PortInfo("flag")}, []
 
 
@@ -34,5 +35,5 @@ def run(params: FlagWhenParams, inputs: dict[str, Any], state: Any, frame: Frame
     elif params.mode == "is_present":
         flag = bool(rows)
     else:  # the score of a row is that of `gate` (Fields)
-        flag = any(node_gate._row_score(value, i) > params.threshold for i in rows)
+        flag = any(node_gate._row_score(value, i, params.points) > params.threshold for i in rows)
     return {"flag": flag}, None

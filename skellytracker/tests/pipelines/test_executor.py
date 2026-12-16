@@ -100,9 +100,14 @@ def test_each_node_type_runs_in_one_pipeline_on_generated_models(root: Path) -> 
     first, second = ports[0], ports[1]
     np.testing.assert_allclose(first["crop.boxes"].boxes, [[6, 6, 8, 8, 0]])  # `first_of`, `hold_boxes` and `smooth_boxes` pass the detector box
     assert first["person.boxes"].present.tolist() == [True] and second["person.boxes"].present.tolist() == [False]
-    # Frame 1: `boxes_from_points` and `gate` carry the box of the points of frame 0, and `smooth_boxes` (ema, 0.5) blends it.
+    # Frame 1: `boxes_from_points` and `gate` carry the box of the points of frame 0, and `smooth_boxes` moves the box toward it.
     carried = np.array(points_box(first["body.keypoints"])) * [1, 1, 1.2, 1.2]
-    np.testing.assert_allclose(second["crop.boxes"].boxes[0, :4], (carried + [6, 6, 8, 8]) / 2)
+    start_box, smoothed = np.array([6, 6, 8, 8]), second["crop.boxes"].boxes[0, :4]
+    moves = ~np.isclose(carried, start_box)  # the height of the box does not change
+    assert moves.tolist() == [True, True, True, False]
+    np.testing.assert_allclose(smoothed[~moves], start_box[~moves])
+    part = (smoothed - start_box)[moves] / (carried - start_box)[moves]
+    assert ((part > 0) & (part < 1)).all()
     merged = ("body/a", "body/b", "body/c", "left_hand/a", "left_hand/b", "left_hand/c")
     # `merge` with `format: wholebody`: body and left_hand of `merged`, then feet, face and right_hand of COCO_WholeBody, all missing.
     layout = [group.name for group in run._executor.resolved.port_info("both", "keypoints").groups]
@@ -161,11 +166,14 @@ def test_each_boxes_and_keypoints_output_of_each_node_is_in_source_image_pixels(
 
     The model inputs have fixed sizes (32 x 32 and 16 x 12), and the frames are plain, so the models
     give the same values for both frames. A node that gave a box or a point in the space of a model
-    input or of a crop would not scale with the frame.
+    input or of a crop would not scale with the frame. The speed term of `smooth_boxes` is in Hz per
+    px/s, so it does not scale with the frame: `beta` is 0 here.
     """
+    data = tracking_pipeline()
+    next(node for node in data["nodes"] if node["id"] == "crop")["params"] = {"filter": {"method": "one_euro", "beta": 0.0}}
     results: dict[int, list[dict]] = {32: [], 64: []}
     for size in (32, 64):
-        with start(root, tracking_pipeline()) as run:
+        with start(root, data) as run:
             for index in range(4):
                 run.process(Frame(image(1, size, size), index))
                 results[size].append(port_values(run))

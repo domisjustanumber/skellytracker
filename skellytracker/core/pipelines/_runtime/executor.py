@@ -23,6 +23,7 @@ from pathlib import Path
 from typing import Any
 
 import numpy as np
+from pydantic import BaseModel
 
 from skellytracker.core._hardware.sanitize import sanitize_text
 from skellytracker.core.decode import cpu
@@ -131,6 +132,27 @@ def deliver(info: PortInfo, value: Any, node_ran: Mapping[str, bool], user_root:
     if info.port_type == "keypoints":
         return to_canonical(value, info.groups, user_root=user_root)
     return to_output_boxes(value, node_ran[info.instance_source])
+
+
+def _with_groups(current: BaseModel, params: Mapping[str, Any], where: str, prefix: str = "") -> dict[str, Any]:
+    """Return the params of a `set_params` call, with each param group complete: the written values of the run, then the new values.
+
+    Raise `SetParamsRefusedError` for a param that the model does not have or that cannot change during a run.
+    """
+    rule, given = "V-pipeline.running-10", {}
+    for name, value in params.items():
+        field, full = type(current).model_fields.get(name), f"{prefix}{name}"
+        if field is None:
+            raise SetParamsRefusedError(f"{rule}: {full!r} is not a param of {where}")
+        if not (field.json_schema_extra or {}).get("set_during_run"):
+            raise SetParamsRefusedError(f"{rule}: the param {full!r} of {where} cannot change during a run")
+        group = getattr(current, name)
+        if isinstance(group, BaseModel):
+            if not isinstance(value, Mapping):
+                raise SetParamsRefusedError(f"{rule}: the value of {full!r} of {where} must be a mapping of the params to change")
+            value = {**group.model_dump(mode="json", exclude_unset=True), **_with_groups(group, value, where, f"{full}.")}
+        given[name] = value
+    return given
 
 
 class Executor:
@@ -736,12 +758,7 @@ class Executor:
         rule = "V-pipeline.running-10"
         if node_id not in self.resolved.nodes:
             raise SetParamsRefusedError(f"{rule}: {node_id!r} is not a node of the run")
-        fields = type(self.params[node_id]).model_fields
-        for name in params:
-            if name not in fields:
-                raise SetParamsRefusedError(f"{rule}: {name!r} is not a param of the node {node_id} ({self.resolved.nodes[node_id].type})")
-            if not (fields[name].json_schema_extra or {}).get("set_during_run"):
-                raise SetParamsRefusedError(f"{rule}: the param {name!r} of the node {node_id} cannot change during a run")
+        given = _with_groups(self.params[node_id], params, f"the node {node_id} ({self.resolved.nodes[node_id].type})")
         if self.calls and (self.running_mode != "live" or self.records):
             raise SetParamsRefusedError(
                 f"{rule}: after the first call, a run takes set_params only in `live` and with no record tap; "
@@ -749,7 +766,7 @@ class Executor:
             )
         # The form as written: a dump with each default does not load again (ADR-97X9 item 10).
         data = _union(self.config.model_dump(mode="json", exclude_unset=True), self.config.model_dump(mode="json", exclude_defaults=True))
-        next(item for item in data["nodes"] if item["id"] == node_id).setdefault("params", {}).update(params)
+        next(item for item in data["nodes"] if item["id"] == node_id).setdefault("params", {}).update(given)
         try:  # the whole config, as the load checks it: the type, the range and the rules of the params
             changed = resolve(PipelineConfig.model_validate(data), self.resolved.user_root)
         except ValueError as exc:

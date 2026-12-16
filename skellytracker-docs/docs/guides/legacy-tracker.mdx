@@ -174,7 +174,7 @@ pipeline. See [Timing and Taps](../technical/timing-and-taps) for the spans of a
 |---|---|---|
 | Point scores | `visibility` is the raw SimCC decode score. | `score` comes from the logistic score map of the RTMW sidecar. `raw_score` is the score before the map. |
 | Point threshold | A point with a score below `confidence_threshold` (default 0.004) is NaN with the score 0. | The trigger and the points box use the score 0.4. |
-| Person detector | It runs when the last detection is `redetect_interval` frames old (default 1: each frame), or when a fitness check fails. With more cameras, when one camera needs a detection, all cameras get one. | It runs on the first frame, then each 150 frames, and on the frame after a lost person. |
+| Person detector | It runs when the last detection is `redetect_interval` frames old (default 1: each frame), or when a fitness check fails. With more cameras, when one camera needs a detection, all cameras get one. | It runs on the first frame, on the frame after a lost person, and at the latest 150 frames after the last detection request. |
 | Box between detections | The box comes from the points, expanded by `keypoint_bbox_expansion`, or the last detected box when that value is `None`. When `bbox_smoothing` is set, an EMA with its `alpha` (default 0.5) smooths the box. With no `bbox_smoothing` (the default), there is no EMA. | The box comes from the points of the previous frame. A One Euro filter smooths the box. |
 | No person found | RTMW runs on the full frame and gives 133 points. | RTMW does not run. The output has one padding row: `present[0]` is false and `xy` is NaN. |
 | People | One person: `max_detections` is 1 by default, and the stage uses the first box. | One person: `post_nms_top_k` is 1. |

@@ -78,7 +78,9 @@ def test_v_pipeline_file_1_schema_version_must_be_a_semver_string(version: Any) 
 
 
 def test_v_pipeline_file_1_schema_version_must_be_a_version_of_the_changelog() -> None:
-    assert IMPLEMENTED_VERSIONS == ("2.0.0",)
+    assert IMPLEMENTED_VERSIONS == ("2.0.0", "2.0.0-alpha.1")
+    for version in IMPLEMENTED_VERSIONS:
+        assert load_pipeline(changed(schema_version=version)).schema_version == version
     with pytest.raises(ValueError, match="V-pipeline.file-1: .*'2.0.1'"):
         load_pipeline(changed(schema_version="2.0.1"))
 
@@ -186,7 +188,7 @@ def test_the_resolved_export_holds_each_param_with_its_default() -> None:
     assert resolved["description"] == "" and resolved["instrumentation"] == {"timing_spans": [], "taps": []}
     holistic, smooth = resolved["nodes"]
     assert holistic["params"]["size"] == "heavy" and holistic["params"]["max_instances"] == 1
-    assert smooth["params"]["filter"] == "one_euro" and smooth["params"]["max_gap_ms"] is None
+    assert smooth["params"]["filter"] == {"method": "one_euro", "min_cutoff": 1.0, "beta": 0.0, "d_cutoff": 1.0} and smooth["params"]["max_gap_ms"] is None
     for node, model in zip(resolved["nodes"], load_pipeline(BASE).nodes, strict=True):
         assert set(node["params"]) == set(type(model.params).model_fields)
 
@@ -201,11 +203,11 @@ def test_the_export_as_written_of_a_default_size_validates_again() -> None:
 
 def test_the_export_as_written_holds_a_param_that_the_caller_changes() -> None:
     config = load_pipeline(BASE)
-    config.nodes[1].params.min_cutoff = 2.0
+    config.nodes[1].params.filter.min_cutoff = 2.0
     config.instrumentation.timing_spans.append("pipeline.run")  # a change in place of a default value
     written = export_pipeline(config)
-    assert written["nodes"][1] == {**BASE["nodes"][1], "params": {"min_cutoff": 2.0}}
+    assert written["nodes"][1] == {**BASE["nodes"][1], "params": {"filter": {"method": "one_euro", "min_cutoff": 2.0}}}
     assert written == {**BASE, "nodes": written["nodes"], "instrumentation": {"timing_spans": ["pipeline.run"]}}
     assert export_pipeline(load_pipeline(written)) == written
-    built = SmoothBoxesParams(filter="one_euro", beta=0.1)
-    assert built.model_dump(exclude_unset=True) == {"filter": "one_euro", "beta": 0.1}
+    built = SmoothBoxesParams(filter={"method": "one_euro", "beta": 0.1})
+    assert built.model_dump(exclude_unset=True) == {"filter": {"method": "one_euro", "beta": 0.1}}

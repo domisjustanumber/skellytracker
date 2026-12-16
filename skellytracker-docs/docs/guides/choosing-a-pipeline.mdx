@@ -22,8 +22,8 @@ skellytracker has four built-in pipelines. Three track one person. `mediapipe-ha
 
 - Use it for whole-body points: the RTMW model finds 133 points of the body, the feet, the face and
   the hands in the person box. The output has 137 canonical points.
-- The person detector does not run on each frame. It runs on the first frame, then each 150
-  frames, and after a lost person.
+- The person detector does not run on each frame. It runs on the first frame, after a lost
+  person, and at the latest 150 frames after the last detection request.
 - The run needs `execution_provider`. See [Execution Providers](../core-concepts/execution-providers).
 - The ONNX files of the two models must be in the sidecar folders. Else the catalog shows the
   pipeline as unavailable, and a start raises `MissingDependencyError`.
