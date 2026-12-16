@@ -5,11 +5,11 @@ registers the pack. `build_session()` does that. The plugin module of a pack is 
 the library is registered by its path.
 """
 
+import contextlib
 import ctypes
 import os
 import sys
 import threading
-import time
 from pathlib import Path
 from types import ModuleType
 
@@ -167,12 +167,9 @@ def register_pack(ep_key: str, pack: dict, hint: str | None = None) -> Registere
                                      f"ONNX Runtime lists these devices: {listed}.")
         _groups[group] = pack_id
         _registered[pack_id] = RegisteredEp(ep_key, ep_name, pack_id, pack["version"], Path(manifest["library"]).name)
-        try:  # the input of gc(): the last use of the pack, one time for each process
-            verdicts = store.read_verdicts()
-            verdicts.setdefault("last_used", {})[f"{pack_id}/{pack['version']}"] = int(time.time())
-            store.write_json(store.store_root() / "verdicts.json", verdicts)
-        except OSError:
-            pass
+        if store.pack_place(pack_id, pack["version"]) == "store":  # nothing writes to the bundled folder
+            with contextlib.suppress(OSError):
+                os.utime(folder)  # the last use of the pack, for gc()
         return _registered[pack_id]
 
 

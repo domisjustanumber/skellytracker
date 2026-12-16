@@ -2,7 +2,9 @@
 
 import dataclasses
 import logging
+import os
 import pickle
+import time
 import types
 
 import numpy as np
@@ -126,12 +128,24 @@ def test_a_missing_pack_raises_with_the_install_command():
 
 
 def test_registration_is_done_one_time_by_the_library_path(gpu_host):
+    folder = store.pack_dir("cuda-cu13", "0.2.0")
+    os.utime(folder, (0, 0))
+    store.write_verdict("a-key", {"ok": True})
     first = eps.ensure_registered("cuda")
     assert eps.ensure_registered("cuda") is first and len(gpu_host) == 1
     name, path = gpu_host[0]
     assert name == CUDA and path == str(store.pack_dir("cuda-cu13", "0.2.0") / "plugin.dll")
     assert first == eps.RegisteredEp("cuda", CUDA, "cuda-cu13", "0.2.0", "plugin.dll")
-    assert "cuda-cu13/0.2.0" in store.read_verdicts()["last_used"]
+    assert time.time() - folder.stat().st_mtime < 60  # the last use of the pack, for gc()
+    assert store.read_verdicts() == {"a-key": {"ok": True}}  # a registration does not write the verdicts
+
+
+def test_registration_of_a_bundled_pack_writes_nothing_to_its_folder(gpu_host, monkeypatch):
+    monkeypatch.setenv(store.BUNDLE_VARIABLE, str(store.store_root()))  # the packs of the fixture, as the bundled folder
+    folder = store.pack_dir("cuda-cu13", "0.2.0")
+    os.utime(folder, (0, 0))
+    eps.ensure_registered("cuda")
+    assert folder.stat().st_mtime == 0
 
 
 def test_a_pack_that_lists_no_device_and_a_second_pack_of_one_group_are_refused(gpu_host, monkeypatch):

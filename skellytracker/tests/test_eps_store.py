@@ -469,6 +469,9 @@ def test_gc_and_remove(fake_pack, ep_store, monkeypatch):
     installer.remove(consumer="environment")
     assert not list((ep_store / "refs").glob("*.json"))
     old.mkdir(parents=True)
+    os.utime(old, (time.time() - 40 * 86400,) * 2)
+    assert installer.gc().removed_packs == ("old-pack/0.1",)  # the last use is the time of the folder
+    old.mkdir(parents=True)
     assert installer.gc(force=True).removed_packs == ("old-pack/0.1",)
     monkeypatch.setattr(multiprocessing, "parent_process", lambda: object())
     with pytest.raises(RuntimeError, match="main process"):

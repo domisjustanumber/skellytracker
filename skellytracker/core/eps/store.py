@@ -24,6 +24,10 @@ store. `pack_dir()` gives a pack of the bundled folder before a pack of the stor
 folder: `install()` leaves a pack that it holds, and `remove()` and `gc()` read only the store. Each other file
 of the list above stays in the store. `use_bundled_resources()` sets the variable, so each child process gets it.
 
+The last use of a pack is the modification time of its folder `<pack_id>/<pack_ver>/` in the store. Each process
+that registers the pack sets it one time, and `gc()` reads it. A registration never writes `verdicts.json`:
+only `write_verdict()` does, and it holds the lock (ADR-8YE2). `gc()` does not know a package of the Windows ML catalog.
+
 A key of `verdicts.json` holds the ONNX Runtime distribution version, the pack id, the pack version,
 the driver version, the PCI ids of the GPU, the device key, the OS build and `entry_digest()`
 (ADR-YPH2). `entry_digest()` is the sha256 of the EP row with no `packs` and no `test_packs`, the

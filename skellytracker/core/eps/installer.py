@@ -408,11 +408,10 @@ def gc(*, force: bool = False, cache: bool = False, now: float | None = None) ->
                 removed_refs.append(path.stem)
             else:
                 named |= {tuple(pack) for pack in record.get("packs", ())}
-        last_used = store.read_verdicts().get("last_used", {})
         for folder in [p for p in root.iterdir() if p.is_dir() and not p.name.startswith(".") and p.name != "refs"]:
             for version in [v for v in folder.iterdir() if v.is_dir()]:
                 name = f"{folder.name}/{version.name}"
-                used = last_used.get(name, version.stat().st_mtime)
+                used = version.stat().st_mtime  # `register_pack()` sets it
                 if (folder.name, version.name) not in named and (force or now - used > UNUSED_DAYS * DAY):
                     _trash(version, deferred)
                     removed_packs.append(name)
