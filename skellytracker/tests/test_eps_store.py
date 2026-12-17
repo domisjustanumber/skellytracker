@@ -590,3 +590,36 @@ def test_a_pack_of_the_bundled_folder_is_used_first_and_never_changes(fake_pack,
     installer.gc(force=True)
     assert sorted((path.relative_to(bundle).as_posix(), path.stat().st_mtime_ns) for path in bundle.rglob("*")) == before
     assert store.pack_place("cuda-cu13", "0.2.0") == "bundled" and not (ep_store / "gpu-jpeg-cu13").exists()
+
+
+def test_an_install_while_an_other_ep_runs_in_the_process_is_usable_with_no_restart(fake_pack, ep_store, monkeypatch):
+    """ADR-8S4F: `install()` adds a new pack folder with one move. It changes no registration of this process, and no
+    cache holds the old state: `status()`, `check_start()` and `ensure_registered()` see the new pack at once."""
+    import onnxruntime
+
+    from skellytracker.core import eps
+    from skellytracker.core.eps import recommendation, registration, state
+    from skellytracker.tests import hw_fakes
+
+    rtx = host(gpu())
+    for module in (state, recommendation):
+        monkeypatch.setattr(module, "probe_host", lambda: rtx)
+    hw_fakes.reviewed_rows_for_each_gpu(monkeypatch)
+    monkeypatch.setattr(registration, "_registered", {})
+    monkeypatch.setattr(registration, "_groups", {})
+    monkeypatch.setattr(registration, "core_mismatch", lambda catalog: None)
+    monkeypatch.setenv("PATH", os.environ.get("PATH", ""))  # the registration adds the DLL folders of a pack
+    names = []
+    monkeypatch.setattr(onnxruntime, "register_execution_provider_library", lambda name, path: names.append(name))
+    monkeypatch.setattr(onnxruntime, "get_ep_devices", lambda: [types.SimpleNamespace(ep_name=name) for name in names])
+    hw_fakes.fake_pack("trt-rtx")
+    running = eps.ensure_registered("trt-rtx")  # the EP of a session that runs
+    trt_folder = store.pack_dir(running.pack_id, running.pack_version)
+    trt_files = sorted(path.name for path in trt_folder.rglob("*"))
+    before = {row.key: row.usable for row in eps.status().eps}
+    assert before["trt-rtx"] and not before["cuda"]
+    assert installer.install(fake_pack(), verify=False).ok == ("cuda", "gpu-jpeg-cu13")
+    assert registration._registered == {running.pack_id: running} and sorted(p.name for p in trt_folder.rglob("*")) == trt_files
+    assert {row.key: row.usable for row in eps.status().eps}["cuda"]
+    assert [device.device_key for device in eps.check_start("cuda")] == ["gpu:10de:2484:0"]
+    assert eps.ensure_registered("cuda").ep_name == "CUDAExecutionProvider" and names == ["NvTensorRTRTXExecutionProvider", "CUDAExecutionProvider"]

@@ -148,13 +148,18 @@ legacy path puts the old points in the raw names of `wholebody.keypoints` and ca
 - A `field-test` EP of the EP catalog (today `directml`, `amdgpu` and `migraphx`) is usable only
   after an opt-in in the EP store (`store.opt_in_field_test()`). Only `skellytracker-eps install KEY --field-test`, the
   certify suite and a passed quick check of `skellytracker.certify()` record it
-  ([ADR-21BK](../decisions/entries/21BK-quick-check-local-pass-and-hand-in.md) item 2). `recommend()` never gives such an EP
+  ([ADR-21BK](../decisions/entries/21BK-quick-check-local-pass-and-hand-in.md) item 2), and an application on an
+  explicit choice of the user (`eps.opt_in_field_test()`,
+  [ADR-8S4F](../decisions/entries/8S4F-an-application-can-switch-off-the-check-rule.md)). `recommend()` never gives such an EP
   ([ADR-Z5X7](../decisions/entries/Z5X7-field-test-state-and-directml.md)).
 - The check rule (`core/eps/gate.py`, [ADR-ER5X](../decisions/entries/ER5X-check-rule-unclean-exits-and-coreml.md)): an EP runs
   on a GPU only with a reviewed row of `ep_evidence.yaml` for the version set of this release (its `set` is
   `evidence.set_hash()`) or a passed quick check on this system, and never after a quick
   check that failed there. `check_start()` and `build_session()` raise `EpUnavailableError` with the quick-check
-  command. Do not add a setting, an argument or an environment variable that switches the rule off. Only the
+  command. An application can switch off the part "a reviewed row or a passed quick check" for its process with
+  `eps.set_check_rule(False)`; the default is on, and a local failure still stops the EP
+  ([ADR-8S4F](../decisions/entries/8S4F-an-application-can-switch-off-the-check-rule.md)). Do not add an argument of a
+  run or an environment variable that switches the rule off. Only the
   certification code runs inside `gate.certification_run()`. A test of an other subject on a fake GPU calls
   `hw_fakes.reviewed_rows_for_each_gpu(monkeypatch)`. The rule also applies to `coreml`, with the chip of the Mac as
   the key of its results (`gate.chip_of()`). For now, a passed quick check is the validation of a Mac: no macOS run
@@ -162,7 +167,9 @@ legacy path puts the old points in the raw names of `wholebody.keypoints` and ca
 - `core/eps/exits.py` counts the unclean exits of a process that held a session on a GPU EP. `build_session()` writes
   the marker. Two unclean exits in a row mark the EP as failed on this system, and a passed quick check removes the mark.
   An application calls `skellytracker.note_exit_requested()` before it ends its process
-  ([ADR-ER5X](../decisions/entries/ER5X-check-rule-unclean-exits-and-coreml.md) item 5).
+  ([ADR-ER5X](../decisions/entries/ER5X-check-rule-unclean-exits-and-coreml.md) item 5). `eps.clear_local_failure()`
+  removes the mark and the count when the user chooses the EP again after a warning
+  ([ADR-8S4F](../decisions/entries/8S4F-an-application-can-switch-off-the-check-rule.md)).
 - `eps.build_session()` serves only new code. Do not connect it to `OnnxSession` or `Tracker.create`.
   The `cuda` bridge of the exception above is the only connection.
 - A GPU EP is a plugin EP pack in the EP store, `directml`, which is a part of the Windows ML

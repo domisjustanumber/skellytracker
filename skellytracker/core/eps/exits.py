@@ -8,7 +8,8 @@ is the marker of a process that ended in an other way: a crash, a kill or a powe
 `collect()` reads such markers. Each one counts as one unclean exit of each EP and GPU model of the marker.
 One unclean exit is a record only. Two in a row mark the EP as failed on this PC: the row of the pair in
 `quick-checks.json` gets the result `failed` with the cause `unclean-exits`. A clean exit resets the count,
-and a passed quick check replaces the row and removes the count.
+and a passed quick check replaces the row and removes the count. `clear_local_failure()` removes the failed row and
+the count of an EP when the user chooses the EP again after a warning (ADR-8S4F). Two more unclean exits mark it again.
 
 The certification code writes no marker: it runs each EP in a child process, and it reports a crash of that
 child itself. This module loads no library and uses no network.
@@ -22,7 +23,10 @@ import time
 from pathlib import Path
 
 from skellytracker.core.eps import gate, store
-from skellytracker.core.eps.catalog import EpCatalog
+from skellytracker.core.eps.catalog import EpCatalog, load_catalog
+from skellytracker.core.eps.recommendation import ep_gpus
+from skellytracker.core.errors import EpRequestError
+from skellytracker.core.system.host import probe_host
 
 UNCLEAN_LIMIT = 2  # this many unclean exits in a row mark the EP as failed on this PC
 CAUSE = "unclean-exits"
@@ -169,3 +173,36 @@ def forget(pair: str) -> None:
     counts = store.read_json(_counts_path()) or {}
     if counts.pop(pair, None) is not None:
         store.write_json(_counts_path(), counts)
+
+
+def clear_local_failure(execution_provider: str, device_key: str | None = None) -> tuple[str, ...]:
+    """Remove the local failure of an EP: the row `failed` of `quick-checks.json` and the count of unclean exits (ADR-8S4F).
+
+    An application calls it when the user chooses the EP again after the warning of a failure. `device_key` names one
+    GPU of `checks` of `status()`; None clears each GPU of the EP, or the chip of `coreml`. A passed row stays. After
+    the call the EP runs when `gate.set_check_rule(False)` is in effect; with the rule on it needs a passed quick check
+    or a reviewed row. Two more unclean exits mark it as failed again. It returns the device key of each GPU whose
+    failure it removed. An unknown or reserved EP key, and a device key that the EP cannot use on this host, raise
+    `EpRequestError`.
+    """
+    catalog, host = load_catalog(), probe_host()
+    catalog.ep(execution_provider)  # an unknown or reserved key raises `EpRequestError`
+    chip = gate.chip_of(catalog, execution_provider, host)
+    units = [(chip.chip_id, chip)] if chip else ep_gpus(catalog, execution_provider, host)
+    if device_key is not None:
+        units = [(key, unit) for key, unit in units if key == device_key]
+        if not units:
+            raise EpRequestError(f"{device_key!r} is not a GPU of this host that {execution_provider!r} can use")
+    cleared = []
+    with store.store_lock():
+        path = store.store_root() / "quick-checks.json"
+        checks = store.read_json(path) or {}
+        for key, unit in units:
+            pair = gate.pair_key(catalog, execution_provider, unit, host.os_name)
+            if (checks.get(pair) or {}).get("result") == "failed":
+                del checks[pair]
+                cleared.append(key)
+            forget(pair)
+        if cleared:
+            store.write_json(path, checks)
+    return tuple(cleared)

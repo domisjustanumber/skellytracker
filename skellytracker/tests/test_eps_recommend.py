@@ -275,3 +275,29 @@ def test_precision_gpus_follow_the_device_of_the_run(monkeypatch):
     names = lambda device: sorted(item.name for item in recommendation.precision_gpus("cuda", device))  # noqa: E731
     assert names(None) == ["NVIDIA GeForce GTX 1650", "NVIDIA GeForce RTX 2060"]
     assert names("gpu:10de:1f08:0") == ["NVIDIA GeForce RTX 2060"] and names("no-such-key") == []
+
+
+def test_with_the_check_rule_off_a_needed_check_is_no_reason_and_a_local_failure_still_is(monkeypatch):
+    """ADR-8S4F: `set_check_rule(False)` removes `quick-check-needed` from `recommend()` and the device checks, also for
+    the chip of `coreml`. A local failure still stops the EP."""
+    from skellytracker.core.eps import certification, evidence, gate, state
+
+    monkeypatch.setattr(gate, "_check_rule", True)  # the test restores the default of the process
+    monkeypatch.setattr(evidence, "load_evidence", lambda: ())
+    catalog, two = eps.load_catalog(), host(RTX, INTEL)
+    fake_pack("trt-rtx")
+    fake_pack("cuda")
+    path = store.store_root() / "quick-checks.json"
+    store.write_json(path, {certification.pair_key(catalog, "trt-rtx", RTX, "Windows"): {"result": "failed"}})
+    assert eps.recommend("performance", two).chosen.ep_key == "cpu"
+    eps.set_check_rule(False)
+    best = eps.recommend("performance", two)
+    assert best.chosen.ep_key == "cuda" and [(c.ep_key, c.failed_locally, c.needs_check) for c in best.skipped] == [("trt-rtx", True, False)]
+    (check,) = state._device_checks(catalog, "cuda", two)
+    assert (check.usable, check.reason_code) == (True, None)
+    assert [(c.usable, c.reason_code) for c in state._device_checks(catalog, "trt-rtx", two)] == [(False, "quick-check-failed")]
+    mac = host(os_name="Darwin", arch="arm64")
+    monkeypatch.setattr(catalog_module, "platform_tag", lambda: "macosx_arm64")
+    assert eps.recommend("performance", mac).chosen.ep_key == "coreml"  # the chip of a Mac with no quick check
+    eps.set_check_rule(True)
+    assert eps.recommend("performance", mac).chosen.ep_key == "cpu"

@@ -107,3 +107,33 @@ def test_a_killed_process_leaves_a_marker_that_the_next_process_counts(tmp_path)
             assert exits.collect() == expected
     catalog = eps.load_catalog()
     assert exits.collect() == [gate.pair_key(catalog, "cuda", RTX, "Windows")]  # the second in a row
+
+
+def test_clear_local_failure_removes_the_mark_and_the_count_and_two_more_unclean_exits_mark_the_ep_again(monkeypatch):
+    """ADR-8S4F: the user chooses the EP again after the warning. A passed row and an other EP stay."""
+    from skellytracker.core.errors import EpRequestError
+    from skellytracker.tests.hw_fakes import host
+
+    monkeypatch.setattr(exits, "probe_host", lambda: host(RTX))
+    monkeypatch.setattr(gate, "_check_rule", True)
+    catalog = eps.load_catalog()
+    pair = gate.pair_key(catalog, "cuda", RTX, "Windows")
+    other = gate.pair_key(catalog, "trt-rtx", RTX, "Windows")
+    checks = store.store_root() / "quick-checks.json"
+    store.write_json(checks, {other: {"result": "failed"}})
+    dead_process(pair)
+    dead_process(pair)
+    assert exits.collect() == [pair] and gate.check_reason(catalog, "cuda", RTX, "Windows") == gate.UNCLEAN_EXITS
+    with pytest.raises(EpRequestError):
+        eps.clear_local_failure("cuda", "gpu:10de:9999:0")
+    assert eps.clear_local_failure("cuda") == ("gpu:10de:2484:0",)
+    assert store.read_json(checks) == {other: {"result": "failed"}} and store.read_json(exits._counts_path()) == {}
+    assert gate.check_reason(catalog, "cuda", RTX, "Windows") == gate.NEEDS_CHECK  # the rule on: a quick check first
+    eps.set_check_rule(False)
+    assert gate.check_reason(catalog, "cuda", RTX, "Windows") is None
+    dead_process(pair)
+    assert exits.collect() == []  # the count starts again at 1
+    dead_process(pair)
+    assert exits.collect() == [pair] and gate.check_reason(catalog, "cuda", RTX, "Windows") == gate.UNCLEAN_EXITS
+    store.write_json(checks, {pair: {"result": "passed"}})
+    assert eps.clear_local_failure("cuda") == () and gate.local_result(catalog, "cuda", RTX, "Windows") == "passed"
