@@ -57,6 +57,10 @@ eps:
     display_name: NVIDIA CUDA
     description: "Runs on NVIDIA GPUs from the GTX 16 and RTX 20 series, and needs a pack download and an NVIDIA driver of R580 or later."
     precision_order: [fp16, fp32]
+    # A GPU whose name holds `gpu_name_contains` never gets `precision` by default: the default is the next precision of
+    # `precision_order`. [NV] The fp16 fault of the GTX 16 series (TU116, TU117) is reported by a user on a GTX 1650 and no
+    # report of `certify()` gives it yet.
+    precision_exclusions: [{precision: fp16, gpu_name_contains: "GTX 16"}]
     l3_atol: 1.5e-2
     options:
       allowed: {prefer_nhwc: ["0", "1"], use_tf32: ["0", "1"], arena.max_mem: positive-int}

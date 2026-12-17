@@ -146,15 +146,34 @@ def recommend(form: str, host: HostInfo | None = None) -> EpRecommendation:
                                        lock["unpacked_bytes"], licences[0].get("url"), install_hint(candidate.ep_key)))
     if row.get("offer") in ("update-driver", "none-available"):
         offers.append(InstallOffer(row["offer"], note=row["note"]))  # each such row has a note (test_each_offer_has_a_note)
-    precision = chosen.precision_order[0]
+    precision = _precision_order(catalog.ep(chosen.ep_key), [gpu for key, gpu in ep_gpus(catalog, chosen.ep_key, host)
+                                                             if key == chosen.device_key])[0]
     field_tests = (_candidate(catalog, key, host) for key in row["candidates"] if catalog.ep_status(key) == "field-test")
     return EpRecommendation(form, row["id"], chosen, precision, source, catalog.default_options(chosen.ep_key, precision),
                             skipped, tuple(offers), next((c for c in field_tests if c.status != "unsupported"), None))
 
 
-def select_precision(execution_provider: str, artifact_keys: Collection[str]) -> str:
-    """The default precision of a model on an EP: fp16 on a GPU EP when the model has an fp16 artifact, else fp32."""
-    order = load_catalog().ep(execution_provider)["precision_order"]
+def _precision_order(row: dict, gpus: Sequence[GpuInfo]) -> list[str]:
+    """`precision_order` of an EP row, without each precision that `precision_exclusions` bars for a GPU of `gpus`."""
+    barred = {rule["precision"] for rule in row.get("precision_exclusions", ())
+              if any(rule["gpu_name_contains"] in (gpu.name or "") for gpu in gpus)}
+    return [precision for precision in row["precision_order"] if precision not in barred]
+
+
+def precision_gpus(execution_provider: str, device: str | Sequence[str] | None = None) -> tuple[GpuInfo, ...]:
+    """The GPUs that a run on the EP can use, for the default precision. It raises no error: a `device` key that is not a GPU is skipped."""
+    catalog = load_catalog()
+    wanted = None if device is None else {device} if isinstance(device, str) else set(device)
+    return tuple(gpu for key, gpu in ep_gpus(catalog, execution_provider, probe_host()) if wanted is None or key in wanted)
+
+
+def select_precision(execution_provider: str, artifact_keys: Collection[str], gpus: Sequence[GpuInfo] = ()) -> str:
+    """The default precision of a model on an EP: fp16 on a GPU EP when the model has an fp16 artifact, else fp32.
+
+    A precision that `precision_exclusions` of the EP bars for a GPU of `gpus` is not a default. The run uses one precision
+    for all its GPUs, so one such GPU bars it for the run. fp32 is the default on a GTX 16 series GPU with the EP `cuda`.
+    """
+    order = _precision_order(load_catalog().ep(execution_provider), gpus)
     return next((precision for precision in order if precision in artifact_keys), "fp32")
 
 

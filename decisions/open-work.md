@@ -220,6 +220,8 @@ in [8ACK-open-work-facts.md](evidence/8ACK-open-work-facts.md). Build in this or
     of `summary` (section 3.7 of the format) wait until the relay of `skellycertify` accepts the group
     `codec`: today it refuses the whole report. [ADR-41Z1](entries/41Z1-certify-format-1-13-0-facts-codec-items-driver-stack-and-templates.md)
     item 5 has the code. `certify-templates.toml` is built (ADR-41Z1 item 6).
+12. [ADR-3KHA](entries/3KHA-fp32-default-on-gtx-16-with-cuda.md): a record-only check that runs fp16 on a GTX 16 GPU
+    needs a new check name, so a format change of `skellycertify`. Until a report holds the fact, it is [NV].
 
 CI runs `test_eps_session.py` on no Linux runner: `if: runner.os != 'Linux'` in
 `.github/workflows/ep-pack.yml:48`.

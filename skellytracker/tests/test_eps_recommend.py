@@ -94,7 +94,7 @@ def test_recommend_for_each_hardware_class(fake_host, installed, row, chosen, sk
     assert tuple(c.ep_key for c in result.skipped) == skipped and all(c.reason for c in result.skipped)
     assert tuple(offer.kind for offer in result.offers) == offers
     assert result.source.row_id == row and result.source.catalog_revision == eps.load_catalog().revision
-    assert result.precision == ("fp32" if chosen == "cpu" else "fp16")
+    assert result.precision == ("fp32" if chosen == "cpu" or row == "nvidia-cc75-r580" else "fp16")  # a GTX 16 GPU: ADR-3KHA
     accuracy = eps.recommend("accuracy", fake_host)
     assert (accuracy.chosen.ep_key, accuracy.precision, accuracy.options, accuracy.hardware_class) == ("cpu", "fp32", (), row)
     never = {"trt", "openvino", "qnn", "vitisai", "directml", "migraphx", "amdgpu"}  # reserved keys and the field-test EPs
@@ -109,7 +109,7 @@ def test_recommend_details(monkeypatch):
     assert best.chosen.status == "installed_unverified" and best.chosen.device_key == "gpu:10de:2484:0"
     assert best.source.ranking_evidence == "MWY9" and best.options == ()
     turing = eps.recommend("performance", host(GTX_1650))
-    assert turing.chosen.status == "installed_unverified" and turing.options == (("prefer_nhwc", "1"),)
+    assert turing.chosen.status == "installed_unverified" and turing.options == () and turing.precision == "fp32"  # ADR-3KHA: no fp16 default on a GTX 16 GPU
     assert turing.source.ranking_evidence is None  # the order is not measured
     for record in (best, turing):  # the record rules
         assert pickle.loads(pickle.dumps(record)) == record and hash(record)  # noqa: S301
@@ -249,3 +249,29 @@ def test_the_device_checks_and_the_recommendation_follow_the_quick_checks_of_thi
     assert [(c.device_key, c.local_result, c.usable) for c in state._device_checks(catalog, "directml", two)] == [
         ("gpu:10de:2484:0", "passed", True), ("gpu:8086:a780:0", "failed", False)]
     assert state._device_checks(catalog, "cpu", two) == () and state._device_checks(catalog, "amdgpu", two) == ()
+
+
+GTX_1660_TI = gpu(cc="7.5", vram=6 * GIB, device_id=0x2182, bus="0000:02:00.0", name="NVIDIA GeForce GTX 1660 Ti")
+RTX_2060 = gpu(cc="7.5", vram=6 * GIB, device_id=0x1F08, bus="0000:03:00.0", name="NVIDIA GeForce RTX 2060")
+
+
+@pytest.mark.parametrize(("key", "gpus", "expected"), [
+    ("cuda", [GTX_1650], "fp32"), ("cuda", [GTX_1660_TI], "fp32"), ("cuda", [RTX_2060], "fp16"), ("cuda", [RTX], "fp16"),
+    ("cuda", [RTX_2060, GTX_1650], "fp32"), ("cuda", [], "fp16"), ("trt-rtx", [GTX_1650], "fp16"),
+])
+def test_select_precision_gives_fp32_on_a_gtx_16_gpu(key, gpus, expected):  # [NV] the fp16 fault of GTX 16 is not in a certify report yet
+    assert eps.select_precision(key, {"fp32", "fp16"}, gpus) == expected
+
+
+def test_recommend_gives_fp32_for_a_gtx_1650(monkeypatch):
+    reviewed_rows_for_each_gpu(monkeypatch)
+    fake_pack("cuda")
+    assert eps.recommend("performance", host(GTX_1650)).precision == "fp32"
+    assert eps.recommend("performance", host(RTX_2060)).precision == "fp16"
+
+
+def test_precision_gpus_follow_the_device_of_the_run(monkeypatch):
+    monkeypatch.setattr(recommendation, "probe_host", lambda: host(RTX_2060, GTX_1650))
+    names = lambda device: sorted(item.name for item in recommendation.precision_gpus("cuda", device))  # noqa: E731
+    assert names(None) == ["NVIDIA GeForce GTX 1650", "NVIDIA GeForce RTX 2060"]
+    assert names("gpu:10de:1f08:0") == ["NVIDIA GeForce RTX 2060"] and names("no-such-key") == []

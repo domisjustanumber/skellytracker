@@ -14,7 +14,7 @@ from dataclasses import dataclass, field
 from typing import Any
 
 from skellytracker.core.eps.catalog import load_catalog
-from skellytracker.core.eps.recommendation import select_precision
+from skellytracker.core.eps.recommendation import precision_gpus, select_precision
 from skellytracker.core.eps.records import RunDevice, SessionReport
 from skellytracker.core.eps.state import check_start
 from skellytracker.core.errors import (
@@ -73,19 +73,21 @@ def check_run_ep(resolved: ResolvedPipeline, execution_provider: str | None) -> 
         raise ValueError("V-pipeline.running-9: the pipeline has no onnx_model node, so the run must not give an execution_provider")
 
 
-def node_plan(node: ResolvedNode, execution_provider: str | None, ep_options: Mapping[str, str] | None) -> NodePlan:
+def node_plan(node: ResolvedNode, execution_provider: str | None, ep_options: Mapping[str, str] | None,
+              device: str | Sequence[str] | None = None) -> NodePlan:
     """Return the plan of one `onnx_model` node. `execution_provider` and `ep_options` are those of the run.
 
     The EP of the node is its `execution_provider`, else the EP of the run. Its options are its
     `ep_options`. When they are empty and the node uses the EP of the run, they are the options of
     the run. With no `precision`, the precision is fp16 on a GPU EP and fp32 on the CPU EP, and
-    fp32 when the size has no fp16 artifact. An unknown or reserved EP key raises `EpRequestError`.
+    fp32 when the size has no fp16 artifact or when a GPU of the run is one that the EP bars from fp16
+    (`select_precision()`; `device` is the device of the run). An unknown or reserved EP key raises `EpRequestError`.
     """
     params, model = node.node.params, node.model
     key = params.execution_provider or execution_provider
     options = dict(params.ep_options) or ({} if params.execution_provider else dict(ep_options or {}))
     gpu = load_catalog().device_row(key) is not None
-    precision = params.precision or select_precision(key, model.precisions)
+    precision = params.precision or select_precision(key, model.precisions, precision_gpus(key, device) if gpu else ())
     artifact = model.entry.artifact(model.size, precision)
     return NodePlan(node.id, key, tuple(sorted(options.items())), gpu, precision, artifact.sha256, artifact.filename)
 

@@ -239,6 +239,10 @@ legacy path puts the old points in the raw names of `wholebody.keypoints` and ca
     decline. The prompt comes back when the GPU or the release changes. After an EP install, the quick check runs.
   - The install route, the prompt and the installer kinds are work of the application: freemocap needs its own
     decision entries for them.
+- A row of `ep_catalog.yaml` can bar a default precision for a GPU: `precision_exclusions` with `precision` and
+  `gpu_name_contains`. `cuda` bars `fp16` for `GTX 16`. `select_precision()` takes the GPUs of the run, and one such
+  GPU bars the precision for the run. A `precision` that a caller gives is not changed. [NV] The fp16 fault of that
+  series is not in a `certify()` report yet ([ADR-3KHA](../decisions/entries/3KHA-fp32-default-on-gtx-16-with-cuda.md)).
 - `eps` reads no sidecar. The caller fills `ModelRef`.
 - A plain `import skellytracker.core.eps` must load no `onnxruntime`. Import `onnxruntime` in the
   function that uses it. The probes of `core.system` and the sampler of `core.metrics` make no CUDA

@@ -238,7 +238,7 @@ class Executor:
         for node in models:
             if node.id in self.runs:
                 onnx_model.check_runs(node)
-        self.plans = {node.id: sessions.node_plan(node, execution_provider, ep_options) for node in models}
+        self.plans = {node.id: sessions.node_plan(node, execution_provider, ep_options, device) for node in models}
         sessions.check_dependencies(resolved, self.order, self.plans)
         running_plans = [self.plans[node_id] for node_id in self.order if node_id in self.plans]
         gpus = (sessions.run_gpus(running_plans, device) if running_plans else ())[: len(self.camera_ids)]
