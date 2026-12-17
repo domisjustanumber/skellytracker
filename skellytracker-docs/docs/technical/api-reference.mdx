@@ -182,6 +182,9 @@ version can remove them. Do not use them in new code.
 | `recommend(form, host=None)` | `EpRecommendation` for the form `performance` or `accuracy`. Its `field_test` is the field-test EP that an application can offer for a GPU of the host, or `None`. `recommend()` never chooses that EP. |
 | `suggest_execution_provider(saved_execution_provider)` | The EP key to use on this host for an EP key that a setting of an older release holds, or `None`. |
 | `check_start(execution_provider, ep_options=None, device=None)` | `tuple[RunDevice, ...]`: the GPUs of a run. It raises when the EP cannot start. |
+| `set_check_rule(enabled)` | `None`. `False` switches off the reason `quick-check-needed` in this process. The default is on. A local failure still stops an EP. |
+| `clear_local_failure(execution_provider, device_key=None)` | `tuple[str, ...]`: the device keys whose local failure and count of unclean exits it removed. |
+| `opt_in_field_test(key)` | `None`. It records the choice of the user to use a `field-test` EP. |
 | `run_devices(execution_provider, device=None)` | `tuple[RunDevice, ...]`: the GPUs that a run on a GPU EP uses. |
 | `select_precision(execution_provider, artifact_keys)` | `fp16` on a GPU EP when the model has an `fp16` artifact, else `fp32`. |
 | `build_session(model, *, execution_provider, ep_options=None, device_key=None, model_ref=None, cpu_threads=None)` | `(onnxruntime.InferenceSession, SessionReport)`. |

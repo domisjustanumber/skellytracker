@@ -507,3 +507,34 @@ def test_the_check_rule_refuses_a_run_and_a_session_and_the_certification_code_p
     store.write_json(path, {certification.pair_key(catalog, "directml", INTEL_DXGI, "Windows"): {"result": "failed"}})
     with pytest.raises(EpUnavailableError, match="its last quick check failed"):
         eps.build_session(b"model", execution_provider="directml", device_key="gpu:8086:a780:0")
+
+
+def test_with_the_check_rule_off_an_opted_in_directml_runs_and_a_local_failure_stops_it_until_cleared(dml_host, monkeypatch):
+    """ADR-8S4F: an application with no certify reports switches the rule off. The field-test opt-in still applies."""
+    from skellytracker.core.eps import certification, evidence, exits, gate
+
+    monkeypatch.setattr(exits, "probe_host", lambda: host(RTX_DXGI, INTEL_DXGI))
+    monkeypatch.setattr(evidence, "certified", lambda key, gpu, os_name: False)
+    monkeypatch.setattr(gate, "_check_rule", True)
+    monkeypatch.setattr(exits, "note_session", lambda *args: None)  # this test is not about the unclean exits
+    eps.set_check_rule(False)
+    with pytest.raises(EpUnavailableError, match="field test"):
+        eps.build_session(b"model", execution_provider="directml")
+    eps.opt_in_field_test("directml")
+    assert [d.device_key for d in eps.check_start("directml")] == ["gpu:10de:2484:0", "gpu:8086:a780:0"]
+    (row,) = [row for row in eps.status().eps if row.key == "directml"]
+    assert row.usable and [(c.usable, c.reason_code) for c in row.checks] == [(True, None), (True, None)]
+    _, report = eps.build_session(b"model", execution_provider="directml")
+    assert report.device_key == "gpu:10de:2484:0"
+    path = store.store_root() / "quick-checks.json"
+    store.write_json(path, {certification.pair_key(eps.load_catalog(), "directml", INTEL_DXGI, "Windows"): {"result": "failed"}})
+    with pytest.raises(EpUnavailableError, match="its last quick check failed") as refusal:
+        eps.build_session(b"model", execution_provider="directml", device_key="gpu:8086:a780:0")
+    assert refusal.value.reason_code == "quick-check-failed"
+    assert [d.device_key for d in eps.check_start("directml")] == ["gpu:10de:2484:0"]
+    assert eps.clear_local_failure("directml", "gpu:8086:a780:0") == ("gpu:8086:a780:0",)
+    eps.build_session(b"model", execution_provider="directml", device_key="gpu:8086:a780:0")
+    eps.set_check_rule(True)
+    with pytest.raises(EpUnavailableError) as refusal:
+        eps.build_session(b"model", execution_provider="directml", device_key="gpu:8086:a780:0")
+    assert refusal.value.reason_code == "quick-check-needed"

@@ -1,6 +1,6 @@
 # ER5X — The check rule in the package, unclean exits, CoreML in the quick check and the pruning of reports
 
-**Status:** absorbed into [ONNX Runtime](../../skellytracker/AGENTS.md#onnx-runtime), [`gate.py`](../../skellytracker/core/eps/gate.py), [`exits.py`](../../skellytracker/core/eps/exits.py), [`recommendation.py`](../../skellytracker/core/eps/recommendation.py), [`certification.py`](../../skellytracker/certification.py), 2026-11-19 (user; PR: pending).
+**Status:** absorbed into [ONNX Runtime](../../skellytracker/AGENTS.md#onnx-runtime), [`gate.py`](../../skellytracker/core/eps/gate.py), [`exits.py`](../../skellytracker/core/eps/exits.py), [`recommendation.py`](../../skellytracker/core/eps/recommendation.py), [`certification.py`](../../skellytracker/certification.py), 2026-11-19 (user; PR: pending); superseded by [8S4F](8S4F-an-application-can-switch-off-the-check-rule.md), 2026-12-17 (user; PR: pending).
 
 ## Decision
 

@@ -12,6 +12,9 @@ and takes its recommended and automatic choices from `recommend()`:
 - A `field-test` EP (`PackStatus.catalog_status`, today `directml`, `amdgpu` and `migraphx`) is
   usable only after an explicit opt-in: `skellytracker-eps install KEY --field-test`, the certify
   suite or a passed quick check of `skellytracker.certify()` (ADR-21BK). Without the opt-in its `state` is `field_test`. `recommend()` never gives it (ADR-Z5X7).
+  An application records the explicit choice of the user with `opt_in_field_test(key)`. For a pack or a Windows ML
+  EP, after the confirmation of the user, it calls `opt_in_field_test(key)` and then
+  `install(plan_install([key], field_test=True))`, as the CLI does (ADR-8S4F).
 - `migraphx` is a pack for ROCm 10.2 on Linux only (ADR-X08T). `amdgpu` is an EP of the Windows ML catalog on Windows only. Windows installs
   the package of a Windows ML EP: `PackStatus.source` is `windows-ml` (ADR-XSE7).
 - `install(plan_install([key]), progress=..., cancel=...)` is the one install call for a pack EP
@@ -34,8 +37,13 @@ and takes its recommended and automatic choices from `recommend()`:
 - The check rule (`gate.py`, ADR-ER5X): `check_start()` and `build_session()` raise
   `EpUnavailableError` with the quick-check command for an EP on a GPU that the rule does not let
   run. `PackStatus.usable` and `PackStatus.devices` obey the rule. `recommend()` names only an EP
-  that can start now: it skips a candidate with `failed_locally` or `needs_check`. The rule has no
-  setting. Only the certification code runs with the rule off.
+  that can start now: it skips a candidate with `failed_locally` or `needs_check`. Only the
+  certification code runs with the whole rule off.
+- `set_check_rule(False)` switches off the reason `quick-check-needed` for this process: an EP on a GPU then runs
+  with no reviewed row and no quick check. The default is on. A local failure (`quick-check-failed`,
+  `unclean-exits`) still stops the EP and `recommend()` still skips it. `clear_local_failure(key, device_key)`
+  removes that failure when the user chooses the EP again; with the rule on, the EP then needs a quick check
+  (ADR-8S4F). Each process that builds a session calls `set_check_rule()`: a `spawn` child does not inherit it.
 - `suggest_execution_provider(saved_execution_provider)` gives the EP key to use on this host for an
   EP key that a setting of an older release holds, or None. The key is an EP that this host
   supports. It can need an install first: `PackStatus.usable` and `PackStatus.install_hint` of the
@@ -48,6 +56,8 @@ and takes its recommended and automatic choices from `recommend()`:
 """
 
 from skellytracker.core.eps.catalog import EpCatalog, load_catalog
+from skellytracker.core.eps.exits import clear_local_failure
+from skellytracker.core.eps.gate import set_check_rule
 from skellytracker.core.eps.installer import download, gc, install, plan_install, remove
 from skellytracker.core.eps.recommendation import recommend, run_devices, select_precision
 from skellytracker.core.eps.records import (
@@ -76,7 +86,7 @@ from skellytracker.core.eps.registration import ensure_registered
 from skellytracker.core.eps.self_test import selftest
 from skellytracker.core.eps.session import build_session
 from skellytracker.core.eps.state import check_start, status, suggest_execution_provider
-from skellytracker.core.eps.store import store_root, use_bundled_resources
+from skellytracker.core.eps.store import opt_in_field_test, store_root, use_bundled_resources
 from skellytracker.core.eps.verification import verify
 
 __all__ = [
@@ -103,17 +113,20 @@ __all__ = [
     "WheelRef",
     "build_session",
     "check_start",
+    "clear_local_failure",
     "download",
     "ensure_registered",
     "gc",
     "install",
     "load_catalog",
+    "opt_in_field_test",
     "plan_install",
     "recommend",
     "remove",
     "run_devices",
     "select_precision",
     "selftest",
+    "set_check_rule",
     "status",
     "store_root",
     "suggest_execution_provider",

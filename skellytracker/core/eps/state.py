@@ -31,7 +31,7 @@ def check_start(execution_provider: str, ep_options: Mapping[str, str] | None = 
     `field-test` EP with no opt-in raises `EpUnavailableError` with the opt-in command (ADR-Z5X7).
 
     The check rule (`gate.py`, ADR-ER5X): an EP runs on a GPU only with a reviewed row or a passed quick
-    check on this PC, and never after a quick check that failed here. With no `device`, the result holds
+    check on this PC (or with `set_check_rule(False)`), and never after a quick check that failed here. With no `device`, the result holds
     only the GPUs that pass the rule, and no such GPU raises `EpUnavailableError` with the quick-check
     command. A `device` that does not pass the rule raises it too.
     """

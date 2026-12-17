@@ -7,7 +7,13 @@ An EP on a GPU can run when the project has a reviewed pass for the GPU model, t
 release (`ep_evidence.yaml`, `evidence.certified()`), or
 when a quick check of `skellytracker.certify()` passed on this PC. It cannot run after a quick check that
 failed on this PC. `check_start()` and `build_session()` call `require()`, so each run and each session obeys
-the rule. The rule has no setting and no environment variable.
+the rule. The rule has no environment variable.
+
+`set_check_rule(False)` lets an application switch off the part "a reviewed row or a passed quick check" for its
+process, for example an application with no certify reports (ADR-8S4F). The reason `quick-check-needed` then goes
+from `check_reason()`, `require()`, `rule_passes()`, `recommend()` and `status()`, also for the chip of `coreml`. A
+local failure (`quick-check-failed`, `unclean-exits`) still stops the EP. The default is on. Each process that
+builds a session calls it: a `spawn` child does not inherit it.
 
 The certification code must run an EP before the EP has a result. It runs inside `certification_run()`,
 which switches the rule off for this process. Only the certification code uses it: the probe, the `video` and `live`
@@ -64,6 +70,17 @@ REASONS = {
 }
 
 _certification_runs = 0  # the depth of `certification_run()` in this process
+_check_rule = True  # `set_check_rule()`
+
+
+def set_check_rule(enabled: bool) -> None:
+    """Switch the reason `quick-check-needed` on or off in this process (ADR-8S4F). The default is on.
+
+    With the rule off, an EP on a GPU runs with no reviewed row and no quick check. A local failure still stops it:
+    `quick-check-failed` and `unclean-exits` stay. `exits.clear_local_failure()` removes such a failure.
+    """
+    global _check_rule  # noqa: PLW0603 - one switch for the process, as `certification_run()`
+    _check_rule = enabled
 
 
 @contextlib.contextmanager
@@ -120,12 +137,14 @@ def check_reason(catalog: EpCatalog, key: str, gpu, os_name: str) -> ReasonCode 
     """None when the rule lets the EP run on the GPU, else `quick-check-failed`, `unclean-exits` or `quick-check-needed`.
 
     It does not read the state of the pack. An EP with no GPU row, for example `cpu`, has no rule: call it only
-    with a GPU of `ep_gpus()`.
+    with a GPU of `ep_gpus()`. It never gives `quick-check-needed` after `set_check_rule(False)`.
     """
     local = local_result(catalog, key, gpu, os_name)
     if local == "failed":
         return UNCLEAN_EXITS if local_cause(catalog, key, gpu, os_name) else FAILED_CHECK
-    return None if local == "passed" or evidence.certified(key, gpu, OS_LABELS.get(os_name, os_name)) else NEEDS_CHECK
+    if local == "passed" or not _check_rule or evidence.certified(key, gpu, OS_LABELS.get(os_name, os_name)):
+        return None
+    return NEEDS_CHECK
 
 
 def rule_passes(catalog: EpCatalog, key: str, gpu, os_name: str) -> bool:
