@@ -18,6 +18,7 @@ platforms: [win_amd64, manylinux_x86_64]
 # with the GPU floors of `requires` of the EP row. Windows installs that package. The EP has no pack there (ADR-XSE7).
 # An option value is a list of the allowed strings, or `positive-int`.
 # Each other option name is refused, also `device_id`: the device comes from the device map.
+# `short_name` is the label of a chip in an application: one or two words, at most 12 characters. `display_name` is the long name.
 # `description` is one sentence for a user, at most 120 characters: what the EP runs on and what it needs.
 # `status` of a pack, of a built-in EP or of a `windows_ml` EP row is `ready` (the default), `test` (a test pack) or
 # `field-test`. A `field-test` EP is usable only after an opt-in in the EP store, and `recommend()` never gives it
@@ -28,6 +29,7 @@ eps:
     kind: plugin
     gpu: true
     display_name: NVIDIA TensorRT for RTX
+    short_name: TensorRT RTX
     description: "Runs on NVIDIA RTX GPUs from the RTX 30 series, and needs a pack download and an NVIDIA driver R580 (Linux: R590)."
     precision_order: [fp16, fp32]
     l3_atol: 1.5e-2
@@ -55,6 +57,7 @@ eps:
     kind: plugin
     gpu: true
     display_name: NVIDIA CUDA
+    short_name: CUDA
     description: "Runs on NVIDIA GPUs from the GTX 16 and RTX 20 series, and needs a pack download and an NVIDIA driver of R580 or later."
     precision_order: [fp16, fp32]
     # A GPU whose name holds `gpu_name_contains` never gets `precision` by default: the default is the next precision of
@@ -85,6 +88,7 @@ eps:
     kind: builtin
     gpu: true
     display_name: Apple Core ML
+    short_name: Core ML
     description: "Runs on Apple silicon with Core ML, is a part of skellytracker on macOS and needs no download."
     ep_name: CoreMLExecutionProvider
     platforms: [macosx_arm64]
@@ -97,6 +101,7 @@ eps:
     kind: plugin
     gpu: true
     display_name: AMD GPU (Windows ML)
+    short_name: AMD GPU
     description: "Runs on AMD GPUs on Windows from the Windows ML catalog, and needs an AMD driver 24.12.1 or later. In a field test."
     ep_name: AMDGPUExecutionProvider
     windows_ml: [win_amd64]
@@ -109,6 +114,7 @@ eps:
     kind: plugin
     gpu: true
     display_name: AMD MIGraphX
+    short_name: MIGraphX
     description: "Runs on AMD GPUs on Linux, and needs a pack download that holds ROCm 10.2. The system needs only the kernel driver. It is in a field test."
     ep_name: MIGraphXExecutionProvider
     # Linux only. On Windows, the EP of an AMD GPU is `amdgpu` (ADR-X08T item 3).
@@ -146,6 +152,7 @@ eps:
     gpu: true
     selects_gpu: true
     display_name: DirectML
+    short_name: DirectML
     description: "Runs on DirectX 12 GPUs on Windows, is a part of skellytracker and needs no download. It is in a field test."
     ep_name: DmlExecutionProvider
     platforms: [win_amd64]
@@ -158,6 +165,7 @@ eps:
     kind: builtin
     gpu: false
     display_name: CPU
+    short_name: CPU
     description: "Runs on the processor of each computer, is a part of skellytracker and needs no download."
     ep_name: CPUExecutionProvider
     precision_order: [fp32]

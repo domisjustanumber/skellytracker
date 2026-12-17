@@ -307,3 +307,10 @@ def test_bundle_fills_a_folder_of_packs_and_leaves_the_store_of_the_user(fake_pa
     store.use_bundled_resources(eps_dir=out / "eps")
     (version,) = [path.parent.name for path in (out / "eps" / "cuda-cu13").glob("*/pack.json")]
     assert store.pack_place("cuda-cu13", version) == "bundled"
+
+
+def test_each_ep_has_a_short_name():
+    catalog = catalog_module.load_catalog()
+    for key in catalog.keys():
+        short = catalog.ep(key)["short_name"]
+        assert isinstance(short, str) and short.strip() and len(short) <= 12, key
