@@ -27,6 +27,7 @@ These entries are `accepted`.
 | [0XW9](entries/0XW9-entry-points-layout-guard-test-and-session-code.md) | Entry points `detectors` and `pipelines`; `system/`, `metrics/`, `eps/` under an eager `core`; one `eps` guard test; new session code in `core/eps/` | accepted |
 | [NHM3](entries/NHM3-phases-to-the-exporter-checkpoint.md) | Phase 0 and phase 1 to the exporter checkpoint; pre-release at the checkpoint; new code beside old; supersedes EM74 | accepted |
 | [6Z51](entries/6Z51-working-branch-upstream-merge-and-old-tracker.md) | Working branch `dom/sidecars-pipelines-jpegs`; upstream `development` merged with `ours`; the old tracker stays, deletion stages on hold | accepted |
+| [M6R2](entries/M6R2-verify-never-reuses-a-failed-result.md) | `verify()` reuses a stored result only when it passed; a `verify-failed` pack verifies again with no `force` | accepted |
 | [S008](entries/S008-specs-pin-and-links-to-skellyspecs.md) | Pin of `../skellyspecs` in `kit.toml`; relative links into it; entry limit 6,500; one PR upstream; more than one worktree permitted | accepted |
 | [P1F3](entries/P1F3-hardware-probe-devices-and-multi-gpu.md) | Hardware probe fields; `free_vram`; `device_key`; default GPU by VRAM; a run splits its cameras across GPUs; no pre-Turing GPUs | accepted |
 | [P0JZ](entries/P0JZ-certify-contract-in-each-package.md) | `certify(level)` in each package; reports to `skellycertify`; any recorded build is evidence; OS and EP layers | accepted |

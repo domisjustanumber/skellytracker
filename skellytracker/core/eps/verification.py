@@ -161,7 +161,8 @@ def verify(keys: Sequence[str] | None = None, *, level: str = "L3", device_key: 
            force: bool = False, cancel=None, timeout: float = TIMEOUT_SECONDS) -> tuple[Verdict, ...]:
     """Verify each EP key at level `L2` or `L3`. With no keys: each EP that is usable on this host.
 
-    A stored result with the same key is returned with no new check, unless `force` is true. The
+    A stored passed result with the same key is returned with no new check, unless `force` is true. A stored failed
+    result is never reused: the check runs again, so "run this command again" can succeed. The
     key holds the ONNX Runtime distribution version, the pack, the driver version, the device, the OS
     build and the sha256 of the catalog entry of the pack (`store.entry_digest()`). A change elsewhere
     in the catalog keeps the stored result. A pack that is not installed raises `EpUnavailableError`.
@@ -179,14 +180,17 @@ def verify(keys: Sequence[str] | None = None, *, level: str = "L3", device_key: 
         usable = ep_gpus(catalog, key, host)
         target = device_key if device_key is not None else usable[0][0] if usable else None
         gpu = dict(usable).get(target)
-        state, _, reason = store.pack_state(catalog, key, gpu, target, host.os_build)
-        if state not in USABLE_STATES and not (state == "not_ready" and force):
+        state, code, reason = store.pack_state(catalog, key, gpu, target, host.os_build)
+        retry = state == "not_ready" and (force or code == "verify-failed")  # a stored failed check can depend on the host setup
+        if state not in USABLE_STATES and not retry:
             if keys is None:
                 continue
             raise EpUnavailableError(f"The EP '{key}' is not available: {reason}.", install_hint(key))
         stand_in = store.windows_ml_pack(catalog, key) if catalog.windows_ml(key) else {"id": key, "version": "builtin"}
         stored_key = store.verdict_key(catalog, pack or stand_in, gpu, target, host.os_build)
         record = None if force else store.read_verdicts().get(stored_key)
+        if record is not None and not record["ok"]:
+            record = None  # a failed result is never reused: the host can have changed (a missing runtime library)
         if record is None or (level == "L3" and record["level"] == "L2" and record["ok"]):
             record = run_child({"key": key, "pack": pack, "gpu": gpu, "device_key": target, "level": level,
                                 "atol": l3_limit(row)}, cancel=cancel, timeout=timeout)

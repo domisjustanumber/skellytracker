@@ -364,6 +364,16 @@ def test_verify_stores_no_verdict_of_a_child_that_a_shorter_time_limit_stopped(g
     assert seen[-1] == verification.TIMEOUT_SECONDS and len(store.read_verdicts()) == 1  # its own limit: a verdict
 
 
+def test_verify_runs_again_after_a_stored_failure(gpu_host, monkeypatch):
+    results = [{"level": "L2", "ok": False, "reason": "MSVCP140.dll is missing", "max_abs_diff": None},
+               {"level": "L3", "ok": True, "reason": None, "max_abs_diff": 1e-6}]
+    monkeypatch.setattr(verification, "run_child", lambda job, cancel=None, timeout=None: results.pop(0))
+    (failed,) = eps.verify(["cuda"])
+    assert not failed.ok and len(store.read_verdicts()) == 1  # stored: the state is `not_ready`
+    (again,) = eps.verify(["cuda"])  # no `force`: the host can have changed
+    assert again.ok and results == []
+
+
 def test_verify_refuses_a_pack_that_is_not_installed(monkeypatch):
     monkeypatch.setattr(verification, "probe_host", lambda: host(SMALL))
     with pytest.raises(EpUnavailableError, match="not installed"):
