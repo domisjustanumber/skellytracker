@@ -30,6 +30,10 @@ carries out skellyspecs ADR-GWF3, which is also proposed.
 7. **The sidecar version.** The loader takes `2.0.0-alpha.1`, the version of `formats.toml`
    (skellyspecs ADR-YA05), and also `2.0.0`, as the pipeline loader does. This replaces
    [ADR-6GE2](6GE2-spec-version-follows-skellytracker.md) for the version that the loader takes.
+8. **The certify report.** `certify_reports()` of the adapter gives two reports of `certify("quick")` on the
+   fake host of `tests/test_certify.py`: one that passes and one whose probe crashes. The suite checks each
+   rule of the report format. `problems_of()` of `tests/test_certify.py` stays: it also checks the names
+   of this package.
 
 ## Reason
 
@@ -49,6 +53,7 @@ At `bfa18c86` with this change, Windows, Python 3.13.18: `model-sidecars` 333 pa
 `model-sidecars-old-resize` 30 pass, 4 fail and 41 skip, `tracker-pipelines` 150 pass,
 `certify-reports` 1 pass. Each skip and each failure has a row. The 12 numeric cases of
 `pre.resize.stretch` ran on the package for the first time, and all passed.
+At `42bb996d` with skellyspecs `5112d65a`, `certify-reports` has 2 pass.
 
 ## Open work
 

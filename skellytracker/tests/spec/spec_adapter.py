@@ -16,12 +16,14 @@ import importlib
 import math
 import re
 import sys
+import tempfile
 from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
 import cv2
 import numpy as np
+import pytest
 
 ROOT = Path(__file__).resolve().parents[3]
 PACKAGE = ROOT / "skellytracker"
@@ -861,6 +863,21 @@ def pipeline_versions() -> list[str]:
 
 def certify_templates() -> Path:
     return ROOT / "certify-templates.toml"
+
+
+def certify_reports() -> list[dict[str, Any]]:
+    """A quick run that passes and one whose probe crashes, on the fake host of `tests/test_certify.py`."""
+    import skellytracker
+    from skellytracker.tests import test_certify, test_eps_store
+
+    reports = []
+    for changes in ({}, {"ok": False, "code": "crashed"}):
+        with pytest.MonkeyPatch.context() as patch, tempfile.TemporaryDirectory() as folder:
+            store = test_eps_store.ep_store.__wrapped__(Path(folder), patch)
+            test_certify.quick_host.__wrapped__(patch, store, Path(folder))
+            test_certify.fake_probe(patch, **changes)
+            reports.append(skellytracker.certify("quick"))
+    return reports
 
 
 def certify_reason_codes() -> set[str]:
