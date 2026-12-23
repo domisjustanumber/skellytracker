@@ -24,6 +24,16 @@ Commit no ONNX file. -->
 - Content of `vector-runs.yaml` (or `no host code`):
 - The spec PR that the model needs (or `none`):
 
+## Pipeline
+
+<!-- Delete this part when the PR adds no pipeline file.
+The steps: https://github.com/domisjustanumber/skellyspecs/blob/main/tracker-pipelines/contributions.md
+
+The place of the file: skellytracker/core/model_zoo/pipelines/ -->
+
+- Content of `pipeline.md`:
+- The PRs of its models and of its node types (or `none`):
+
 ## Checks
 
 - [ ] `uv run python tools/run_checks.py` passes.

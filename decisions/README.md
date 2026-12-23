@@ -46,6 +46,7 @@ These entries are `accepted`.
 | [Z8Q8](entries/Z8Q8-sources-and-research-module-in-the-kit.md) | The sources rules and the research module go into the kit; kit copies of the citation tools from freemocap/project; `research/` is a module here | accepted |
 | [X08T](entries/X08T-amd-eps-rocm-wheels-and-field-test-offer.md) | AMD: ROCm 10.2 wheels in the `migraphx` pack; no Windows ML `migraphx`; field-test EPs in the prompt | accepted |
 | [41Z1](entries/41Z1-certify-format-1-13-0-facts-codec-items-driver-stack-and-templates.md) | Certify format 1.13.0-alpha.3: failure facts in `facts`, `codec` items, `host.os.key`, the driver stack, the template file `certify-templates.toml` | accepted |
+| [ST6J](entries/ST6J-conformance-suites-of-skellyspecs-through-an-adapter.md) | The conformance suites of skellyspecs run through an adapter; the pin moves to `pyproject.toml`; no new import of skellyspecs | accepted |
 
 ### Proposed
 
@@ -55,7 +56,6 @@ when the change has no one section. The spec change proposals of the sidecar spe
 
 | # | Decision | Section | Status |
 |---|----------|---------|--------|
-| [ST6J](entries/ST6J-conformance-suites-of-skellyspecs-through-an-adapter.md) | The conformance suites of skellyspecs run through an adapter; the pin moves to `pyproject.toml`; no new import of skellyspecs | none | proposed |
 
 The entries that are `rejected`, `superseded by XXXX`, `absorbed into <path>#<anchor>`,
 `evidence; used by XXXX`, `evidence; replaced by XXXX` or `done` are in [historical.md](historical.md).
