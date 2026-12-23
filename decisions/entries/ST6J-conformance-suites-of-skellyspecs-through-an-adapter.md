@@ -53,5 +53,6 @@ At `bfa18c86` with this change, Windows, Python 3.13.18: `model-sidecars` 333 pa
 ## Open work
 
 - Change the five files of item 5 to commands of the spec tools.
-- The exporters export the package sidecars again with `2.0.0-alpha.1`. Then the pipelines pin the new hashes,
-  and the loaders stop to take `2.0.0` until its release.
+- The package sidecars have `2.0.0-alpha.1` since OpenMMLab-Exporter 1.1.1-alpha.1, and the pipelines pin
+  their hashes. The loaders stop to take `2.0.0` until its release, after the model sources on Hugging
+  Face have no sidecar with `2.0.0`.

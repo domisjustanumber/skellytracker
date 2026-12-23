@@ -243,6 +243,22 @@ def nms_runner(function: Any, case: dict[str, Any]) -> dict[str, Any] | None:
         boxes, scores = inp["boxes"], inp["scores"]
     geometry = case_geometry(params["resize"], inp) if "resize" in params else None
     found = function(boxes, scores, class_indexes, decode, params["classes"], params.get("input_size", [1, 1]), geometry)
+    return object_result(found, geometry)
+
+
+def top_k_runner(function: Any, case: dict[str, Any]) -> dict[str, Any]:
+    """Run `decode_top_k` on a numeric case. The box space comes from `resize` of the case, as for NMS."""
+    from skellytracker.core.model_spec.model import ObjectDecodeSpec
+
+    params, inp = case["params"], case["input"]
+    other = {key: value for key, value in params.items() if key not in ("classes", "input_size", "resize")}
+    decode = ObjectDecodeSpec(selection="top_k", **other)
+    geometry = case_geometry(params["resize"], inp) if "resize" in params else None
+    found = function(inp["boxes"], inp["class_logits"], decode, params["classes"], params.get("input_size", [1, 1]), geometry)
+    return object_result(found, geometry)
+
+
+def object_result(found: dict[str, np.ndarray], geometry: Any) -> dict[str, Any]:
     return {
         "kept_rows": found["rows"].tolist(),
         "scores": found["scores"].tolist(),
@@ -746,6 +762,9 @@ RUNNERS: dict[str, tuple[tuple[str, str, Runner], ...]] = {
     ),
     "post.object.selection.nms": (
         (f"{POST}.object_selection_nms", "decode_nms", nms_runner),
+    ),
+    "post.object.selection.top_k": (
+        (f"{POST}.object_selection_top_k", "decode_top_k", top_k_runner),
     ),
     "post.unprojection": (
         (f"{POST}.unprojection", "unproject_points", unproject_points_runner),

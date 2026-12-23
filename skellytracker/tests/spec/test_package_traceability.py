@@ -296,9 +296,9 @@ def test_each_package_sidecar_is_a_byte_copy_of_an_example() -> None:
         assert (SPECS_ROOT / example).read_bytes() == copy.read_bytes(), example
 
 
-def test_the_example_sidecars_have_schema_version_2_0_0() -> None:
+def test_the_example_sidecars_have_the_current_schema_version() -> None:
     for sidecar in scan().sidecars:
-        assert sidecar.schema_version == "2.0.0", sidecar.key
+        assert sidecar.schema_version == "2.0.0-alpha.1", sidecar.key
 
 
 def test_the_scan_skips_every_other_yaml_file() -> None:

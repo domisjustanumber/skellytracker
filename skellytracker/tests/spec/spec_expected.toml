@@ -7,11 +7,6 @@ outcome = "skip"
 reason = "The package has no processing module for this section."
 
 [[result]]
-test = "test_vector[post.object.selection.top_k:*"
-outcome = "skip"
-reason = "The package has no processing module for this section."
-
-[[result]]
 test = "test_vector[pre.normalize:uint8-resize-pixels-are-integers]"
 outcome = "skip"
 reason = "The input pixels have fractions, and `normalize` takes an 8-bit image."
