@@ -19,8 +19,9 @@ the preprocessing, the inference and the postprocessing. See [Detectors](../core
 
 | Key | Required | What it holds |
 |---|---|---|
-| `schema_version` | yes | The pipeline spec version, in quotes. Until 2.0.0 is released, a file gives the pre-release `"2.0.0-alpha.1"`. |
+| `schema_version` | yes | The pipeline spec version, in quotes. Until 2.0.0 is released, a file gives the pre-release `"2.0.0-alpha.2"`. |
 | `pipeline_id` | yes | The id of the pipeline. The file name is `<pipeline_id>.pipeline.yaml`. |
+| `name` | no | The name of the pipeline for people, for example `YOLOX+RTMW`. |
 | `source` | yes | `{name, version}`: who made the file, and the version of the file. |
 | `description` | no | Text for people. |
 | `nodes` | yes | The nodes of the graph, in any order. |
@@ -33,8 +34,9 @@ The key of a pipeline is `<pipeline_id>@<source.name>`, for example
 This is the built-in file `mediapipe-holistic-tasks.pipeline.yaml`:
 
 ```yaml
-schema_version: "2.0.0-alpha.1"
+schema_version: "2.0.0-alpha.2"
 pipeline_id: mediapipe-holistic-tasks
+name: MediaPipe Holistic
 source: {name: skellytracker, version: "2.0.0"}
 description: |-
   MediaPipe Holistic, one Tasks landmarker on the full frame.
