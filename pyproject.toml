@@ -277,7 +277,7 @@ setup-eps = { cmd = "skellytracker-eps install", help = "Install EP packs; takes
 # `repository` becomes the address of the freemocap organization when the repository is published there.
 [tool.skellyspecs]
 repository = "https://github.com/domisjustanumber/skellyspecs"
-commit = "5112d65a6c1eafff2fb9f2dc4b4eb25e87d36314"
+commit = "29f43c95d6677e24f7ff77dae0d9b5ed844f30cf"
 
 [[tool.skellyspecs.suite]]
 name = "model-sidecars"
