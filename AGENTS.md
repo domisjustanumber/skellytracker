@@ -5,14 +5,15 @@ sibling checkout `../skellyspecs`.
 To add a model or to request a change to the sidecar spec, follow the
 [model addition workflow](../skellyspecs/model-sidecars/model-addition-workflow/README.md).
 It is the same for an exporter agent and for a human contributor.
-Exporter agents must not change files in this repository, except the new version folders of their
-own bundles in `intakes/`. They run `pack` and `list` of `tools/intake_bundle.py` of
-`../skellyspecs` with Python 3.13 and `python -B`. They run `pack --dry-run` of the same tool, `batch`
+An exporter agent changes this repository only on a branch of a fork of its user, for a model PR
+([Submit your work](../skellyspecs/model-sidecars/model-addition-workflow/submit-your-work.md#submit-a-model);
+[ADR-QD6K](decisions/entries/QD6K-models-come-as-prs-to-the-working-branch.md)).
+It makes no new bundle in `intakes/`. Exporter agents run `pack --dry-run` of `tools/intake_bundle.py`, `batch`
 of `skellytracker/tests/repo_tools/intake_gate.py` and `fill` of `tools/make_vectors.py` of `../skellyspecs` in the environment
 of this checkout, with
 `uv run --project ../freemocap/skellytracker --no-sync python -B`.
 `fill` writes only the given vector file, in the payload folder of their own bundle. They run
-`fill` before `pack`.
+`fill` before `pack --dry-run`.
 These commands write no other file here
 ([ADR-ZXD7](decisions/entries/ZXD7-bundle-process.md);
 [ADR-JAA4](decisions/entries/JAA4-one-batch-field.md);
@@ -193,7 +194,9 @@ uv run ruff check skellytracker/ tools/ decisions/scripts/  # lint
   jobs on Linux and on Windows. A PR to `development` or `main` and a manual run also run the full
   set: the video tests, the frozen app and the EP pack job on macOS. Run the full set by hand on the
   working branch before you open its upstream PR. A newer push cancels the older run of the same
-  branch. A PR from an agent branch into the working branch needs a pass of the quick set.
+  branch. A PR from an agent branch into the working branch needs a pass of the quick set. A PR to the
+  working branch also runs the quick set, because a push to a fork runs no check here
+  ([ADR-QD6K](decisions/entries/QD6K-models-come-as-prs-to-the-working-branch.md)).
 - CI runs no real model before the 2.0.0 pre-release. The gate on the reference files of a model
   bundle runs on a developer system, and its result is evidence.
 - Send no report to NVIDIA for the nvImageCodec hang, and no report to ONNX Runtime for the exit
@@ -404,7 +407,8 @@ Change the text of a kit template outside its units by hand when a rule of this 
   <!-- /kit -->
 - In this repository, the rule for `plans/` started in
   [ADR-0001](decisions/entries/0001-decision-log-and-agents-md.md).
-- `intakes/` is the local hand-over folder. It stays in this repository
+- `intakes/` is the local folder of the old hand-over bundles. No new bundle goes there
+  ([ADR-QD6K](decisions/entries/QD6K-models-come-as-prs-to-the-working-branch.md)). It stays in this repository
   ([ADR-2DJ8](decisions/entries/2DJ8-spec-tools-with-no-package-import.md) item 1). Git ignores
   it. Do not commit it. Do not link it from a tracked file. Do not run `git clean -x` or
   `git clean -X`. Use the main checkout, not a worktree,

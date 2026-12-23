@@ -3,7 +3,7 @@ name: Lint
 on:
   push:
   pull_request:
-    branches: [main, development]
+    branches: [main, development, dom/sidecars-pipelines-jpegs]
   workflow_dispatch:
 
 # A newer push or PR update cancels the older run of the same branch (ADR-EB5Y).

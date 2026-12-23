@@ -4,13 +4,13 @@ name: EP pack tests
 # Windows and Linux: `selftest` installs the OpenVINO test pack from a local index, with one
 # dropped connection and a resume, and checks that the pack registers and lists a device.
 # macOS: trial sessions on the CoreML EP and the CPU EP, and the macOS host readers. The macOS job
-# runs only on a PR and by hand: GitHub often has no macOS runner free, and a push waits 15 minutes
+# runs only on a PR to `main` or `development` and by hand: GitHub often has no macOS runner free, and a push waits 15 minutes
 # for one (ADR-EB5Y).
 
 on:
   push:
   pull_request:
-    branches: [main, development]
+    branches: [main, development, dom/sidecars-pipelines-jpegs]
   workflow_dispatch:
 
 # A newer push or PR update cancels the older run of the same branch (ADR-EB5Y).
@@ -25,7 +25,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: ${{ fromJSON(github.event_name == 'push' && '["ubuntu-latest", "windows-latest"]' || '["ubuntu-latest", "windows-latest", "macos-latest"]') }}
+        os: ${{ fromJSON((github.event_name == 'push' || startsWith(github.base_ref, 'dom/')) && '["ubuntu-latest", "windows-latest"]' || '["ubuntu-latest", "windows-latest", "macos-latest"]') }}
     steps:
       - uses: actions/checkout@v5
       # The runner context is not available in the env of a job, only in a step.
