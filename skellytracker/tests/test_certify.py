@@ -330,6 +330,15 @@ def test_the_cpu_reference_runs_one_time_for_two_pairs(quick_host, monkeypatch):
                      ("directml", ("video",), device), ("directml", ("live",), device)]
 
 
+def test_a_gpu_with_no_name_gets_a_name_in_the_report(quick_host, monkeypatch):
+    """`linux.gpus()` gives no name for a GPU that `pci.ids` does not hold. The relay refuses an item with no name."""
+    nameless = dataclasses.replace(host(dataclasses.replace(gpu(), name=None)), os_label="Windows 11 Home 26H2")
+    monkeypatch.setattr(host_module, "probe_host", lambda: nameless)
+    fake_probe(monkeypatch)
+    report = skellytracker.certify("quick")
+    assert [item["name"] for item in report["host"]["gpus"]] == ["Unknown GPU"]
+
+
 def test_a_probe_failure_skips_the_video_and_live_runs_and_records_the_failure(quick_host, monkeypatch):
     fake_probe(monkeypatch, ok=False)
     calls = fake_sessions(monkeypatch)

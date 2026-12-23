@@ -1892,7 +1892,7 @@ def _host(host) -> dict:
                    "build": host.os_build, "label": host.os_label, "arch": ARCHES.get(host.arch.lower(), host.arch.lower()),
                    "key": _os_key(host), "distro": distro if REASON_CODE.match(distro) else None},
             "cpu": {"name": host.cpu_name}, "memory_bytes": whole_mib(host.memory_total_bytes),
-            "gpus": [{"vendor": gpu.vendor, "name": gpu.name, "id": evidence.gpu_id(gpu), "driver_stack": gpu.driver_stack,
+            "gpus": [{"vendor": gpu.vendor, "name": gpu.name or "Unknown GPU", "id": evidence.gpu_id(gpu), "driver_stack": gpu.driver_stack,
                       "driver_version": gpu.driver_version, "vram_bytes": whole_mib(gpu.vram_total_bytes), "shared_memory_bytes": whole_mib(gpu.shared_memory_bytes)}
                      for gpu in host.gpus]}
 
