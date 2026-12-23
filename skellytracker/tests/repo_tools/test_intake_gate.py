@@ -9,14 +9,16 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-import intake_bundle as ib
 import numpy as np
 import pytest
 import skellyspecs_pin
 import yaml
 
-from skellytracker.tests.repo_tools import intake_gate as gate
-from test_intake_bundle import YOLOX_SIDECAR, model_fields, pack_pipeline, pipeline_file
+skellyspecs_pin.use_spec_tools("tests")
+import intake_bundle as ib  # noqa: E402
+
+from skellytracker.tests.repo_tools import intake_gate as gate  # noqa: E402
+from test_intake_bundle import YOLOX_SIDECAR, model_fields, pack_pipeline, pipeline_file  # noqa: E402
 
 
 @pytest.fixture

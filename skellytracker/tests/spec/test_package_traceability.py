@@ -19,8 +19,11 @@ import re
 from pathlib import Path
 
 import pytest
+import skellyspecs_pin
 import yaml
-from test_traceability import (
+
+skellyspecs_pin.use_spec_tools("tests")
+from test_traceability import (  # noqa: E402
     INDEX_PATH,
     REPO_ROOT as SPECS_ROOT,
     SPEC_DIR,
@@ -33,9 +36,9 @@ from test_traceability import (
     step_pairs,
 )
 
-import sidecar_trace as st
-from skellytracker.tests.repo_tools.sidecar_trace_package import HOST
-from skellytracker.core.model_spec import sidecar_normalize as sn
+import sidecar_trace as st  # noqa: E402
+from skellytracker.tests.repo_tools.sidecar_trace_package import HOST  # noqa: E402
+from skellytracker.core.model_spec import sidecar_normalize as sn  # noqa: E402
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
 

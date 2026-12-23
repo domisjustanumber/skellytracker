@@ -174,7 +174,7 @@ The implementation-stage work is in the stages of phase 1 and phase 2 of the
     the next item need a new target.
   - Change the owner in the 12 links to the commit `38ccc3d8`: 9 in the entries 0002 to 0007 and
     0016, and 3 in the [implementation plan](../specs/sidecar-implementation-plan.md).
-  - Change `repository` of `[skellyspecs_pin]` in `kit.toml` when freemocap has `skellyspecs`.
+  - Change `repository` of `[tool.skellyspecs]` in `pyproject.toml` when freemocap has `skellyspecs`.
   - Change the clone address in `CERTIFY.md`. Its link to `skellycertify` changes only if that
     repository also moves. The user decides that.
   - In `skellyspecs`, change the links to the copies of the freemocap repositories on the account

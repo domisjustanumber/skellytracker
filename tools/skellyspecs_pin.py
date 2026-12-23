@@ -1,9 +1,10 @@
 """Check and fetch the pinned commit of the sibling checkout `../skellyspecs` (decision 2DJ8).
 
 The sidecar spec, the pipeline spec and the exporter guide are in the repository `skellyspecs`. This
-repository reads them from the sibling folder `../skellyspecs`. The table `[skellyspecs_pin]` of
-`kit.toml` gives the pin: `repository` is the address that `checkout` clones, and `commit` is the
-full SHA of the commit that this repository agrees with.
+repository reads them from the sibling folder `../skellyspecs`. The table `[tool.skellyspecs]` of
+`pyproject.toml` gives the pin: `repository` is the address that `checkout` clones, and `commit` is
+the full SHA of the commit that this repository agrees with. `skellytracker/tests/test_skellyspecs.py`
+runs the conformance suites at the same pin.
 
     uv run python tools/skellyspecs_pin.py check            # the sibling checkout holds the pinned commit
     uv run python tools/skellyspecs_pin.py check --exact    # also: its HEAD is the pinned commit
@@ -21,9 +22,8 @@ import re
 import shutil
 import subprocess
 import sys
+import tomllib
 from pathlib import Path
-
-from kit_config import kit_values
 
 ROOT = Path(__file__).resolve().parents[1]
 SIBLING = "skellyspecs"
@@ -34,6 +34,9 @@ _FULL_SHA = re.compile(r"^[0-9a-f]{40}$")
 def use_spec_tools(*subfolders: str) -> None:
     """Put `../skellyspecs/tools` and its given subfolders at the end of `sys.path`.
 
+    Only the tools of the exporter workflow and their tests call it. Do not add a caller: a test
+    against the spec is a test of a conformance suite in `skellyspecs`.
+
     A file of this repository with the same name, for example `kit_config.py`, still wins.
     """
     for folder in (SPECS / "tools", *(SPECS / "tools" / name for name in subfolders)):
@@ -42,11 +45,12 @@ def use_spec_tools(*subfolders: str) -> None:
 
 
 def pin(root: Path = ROOT) -> tuple[str, str]:
-    """Return `(repository, commit)` of the table `[skellyspecs_pin]` of `root/kit.toml`."""
-    table = kit_values(root, "skellyspecs_pin", {"repository": "str", "commit": "str"})
+    """Return `(repository, commit)` of the table `[tool.skellyspecs]` of `root/pyproject.toml`."""
+    data = tomllib.loads((root / "pyproject.toml").read_text(encoding="utf-8"))
+    table = data.get("tool", {}).get("skellyspecs", {})
     repository, commit = table.get("repository", ""), table.get("commit", "")
     if not repository or not _FULL_SHA.match(commit):
-        raise SystemExit("kit.toml [skellyspecs_pin]: give `repository` and a `commit` of 40 hex characters")
+        raise SystemExit("pyproject.toml [tool.skellyspecs]: give `repository` and a `commit` of 40 hex characters")
     return repository, commit
 
 

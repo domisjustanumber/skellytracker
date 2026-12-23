@@ -72,7 +72,7 @@ A spec change must land before the stage of phase 1 that implements it. There is
 
 - The sidecar spec, the pipeline spec, the exporter guide and the spec tools are in the repository
   `skellyspecs`. This repository reads them in the sibling checkout `../skellyspecs`, at the commit
-  of `[skellyspecs_pin]` in `kit.toml`. `tools/skellyspecs_pin.py` checks and clones that checkout.
+  of `[tool.skellyspecs]` in `pyproject.toml`. `tools/skellyspecs_pin.py` checks and clones that checkout.
   A spec change lands in `skellyspecs` first. Then the pin moves here
   ([ADR-2DJ8](decisions/entries/2DJ8-spec-tools-with-no-package-import.md);
   [ADR-S008](decisions/entries/S008-specs-pin-and-links-to-skellyspecs.md)).
@@ -91,9 +91,10 @@ A spec change must land before the stage of phase 1 that implements it. There is
     tool plus the load findings. It gives the package sidecar root to the bundle tool.
   - `skellytracker/tests/repo_tools/sidecar_trace_package.py` gives the trace tool the sidecar resolver and the package root.
     Each command of the trace tool runs through it here.
-  - `skellytracker/tests/spec/test_package_verified_against.py` checks that each `verified_against` entry of the
-    form `skellytracker/<path>.py::<function>` names a function of the package. The vector tool
-    checks only the form of such an entry.
+  - `skellytracker/tests/test_skellyspecs.py` runs the conformance suites of `skellyspecs` on the package at the
+    pinned commit, through `skellytracker/tests/spec/spec_adapter.py`. Before you change the adapter, the
+    expected results or the pin, read the [implementer guide](../skellyspecs/implementer-guide.md). Import no
+    Python code of `skellyspecs` in a new file ([ADR-ST6J](decisions/entries/ST6J-conformance-suites-of-skellyspecs-through-an-adapter.md)).
   - The selector code has its lead copy in the spec, `model-sidecars/reference/sidecar_normalize.py`.
     The package keeps its copy `skellytracker/core/model_spec/sidecar_normalize.py`.
     `skellytracker/tests/spec/test_sidecar_normalize.py` fails when the code of the two copies differs. It
@@ -101,7 +102,9 @@ A spec change must land before the stage of phase 1 that implements it. There is
   - The byte copy of the `parity/` files of a `model` bundle is in
     `skellytracker/tests/sidecar/fixtures/parity/<model_id>/`. The format and the gate of these
     reference files are in the spec.
-  - The spec version stays the skellytracker version.
+  - `formats.toml` of `skellyspecs` gives the version of each spec. `[[tool.skellyspecs.format]]` in
+    `pyproject.toml` declares what this package writes and reads
+    ([ADR-ST6J](decisions/entries/ST6J-conformance-suites-of-skellyspecs-through-an-adapter.md) item 7).
 - The root [decision log](decisions/README.md) is in `decisions/`. The sidecar spec has its own
   [log](../skellyspecs/model-sidecars/decisions/README.md) in `model-sidecars/decisions/` of
   `../skellyspecs` ([section 5](#5-decision-log)).
@@ -172,7 +175,8 @@ uv run python tools/run_checks.py           # the checks before each commit; sto
 uv run python tools/graphify_hooks.py install  # optional code graph; in each checkout, and again after tools/graphify_hook.sh changes
 uv run pytest -m "not video"                # package tests and doc tests; must pass
 uv run pytest tools/tests                   # doc tests only: links, decision log, private data, camera media, line ends, kit text
-uv run pytest skellytracker/tests/spec      # the package against the specs of ../skellyspecs: examples, vectors, traceability
+uv run pytest skellytracker/tests/test_skellyspecs.py  # the conformance suites of ../skellyspecs on the package, at the pin
+uv run pytest skellytracker/tests/spec      # the spec tests of this repository only: traceability, copies, links to the spec
 uv run pytest -o faulthandler_timeout=300   # all tests, with the video tests
 uv run ruff check skellytracker/ tools/ decisions/scripts/  # lint
 ```

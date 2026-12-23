@@ -36,7 +36,7 @@ gives the order of the steps, the inputs, the outputs and the stop points.
 |---|---|
 | The code of each step | `skellytracker/`, for example a function under `skellytracker/core/detectors/processing/` and a rule in `skellytracker/core/model_spec/rules.py` |
 | The line `Implements: <section-id>` | The docstring of each implementing function |
-| The adapter | An entry in `PACKAGE_RUNNERS` of `skellytracker/tests/spec/test_package_vectors.py` that runs the implementing function on one case of `../skellyspecs/model-sidecars/vectors/<section-id>.yaml` |
+| The adapter | An entry in `RUNNERS` of `skellytracker/tests/spec/spec_adapter.py` that runs the implementing function on one case of `../skellyspecs/model-sidecars/vectors/<section-id>.yaml` |
 | The new front matter | `implemented_by`, `status` and `tests` of the section file |
 | The new `verified_against` | The vector file `../skellyspecs/model-sidecars/vectors/<section-id>.yaml` |
 | The new traceability matrix | `../skellyspecs/model-sidecars/TRACEABILITY.md` |
@@ -118,7 +118,7 @@ A skellytracker session must land it first, with the skill
    `for the implementer`.
 4. Write the validator changes in `skellytracker/core/model_spec/rules.py`, with the rule ID of each
    validation rule. Write each new field in `skellytracker/core/model_spec/model.py`.
-5. Write the tests: the adapter in `PACKAGE_RUNNERS`, a test for each rule ID, and a golden parity
+5. Write the tests: the adapter in `RUNNERS`, a test for each rule ID, and a golden parity
    test if the implementer guidance names one.
 6. Write the existing code that the change touches. If no code does a step yet (`missing`), write the
    code that the new code calls or replaces, or `none`.
@@ -163,18 +163,16 @@ A skellytracker session must land it first, with the skill
    `skellytracker/tests/model_spec/test_model_validation.py`.
 3. Add the line `Implements: <section-id>` to the docstring of each implementing function.
 4. Run `skellytracker/tests/spec/test_package_traceability.py`. It checks the `Implements:` lines.
-5. Add an adapter to `PACKAGE_RUNNERS` in `skellytracker/tests/spec/test_package_vectors.py`. Its key is the
-   `path::symbol` of the implementing function. The adapter runs the function on one case and
-   returns the result in the form of `expect`, or `None` when the function cannot run the case. An
-   example is `fit_runner`. Do not add a constant to `../skellyspecs/tools/make_vectors.py`.
-6. The generic test `test_the_package_agrees_exactly_where_verified_against_names_it` runs the
-   adapter on each case of each vector file that names the function in `verified_against`. A case
-   that the entry covers must agree with its `expect`. Each other case of that file must differ, or
-   its adapter result must be `None`. `test_each_package_runner_is_named_in_verified_against` fails
-   when an adapter has no entry, or an entry has no adapter. Do not add a test for one function.
+5. Add an adapter to `RUNNERS` in `skellytracker/tests/spec/spec_adapter.py`. Its key is the section ID.
+   The adapter runs the implementing function on one case and returns the result in the form of
+   `expect`. It raises `NotImplementedError` when the function cannot run the case. An example is
+   `fit_runner`. Do not add a constant to `../skellyspecs/tools/make_vectors.py`.
+6. Remove the row of the section from `skellytracker/tests/spec/spec_expected.toml`. Then run
+   `uv run pytest skellytracker/tests/test_skellyspecs.py`. The suite `model-sidecars` runs the adapter
+   on each case of the vector file of the section. Do not add a test for one function.
 7. Every case must pass. Do not edit `expect` by hand.
 8. Add the golden parity test, if the plan has one.
-9. Add the `path::symbol` of the implementing function (the key of its adapter) to
+9. Add the `path::symbol` of the implementing function to
    `verified_against` in `../skellyspecs/model-sidecars/vectors/<section-id>.yaml`. Then run
    `uv run --directory ../skellyspecs --group specs python tools/make_vectors.py`.
 10. Follow

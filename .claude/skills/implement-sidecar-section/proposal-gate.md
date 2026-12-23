@@ -21,7 +21,7 @@ proposal (6J8E item 6).
    text.
 3. **Apply the patch.** If the record has `skellytracker.patch`, follow
    [Patch review](../../../../skellyspecs/model-sidecars/model-addition-workflow/hand-over.md#patch-review).
-4. **Section gate.** Each vector case of the bundle agrees through its `PACKAGE_RUNNERS` adapter. Add
+4. **Section gate.** Each vector case of the bundle agrees through its adapter in `RUNNERS`. Add
    the skellytracker `path::symbol` to `verified_against`. On a disagreement, never edit `expect`.
    Find the cause. Text that is not clear, or an exporter defect, gives `needs-contributor`. A defect
    of skellytracker gets a fix. A case with no upstream output is verified when skellytracker agrees

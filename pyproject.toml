@@ -271,3 +271,57 @@ lint-fix  = { cmd = "ruff check --fix skellytracker/", help = "Auto-fix all ruff
 test      = { cmd = "pytest", help = "Run full test suite" }
 test-fast = { cmd = "pytest -m 'not video'", help = "Run tests excluding slow video tests" }
 setup-eps = { cmd = "skellytracker-eps install", help = "Install EP packs; takes the flags of skellytracker-eps install" }
+
+# The conformance suites of skellyspecs that this package runs (implementer-guide.md of skellyspecs).
+# `commit` is the default pin of skellyspecs: tools/skellyspecs_pin.py clones the sibling checkout at it.
+# `repository` becomes the address of the freemocap organization when the repository is published there.
+[tool.skellyspecs]
+repository = "https://github.com/domisjustanumber/skellyspecs"
+commit = "ee305d73d8ddfa39a4bfdaf9e1bedae0fe0b721a"
+
+[[tool.skellyspecs.suite]]
+name = "model-sidecars"
+path = "model-sidecars/tests/conformance"
+adapter = "skellytracker.tests.spec.spec_adapter"
+expected = "skellytracker/tests/spec/spec_expected.toml"
+
+[[tool.skellyspecs.suite]]
+name = "model-sidecars-old-resize"
+path = "model-sidecars/tests/conformance"
+adapter = "skellytracker.tests.spec.spec_adapter_old_resize"
+expected = "skellytracker/tests/spec/spec_expected_old_resize.toml"
+pytest_args = ["-k", "pre.resize.letterbox or pre.resize.fit"]
+
+[[tool.skellyspecs.suite]]
+name = "tracker-pipelines"
+path = "tracker-pipelines/tests/conformance"
+adapter = "skellytracker.tests.spec.spec_adapter"
+
+[[tool.skellyspecs.suite]]
+name = "certify-reports"
+path = "certify-reports/tests/conformance"
+adapter = "skellytracker.tests.spec.spec_adapter"
+
+# The exporters write the sidecars, so model-sidecars has no `writes`.
+[[tool.skellyspecs.format]]
+id = "model-sidecars"
+reads = [2]
+
+[[tool.skellyspecs.format]]
+id = "tracker-pipelines"
+writes = "2.0.0-alpha.1"
+reads = [2]
+written_in = [
+    "skellytracker/core/pipelines/loading.py",
+    "skellytracker/core/model_zoo/pipelines/yolox-rtmw-wholebody.pipeline.yaml",
+]
+
+[[tool.skellyspecs.format]]
+id = "certify-reports"
+writes = "1.13.0-alpha.3"
+written_in = ["skellytracker/certification.py"]
+
+[[tool.skellyspecs.format]]
+id = "certify-templates"
+writes = "1.0.0-alpha.2"
+written_in = ["certify-templates.toml"]

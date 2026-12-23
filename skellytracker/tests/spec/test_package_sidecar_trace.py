@@ -17,8 +17,11 @@ from pathlib import Path
 from typing import Any
 
 import pytest
+import skellyspecs_pin
 import yaml
-from test_sidecar_trace import (
+
+skellyspecs_pin.use_spec_tools("tests")
+from test_sidecar_trace import (  # noqa: E402
     BAR,
     BAZ,
     FOO,
@@ -33,9 +36,9 @@ from test_sidecar_trace import (
     write,
 )
 
-import sidecar_trace as st
-from skellytracker.tests.repo_tools import sidecar_trace_package as stp
-from skellytracker.core.model_spec.resolution import resolve_sidecar_composition
+import sidecar_trace as st  # noqa: E402
+from skellytracker.tests.repo_tools import sidecar_trace_package as stp  # noqa: E402
+from skellytracker.core.model_spec.resolution import resolve_sidecar_composition  # noqa: E402
 
 # The host of the trace in the small repositories: the package resolver and the package sidecar root.
 HOST = {"resolve": resolve_sidecar_composition, "package_root": "skellytracker/core/model_zoo"}

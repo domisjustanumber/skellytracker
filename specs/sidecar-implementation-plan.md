@@ -978,8 +978,8 @@ pipeline API. No stage deletes them until the user says so ([ADR-6Z51](../decisi
   it. Otherwise delete the old fragments.
 - Delete the old processing modules (`image_preprocessing.py`, `affine_crop.py`,
   `object_detection_decode.py` and `simcc_decode.py`), `golden_parity.py`,
-  `test_image_preprocessing.py`, `test_object_detection_decode.py`, the old entries of
-  `PACKAGE_RUNNERS` and the old `resolve_overlay_groups`.
+  `test_image_preprocessing.py`, `test_object_detection_decode.py`, the adapter
+  `spec_adapter_old_resize.py` with its suite and the old `resolve_overlay_groups`.
 - Delete `REMOVED_VALUES` and `MERGED_IMAGENET_MODES` in `skellytracker/tests/spec/test_package_traceability.py` when the
   model at `core/sidecar/` has none of those values.
 - Gate: the full suite and the vector tests pass.
@@ -1373,7 +1373,7 @@ that a run with TF32 failed the confidence tolerance.
   tests apart ([`skellytracker/AGENTS.md`](../skellytracker/AGENTS.md#tests)).
 - The MediaPipe tests pass with no change of their expected values, except in the one commit of the
   MediaPipe change and in 2.4.
-- The vector cases of each new `PACKAGE_RUNNERS` entry agree (`uv run pytest tools/tests`).
+- The vector cases of each new adapter in `RUNNERS` agree (`uv run pytest skellytracker/tests/test_skellyspecs.py`).
 - The detector and pipeline tests on generated ONNX models pass on the three operating systems.
 - The exporter parity tests pass locally: the acceptance gate of 0.1 for each new model, against the
   upstream reference output of the exporter.

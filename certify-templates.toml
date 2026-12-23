@@ -4,8 +4,8 @@
 # `common-templates.toml` of skellyspecs holds their entries. `skellytracker/REASON_CODES.md` keeps the meaning of each
 # code for the team. This file gives the text of each code for a person and the sentences of a failure issue.
 # A person writes this file. No code writes it. Each sentence obeys STE (AGENTS.md). Add a code, its line in
-# `REASON_CODES.md` and its entry here in one commit. `skellytracker/tests/test_certify_templates.py` runs the checker
-# `tools/check_certify_templates.py` of `../skellyspecs` on this file with each code that the package can write.
+# `REASON_CODES.md` and its entry here in one commit. `skellytracker/tests/test_skellyspecs.py` runs the suite
+# `certify-reports` of `../skellyspecs` on this file with each code that the package can write.
 #
 # A reason code is fixed and lower case, never the class name of an exception (ADR-9BCA of skellyspecs). An exception
 # with no code of this package gives the common code `raised`, and its class name is the fact `error`. The JPEG codes

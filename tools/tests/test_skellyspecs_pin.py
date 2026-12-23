@@ -30,14 +30,14 @@ def commit(folder: Path, name: str) -> str:
 
 @pytest.fixture
 def repos(tmp_path: Path) -> tuple[Path, Path, str, str]:
-    """A source repository with two commits, and a folder `work/skellytracker` whose kit.toml pins the first."""
+    """A source repository with two commits, and a folder `work/skellytracker` whose pyproject.toml pins the first."""
     source = tmp_path / "source"
     source.mkdir()
     git(source, "init", "--quiet")
     first, second = commit(source, "a"), commit(source, "b")
     root = tmp_path / "work" / "skellytracker"
     root.mkdir(parents=True)
-    (root / "kit.toml").write_text(f'[skellyspecs_pin]\nrepository = "{source.as_posix()}"\ncommit = "{first}"\n', encoding="utf-8")
+    (root / "pyproject.toml").write_text(f'[tool.skellyspecs]\nrepository = "{source.as_posix()}"\ncommit = "{first}"\n', encoding="utf-8")
     return root, source, first, second
 
 
@@ -70,7 +70,7 @@ def test_a_checkout_without_the_pinned_commit_is_a_problem(repos, tmp_path: Path
 
 @pytest.mark.parametrize("table", ["", 'repository = "x"\ncommit = "abc"\n'])
 def test_a_pin_without_a_repository_and_a_full_sha_stops_the_tool(tmp_path: Path, table: str) -> None:
-    (tmp_path / "kit.toml").write_text("[skellyspecs_pin]\n" + table, encoding="utf-8")
+    (tmp_path / "pyproject.toml").write_text("[tool.skellyspecs]\n" + table, encoding="utf-8")
     with pytest.raises(SystemExit):
         sp.pin(tmp_path)
 
