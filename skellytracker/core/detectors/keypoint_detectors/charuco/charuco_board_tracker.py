@@ -124,8 +124,7 @@ class CharucoBoardTracker:
         if timestamp_ms <= self._last_ms:
             raise ValueError(f"timestamp_ms must increase: got {timestamp_ms} after {self._last_ms}")
         self._last_ms = timestamp_ms
-        due = self._tracking or timestamp_ms >= self._next_check_ms - _TIME_TOLERANCE_MS
-        if not due and self._detection is CharucoBoardDetection.IN_VIEW:
+        if not self.checks(timestamp_ms):
             return None
         if self._board is None:
             found = self._for_each_camera(images, lambda camera, image: find_standard_board(image, *self._standard_boards[camera]))
@@ -137,6 +136,11 @@ class CharucoBoardTracker:
         points = self._for_each_camera(images, lambda camera, image: self._detectors[camera].detect(image))
         self._saw_marker(any(camera_points.n_valid for camera_points in points.values()), timestamp_ms)
         return points
+
+    def checks(self, timestamp_ms: int | float) -> bool:
+        """True when `process` checks a call at this time. A caller that reads frames from a file can skip the others."""
+        return (self._detection is CharucoBoardDetection.EVERY_FRAME or self._tracking
+                or timestamp_ms >= self._next_check_ms - _TIME_TOLERANCE_MS)
 
     def start(self, *, images: Mapping[CameraId, NDArray[np.uint8]], timestamp_ms: int | float) -> Future[dict[CameraId, Keypoints] | None]:
         """Run `process` on a thread of the tracker. `result()` gives its result, or raises its error."""

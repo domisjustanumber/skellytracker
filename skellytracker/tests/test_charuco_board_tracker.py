@@ -132,6 +132,17 @@ class CharucoBoardTrackerResultTests(unittest.TestCase):
             self.assertFalse(tracker.tracking)
 
 
+    def test_checks_tells_which_calls_the_tracker_checks(self) -> None:
+        with CharucoBoardTracker(camera_ids=(0,), board=LETTER) as tracker:
+            told, checked = [], []
+            for frame in range(30):
+                time = frame * 1000 / 30
+                told.append(tracker.checks(time))
+                checked.append(tracker.process(images={0: BLANK}, timestamp_ms=time) is not None)
+        self.assertEqual(told, checked)
+        self.assertEqual([frame for frame, check in enumerate(told) if check], [0, 1, 3, 6, 10, 15, 21, 28])
+
+
 class CharucoBoardTrackerEveryFrameTests(unittest.TestCase):
     def test_every_frame_checks_each_call_with_no_board_in_view(self) -> None:
         with CharucoBoardTracker(camera_ids=(0,), board=LETTER, detection=CharucoBoardDetection.EVERY_FRAME) as tracker:
