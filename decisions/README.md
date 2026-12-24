@@ -21,6 +21,7 @@ These entries are `accepted`.
 
 | # | Decision | Status |
 |---|----------|--------|
+| [C7BT](entries/C7BT-board-tracker-detects-only-while-a-board-is-in-view.md) | `CharucoBoardTracker` detects each frame while a marker is in view and searches with waits of up to 1 s, by frame time; it finds a standard board; `every_frame` checks each call | accepted |
 | [W3DM](entries/W3DM-directml-leaves-the-field-test.md) | `directml` is `ready` with no opt-in and no certify report; Auto never selects it | accepted |
 | [H2VD](entries/H2VD-offers-editing-and-ep-choice-for-an-application.md) | What an application needs: pipeline offers, a safe save for the user, all problems of a config, the facts of the format, the EP choice with its texts | accepted |
 | [P3Y5](entries/P3Y5-first-upstream-release-of-the-pipelines.md) | First upstream release of the pipelines: beside the old tracker, `cuda` pack for both, decoded frames only, no certify, check rule off by default | accepted |
@@ -43,7 +44,6 @@ These entries wait for a decision.
 
 | # | Decision | Section | Status |
 |---|----------|---------|--------|
-| [C7BT](entries/C7BT-board-tracker-detects-only-while-a-board-is-in-view.md) | `CharucoBoardTracker` detects each frame while a board is in view and searches with waits of up to 1 s, by frame time; it finds a standard board | none | proposed |
 | [ST6J](entries/ST6J-conformance-suites-of-skellyspecs-through-an-adapter.md) | The conformance suites of skellyspecs run through an adapter; the pin is in `pyproject.toml`; no import of skellyspecs | none | proposed |
 
 The older entries are in [historical.md](historical.md), and the measurements are in [evidence.md](evidence.md).

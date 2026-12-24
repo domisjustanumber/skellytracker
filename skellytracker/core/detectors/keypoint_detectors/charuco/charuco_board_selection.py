@@ -34,8 +34,8 @@ def new_standard_board_detectors() -> tuple[cv2.aruco.ArucoDetector, dict[Standa
 
 def find_standard_board(
     image: NDArray[np.uint8], marker_detector: cv2.aruco.ArucoDetector, board_detectors: dict[StandardCharucoBoard, Any],
-) -> StandardCharucoBoard | None:
-    """The first standard board with six corners that are not on one line in `image`, or None.
+) -> tuple[StandardCharucoBoard | None, bool]:
+    """The first standard board with six corners that are not on one line in `image`, or None, and whether `image` has a marker.
 
     It searches the markers one time and tries each board on them, 5x3 before 7x5.
     """
@@ -44,15 +44,15 @@ def find_standard_board(
     gray = cv2.cvtColor(image, cv2.COLOR_BGR2GRAY) if image.ndim == 3 else image
     marker_corners, marker_ids, _ = marker_detector.detectMarkers(gray)
     if marker_ids is None or len(marker_ids) == 0:  # OpenCV 5.1 gives an empty array
-        return None
+        return None, False
     for preset, detector in board_detectors.items():
         _, corner_ids, _, _ = detector.detectBoard(gray, markerCorners=marker_corners, markerIds=marker_ids)
         if corner_ids is None or len(corner_ids) < 6:
             continue
         board_points = preset.board_definition().cv2_board.getChessboardCorners()[corner_ids.reshape(-1), :2]
         if np.linalg.matrix_rank(board_points - board_points.mean(axis=0)) >= 2:
-            return preset
-    return None
+            return preset, True
+    return None, True
 
 
 @dataclass
@@ -80,7 +80,7 @@ class CharucoBoardSelector:
     def observe_image(self, *, image: NDArray[np.uint8]) -> CharucoBoardDefinition | None:
         if self._selected_board is not None:
             return self._selected_board
-        preset = find_standard_board(image, self._marker_detector, self._board_detectors)
+        preset, _ = find_standard_board(image, self._marker_detector, self._board_detectors)
         if preset is not None:
             self._selected_board = preset.board_definition()
         return self._selected_board

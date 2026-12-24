@@ -29,6 +29,8 @@ with CharucoBoardTracker(camera_ids=camera_ids) as tracker:
 `points` is None for a call that the tracker did not check. `tracker.start(...)` runs the same call on a thread
 of the tracker and returns a future, so that other work can run at the same time.
 
+`CharucoBoardTracker(..., detection=CharucoBoardDetection.EVERY_FRAME)` checks each call and never waits.
+
 ## Multi-camera calibration workflow (freemocap)
 
 Multi-camera calibration estimates the 3D pose of each camera relative to a shared world frame. The Charuco board is the shared reference: it has a known geometry, and its corners can be detected from multiple viewpoints simultaneously.

@@ -1,10 +1,12 @@
 import unittest
 
+import cv2
 import numpy as np
 from numpy.typing import NDArray
 
 from skellytracker.core.detectors.keypoint_detectors.charuco import (
     CharucoBoardDefinition,
+    CharucoBoardDetection,
     CharucoBoardTracker,
     CharucoDetector,
     CharucoDetectorConfig,
@@ -18,6 +20,13 @@ LETTER = StandardCharucoBoard.LETTER_5X3.board_definition()
 
 def board_image(board: CharucoBoardDefinition) -> NDArray[np.uint8]:
     return board.cv2_board.generateImage((board.squares_x * 120, board.squares_y * 120), marginSize=30)
+
+
+def marker_image() -> NDArray[np.uint8]:
+    """One marker of the standard boards on a blank image: a marker, and no board that can be named."""
+    image = BLANK.copy()
+    image[100:220, 100:220] = cv2.aruco.generateImageMarker(LETTER.aruco_dictionary, 0, 120)
+    return image
 
 
 def checked_times(tracker: CharucoBoardTracker, *, frame_ms: float, until_ms: float) -> list[float]:
@@ -99,6 +108,47 @@ class CharucoBoardTrackerResultTests(unittest.TestCase):
             # The board type stays for the run: an other standard board gives no corner of its own.
             other = tracker.process(images={0: board_image(LETTER)}, timestamp_ms=300.0)[0]
             self.assertEqual(other.names, test_board.all_point_names)
+
+
+    def test_unknown_board_checks_each_frame_from_the_first_marker(self) -> None:
+        test_board = StandardCharucoBoard.TEST_7X5.board_definition()
+        with CharucoBoardTracker(camera_ids=(0, 1)) as tracker:
+            self.assertIsNone(tracker.process(images={0: BLANK, 1: BLANK}, timestamp_ms=0))
+            # The check at 40 ms sees a marker. With no marker, the next check is 66.7 ms later.
+            self.assertIsNone(tracker.process(images={0: BLANK, 1: marker_image()}, timestamp_ms=40))
+            self.assertTrue(tracker.tracking)
+            self.assertIsNone(tracker.board)
+            named = tracker.process(images={0: board_image(test_board), 1: BLANK}, timestamp_ms=50)
+            self.assertEqual(tracker.board, test_board)
+            self.assertGreater(named[0].n_valid, 0)
+
+    def test_unknown_board_searches_again_one_second_after_the_last_marker(self) -> None:
+        with CharucoBoardTracker(camera_ids=(0,)) as tracker:
+            tracker.process(images={0: marker_image()}, timestamp_ms=0)
+            for time in range(10, 1000, 10):
+                tracker.process(images={0: BLANK}, timestamp_ms=time)
+                self.assertTrue(tracker.tracking, time)
+            tracker.process(images={0: BLANK}, timestamp_ms=1000)
+            self.assertFalse(tracker.tracking)
+
+
+class CharucoBoardTrackerEveryFrameTests(unittest.TestCase):
+    def test_every_frame_checks_each_call_with_no_board_in_view(self) -> None:
+        with CharucoBoardTracker(camera_ids=(0,), board=LETTER, detection=CharucoBoardDetection.EVERY_FRAME) as tracker:
+            checked = checked_times(tracker, frame_ms=10.0, until_ms=3000)
+        self.assertEqual(len(checked), 301)
+
+    def test_every_frame_names_an_unknown_board_on_its_first_frame(self) -> None:
+        with CharucoBoardTracker(camera_ids=(0,), detection=CharucoBoardDetection.EVERY_FRAME) as tracker:
+            for time in range(0, 500, 10):
+                self.assertIsNone(tracker.process(images={0: BLANK}, timestamp_ms=time))
+            self.assertGreater(tracker.process(images={0: board_image(LETTER)}, timestamp_ms=500)[0].n_valid, 0)
+            self.assertEqual(tracker.board, LETTER)
+
+    def test_the_default_is_in_view(self) -> None:
+        with CharucoBoardTracker(camera_ids=(0,)) as tracker:
+            self.assertEqual(tracker.detection, CharucoBoardDetection.IN_VIEW)
+        self.assertEqual([mode.value for mode in CharucoBoardDetection], ["in_view", "every_frame"])
 
 
 class CharucoBoardTrackerCallTests(unittest.TestCase):
