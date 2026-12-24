@@ -483,6 +483,8 @@ def test_the_timing_file_starts_with_the_header_and_holds_one_event_for_each_spa
     person = nodes["person"]
     assert (person["key"], person["size"], person["precision"], person["batching"]) == ("demo@demo-exporter==0.1.0", "n", "fp32", 1)
     assert len(person["sidecar_sha256"]) == 64 and len(person["artifact_sha256"]) == 64
+    models = {node_id: tuple(nodes[node_id][key] for key in ("artifact_filename", "input_width", "input_height")) for node_id in ("person", "body", "crop")}
+    assert models == {"person": ("demo-n_b3_fp32.onnx", 32, 32), "body": ("demo-body-m_b3_fp32.onnx", 12, 16), "crop": (None, None, None)}
     assert tuple(person["execution"]) == timing.EXECUTION_FIELDS
     assert (person["execution"]["requested_ep"], person["execution"]["used_ep"]) == ("cpu", "cpu")
     assert person["execution"]["cpu_nodes"] > 0 and person["execution"]["cpu_op_types"]
@@ -518,10 +520,17 @@ def test_a_node_that_an_empty_input_stops_gives_no_timing_event(root: Path) -> N
     ]
 
 
+def one_model(path: Path) -> list[dict]:
+    """The records of a timing file without the events of the detector: the aggregator takes one model node."""
+    return [record for record in timing.read_timing(path) if record.get("node_id") != "person"]
+
+
 def test_the_aggregator_gives_the_skellybench_timing_record_of_a_timing_file_of_a_run(root: Path, tmp_path: Path) -> None:
     path = tmp_path / "timing.jsonl"
     timed_run(root, path, values=(1, 1, 1, 1))
-    record = timing.skellybench_timing(path)
+    with pytest.raises(ValueError, match=r"\['body', 'person'\]"):
+        timing.skellybench_timing(path)
+    record = timing.skellybench_timing(one_model(path))
     assert set(record["stages_ms_per_image"]) == set(timing.STAGES) and all(value > 0 for value in record["stages_ms_per_image"].values())
     assert record["ms_per_image"] > 0 and record["images_per_second"] == pytest.approx(1000 / record["ms_per_image"])
     assert record["excluded_ms_per_image"][timing.GLUE_STAGE] > 0  # the `run` spans of `trigger` and `crop`
@@ -533,7 +542,7 @@ def test_the_aggregator_output_of_a_run_passes_the_skellybench_schema(root: Path
     path = tmp_path / "timing.jsonl"
     timed_run(root, path)
     stages = dict.fromkeys((*timing.STAGES, timing.GLUE_STAGE), "text")
-    schema.validate_timing(timing.skellybench_timing(path), mode="host", protocol={"excluded_stages": [timing.GLUE_STAGE], "stage_definitions": {"host": stages}})
+    schema.validate_timing(timing.skellybench_timing(one_model(path)), mode="host", protocol={"excluded_stages": [timing.GLUE_STAGE], "stage_definitions": {"host": stages}})
 
 
 def test_one_model_node_gives_its_stage_providers_to_the_aggregator(root: Path) -> None:

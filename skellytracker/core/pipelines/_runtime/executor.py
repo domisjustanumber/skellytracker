@@ -307,7 +307,11 @@ class Executor:
             plan, model = self.plans.get(node.id), self.resolved.nodes[node.id].model
             facts: dict[str, Any] = {}
             if plan is not None:
-                facts = {"sidecar_sha256": model.sidecar_sha256, "artifact_sha256": plan.artifact_sha256, "precision": plan.precision}
+                height, width = model.sidecar.size(model.size).input.shape[2:]  # always NCHW (common.input)
+                facts = {
+                    "sidecar_sha256": model.sidecar_sha256, "artifact_sha256": plan.artifact_sha256, "artifact_filename": plan.filename,
+                    "input_width": width, "input_height": height, "precision": plan.precision,
+                }
             if node.id in opened:
                 # the item of a node with a session on each of two or more GPUs is that of the first GPU (pipeline.timing, Fields)
                 first = opened[node.id][0]

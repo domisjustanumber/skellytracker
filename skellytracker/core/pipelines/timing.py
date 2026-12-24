@@ -35,7 +35,8 @@ HEADER_FIELDS = (
     "image_list_sha256", "camera_ids", "pipeline_sha256", "spans_on", "jpeg_decode", "nodes",
 )
 NODE_ITEM_FIELDS = (
-    "id", "type", "batching", "inputs", "key", "sidecar_sha256", "artifact_sha256", "size", "precision",
+    "id", "type", "batching", "inputs", "key", "sidecar_sha256", "artifact_sha256", "artifact_filename",
+    "input_width", "input_height", "size", "precision",
     "execution", "stage_providers", "shared_with",
 )
 EXECUTION_FIELDS = ("requested_ep", "used_ep", "device", "gpu_uuid", "ep_device_id", "ep_options", "cpu_nodes", "cpu_op_types", "cpu_threads")
@@ -107,6 +108,9 @@ def make_node_item(
     batching: Any = None,
     sidecar_sha256: str | None = None,
     artifact_sha256: str | None = None,
+    artifact_filename: str | None = None,
+    input_width: int | None = None,
+    input_height: int | None = None,
     precision: str | None = None,
     execution: Mapping[str, Any] | None = None,
     stage_providers: Mapping[str, str | None] | None = None,
@@ -121,7 +125,8 @@ def make_node_item(
       an item of a variadic node. `port` is `<node>.<port>`. `prev` is true for an `@prev` input.
     - `key`, `size`: the params of the node, or null.
     - `sidecar_sha256`, `precision`: the resolved value that the caller gives, else the param, or null.
-    - `artifact_sha256`: the SHA-256 of the ONNX file, or null.
+    - `artifact_sha256`, `artifact_filename`: the SHA-256 and the filename of the ONNX file, or null.
+    - `input_width`, `input_height`: the size of the model input in pixels, or null.
     - `batching`: the batch of the session. The spec does not fix its form.
     - `execution`: null, or a mapping with exactly `EXECUTION_FIELDS`.
     - `stage_providers`: null, or `{preprocess, inference, postprocess}`, each an EP name or null.
@@ -139,6 +144,7 @@ def make_node_item(
     return {
         "id": node.id, "type": node.type, "batching": batching, "inputs": inputs, "key": params.get("key"),
         "sidecar_sha256": sidecar_sha256 or params.get("sidecar_sha256"), "artifact_sha256": artifact_sha256,
+        "artifact_filename": artifact_filename, "input_width": input_width, "input_height": input_height,
         "size": params.get("size"), "precision": precision or params.get("precision"),
         "execution": None if execution is None else dict(execution),
         "stage_providers": None if stage_providers is None else dict(stage_providers),
@@ -236,13 +242,14 @@ def duration_ms(event: Mapping[str, Any]) -> float:
 
 
 def skellybench_timing(records: str | Path | Iterable[Mapping[str, Any]]) -> dict[str, Any]:
-    """Aggregate the headers and the events of a run to the skellybench timing record.
+    """Aggregate the headers and the events of a run with one model node to the skellybench timing record.
 
-    `records` is the path of a timing JSONL file, or the headers and the events in file order.
+    `records` is the path of a timing JSONL file, or the headers and the events in file order. Events of
+    two or more model nodes are refused: one value for each stage cannot hold the times of two models.
 
     - `stages_ms_per_image`: for each stage, the sum of the model span times divided by the sum of
       `batch_size` of those events, or null when no event has the stage. The model spans are the
-      spans of each `onnx_model` node and the `run` span of each `mediapipe_tasks` node.
+      spans of an `onnx_model` node and the `run` span of a `mediapipe_tasks` node.
     - `excluded_ms_per_image`: the `run` time of the glue nodes for each image, under `GLUE_STAGE`.
     - The events of the reserved source `frame` (`decode`, `upload`) are in no stage and not in
       `excluded_ms_per_image`: their time is a part of `pipeline.run`.
@@ -258,6 +265,7 @@ def skellybench_timing(records: str | Path | Iterable[Mapping[str, Any]]) -> dic
     glue_ms = run_ms = 0.0
     run_images = 0
     images: set[tuple[Any, Any]] = set()
+    timed_models: set[str] = set()
     for record in records:
         if "schema" in record:
             if record["schema"] != TIMING_SCHEMA:
@@ -277,10 +285,13 @@ def skellybench_timing(records: str | Path | Iterable[Mapping[str, Any]]) -> dic
         if node_type not in MODEL_NODE_TYPES:
             glue_ms += duration_ms(record)
             continue
+        timed_models.add(record["node_id"])
         # the `run` span of a `mediapipe_tasks` node counts as the stage `inference` (pipeline.timing, Implementer guidance)
         stage = record["span"] if node_type == "onnx_model" else "inference"
         time_ms[stage] += duration_ms(record)
         count[stage] += record["batch_size"]
+    if len(timed_models) > 1:
+        raise ValueError(f"the events hold the times of the model nodes {sorted(timed_models)}; the timing record holds one model")
     stages = {stage: time_ms[stage] / count[stage] if count[stage] else None for stage in STAGES}
     total = run_ms / run_images if run_images else sum(value for value in stages.values() if value is not None)
     if total <= 0:

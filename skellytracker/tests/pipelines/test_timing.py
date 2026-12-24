@@ -98,12 +98,14 @@ def test_event_fields_and_derive_helpers():
 def test_node_item_fields():
     cfg = config()
     item = timing.make_node_item(
-        cfg.nodes[3], batching={"batch": 3}, sidecar_sha256="a" * 64, artifact_sha256="b" * 64, precision="fp16",
+        cfg.nodes[3], batching={"batch": 3}, sidecar_sha256="a" * 64, artifact_sha256="b" * 64, artifact_filename="m.onnx",
+        input_width=192, input_height=256, precision="fp16",
         execution=EXECUTION, stage_providers={"preprocess": None, "inference": "cuda", "postprocess": None}, shared_with=["other"],
     )
     assert tuple(item) == timing.NODE_ITEM_FIELDS
     assert (item["id"], item["type"], item["key"], item["size"], item["precision"]) == ("wholebody", "onnx_model", "rtmw@x", "m", "fp16")
     assert item["inputs"] == [{"name": "image", "port": "frame.image", "prev": False}, {"name": "boxes", "port": "crop.boxes", "prev": False}]
+    assert (item["artifact_filename"], item["input_width"], item["input_height"]) == ("m.onnx", 192, 256)
     assert tuple(item["execution"]) == timing.EXECUTION_FIELDS
     trigger = timing.make_node_item(cfg.nodes[0])
     assert trigger["inputs"][0] == {"name": "previous_keypoints", "port": "wholebody.keypoints", "prev": True}
@@ -201,6 +203,13 @@ def test_the_times_of_a_node_with_a_session_on_each_of_two_gpus_are_the_times_of
     second = timing.make_event([(0, 2)], "wholebody", "inference", 8_000_000, 12_000_000)
     record = timing.skellybench_timing([header, first, second])
     assert record["stages_ms_per_image"]["inference"] == 4.0  # (8 ms + 4 ms) / 3 images: no part for each GPU
+
+
+def test_skellybench_timing_refuses_the_events_of_two_model_nodes():
+    records = run_records()
+    records.append(timing.make_event([(0, 0)], "hands", "run", 0, 6_000_000))
+    with pytest.raises(ValueError, match=r"\['hands', 'wholebody'\]"):
+        timing.skellybench_timing(records)
 
 
 def test_skellybench_timing_passes_the_skellybench_schema():
