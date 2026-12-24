@@ -43,6 +43,7 @@ These entries wait for a decision.
 
 | # | Decision | Section | Status |
 |---|----------|---------|--------|
+| [C7BT](entries/C7BT-board-tracker-detects-only-while-a-board-is-in-view.md) | `CharucoBoardTracker` detects each frame while a board is in view and searches with waits of up to 1 s, by frame time; it finds a standard board | none | proposed |
 | [ST6J](entries/ST6J-conformance-suites-of-skellyspecs-through-an-adapter.md) | The conformance suites of skellyspecs run through an adapter; the pin is in `pyproject.toml`; no import of skellyspecs | none | proposed |
 
 The older entries are in [historical.md](historical.md), and the measurements are in [evidence.md](evidence.md).

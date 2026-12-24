@@ -11,6 +11,24 @@ Detects a [Charuco board](https://docs.opencv.org/4.x/df/d4a/tutorial_charuco_de
 
 The number of points is fixed per board regardless of how many corners were actually detected in a given frame.
 
+## Detect only while a board is in view
+
+`CharucoBoardTracker` decides when to detect (ADR-C7BT). Give it each frame set and the time of the frames. It
+detects in each call while a camera sees the board, and it searches with waits of up to 1 s when no camera
+sees one. With no `board`, it finds a standard board (5x3 or 7x5) and keeps it for the run.
+
+```python
+from skellytracker.core.detectors.keypoint_detectors.charuco import CharucoBoardTracker
+
+with CharucoBoardTracker(camera_ids=camera_ids) as tracker:
+    for timestamp_ms, images in synchronized_frame_stream:
+        points = tracker.process(images=images, timestamp_ms=timestamp_ms)  # camera id -> Keypoints, or None
+    tracker.board  # the board that it found, or None
+```
+
+`points` is None for a call that the tracker did not check. `tracker.start(...)` runs the same call on a thread
+of the tracker and returns a future, so that other work can run at the same time.
+
 ## Multi-camera calibration workflow (freemocap)
 
 Multi-camera calibration estimates the 3D pose of each camera relative to a shared world frame. The Charuco board is the shared reference: it has a known geometry, and its corners can be detected from multiple viewpoints simultaneously.

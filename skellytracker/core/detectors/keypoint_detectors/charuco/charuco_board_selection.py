@@ -1,6 +1,7 @@
 from collections.abc import Iterable
 from dataclasses import dataclass, field
 from enum import StrEnum
+from typing import Any
 
 import cv2
 import numpy as np
@@ -25,6 +26,35 @@ class CharucoBoardSelectionError(ValueError):
     """Images do not establish exactly one supported calibration board."""
 
 
+def new_standard_board_detectors() -> tuple[cv2.aruco.ArucoDetector, dict[StandardCharucoBoard, cv2.aruco.CharucoDetector]]:
+    """The marker detector and the detector of each standard board, for `find_standard_board`."""
+    marker_detector = cv2.aruco.ArucoDetector(StandardCharucoBoard.LETTER_5X3.board_definition().aruco_dictionary)
+    return marker_detector, {preset: cv2.aruco.CharucoDetector(preset.board_definition().cv2_board) for preset in StandardCharucoBoard}
+
+
+def find_standard_board(
+    image: NDArray[np.uint8], marker_detector: cv2.aruco.ArucoDetector, board_detectors: dict[StandardCharucoBoard, Any],
+) -> StandardCharucoBoard | None:
+    """The first standard board with six corners that are not on one line in `image`, or None.
+
+    It searches the markers one time and tries each board on them, 5x3 before 7x5.
+    """
+    if image.dtype != np.uint8 or image.ndim not in (2, 3) or image.size == 0:
+        raise ValueError("Board selection requires a nonempty uint8 grayscale or BGR image")
+    gray = cv2.cvtColor(image, cv2.COLOR_BGR2GRAY) if image.ndim == 3 else image
+    marker_corners, marker_ids, _ = marker_detector.detectMarkers(gray)
+    if marker_ids is None or len(marker_ids) == 0:  # OpenCV 5.1 gives an empty array
+        return None
+    for preset, detector in board_detectors.items():
+        _, corner_ids, _, _ = detector.detectBoard(gray, markerCorners=marker_corners, markerIds=marker_ids)
+        if corner_ids is None or len(corner_ids) < 6:
+            continue
+        board_points = preset.board_definition().cv2_board.getChessboardCorners()[corner_ids.reshape(-1), :2]
+        if np.linalg.matrix_rank(board_points - board_points.mean(axis=0)) >= 2:
+            return preset
+    return None
+
+
 @dataclass
 class CharucoBoardSelector:
     """Lock the first supported board, testing 5x3 before 7x5 in each image.
@@ -45,35 +75,15 @@ class CharucoBoardSelector:
     def __post_init__(self) -> None:
         if self.maximum_skipped_frames < 1:
             raise ValueError("Maximum skipped frames must be positive")
-        self._marker_detector = cv2.aruco.ArucoDetector(
-            StandardCharucoBoard.LETTER_5X3.board_definition().aruco_dictionary,
-        )
-        self._board_detectors = {
-            preset: cv2.aruco.CharucoDetector(preset.board_definition().cv2_board)
-            for preset in StandardCharucoBoard
-        }
+        self._marker_detector, self._board_detectors = new_standard_board_detectors()
 
     def observe_image(self, *, image: NDArray[np.uint8]) -> CharucoBoardDefinition | None:
         if self._selected_board is not None:
             return self._selected_board
-        if image.dtype != np.uint8 or image.ndim not in (2, 3) or image.size == 0:
-            raise ValueError("Board selection requires a nonempty uint8 grayscale or BGR image")
-        gray = cv2.cvtColor(image, cv2.COLOR_BGR2GRAY) if image.ndim == 3 else image
-        marker_corners, marker_ids, _ = self._marker_detector.detectMarkers(gray)
-        if marker_ids is None or len(marker_ids) == 0:  # OpenCV 5.1 gives an empty array
-            return None
-        for preset, detector in self._board_detectors.items():
-            corners, corner_ids, _, _ = detector.detectBoard(
-                gray, markerCorners=marker_corners, markerIds=marker_ids,
-            )
-            if corner_ids is None or len(corner_ids) < 6:
-                continue
-            board_points = preset.board_definition().cv2_board.getChessboardCorners()[corner_ids.reshape(-1), :2]
-            if np.linalg.matrix_rank(board_points - board_points.mean(axis=0)) < 2:
-                continue
+        preset = find_standard_board(image, self._marker_detector, self._board_detectors)
+        if preset is not None:
             self._selected_board = preset.board_definition()
-            return self._selected_board
-        return None
+        return self._selected_board
 
     def search_frame(
         self, *, frame_number: int, images: Iterable[NDArray[np.uint8]],

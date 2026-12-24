@@ -17,6 +17,9 @@ from skellytracker.core.detectors.keypoint_detectors.charuco.charuco_board_pose 
     compute_board_pose,
     transform_to_camera_coordinates,
 )
+from skellytracker.core.detectors.keypoint_detectors.charuco.charuco_board_tracker import (
+    CharucoBoardTracker,
+)
 from skellytracker.core.detectors.keypoint_detectors.charuco.charuco_detector import (
     CharucoDetector,
 )
@@ -32,6 +35,7 @@ __all__ = [
     "CharucoBoardSelector",
     "StandardCharucoBoard",
     "CharucoBoardDefinition",
+    "CharucoBoardTracker",
     "CharucoDetector",
     "CharucoDetectorConfig",
     "CharucoAnnotator",
