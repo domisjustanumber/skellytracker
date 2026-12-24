@@ -37,7 +37,7 @@ HEADER_FIELDS = (
 NODE_ITEM_FIELDS = (
     "id", "type", "batching", "inputs", "key", "sidecar_sha256", "artifact_sha256", "artifact_filename",
     "input_width", "input_height", "size", "precision",
-    "execution", "stage_providers", "shared_with",
+    "execution", "stage_providers", "shared_with", "external_source",
 )
 EXECUTION_FIELDS = ("requested_ep", "used_ep", "device", "gpu_uuid", "ep_device_id", "ep_options", "cpu_nodes", "cpu_op_types", "cpu_threads")
 # The stages of the skellybench timing record.
@@ -115,6 +115,7 @@ def make_node_item(
     execution: Mapping[str, Any] | None = None,
     stage_providers: Mapping[str, str | None] | None = None,
     shared_with: Sequence[str] = (),
+    external_source: str | None = None,
 ) -> dict[str, Any]:
     """Return the node item of one node config, for `nodes` of the header and of `tap.json`.
 
@@ -131,6 +132,7 @@ def make_node_item(
     - `execution`: null, or a mapping with exactly `EXECUTION_FIELDS`.
     - `stage_providers`: null, or `{preprocess, inference, postprocess}`, each an EP name or null.
     - `shared_with`: the ids of the other nodes of the run that use the same session.
+    - `external_source`: the source of the boxes that replace the node when no run made them, or null.
     """
     if execution is not None and set(execution) != set(EXECUTION_FIELDS):
         raise ValueError(f"execution must have exactly the keys {list(EXECUTION_FIELDS)}")
@@ -148,7 +150,7 @@ def make_node_item(
         "size": params.get("size"), "precision": precision or params.get("precision"),
         "execution": None if execution is None else dict(execution),
         "stage_providers": None if stage_providers is None else dict(stage_providers),
-        "shared_with": list(shared_with),
+        "shared_with": list(shared_with), "external_source": external_source,
     }
 
 

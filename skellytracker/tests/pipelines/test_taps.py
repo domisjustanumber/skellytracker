@@ -292,6 +292,63 @@ def test_v_pipeline_taps_3_a_replay_compares_each_match_field_of_tap_json(root: 
         start(root, replay_config(), image_ids=IMAGE_IDS, tap_dir=taps)
 
 
+def write_external_boxes(taps: Path, **changes: Any) -> None:
+    """Replace the manifest of the boxes with one that another program writes: only the match fields and the source."""
+    manifest = json.loads((taps / "boxes" / "tap.json").read_text(encoding="utf-8"))
+    needed = {name: manifest[name] for name in ("schema", "port", "port_type", "image_list_sha256", "camera_ids", "running_mode")}
+    (taps / "boxes" / "tap.json").write_text(json.dumps({**needed, "external_source": "hand labels", **changes}), encoding="utf-8")
+
+
+def test_a_replay_takes_boxes_from_outside_a_run_and_each_file_of_the_run_names_their_source(root: Path, taps: Path, tmp_path: Path) -> None:
+    write_external_boxes(taps)
+    data = replay_config(object_decode={"min_score": 0.5})  # not the params of the record: no node of the run made the boxes
+    data["instrumentation"]["taps"].append({"action": "record", "port": "body.keypoints", "name": "outside-points"})
+    results = run_frames(start(root, data, image_ids=IMAGE_IDS, tap_dir=taps, timing="on", timing_sink=tmp_path / "timing.jsonl"))
+    np.testing.assert_allclose(results[0]["person.boxes"].boxes, [[6, 6, 8, 8, 0], [25, 25, 10, 10, 0]])
+    assert results[0]["node_ran"] == {"person": False, "body": True}
+    header = lines_of(tmp_path / "timing.jsonl")[0]
+    points = json.loads((taps / "outside-points" / "tap.json").read_text(encoding="utf-8"))
+    for nodes in (header["nodes"], points["nodes"]):
+        assert {item["id"]: item["external_source"] for item in nodes} == {"person": "hand labels", "body": None}
+    # The points of that run are not points of the models of the file.
+    data["outputs"] = {"wholebody": "body.keypoints"}
+    data["instrumentation"] = {"taps": [{"action": "replay", "port": "body.keypoints", "name": "outside-points"}]}
+    with pytest.raises(ValueError, match="V-pipeline.taps-3.*the boxes of the node person came from outside: 'hand labels'"):
+        start(root, data, image_ids=IMAGE_IDS, tap_dir=taps)
+
+
+@pytest.mark.parametrize("field", ["schema", "port", "port_type", "image_list_sha256", "camera_ids", "running_mode"])
+def test_v_pipeline_taps_3_a_replay_compares_the_other_fields_of_boxes_from_outside_a_run(root: Path, taps: Path, field: str) -> None:
+    write_external_boxes(taps, **{field: "other"})
+    with pytest.raises(ValueError, match=f"V-pipeline.taps-3.*does not agree with the run in `{field}`"):
+        start(root, replay_config(), image_ids=IMAGE_IDS, tap_dir=taps)
+
+
+def test_v_pipeline_taps_6_a_replay_checks_the_rows_of_boxes_from_outside_a_run(root: Path, taps: Path) -> None:
+    write_external_boxes(taps)
+    lines = lines_of(taps / "boxes" / "boxes.jsonl")
+    lines[0]["row"] = 2
+    write_lines(taps / "boxes" / "boxes.jsonl", lines)
+    with pytest.raises(ValueError, match="V-pipeline.taps-6.*`row` is 2"):
+        start(root, replay_config(), image_ids=IMAGE_IDS, tap_dir=taps)
+
+
+@pytest.mark.parametrize("source", ["", " ", True, 5])
+def test_v_pipeline_taps_8_a_replay_refuses_an_external_source_that_is_not_a_name(root: Path, taps: Path, source: Any) -> None:
+    write_external_boxes(taps, external_source=source)
+    with pytest.raises(ValueError, match="V-pipeline.taps-8.*must be the name of the source"):
+        start(root, replay_config(), image_ids=IMAGE_IDS, tap_dir=taps)
+
+
+def test_v_pipeline_taps_8_only_boxes_can_come_from_outside_a_run(root: Path, taps: Path) -> None:
+    edit_manifest(taps / "points", lambda manifest: manifest.update(external_source="hand labels"))
+    data = detector_pipeline(max_instances=2)
+    data["outputs"] = {"wholebody": "body.keypoints"}
+    data["instrumentation"] = {"taps": [{"action": "replay", "port": "body.keypoints", "name": "points"}]}
+    with pytest.raises(ValueError, match="V-pipeline.taps-8.*body.keypoints is keypoints; only boxes"):
+        start(root, data, image_ids=IMAGE_IDS, tap_dir=taps)
+
+
 def test_a_replay_takes_a_tap_whose_information_fields_differ(root: Path, taps: Path) -> None:
     def change(manifest: dict) -> None:
         manifest.update(pipeline_sha256="0" * 64, run_id="other", skellytracker_version="0.0.0")

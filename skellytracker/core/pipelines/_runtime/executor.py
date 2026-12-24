@@ -241,10 +241,12 @@ class Executor:
                     if node_id in self.plans else (None, None, None)
                     for node_id in taps.upstream_nodes(config, tap.port.split(".")[0])
                 }
-                self.replays[_port(tap.port)] = taps.ReplayTap(
+                replay = self.replays[_port(tap.port)] = taps.ReplayTap(
                     tap, Path(tap_dir), resolved.port_info(*_port(tap.port)),
                     self.make_manifest(config, tap, resolved.port_info(*_port(tap.port))), facts, self.image_ids,
                 )
+                if replay.external_source is not None:  # before the header and the record taps, which hold these items
+                    items[tap.port.split(".")[0]]["external_source"] = replay.external_source
             for tap in record_list:
                 self.records.append(taps.RecordTap(tap, Path(tap_dir), resolved.port_info(*_port(tap.port))))
             if timing == "on" and timing_sink is not None:

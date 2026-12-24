@@ -34,6 +34,7 @@ from skellytracker.core.pipelines.values import PortInfo
 TAP_SCHEMA = "skellytracker.tap/1"
 MANIFEST = "tap.json"
 MATCH_FIELDS = ("schema", "port", "port_type", "upstream_sha256", "image_list_sha256", "camera_ids", "running_mode")
+EXTERNAL_MATCH_FIELDS = tuple(name for name in MATCH_FIELDS if name != "upstream_sha256")  # boxes that no run made
 JSONL_TYPES = ("boxes", "keypoints", "flag")
 
 
@@ -149,7 +150,8 @@ class ReplayTap:
 
     `expected` is the manifest of this run for the tap (`make_manifest`). `node_facts` maps each
     upstream node to `(sidecar_sha256, artifact_sha256, EP key)` of this run. `image_ids[k]` is the
-    `image_id` of the frame `k` of the COCO input form.
+    `image_id` of the frame `k` of the COCO input form. `external_source` is the source of boxes that no run
+    made, or None.
     """
 
     def __init__(
@@ -164,12 +166,21 @@ class ReplayTap:
         manifest = json.loads((folder / MANIFEST).read_text(encoding="utf-8"))
         if manifest.get("image_list_sha256") is None:
             raise ValueError(f"{rule} has `image_list_sha256: null`: only a tap of the COCO input form can be replayed")
-        for name in MATCH_FIELDS:
+        self.external_source = manifest.get("external_source")
+        if self.external_source is not None:
+            rule_8 = f"V-pipeline.taps-8: the replay tap {tap.name!r}"
+            if not isinstance(self.external_source, str) or not self.external_source.strip():
+                raise ValueError(f"{rule_8} has `external_source` {self.external_source!r}; it must be the name of the source")
+            if info.port_type != "boxes":
+                raise ValueError(f"{rule_8} has an `external_source`, but its port {tap.port} is {info.port_type}; only boxes can come from outside a run")
+        for name in MATCH_FIELDS if self.external_source is None else EXTERNAL_MATCH_FIELDS:
             if manifest.get(name) != expected[name]:
                 raise ValueError(f"{rule} does not agree with the run in `{name}`: the tap has {manifest.get(name)!r}, the run has {expected[name]!r}")
         items = {item["id"]: item for item in manifest.get("nodes", [])}
-        for node_id, facts in node_facts.items():
+        for node_id, facts in node_facts.items() if self.external_source is None else ():
             item = items.get(node_id, {})
+            if item.get("external_source") is not None:
+                raise ValueError(f"{rule} comes from a run where the boxes of the node {node_id} came from outside: {item['external_source']!r}")
             recorded = (item.get("sidecar_sha256"), item.get("artifact_sha256"), (item.get("execution") or {}).get("used_ep"))
             for name, was, now in zip(("sidecar_sha256", "artifact_sha256", "used_ep"), recorded, facts, strict=True):
                 if was != now:
