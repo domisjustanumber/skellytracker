@@ -212,7 +212,6 @@ ignore = [
 "skellytracker/core/pipelines/node_types.py" = ["RUF012"]  # `NodeType` declares each class attribute as a ClassVar
 # These files come from the line of work that lints with the rule set of ruff 0.15, and keep its `noqa` marks.
 "skellytracker/tests/repo_tools/*" = ["RUF012", "RUF100"]
-"skellytracker/core/sessions/batch_conversion.py" = ["TRY004"]
 
 [project.entry-points.pyinstaller40]
 hook-dirs = "skellytracker._pyinstaller:get_hook_dirs"

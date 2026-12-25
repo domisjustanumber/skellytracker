@@ -25,7 +25,6 @@ skellytracker session writes them.
 from __future__ import annotations
 
 import argparse
-import dataclasses
 import json
 import os
 import sys
@@ -406,7 +405,9 @@ def batch_check(
     os.environ.setdefault("ORT_DISABLE_TELEMETRY", "1")  # ADR-BZ7X
     import onnxruntime
 
-    from skellytracker.core.sessions.batch_conversion import model_batch_convert
+    from skellytracker.core.detectors.generic.batch_conversion import (
+        model_batch_convert,
+    )
 
     inputs = inputs or out / "inputs"
     # Remove the outputs of an earlier run first, so that a stop never leaves old evidence.
@@ -486,11 +487,9 @@ def batch_check(
                 }
                 converted = Path(scratch) / f"{len(tuples)}.onnx"
                 try:  # V3
-                    # shortcut: the package converter still needs source_batch_size; drop it when M8 of
-                    # specs/sidecar-implementation-plan.md changes the converter.
-                    profile = {**PROFILE, "source_batch_size": SOURCE_BATCH}
-                    summary = model_batch_convert(source, converted, target_batch=target, batch_conversion=profile)
-                    record["v3"] = {"result": "pass", "summary": dataclasses.asdict(summary)}
+                    # The converter and the arguments of the host session (`open_session`): the check proves what the host runs.
+                    converted.write_bytes(model_batch_convert(source, source_batch=SOURCE_BATCH, target_batch=target, **PROFILE))
+                    record["v3"] = {"result": "pass"}
                 except Exception as exc:  # noqa: BLE001  # any refusal of the converter is a V3 failure
                     record["v3"] = {"result": "fail", "error": clean(str(exc))}
                     residuals[label] = {}
