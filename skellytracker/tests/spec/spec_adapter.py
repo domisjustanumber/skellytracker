@@ -269,6 +269,25 @@ def score_map_runner(function: Any, case: dict[str, Any]) -> dict[str, Any] | No
     return {"scores": scores.astype(np.float64).tolist()}
 
 
+def packed_row_runner(function: Any, case: dict[str, Any]) -> dict[str, Any]:
+    """Run `read_packed_keypoints`, then `mark_missing`, on the keypoint columns of one packed row."""
+    from skellytracker.core.detectors.generic.object_detector import (
+        read_packed_keypoints,
+    )
+    from skellytracker.core.model_spec.model import OutputSpec, SidecarSpec
+
+    components = case["params"]["components"]
+    if "z" in components:
+        raise NotImplementedError("the package reads no packed z: its capability check refuses a model with 3D packed keypoints")
+    output = OutputSpec(
+        name="rows", dtype={"fp32": "float32"}, semantic="packed_detections", packed_keypoints={"offset": 0, "components": components}
+    )
+    # `model_construct` checks nothing: a case gives only the keypoint columns of a row.
+    xy, scores = read_packed_keypoints({"rows": np.asarray(case["input"]["row"], dtype=np.float32)}, SidecarSpec.model_construct(outputs=[output]))
+    points, marked = function(xy, scores)
+    return {"coordinates": points.tolist(), "scores": marked.tolist()}
+
+
 def nms_runner(function: Any, case: dict[str, Any]) -> dict[str, Any] | None:
     """Run `decode_nms` on a numeric case. The box space comes from `resize` of the case (ADR-0PK7)."""
     if case.get("function") == "none":
@@ -795,6 +814,9 @@ RUNNERS: dict[str, tuple[tuple[str, str, Runner], ...]] = {
     ),
     "post.keypoint.decode.simcc": (
         (f"{POST}.keypoint_decode_simcc", "decode_simcc", simcc_runner),
+    ),
+    "post.keypoint.schema": (
+        (f"{POST}.keypoint_schema", "mark_missing", packed_row_runner),
     ),
     "post.keypoint.score_map": (
         (f"{POST}.keypoint_score_map", "map_scores", score_map_runner),
