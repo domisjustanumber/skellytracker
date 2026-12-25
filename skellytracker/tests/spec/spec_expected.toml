@@ -125,3 +125,8 @@ reason = "skellyspecs ADR-VW9V (depth of a keypoint in pixels): not implemented,
 test = "test_vector[post.keypoint.schema:depth-in-mm-does-not-change]"
 outcome = "skip"
 reason = "skellyspecs ADR-VW9V (depth of a keypoint in pixels): not implemented, under review. The package reads no `z` of an ONNX model: its capability check refuses a model with 3D keypoints."
+
+[[result]]
+test = "test_vector[post.keypoint.schema:depth-in-source-pixels-does-not-change]"
+outcome = "skip"
+reason = "skellyspecs ADR-VW9V (depth of a keypoint in pixels): not implemented, under review. The package reads no `z` of an ONNX model: its capability check refuses a model with 3D keypoints."
