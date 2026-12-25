@@ -65,7 +65,7 @@ class OnnxModel(NodeType):
     timing_spans = ("preprocess", "inference", "postprocess")
     model_param = "key"
     model_size_param = "size"
-    model_dependent_params = ("sidecar_sha256", "size", "precision", "object_decode")
+    model_dependent_params = ("sidecar_sha256", "size", "precision", "object_decode", "keypoint_decode")
 
 
 class MediapipeTasks(NodeType):

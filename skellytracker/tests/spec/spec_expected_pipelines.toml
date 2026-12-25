@@ -1,0 +1,12 @@
+# The tests of the suite `tracker-pipelines` of skellyspecs that this package does not pass, each with its reason.
+# A test with no row must pass. The first row that matches applies. `*` matches any text.
+
+[[result]]
+test = "test_the_config_model_has_the_schema_of_the_spec"
+outcome = "fail"
+reason = "The package has the param `keypoint_decode` of the `onnx_model` node (skellyspecs ADR-S1BF), and the pinned commit does not have it yet. Delete this file and its `expected` line in pyproject.toml when the pin has the param."
+
+[[result]]
+test = "test_the_shipped_schema_file_is_a_copy"
+outcome = "fail"
+reason = "The package has the param `keypoint_decode` of the `onnx_model` node (skellyspecs ADR-S1BF), and the pinned commit does not have it yet. Delete this file and its `expected` line in pyproject.toml when the pin has the param."

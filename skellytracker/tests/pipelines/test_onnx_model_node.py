@@ -111,6 +111,10 @@ def test_a_model_with_both_roles_gives_boxes_and_keypoints_with_the_same_rows_in
     boxes, points = one_pose_frame(max_instances=2, object_decode={"keep_classes": ["person"], "min_score": 0.6})
     assert boxes.present.tolist() == points.present.tolist() == [True, False] and boxes.class_index.tolist() == [0, -1]
     np.testing.assert_allclose(points.xy[0, 0], [60, 52])
+    # `keypoint_decode` sets `clamp_keypoints` of the sidecar for this node: the points go to the 64 x 64 image.
+    _, points = one_pose_frame(max_instances=4, keypoint_decode={"clamp_keypoints": True})
+    np.testing.assert_allclose(points.xy[1], [[60, 52], [64, 60], [0, 64]])
+    np.testing.assert_allclose(points.score[1], [0.9, 0.4, 0.3], rtol=1e-6)
 
 
 def test_a_top_down_model_gives_row_i_from_box_row_i_with_the_instance_score_of_the_box_and_no_score_threshold(root: Path) -> None:

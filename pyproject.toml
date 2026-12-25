@@ -300,6 +300,7 @@ pytest_args = ["-k", "pre.resize.letterbox or pre.resize.fit"]
 name = "tracker-pipelines"
 path = "tracker-pipelines/tests/conformance"
 adapter = "skellytracker.tests.spec.spec_adapter"
+expected = "skellytracker/tests/spec/spec_expected_pipelines.toml"
 
 # The exporters write the sidecars, so model-sidecars has no `writes`.
 [[tool.skellyspecs.format]]

@@ -81,7 +81,8 @@ class ResolvedModel:
     """The model of an `onnx_model` node. `entry.artifact(size, precision)` gives the ONNX file of one precision.
 
     `decode` is `object.decode` of the sidecar with the changes of `object_decode`. It is None for a
-    keypoint model. `precisions` are the precisions of the size. `kind` is `object` for each model
+    keypoint model. `sidecar` has the changes of `keypoint_decode` in its `keypoint.decode`.
+    `precisions` are the precisions of the size. `kind` is `object` for each model
     with the role `object_detector`, also for a one-stage model with both roles.
     """
 
@@ -234,6 +235,7 @@ class _Resolver:
             raise ValueError(f"{rule}2: {node.id}: the graph uses the ports {unused}, but the role of {params.key} gives {sorted(outputs)}")
 
         decode = self.decode(node, found, sidecar)
+        sidecar = self.with_keypoint_decode(node, found, sidecar)
         if "object_detector" in sidecar.role:
             kind = "object"
             if decode.selection == "top_k":
@@ -285,6 +287,21 @@ class _Resolver:
             return ObjectDecodeSpec.model_validate(resolved["object"]["decode"])
         except ValidationError as exc:
             raise ValueError(rule + "; ".join(f"object.decode.{'.'.join(map(str, error['loc']))}: {error['msg']}" for error in exc.errors())) from exc
+
+    def with_keypoint_decode(self, node: Any, found: Any, sidecar: SidecarSpec) -> SidecarSpec:
+        """Return the sidecar with the changes of `keypoint_decode` in its `keypoint.decode` (V-node.onnx_model-7)."""
+        changes, rule = node.params.keypoint_decode, f"V-node.onnx_model-7: {node.id}: "
+        if not changes:
+            return sidecar
+        if "keypoint_detector" not in sidecar.role:
+            raise ValueError(f"{rule}{node.params.key} has no role keypoint_detector, but keypoint_decode gives {sorted(changes)}")
+        # The changed block must pass the rules of the sidecar spec, as the block of a sidecar does (V-post.keypoint.schema-13).
+        resolved = copy.deepcopy(resolve_sidecar_composition(found.path, found.root))
+        resolved["keypoint"]["decode"] = {**resolved["keypoint"]["decode"], **changes}
+        if failures := check_sidecar(resolved, in_examples=is_in_examples(found.path)):
+            raise ValueError(rule + "; ".join(str(failure) for failure in failures))
+        keypoint = sidecar.keypoint.model_copy(update={"decode": sidecar.keypoint.decode.model_copy(update=changes)})
+        return sidecar.model_copy(update={"keypoint": keypoint})
 
     # ---- the facts of the ports ----------------------------------------------------------
 

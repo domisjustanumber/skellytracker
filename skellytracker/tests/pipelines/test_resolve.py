@@ -9,6 +9,7 @@ from pathlib import Path
 from typing import Any
 
 import pytest
+from pydantic import ValidationError
 
 from skellytracker.core.detectors.catalog import load_detector_sidecar
 from skellytracker.core.model_spec.landmark_schemas import load_landmark_schema_registry
@@ -28,6 +29,7 @@ from skellytracker.core.pipelines.loading import (
     load_pipeline,
     load_pipeline_file,
 )
+from skellytracker.core.pipelines.timing import pipeline_sha256, upstream_sha256
 from skellytracker.core.pipelines.values import PortInfo
 from skellytracker.tests.model_spec.sidecars import (
     BASES,
@@ -283,6 +285,38 @@ def test_v_node_onnx_model_3_the_changes_nest_and_each_other_field_keeps_the_val
     on_keypoints["nodes"][1]["params"]["object_decode"] = {"min_score": 0.5}
     with pytest.raises(ValueError, match="^V-node.onnx_model-3: body: .*no object.decode block"):
         resolve(config_of(on_keypoints), root)
+
+
+def test_v_node_onnx_model_7_keypoint_decode_holds_only_a_boolean_clamp_keypoints_of_a_keypoint_model(root: Path) -> None:
+    for changes in ({"clamp_keypoints": 1}, {"clamp_keypoints": "true"}, {"method": "simcc"}):
+        with pytest.raises(ValidationError, match="keypoint_decode"):
+            config_of(detector_pipeline(keypoint_decode=changes))
+    with pytest.raises(ValueError, match="^V-node.onnx_model-7: person: .*no role keypoint_detector"):
+        resolve(config_of(detector_pipeline(keypoint_decode={"clamp_keypoints": False})), root)
+    # `body` is a top-down model with `affine_crop`: the sidecar spec refuses `true` for it.
+    on_body = detector_pipeline()
+    on_body["nodes"][1]["params"]["keypoint_decode"] = {"clamp_keypoints": True}
+    with pytest.raises(ValueError, match="^V-node.onnx_model-7: body: V-post.keypoint.schema-13: "):
+        resolve(config_of(on_body), root)
+    on_body["nodes"][1]["params"]["keypoint_decode"] = {"clamp_keypoints": False}
+    assert resolve(config_of(on_body), root).nodes["body"].model.sidecar.keypoint.decode.clamp_keypoints is False
+
+
+def test_v_node_onnx_model_7_keypoint_decode_changes_the_sidecar_of_its_node_and_not_the_catalog(root: Path) -> None:
+    write_yaml(root / "landmark_schemas" / "Demo17.yaml", {"name": "Demo17", "source": "test", "groups": [{"name": "body", "points": POINTS_17}]})
+    write_sidecar(root, BASES["packed"]())  # no resize: the sidecar spec allows the clamp
+    clamp = lambda **params: resolve(config_of(pose_pipeline(**params)), root).nodes["body"].model.sidecar.keypoint.decode.clamp_keypoints
+    assert clamp(keypoint_decode={"clamp_keypoints": True}) is True
+    assert clamp() is False and load_detector_sidecar(KEYPOINT_KEY, root).keypoint.decode.clamp_keypoints is False
+
+
+def test_an_empty_keypoint_decode_is_absent_from_the_resolved_form() -> None:
+    """A recorded tap replays only with the same hashes: the param must not change them for a pipeline that does not use it."""
+    plain, empty, used = (config_of(pose_pipeline(**params)) for params in ({}, {"keypoint_decode": {}}, {"keypoint_decode": {"clamp_keypoints": False}}))
+    params = lambda config: config.model_dump(mode="json")["nodes"][0]["params"]
+    assert "keypoint_decode" not in params(empty) and params(used)["keypoint_decode"] == {"clamp_keypoints": False}
+    assert pipeline_sha256(plain) == pipeline_sha256(empty) != pipeline_sha256(used)
+    assert upstream_sha256(plain, "body") == upstream_sha256(empty, "body") != upstream_sha256(used, "body")
 
 
 def test_v_node_onnx_model_4_the_size_and_the_precision_must_be_in_the_sidecar(root: Path) -> None:
