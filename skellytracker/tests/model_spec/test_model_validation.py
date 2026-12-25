@@ -12,7 +12,7 @@ import pytest
 
 from skellytracker.core.model_spec.errors import SidecarValidationError
 from skellytracker.core.model_spec.loader import load_sidecar
-from skellytracker.core.model_spec.model import SidecarSpec
+from skellytracker.core.model_spec.model import KeypointDecodeSpec, SidecarSpec
 from skellytracker.core.model_spec.rules import check_sidecar
 from skellytracker.core.model_spec.rules.values import NULL_VALUE, PLACEHOLDER_SHA256
 from skellytracker.tests.model_spec.sidecars import (
@@ -236,6 +236,7 @@ CASES: list[tuple[str, str, dict[str, Any]]] = [
     ("V-post.keypoint.schema-9", "simcc", {"keypoint.geometry": "4d"}),
     ("V-post.keypoint.schema-9", "simcc", {"keypoint.decode.depth_unit": "mm"}),
     ("V-post.keypoint.schema-9", "packed", {"keypoint.geometry": "3d"}),
+    ("V-post.keypoint.schema-9", "packed", {"keypoint.geometry": "3d", "keypoint.decode.depth_unit": "voxel"}),
     ("V-post.keypoint.schema-10", "simcc", {"keypoint.landmark_schema": "Nothing"}),
     ("V-post.keypoint.schema-10", "simcc", {"keypoint.point_names": ["b", "a", "c"]}),
     ("V-post.keypoint.schema-11", "simcc", {"keypoint.point_names": ["a", "b c", "body/c"]}),
@@ -327,6 +328,13 @@ def test_a_valid_change_passes(base: str, changes: dict[str, Any]) -> None:
     sidecar = changed(BASES[base](), changes)
     assert check_sidecar(sidecar, relative_path=RELATIVE_PATHS[base], landmark_schemas=SCHEMAS) == []
     SidecarSpec.model_validate(sidecar)
+
+
+@pytest.mark.parametrize("unit", ["m", "mm", "pixel", "input_pixel"])
+def test_each_depth_unit_of_the_spec_passes_the_depth_rule(unit: str) -> None:
+    sidecar = changed(BASES["packed"](), {"keypoint.geometry": "3d", "keypoint.decode.depth_unit": unit})
+    assert "V-post.keypoint.schema-9" not in failed(sidecar)
+    assert KeypointDecodeSpec(method="coordinate", depth_unit=unit).depth_unit == unit
 
 
 def test_the_placeholder_hash_is_valid_only_in_the_examples() -> None:

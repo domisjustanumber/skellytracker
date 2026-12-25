@@ -249,7 +249,7 @@ class KeypointDecodeSpec(SpecModel):
     """
 
     method: Literal["simcc", "coordinate"]
-    depth_unit: Literal["m", "mm", "pixel"] | None = None
+    depth_unit: Literal["m", "mm", "pixel", "input_pixel"] | None = None
     coordinate_space: CoordinateSpace | None = None
     clamp_keypoints: bool = False
 
