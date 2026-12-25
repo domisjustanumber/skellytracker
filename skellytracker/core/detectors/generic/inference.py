@@ -101,8 +101,9 @@ class GenericDetector:
 
 
 def _joined(names: list[str], parts: list[list[np.ndarray]]) -> dict[str, np.ndarray]:
-    # shortcut: the groups of one output must have one shape after dim 0, which each implemented
-    # decode gives; a decode with a row count for each image must return the groups apart.
+    # shortcut: the groups of one output must have one shape after dim 0. A graph with a dynamic row
+    # count (`selection: none` with an open row axis) can give another count in each session call;
+    # return the groups apart when such a model runs more images than one session batch.
     joined = [np.concatenate(group_outputs) for group_outputs in zip(*parts, strict=True)]
     return {
         name: (output.astype(np.float32) if output.dtype == np.float16 else output)

@@ -81,7 +81,8 @@ class ResolvedModel:
     """The model of an `onnx_model` node. `entry.artifact(size, precision)` gives the ONNX file of one precision.
 
     `decode` is `object.decode` of the sidecar with the changes of `object_decode`. It is None for a
-    keypoint model. `precisions` are the precisions of the size.
+    keypoint model. `precisions` are the precisions of the size. `kind` is `object` for each model
+    with the role `object_detector`, also for a one-stage model with both roles.
     """
 
     entry: DetectorEntry
@@ -216,8 +217,6 @@ class _Resolver:
         sidecar: SidecarSpec = found.model
         if found.reason is not None:
             raise ValueError(f"{node.id}: this release does not run {params.key!r}: {found.reason}")
-        if len(set(sidecar.role)) > 1:
-            raise ValueError(f"{node.id}: this release does not run {params.key!r}: a model with both roles")
         if params.size not in sidecar.sizes:
             raise ValueError(f"{rule}4: {node.id}: size {params.size!r} is not a size of {params.key}; it has {list(sidecar.sizes)}")
         precisions = tuple(sidecar.sizes[params.size].onnx.precision_artifacts)
@@ -237,10 +236,12 @@ class _Resolver:
         decode = self.decode(node, found, sidecar)
         if "object_detector" in sidecar.role:
             kind = "object"
-            if decode.selection == "none":  # as the generic object detector
-                raise ValueError(f"{node.id}: this release has no decode for object.decode.selection: none")
-            # shortcut: no limit of `none`, the release does not run it; add it with its decode
-            limit = decode.top_k if decode.selection == "top_k" else decode.nms.post_nms_top_k
+            if decode.selection == "top_k":
+                limit = decode.top_k
+            elif decode.selection == "none":
+                limit = decode.max_detections
+            else:
+                limit = decode.nms.post_nms_top_k
             if limit is None:
                 primary = next(
                     index for index, spec in enumerate(sidecar.outputs)

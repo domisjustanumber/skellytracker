@@ -8,27 +8,40 @@ from typing import Any  # noqa: F401 - beartype reads the inherited hints here
 import numpy as np
 
 from skellytracker.core.detectors.generic.inference import GenericDetector
+from skellytracker.core.detectors.generic.keypoint_detector import KeypointDetections
+from skellytracker.core.detectors.processing.post.keypoint_schema import (
+    derived_points,
+    mark_missing,
+)
 from skellytracker.core.detectors.processing.post.object_selection_nms import decode_nms
+from skellytracker.core.detectors.processing.post.object_selection_none import (
+    decode_none,
+)
 from skellytracker.core.detectors.processing.post.object_selection_top_k import (
     decode_top_k,
 )
+from skellytracker.core.detectors.processing.post.unprojection import unproject_points
 from skellytracker.core.detectors.processing.pre.preprocess import ResizeGeometry
 from skellytracker.core.model_spec.model import ObjectDecodeSpec, SidecarSpec
+from skellytracker.core.model_spec.sections import unimplemented_sections
 
 _PRIMARY = ("packed_detections", "boxes")
 
 
 @dataclass(frozen=True)
 class ObjectDetections:
-    """The final detections of one image, in descending score order.
+    """The final detections of one image.
 
-    `boxes` are (N, 4) xyxy in source pixels, float64. `scores` are (N,) float64.
-    `class_indices` are (N,) int64 indexes into `object.classes`.
+    They are in descending score order, but for `selection: none`: its detections keep the order of
+    the model rows. `boxes` are (N, 4) xyxy in source pixels, float64. `scores` are (N,) float64.
+    `class_indices` are (N,) int64 indexes into `object.classes`. `keypoints` holds the keypoints of
+    the N detections of a model with both roles, row for row. It is None for a model with no keypoints.
     """
 
     boxes: np.ndarray
     scores: np.ndarray
     class_indices: np.ndarray
+    keypoints: KeypointDetections | None = None
 
 
 def read_object_outputs(
@@ -60,6 +73,44 @@ def read_object_outputs(
     return rows[..., :4], scores, classes
 
 
+def read_packed_keypoints(outputs: Mapping[str, np.ndarray], sidecar: SidecarSpec) -> tuple[np.ndarray, np.ndarray] | None:
+    """Return the positions (B, Q, P, 2) and the scores (B, Q, P) of the packed keypoints, or None for a model with none.
+
+    Implements: post.keypoint.bottom_up
+
+    Component `c` of keypoint `k` is the column `offset + k * len(components) + index(c)` of the
+    `packed_detections` output. The positions are in `object.decode.box_space`. With no `score`
+    component, a keypoint with finite coordinates has the score 1, and each other keypoint has NaN.
+    """
+    primary = next((spec for spec in sidecar.outputs if spec.packed_keypoints is not None), None)
+    if primary is None:
+        return None
+    components = primary.packed_keypoints.components
+    rows = outputs[primary.name]
+    points = rows[..., primary.packed_keypoints.offset :].reshape(*rows.shape[:-1], -1, len(components))
+    xy = points[..., [components.index("x"), components.index("y")]]
+    if "score" in components:
+        return xy, points[..., components.index("score")]
+    return xy, np.where(np.isfinite(xy).all(axis=-1), np.float32(1), np.float32(np.nan))
+
+
+def decode_row_keypoints(
+    xy: np.ndarray, scores: np.ndarray, sidecar: SidecarSpec, decode: ObjectDecodeSpec, geometry: ResizeGeometry
+) -> KeypointDetections:
+    """Return the keypoints of the N kept detection rows of one image, in source pixels.
+
+    Implements: post.keypoint.decode.coordinate
+
+    `xy` (N, P, 2) are in `object.decode.box_space`, and `scores` are (N, P). The keypoints take
+    the unprojection of the boxes, and no clamp. A `coordinate` size has no score map, so the
+    scores are the raw scores.
+    """
+    keypoint = sidecar.keypoint
+    points, marked = mark_missing(unproject_points(xy, decode.box_space, geometry), scores)
+    derived, derived_scores = derived_points(points, marked, keypoint.point_names, keypoint.derived_points)
+    return KeypointDetections(points, marked, derived, derived_scores, marked)
+
+
 def decode_objects(
     outputs: Mapping[str, np.ndarray],
     sidecar: SidecarSpec,
@@ -72,17 +123,18 @@ def decode_objects(
     Implements: post.object.decode
 
     `geometries` holds the resize geometry of each image. `min_score` is the value of the caller
-    for the last filter. With None, it is `decode.min_score`. `selection: none` has no decode.
+    for the last filter. With None, it is `decode.min_score`. A model with packed keypoints also
+    gives the keypoint row of each detection that stays (`post.keypoint.bottom_up`).
     """
-    if decode.selection == "none":
-        raise ValueError("this release has no decode for object.decode.selection: none")
     boxes, scores, classes = read_object_outputs(outputs, sidecar, decode)
+    packed = read_packed_keypoints(outputs, sidecar)
     logits = None
     if decode.selection == "top_k":
         spec = next(spec for spec in sidecar.outputs if spec.name == decode.class_logits_output)
         logits = np.moveaxis(outputs[spec.name], spec.class_axis, -1)
     elif scores is None:
-        raise ValueError("selection: nms needs a score source: score_field or scores_output")
+        raise ValueError(f"selection: {decode.selection} needs a score source: score_field or scores_output")
+    decode_rows = decode_none if decode.selection == "none" else decode_nms
     results = []
     for index, geometry in enumerate(geometries):
         if logits is not None:
@@ -90,11 +142,14 @@ def decode_objects(
                 boxes[index], logits[index], decode, sidecar.object.classes, geometry.input_size, geometry, min_score,
             )
         else:
-            found = decode_nms(
+            found = decode_rows(
                 boxes[index], scores[index], None if classes is None else classes[index],
                 decode, sidecar.object.classes, geometry.input_size, geometry, min_score,
             )
-        results.append(ObjectDetections(found["boxes"], found["scores"], found["class_indices"]))
+        keypoints = None
+        if packed is not None:
+            keypoints = decode_row_keypoints(packed[0][index][found["rows"]], packed[1][index][found["rows"]], sidecar, decode, geometry)
+        results.append(ObjectDetections(found["boxes"], found["scores"], found["class_indices"], keypoints))
     return results
 
 
@@ -102,7 +157,8 @@ def decode_objects(
 class GenericObjectDetector(GenericDetector):
     """One object model: the sidecar preprocessing, the inference and the sidecar decode (`GenericDetector`).
 
-    `decode` replaces `object.decode` of the sidecar when the caller changes fields of it.
+    `decode` replaces `object.decode` of the sidecar when the caller changes fields of it. The
+    detector also runs a one-stage model with both roles: one pass gives the boxes and the keypoints.
     """
 
     decode: ObjectDecodeSpec | None = None
@@ -110,13 +166,11 @@ class GenericObjectDetector(GenericDetector):
     def __post_init__(self) -> None:
         if "object_detector" not in self.sidecar.role or self.sidecar.object is None:
             raise ValueError(f"{self.sidecar.model_id} is not an object detector")
-        if "keypoint_detector" in self.sidecar.role:
-            raise ValueError(f"this release does not run {self.sidecar.model_id}: a model with both roles")
+        if missing := unimplemented_sections(self.sidecar):
+            raise ValueError(f"this release does not run {self.sidecar.model_id}: it has no decode for {', '.join(missing)}")
         self.sidecar.artifact(self.size, self.precision)  # an unknown size or precision is an error
         if self.decode is None:
             self.decode = self.sidecar.object.decode
-        if self.decode.selection == "none":
-            raise ValueError("this release has no decode for object.decode.selection: none")
 
     @property
     def classes(self) -> list[str | None]:

@@ -29,7 +29,13 @@ from skellytracker.core.pipelines.loading import (
     load_pipeline_file,
 )
 from skellytracker.core.pipelines.values import PortInfo
-from skellytracker.tests.model_spec.sidecars import BASES, MISSING, changed
+from skellytracker.tests.model_spec.sidecars import (
+    BASES,
+    MISSING,
+    POINTS_17,
+    changed,
+    write_yaml,
+)
 from skellytracker.tests.pipelines.pipeline_models import (
     KEYPOINT_KEY,
     OBJECT_KEY,
@@ -38,6 +44,7 @@ from skellytracker.tests.pipelines.pipeline_models import (
     isolate,
     keypoint_sidecar,
     object_sidecar,
+    pose_pipeline,
     write_models,
     write_sidecar,
 )
@@ -306,6 +313,18 @@ def test_v_node_onnx_model_5_the_limit_of_a_top_k_model_is_its_top_k(root: Path)
         resolve(config_of(detector_pipeline(max_instances=6)), root)
 
 
+def test_v_node_onnx_model_5_the_limit_of_a_selection_none_model_is_its_max_detections_or_its_row_count(root: Path) -> None:
+    none = {"object.decode.selection": "none", "object.decode.nms": MISSING}
+    write_sidecar(root, changed(object_sidecar(), none))  # no `max_detections`: the row count Q = 3 of the primary output
+    resolve(config_of(detector_pipeline(max_instances=3)), root)
+    with pytest.raises(ValueError, match="^V-node.onnx_model-5: person: max_instances 4 .*limit 3"):
+        resolve(config_of(detector_pipeline(max_instances=4)), root)
+    write_sidecar(root, changed(object_sidecar(), {**none, "object.decode.max_detections": 2}))
+    resolve(config_of(detector_pipeline(max_instances=2)), root)
+    with pytest.raises(ValueError, match="^V-node.onnx_model-5: person: max_instances 3 .*limit 2"):
+        resolve(config_of(detector_pipeline(max_instances=3)), root)
+
+
 def test_a_key_that_the_catalog_does_not_have_is_an_error_that_names_the_node_and_the_key(root: Path) -> None:
     with pytest.raises(ValueError, match="^person: key 'other@demo-exporter': the catalog has no entry"):
         resolve(config_of(detector_pipeline(key="other@demo-exporter")), root)
@@ -316,10 +335,6 @@ def test_a_key_that_the_catalog_does_not_have_is_an_error_that_names_the_node_an
 
 def test_a_model_that_the_generic_detectors_do_not_run_is_an_error_that_names_the_node(tmp_path: Path) -> None:
     root = write_models(tmp_path / "user")
-    write_sidecar(root, changed(BASES["nms"](), {"object.decode.selection": "none", "object.decode.nms": MISSING}))
-    with pytest.raises(ValueError, match="^person: this release does not run .*post.object.selection.none"):
-        resolve(config_of(detector_pipeline()), root)
-    write_sidecar(root, object_sidecar())
     bottom_up = keypoint_sidecar()
     bottom_up["keypoint"]["estimator_type"] = "bottom_up"
     write_sidecar(root, bottom_up)
@@ -332,20 +347,26 @@ def test_a_model_that_the_generic_detectors_do_not_run_is_an_error_that_names_th
         resolve(config_of(detector_pipeline()), root)
 
 
-def test_a_model_with_both_roles_is_an_error_that_names_the_node(root: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    """No sidecar of the tests has both roles and only sections that the package runs, so the test changes the loaded model."""
-    scan = resolve_module.scan_sidecar_roots
-
-    def both_roles(user_root: Any) -> list[Any]:
-        found = scan(user_root)
-        for sidecar in found:
-            if sidecar.key == OBJECT_NAME:
-                sidecar.model = sidecar.model.model_copy(update={"role": ["object_detector", "keypoint_detector"]})
-        return found
-
-    monkeypatch.setattr(resolve_module, "scan_sidecar_roots", both_roles)
-    with pytest.raises(ValueError, match="^person: this release does not run .*a model with both roles"):
-        resolve(config_of(detector_pipeline()), root)
+def test_a_model_with_both_roles_has_the_outputs_boxes_and_keypoints_with_its_own_rows(root: Path) -> None:
+    write_yaml(root / "landmark_schemas" / "Demo17.yaml", {"name": "Demo17", "source": "test", "groups": [{"name": "body", "points": POINTS_17}]})
+    write_sidecar(root, BASES["packed"]())  # `selection: none` with `max_detections: 300`
+    node = resolve(config_of(pose_pipeline(max_instances=2, object_decode={"min_score": 0.3})), root).nodes["body"]
+    boxes, keypoints = node.outputs_info["boxes"], node.outputs_info["keypoints"]
+    assert (boxes.max_instances, boxes.instance_source, boxes.class_names) == (2, "body", ("person",))
+    assert (keypoints.max_instances, keypoints.instance_source, keypoints.geometry) == (2, "body", "2d")
+    assert keypoints.point_names == tuple(f"body/{name}" for name in POINTS_17)  # one group: it has the id of the node
+    assert node.model.decode.min_score == 0.3 and node.model.decode.max_detections == 300
+    resolve(config_of(pose_pipeline(max_instances=300)), root)
+    with pytest.raises(ValueError, match="^V-node.onnx_model-5: body: max_instances 301 .*limit 300"):
+        resolve(config_of(pose_pipeline(max_instances=301)), root)
+    with_boxes = pose_pipeline()
+    with_boxes["nodes"][0]["inputs"]["boxes"] = "body.boxes@prev"
+    with pytest.raises(ValueError, match="^V-node.onnx_model-2: body: .* takes no `boxes` input"):
+        resolve(config_of(with_boxes), root)
+    # A one-stage model with a separate keypoint tensor has no decode in this release.
+    write_sidecar(root, BASES["instance"]())
+    with pytest.raises(ValueError, match="^body: this release does not run .*post.keypoint.bottom_up"):
+        resolve(config_of(pose_pipeline()), root)
 
 
 # ---------------------------------------------------------------------------------------------

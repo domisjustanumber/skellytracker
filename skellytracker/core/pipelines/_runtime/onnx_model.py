@@ -50,7 +50,8 @@ class OnnxModelRunner:
     ) -> list[dict[str, Any]]:
         """Run the model on the images of one call, in one inference call. Return the outputs of each image.
 
-        `device` is the index of the session. `images` holds host frames. `boxes` holds the `boxes`
+        `device` is the index of the session. `images` holds host frames. An object detector gives
+        `boxes`, and a model with both roles also gives `keypoints`. `boxes` holds the `boxes`
         value of each image of a top-down model: the model runs once for each present row with a valid
         crop. A row with no valid crop stays a padding row (skellyspecs ADR-2P5T). `timer` gets the
         spans `preprocess`, `inference` and `postprocess`.
@@ -72,18 +73,30 @@ class OnnxModelRunner:
         return [{"keypoints": value} for value in values]
 
     def _object_rows(self, found: Any) -> dict[str, Any]:
-        """Return `boxes` of one image: the first `I` rows of the decode, which are in descending score order."""
+        """Return `boxes`, and `keypoints` of a model with both roles, of one image: the `I` detections with the highest scores, in descending score order.
+
+        A tie goes to the lower row (pipeline.graph, Behaviour item 8). The decode of `selection: none` does not sort its rows.
+        """
         rows = self.outputs_info["boxes"].max_instances
-        count = min(len(found.scores), rows)
+        best = np.argsort(-found.scores, kind="stable")[:rows]
+        count = len(best)
         boxes = InstanceBoxes.empty(rows)
-        xyxy = np.asarray(found.boxes[:count], dtype=np.float64).reshape(count, 4)
+        xyxy = np.asarray(found.boxes[best], dtype=np.float64).reshape(count, 4)
         boxes.boxes[:count] = np.stack(
             [(xyxy[:, 0] + xyxy[:, 2]) / 2, (xyxy[:, 1] + xyxy[:, 3]) / 2, xyxy[:, 2] - xyxy[:, 0], xyxy[:, 3] - xyxy[:, 1], np.zeros(count)], axis=1,
         )
-        boxes.instance_score[:count] = found.scores[:count]
-        boxes.class_index[:count] = found.class_indices[:count]
+        boxes.instance_score[:count] = found.scores[best]
+        boxes.class_index[:count] = found.class_indices[best]
         boxes.present[:count] = True
-        return {"boxes": boxes}
+        if "keypoints" not in self.outputs_info:
+            return {"boxes": boxes}
+        value = self.outputs_info["keypoints"].empty()  # a one-stage model: row i of `keypoints` is the keypoint row of box row i
+        value.xy[:count] = found.keypoints.keypoints[best]
+        value.score[:count] = found.keypoints.scores[best]
+        value.raw_score[:count] = found.keypoints.raw_scores[best]
+        value.instance_score[:count] = found.scores[best]
+        value.present[:count] = True
+        return {"boxes": boxes, "keypoints": value}
 
     def close(self) -> None:
         """Release the sessions of the detectors."""

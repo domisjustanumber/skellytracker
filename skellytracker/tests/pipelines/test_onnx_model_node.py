@@ -18,6 +18,13 @@ from skellytracker.core.pipelines._runtime.onnx_model import (
 from skellytracker.core.pipelines._runtime.resolve import resolve
 from skellytracker.core.pipelines.config import PipelineConfig
 from skellytracker.core.pipelines.values import InstanceBoxes
+from skellytracker.tests.detectors.onnx_models import tiny_model
+from skellytracker.tests.detectors.test_generic_detectors import (
+    PACKED_ROWS,
+    POSE_ROWS,
+    none_sidecar,
+    pose_sidecar,
+)
 from skellytracker.tests.pipelines.pipeline_models import (
     KEYPOINT_KEY,
     KEYPOINT_RAW_SCORES,
@@ -27,7 +34,9 @@ from skellytracker.tests.pipelines.pipeline_models import (
     image,
     isolate,
     port_values,
+    pose_pipeline,
     write_models,
+    write_sidecar,
 )
 
 
@@ -64,6 +73,44 @@ def test_max_instances_keeps_the_rows_with_the_highest_scores(root: Path) -> Non
     boxes = one_frame(root, max_instances=1)["person.boxes"]
     assert boxes.boxes.shape == (1, 5) and boxes.present.tolist() == [True]
     np.testing.assert_allclose(boxes.instance_score, [0.9], rtol=1e-6)
+
+
+def test_a_selection_none_detector_gives_the_rows_with_the_highest_scores_in_score_order(root: Path) -> None:
+    write_sidecar(root, none_sidecar(), tiny_model([3, 3, 32, 32], {"output0": PACKED_ROWS}))
+    boxes = one_frame(root, max_instances=2)["person.boxes"]  # the decode keeps the row order: the scores 0.5, 0.9 and 0.75
+    np.testing.assert_allclose(boxes.instance_score, [0.9, 0.75], rtol=1e-6)
+    assert boxes.class_index.tolist() == [1, 0] and boxes.present.all()
+
+
+def test_a_model_with_both_roles_gives_boxes_and_keypoints_with_the_same_rows_in_score_order(root: Path) -> None:
+    write_sidecar(root, pose_sidecar(), tiny_model([3, 3, 32, 32], {"output0": POSE_ROWS}))
+
+    def one_pose_frame(**pose_params) -> tuple:
+        config = load_pipeline(pose_pipeline(**pose_params), user_root=root)
+        with start_pipeline(config, camera_ids=[0], running_mode="image", user_root=root) as run:
+            run.process(Frame(image(1, 64, 64), 0))
+            values = port_values(run)
+        return values["body.boxes"], values["body.keypoints"]
+
+    # The decode keeps the rows 0, 1 and 3 with the scores 0.5, 0.9 and 0.75. The node gives them by score, then a padding row.
+    boxes, points = one_pose_frame(max_instances=4)
+    assert boxes.present.tolist() == points.present.tolist() == [True, True, True, False]
+    np.testing.assert_allclose(boxes.instance_score, [0.9, 0.75, 0.5, 0.0], rtol=1e-6)
+    np.testing.assert_array_equal(points.instance_score, boxes.instance_score)  # the detection score of the row
+    assert boxes.class_index.tolist() == [1, 0, 0, -1]
+    np.testing.assert_allclose(boxes.boxes[:3, :2], [[14, 14], [52, 52], [12, 12]])
+    assert points.point_names == ("body/a", "body/b", "body/c")
+    # Row i of `keypoints` is the keypoint row of box row i, in source pixels. Point `c` of the last present row is missing.
+    np.testing.assert_allclose(points.xy[:3], [[[10, 10], [18, 18], [14, 14]], [[60, 52], [80, 60], [-4, 70]], [[8, 8], [16, 16], [np.nan] * 2]])
+    np.testing.assert_allclose(points.score[:3], [[0.7, 0.6, 0.5], [0.9, 0.4, 0.3], [0.9, 0.8, 0]], rtol=1e-6)
+    np.testing.assert_array_equal(points.raw_score, points.score)
+    assert np.isnan(points.xy[3]).all() and (points.score[3] == 0).all() and points.z is None
+    # `max_instances` keeps the rows with the highest scores, and `object_decode` drops a keypoint row with its detection row.
+    boxes, points = one_pose_frame(max_instances=1)
+    np.testing.assert_allclose(points.xy, [[[10, 10], [18, 18], [14, 14]]])
+    boxes, points = one_pose_frame(max_instances=2, object_decode={"keep_classes": ["person"], "min_score": 0.6})
+    assert boxes.present.tolist() == points.present.tolist() == [True, False] and boxes.class_index.tolist() == [0, -1]
+    np.testing.assert_allclose(points.xy[0, 0], [60, 52])
 
 
 def test_a_top_down_model_gives_row_i_from_box_row_i_with_the_instance_score_of_the_box_and_no_score_threshold(root: Path) -> None:

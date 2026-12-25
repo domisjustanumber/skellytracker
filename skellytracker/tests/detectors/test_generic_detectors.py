@@ -26,9 +26,16 @@ from skellytracker.core.detectors.generic import (
     overlay_groups,
 )
 from skellytracker.core.detectors.generic.inference import session_batch
+from skellytracker.core.detectors.generic.object_detector import decode_objects
+from skellytracker.core.detectors.processing.pre.preprocess import resize_geometry
 from skellytracker.core.errors import VRAMExhaustionError
 from skellytracker.core.model_spec import artifacts
-from skellytracker.core.model_spec.model import BatchingSpec, ResizeSpec
+from skellytracker.core.model_spec.model import (
+    BatchingSpec,
+    NmsSpec,
+    ResizeSpec,
+    SidecarSpec,
+)
 from skellytracker.tests.detectors.onnx_models import (
     BOXES,
     keypoint_model,
@@ -41,7 +48,6 @@ from skellytracker.tests.detectors.test_generic_download import (
 )
 from skellytracker.tests.model_spec.sidecars import (
     BASES,
-    MISSING,
     SCORE_MAP,
     _size,
     changed,
@@ -130,8 +136,40 @@ def test_the_decode_fields_of_the_sidecar_and_the_caller_control_the_decode(root
     np.testing.assert_allclose(loose.scores, [0.9, 0.8, 0.75], rtol=1e-6)
     with pytest.raises(ValueError, match="no size 'xl'"):
         GenericObjectDetector(sidecar, "xl", "fp32", session)
-    with pytest.raises(ValueError, match="selection: none"):
-        GenericObjectDetector(sidecar, "n", "fp32", session, sidecar.object.decode.model_copy(update={"selection": "none"}))
+
+
+PACKED_ROWS = np.array([[[2, 2, 10, 10, 0.5, 0], [3, 3, 11, 11, 0.9, 1], [20, 20, 30, 30, 0.25, 0], [20, 20, 40, 32, 0.75, 0]]], np.float32)
+"""Four final rows `[x1, y1, x2, y2, score, class_index]`. The scores do not descend, and row 1 overlaps row 0."""
+
+
+def none_sidecar() -> dict[str, Any]:
+    """The form of an end-to-end detector: the final rows in one `packed_detections` output, with `selection: none`."""
+    sidecar = BASES["nms"]()
+    sidecar["outputs"] = [{
+        "name": "output0", "dtype": {"fp32": "float32"}, "shape": [-1, 4, 6], "semantic": "packed_detections",
+        "fields": ["x1", "y1", "x2", "y2", "score", "class_index"],
+    }]
+    sidecar["object"] = {
+        "classes": ["person", "car"],
+        "decode": {"selection": "none", "score_field": "score", "class_field": "class_index", "max_detections": 4, "min_score": 0.25},
+    }
+    sidecar["sizes"] = {"n": _size("demo", "n", 32, 32, [[3, 4, 6]])}
+    return sidecar
+
+
+def test_a_selection_none_sidecar_runs_from_the_catalog_and_keeps_the_row_order(root: Path) -> None:
+    put(root, none_sidecar(), tiny_model([3, 3, 32, 32], {"output0": PACKED_ROWS}))
+    assert get_detector(OBJECT_KEY, root).available
+    detector = create_onnx_detector(OBJECT_KEY, execution_provider="cpu", user_root=root)
+    (found,) = detector.detect([frame(1, 64, 64)])
+    # Row 2 has score == min_score. No NMS drops row 1, and no sort moves it first. The clamp cuts row 3 at the width 64.
+    np.testing.assert_allclose(found.boxes, [[4, 4, 20, 20], [6, 6, 22, 22], [40, 40, 64, 64]])
+    np.testing.assert_allclose(found.scores, [0.5, 0.9, 0.75], rtol=1e-6)
+    assert found.class_indices.tolist() == [0, 1, 0] and found.keypoints is None
+    people = detector.decode.model_copy(update={"keep_classes": ["person"], "clamp_boxes": False, "min_box_size": 20})
+    (found,) = GenericObjectDetector(detector.sidecar, "n", "fp32", detector.session, people).detect([frame(1, 64, 64)], min_score=0.2)
+    np.testing.assert_allclose(found.boxes, [[40, 40, 80, 64]])  # row 2 passes the score of the caller, and the size filter drops its 20 x 20 box
+    assert found.class_indices.tolist() == [0]
 
 
 @pytest.mark.parametrize("class_axis", [-1, 1])
@@ -151,6 +189,81 @@ def test_a_top_k_sidecar_runs_from_the_catalog_with_each_class_axis(root: Path, 
     np.testing.assert_allclose(found.boxes, [[4, 4, 20, 20], [6, 6, 22, 22]])
     np.testing.assert_allclose(found.scores, 1 / (1 + np.exp([-2.0, -1])), rtol=1e-6)
     assert found.class_indices.tolist() == [0, 1]
+
+
+PACKED_POINTS = np.array([[
+    [4, 4, 0.9, 8, 8, 0.8, 0, 0, 0],  # point c has the score 0: missing
+    [5, 5, 0.7, 9, 9, 0.6, 7, 7, 0.5],
+    [25, 25, 0.9, 25, 25, 0.9, 25, 25, 0.9],
+    [30, 26, 0.9, 40, 30, 0.4, -2, 35, 0.3],  # points b and c are outside the 32 x 32 input
+]], np.float32)
+"""The packed keypoints `(x, y, score)` of the points a, b and c of each row of `PACKED_ROWS`."""
+POSE_ROWS = np.concatenate([PACKED_ROWS, PACKED_POINTS], axis=2)
+
+
+def pose_sidecar() -> dict[str, Any]:
+    """The form of a one-stage pose model: `none_sidecar` with both roles and three packed keypoints in each row."""
+    sidecar = none_sidecar()
+    sidecar["model_id"], sidecar["role"] = "demo-body", ["object_detector", "keypoint_detector"]
+    sidecar["outputs"][0].update(shape=[-1, 4, 15], packed_keypoints={"offset": 6, "components": ["x", "y", "score"]})
+    sidecar["keypoint"] = {**keypoint_sidecar()["keypoint"], "estimator_type": "bottom_up", "decode": {"method": "coordinate"}}
+    sidecar["sizes"] = {"n": _size("demo-body", "n", 32, 32, [[3, 4, 15]])}
+    return sidecar
+
+
+def test_a_model_with_both_roles_gives_the_boxes_and_the_keypoints_of_each_kept_row_in_one_pass(root: Path) -> None:
+    put(root, pose_sidecar(), tiny_model([3, 3, 32, 32], {"output0": POSE_ROWS}))
+    detector = create_onnx_detector(KEYPOINT_KEY, execution_provider="cpu", user_root=root)
+    assert isinstance(detector, GenericObjectDetector)
+    (found,) = detector.detect([frame(1, 64, 64)])
+    np.testing.assert_allclose(found.scores, [0.5, 0.9, 0.75], rtol=1e-6)  # the rows 0, 1 and 3, as `none_sidecar`
+    np.testing.assert_allclose(found.boxes, [[4, 4, 20, 20], [6, 6, 22, 22], [40, 40, 64, 64]])
+    points = found.keypoints
+    # The keypoints take the unprojection of the boxes (the letterbox scale 0.5). No clamp moves a point into the image.
+    np.testing.assert_allclose(points.keypoints, [[[8, 8], [16, 16], [np.nan] * 2], [[10, 10], [18, 18], [14, 14]], [[60, 52], [80, 60], [-4, 70]]])
+    np.testing.assert_allclose(points.scores, [[0.9, 0.8, 0], [0.7, 0.6, 0.5], [0.9, 0.4, 0.3]], rtol=1e-6)
+    np.testing.assert_array_equal(points.raw_scores, points.scores)  # a `coordinate` size has no score map
+    np.testing.assert_allclose(points.derived_keypoints[:, 0], [[12, 12], [14, 14], [70, 56]])
+    np.testing.assert_allclose(points.derived_scores[:, 0], [0.8, 0.6, 0.4], rtol=1e-6)
+
+    def changed_decode(**fields: Any) -> Any:
+        decode = detector.decode.model_copy(update=fields)
+        (result,) = GenericObjectDetector(detector.sidecar, "n", "fp32", detector.session, decode).detect([frame(1, 64, 64)])
+        return result
+
+    # A keypoint row stays or goes with its detection row, in each selection mode.
+    cars = changed_decode(keep_classes=["car"])
+    assert cars.class_indices.tolist() == [1]
+    np.testing.assert_allclose(cars.keypoints.keypoints, [[[10, 10], [18, 18], [14, 14]]])
+    nms = changed_decode(selection="nms", nms=NmsSpec(iou_threshold=0.5, score_threshold=0.1, class_agnostic=True))
+    np.testing.assert_allclose(nms.scores, [0.9, 0.75], rtol=1e-6)  # row 1 suppresses row 0, and the order is by score
+    np.testing.assert_allclose(nms.keypoints.keypoints[:, 0], [[10, 10], [60, 52]])
+    (nothing,) = detector.detect([frame(1, 64, 64)], min_score=0.95)
+    assert nothing.boxes.shape == (0, 4) and nothing.keypoints.keypoints.shape == (0, 3, 2) and nothing.keypoints.derived_scores.shape == (0, 1)
+    assert detector.detect([]) == []
+
+
+def test_the_packed_keypoints_use_the_box_space_and_a_packed_row_with_no_score_has_the_score_1() -> None:
+    sidecar = pose_sidecar()
+    sidecar["outputs"][0].update(shape=[-1, 4, 12], packed_keypoints={"offset": 6, "components": ["y", "x"]})
+    sidecar["object"]["decode"].update(box_space="normalized_01", min_score=0.7)
+    model = SidecarSpec.model_validate(sidecar)
+    rows = np.concatenate([PACKED_ROWS, PACKED_POINTS[..., [1, 0, 4, 3, 7, 6]]], axis=2) / np.float32(32)
+    rows[..., 4:6] = PACKED_ROWS[..., 4:6]
+    rows[0, 1, 10] = np.nan  # y of point c of row 1
+    geometry = resize_geometry(model.input.resize, [32, 32], 64, 64)
+    (found,) = decode_objects({"output0": rows}, model, model.object.decode, [geometry])
+    np.testing.assert_allclose(found.boxes, [[6, 6, 22, 22], [40, 40, 64, 64]], atol=1e-5)
+    np.testing.assert_allclose(found.keypoints.keypoints, [[[10, 10], [18, 18], [np.nan] * 2], [[60, 52], [80, 60], [-4, 70]]], atol=1e-5)
+    assert found.keypoints.scores.tolist() == [[1.0, 1.0, 0.0], [1.0, 1.0, 1.0]]
+
+
+def test_a_model_with_both_roles_that_uses_a_section_with_no_decode_gives_no_detector(root: Path) -> None:
+    pose = SidecarSpec.model_validate(pose_sidecar())
+    with pytest.raises(ValueError, match="demo-body has both roles: GenericObjectDetector runs it"):
+        GenericKeypointDetector(pose, "n", "fp32", None)
+    with pytest.raises(ValueError, match="demo-body: .*post.keypoint.bottom_up"):
+        GenericObjectDetector(SidecarSpec.model_validate(BASES["instance"]()), "n", "fp32", None)
 
 
 @pytest.mark.parametrize("batch", [1, 2, 5])
@@ -205,6 +318,19 @@ def test_the_keypoint_detector_runs_a_top_down_model_on_a_batch_of_crops(root: P
     assert empty.keypoints.shape == (0, 3, 2) and empty.derived_scores.shape == (0, 1)
 
 
+def test_the_keypoint_detector_checks_its_model_when_it_is_made(root: Path) -> None:
+    put(root, keypoint_sidecar(), keypoint_model())
+    put(root, object_sidecar(), object_model())
+    sidecar = load_detector_sidecar(KEYPOINT_KEY, root)
+    with pytest.raises(ValueError, match="no size 'xl'"):
+        GenericKeypointDetector(sidecar, "xl", "fp32", None)
+    with pytest.raises(ValueError, match="demo is not a keypoint detector"):
+        GenericKeypointDetector(load_detector_sidecar(OBJECT_KEY, root), "n", "fp32", None)
+    no_map = sidecar.model_copy(update={"sizes": {"m": sidecar.sizes["m"].model_copy(update={"score_map": None})}})
+    with pytest.raises(ValueError, match="has no score_map"):
+        GenericKeypointDetector(no_map, "m", "fp32", None)
+
+
 def test_a_bottom_up_model_takes_the_full_image(root: Path) -> None:
     put(root, keypoint_sidecar(), keypoint_model())
     top_down = load_detector_sidecar(KEYPOINT_KEY, root)
@@ -219,12 +345,6 @@ def test_a_bottom_up_model_takes_the_full_image(root: Path) -> None:
     np.testing.assert_allclose(found.keypoints[0, :2], [[60, 80], [0, 0]])  # the stretch 12 x 16 to 120 x 160
     with pytest.raises(ValueError, match="takes no rois"):
         detector.detect([frame(7)], [(1.0, 1.0, 2.0, 2.0, 0.0)])
-    # The catalog gives no bottom-up model yet: the section of its decode has no processing module.
-    sidecar = keypoint_sidecar()
-    sidecar["keypoint"]["estimator_type"] = "bottom_up"
-    put(root, sidecar, keypoint_model())
-    with pytest.raises(DetectorUnavailableError, match="post.keypoint.bottom_up"):
-        create_onnx_detector(KEYPOINT_KEY, execution_provider="cpu", user_root=root)
 
 
 def test_the_overlay_groups_come_from_the_parts_and_the_skeleton(root: Path) -> None:
@@ -257,9 +377,9 @@ def test_the_overlay_groups_come_from_the_parts_and_the_skeleton(root: Path) -> 
 
 
 def test_a_sidecar_with_a_section_that_the_package_does_not_run_gives_no_detector(root: Path) -> None:
-    put(root, changed(BASES["nms"](), {"object.decode.selection": "none", "object.decode.nms": MISSING}), b"no graph")
-    with pytest.raises(DetectorUnavailableError, match="post.object.selection.none"):
-        create_onnx_detector(OBJECT_KEY, execution_provider="cpu", user_root=root)
+    put(root, changed(keypoint_sidecar(), {"keypoint.estimator_type": "bottom_up"}), b"no graph")
+    with pytest.raises(DetectorUnavailableError, match="post.keypoint.bottom_up"):
+        create_onnx_detector(KEYPOINT_KEY, execution_provider="cpu", user_root=root)
 
 
 def test_a_missing_file_with_no_url_gives_no_detector(root: Path) -> None:

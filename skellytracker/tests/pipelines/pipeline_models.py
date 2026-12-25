@@ -122,6 +122,23 @@ def detector_pipeline(**person_params: Any) -> dict[str, Any]:
     }
 
 
+def pose_pipeline(**pose_params: Any) -> dict[str, Any]:
+    """Return the config of one node `body` with a one-stage model of the key `KEYPOINT_KEY`: its outputs are `boxes` and `wholebody`.
+
+    The node has the id `body`, because a schema with one group gives its group the id of the node, and `wholebody` needs the group `body`.
+    """
+    return {
+        "schema_version": "2.0.0",
+        "pipeline_id": "demo-pose",
+        "source": {"name": "demo-source", "version": "1.0.0"},
+        "nodes": [
+            {"id": "body", "type": "onnx_model", "inputs": {"image": "frame.image"},
+             "params": {"key": KEYPOINT_KEY, "size": "n", "execution_provider": "cpu", **pose_params}},
+        ],
+        "outputs": {"wholebody": "body.keypoints", "boxes": "body.boxes"},
+    }
+
+
 def port_values(run: Any, camera_id: Any = 0) -> dict[str, Any]:
     """Return `<node>.<port>` -> the port value of the last call of `run` for one camera: the internal ports, not the delivered outputs."""
     return {f"{node}.{port}": value for (node, port), value in run._executor.port_values[camera_id].items()}

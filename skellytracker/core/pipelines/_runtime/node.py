@@ -38,10 +38,11 @@ Facts = tuple[dict[str, PortInfo], list[dict[str, Any]]]
 
 
 def keypoint_port_info(node_id: str, keypoint: KeypointSpec, schema: LandmarkSchema, boxes: PortInfo) -> PortInfo:
-    """Return the facts of the port `keypoints` of a top-down keypoint model (pipeline.graph, Behaviour items 7 and 8).
+    """Return the facts of the port `keypoints` of a keypoint model (pipeline.graph, Behaviour items 7 and 8).
 
     A schema with one group gives the group the id of the node. The rows and the instance source
-    come from the `boxes` input. An edge with a derived point name is not in `edges`.
+    come from `boxes`: the `boxes` input of a top-down model, or the `boxes` output of a one-stage
+    model. An edge with a derived point name is not in `edges`.
     """
     from skellytracker.core.detectors.generic.overlay import (
         overlay_edges,  # the package `generic` imports the detectors
@@ -192,14 +193,18 @@ class OnnxModelNode(NodeKind):
         self.temporal_in, self.one_row = (), False
 
     def output_info(self, node: Any, inputs: Any, registry: Registry, model: Any) -> Facts:
+        outputs: dict[str, PortInfo] = {}
         if model.kind == "object":
-            return {"boxes": PortInfo(
+            outputs["boxes"] = PortInfo(
                 "boxes", max_instances=node.params.max_instances, instance_source=node.id, class_names=tuple(model.sidecar.object.classes),
-            )}, []
+            )
         keypoint = model.sidecar.keypoint
-        if keypoint.landmark_schema not in registry:
-            raise ValueError(f"{node.id}: the landmark schema {keypoint.landmark_schema!r} is not in the registry")
-        return {"keypoints": keypoint_port_info(node.id, keypoint, registry[keypoint.landmark_schema], inputs["boxes"])}, []
+        if keypoint is not None:  # also a one-stage model: its keypoint rows are its own `boxes` rows
+            if keypoint.landmark_schema not in registry:
+                raise ValueError(f"{node.id}: the landmark schema {keypoint.landmark_schema!r} is not in the registry")
+            boxes = outputs["boxes"] if "boxes" in outputs else inputs["boxes"]
+            outputs["keypoints"] = keypoint_port_info(node.id, keypoint, registry[keypoint.landmark_schema], boxes)
+        return outputs, []
 
     made_groups = MediapipeNode.made_groups
 

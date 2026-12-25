@@ -271,13 +271,23 @@ def score_map_runner(function: Any, case: dict[str, Any]) -> dict[str, Any] | No
 
 def nms_runner(function: Any, case: dict[str, Any]) -> dict[str, Any] | None:
     """Run `decode_nms` on a numeric case. The box space comes from `resize` of the case (ADR-0PK7)."""
-    from skellytracker.core.model_spec.model import ObjectDecodeSpec
-
     if case.get("function") == "none":
         return None
+    return rows_result(function, case, "nms", {"nms": {key: case["params"][key] for key in NMS_KEYS if key in case["params"]}})
+
+
+def none_runner(function: Any, case: dict[str, Any]) -> dict[str, Any] | None:
+    """Run `decode_none` on a numeric case, as `nms_runner`."""
+    return None if case.get("function") == "none" else rows_result(function, case, "none", {})
+
+
+def rows_result(function: Any, case: dict[str, Any], selection: str, fields: dict[str, Any]) -> dict[str, Any]:
+    """Run a decode that takes one score for each row: the rows of a packed output, or boxes with scores."""
+    from skellytracker.core.model_spec.model import ObjectDecodeSpec
+
     params, inp = case["params"], case["input"]
     other = {key: value for key, value in params.items() if key not in (*NMS_KEYS, "classes", "input_size", "resize")}
-    decode = ObjectDecodeSpec(selection="nms", nms={key: params[key] for key in NMS_KEYS if key in params}, **other)
+    decode = ObjectDecodeSpec(selection=selection, **fields, **other)
     class_indexes = None
     if "rows" in inp:
         table = np.asarray(inp["rows"], dtype=np.float64).reshape(-1, len(inp["fields"]))
@@ -791,6 +801,9 @@ RUNNERS: dict[str, tuple[tuple[str, str, Runner], ...]] = {
     ),
     "post.object.selection.nms": (
         (f"{POST}.object_selection_nms", "decode_nms", nms_runner),
+    ),
+    "post.object.selection.none": (
+        (f"{POST}.object_selection_none", "decode_none", none_runner),
     ),
     "post.object.selection.top_k": (
         (f"{POST}.object_selection_top_k", "decode_top_k", top_k_runner),

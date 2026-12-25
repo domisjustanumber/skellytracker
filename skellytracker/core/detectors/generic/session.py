@@ -107,7 +107,8 @@ def create_onnx_detector(
 
     Implements: format.versioning
 
-    The `role` of the entry selects the detector. The capability check of the catalog refuses a
+    The `role` of the entry selects the detector. A model with both roles gets the object detector:
+    its detections hold the keypoints. The capability check of the catalog refuses a
     sidecar that uses a spec section that the package does not run: `DetectorUnavailableError`
     names the sections. With no `size`, the size is the first size of the sidecar. `batch`,
     `ep_options` and `device_key` are the arguments of `open_session`. `cpu_threads` is the
@@ -119,12 +120,10 @@ def create_onnx_detector(
     sidecar = load_detector_sidecar(key, user_root)
     entry = get_detector(key, user_root)
     size = sidecar.default_size if size is None else size
-    if entry.role == ("object_detector",):
+    if "object_detector" in entry.role:  # also a model with both roles
         make: Any = lambda session: GenericObjectDetector(sidecar, size, precision, session, object_decode)
-    elif entry.role == ("keypoint_detector",):
-        make = lambda session: GenericKeypointDetector(sidecar, size, precision, session)
     else:
-        raise DetectorUnavailableError(f"{entry.key} is unavailable: this release has no generic detector for the role {list(entry.role)}")
+        make = lambda session: GenericKeypointDetector(sidecar, size, precision, session)
     make(None)  # the checks of the detector, before the download and the session
     session, _ = open_session(
         entry, sidecar, size, precision,

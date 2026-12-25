@@ -35,7 +35,6 @@ from skellytracker.core.model_spec.resolution import read_yaml
 from skellytracker.core.model_spec.sections import unimplemented_sections
 from skellytracker.tests.model_spec.sidecars import (
     BASES,
-    MISSING,
     changed,
     write_yaml,
 )
@@ -168,13 +167,14 @@ def test_a_sidecar_with_its_files_is_available(root: Path, all_sections: None) -
 
 
 def test_a_sidecar_that_uses_a_section_that_the_package_does_not_run_is_unavailable(root: Path) -> None:
-    put(root, changed(BASES["nms"](), {"object.decode.selection": "none", "object.decode.nms": MISSING}))
+    write_yaml(root / "landmark_schemas" / "Demo3.yaml", {"name": "Demo3", "source": "test", "groups": [{"name": "body", "points": ["a", "b", "c"]}]})
+    put(root, changed(BASES["simcc"](), {"keypoint.estimator_type": "bottom_up"}), "detectors/keypoint_detectors/demo/body/demo-body.yaml")
     (entry,) = onnx_entries(root)
-    assert not entry.available and not entry.artifact("n", "fp32").available
-    assert "post.object.selection.none" in entry.unavailable_reason and "pre.resize.letterbox" not in entry.unavailable_reason
+    assert not entry.available and not entry.artifact("m", "fp32").available
+    assert "post.keypoint.bottom_up" in entry.unavailable_reason and "pre.resize.affine_crop" not in entry.unavailable_reason
     assert "common.identity" not in entry.unavailable_reason
-    with pytest.raises(DetectorUnavailableError, match="post.object.selection.none"):
-        load_detector_sidecar(PIN, root)
+    with pytest.raises(DetectorUnavailableError, match="post.keypoint.bottom_up"):
+        load_detector_sidecar("demo-body@demo-exporter==0.1.0", root)
 
 
 def test_the_capability_check_is_for_each_artifact(root: Path, all_sections: None) -> None:
@@ -494,12 +494,15 @@ def test_get_detector_hashes_only_the_files_of_its_model(root: Path, monkeypatch
 
 
 @pytest.mark.parametrize(
-    ("base", "expected"),
+    ("base", "changes", "expected"),
     [
-        ("nms", ()),
-        ("simcc", ()),
-        ("packed", ("post.object.selection.none", "post.keypoint.decode.coordinate", "post.keypoint.bottom_up")),
+        ("nms", {}, ()),
+        ("simcc", {}, ()),
+        ("packed", {}, ()),
+        ("packed", {"keypoint.geometry": "3d"}, ("post.keypoint.decode.coordinate",)),  # the decode gives no z
+        ("instance", {}, ("post.keypoint.decode.coordinate", "post.keypoint.bottom_up")),
+        ("simcc", {"keypoint.estimator_type": "bottom_up"}, ("post.keypoint.bottom_up",)),
     ],
 )
-def test_the_capability_check_names_the_sections_that_the_package_does_not_run(base: str, expected: tuple[str, ...]) -> None:
-    assert unimplemented_sections(SidecarSpec.model_validate(BASES[base]())) == expected
+def test_the_capability_check_names_the_sections_that_the_package_does_not_run(base: str, changes: dict[str, Any], expected: tuple[str, ...]) -> None:
+    assert unimplemented_sections(SidecarSpec.model_validate(changed(BASES[base](), changes))) == expected

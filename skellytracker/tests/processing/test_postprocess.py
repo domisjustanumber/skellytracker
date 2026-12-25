@@ -24,6 +24,9 @@ from skellytracker.core.detectors.processing.post.object_decode import (
     unproject_and_filter,
 )
 from skellytracker.core.detectors.processing.post.object_selection_nms import decode_nms
+from skellytracker.core.detectors.processing.post.object_selection_none import (
+    decode_none,
+)
 from skellytracker.core.detectors.processing.post.object_selection_top_k import (
     decode_top_k,
 )
@@ -145,6 +148,38 @@ def test_decode_top_k_gives_source_boxes_of_the_best_pairs() -> None:
     assert list(zip(every["rows"].tolist(), every["class_indices"].tolist(), strict=True)) == [(1, 1), (0, 1), (2, 2), (0, 2)]
     with pytest.raises(ValueError, match="class_logits must have the shape"):
         decode_top_k(boxes, logits[:2], decode, names, (100, 100), geometry)
+
+
+def test_decode_none_keeps_the_rows_in_their_order_and_runs_no_nms() -> None:
+    decode = ObjectDecodeSpec(selection="none", score_field="score", class_field="class_index", min_score=0.5, max_detections=6, min_box_size=5)
+    geometry = resize_geometry(ResizeSpec(method="stretch"), [100, 100], 200, 400)
+    rows = np.array([
+        [10, 10, 30, 30, 0.6, 0],     # stays, below row 1 in score: the host does not sort
+        [10, 10, 30, 30, 0.9, 0],     # the same box as row 0: no NMS
+        [40, 40, 60, 60, 0.5, 0],     # score == min_score: the comparison is strict
+        [40, 40, 60, 60, 0.95, 1],    # a gap of object.classes
+        [40, 40, 60, 60, 0.95, 3],    # outside [0, C)
+        [-20, 90, 2, 120, 0.8, 2.4],  # the class rounds to 2; the clamp leaves 4 x 40 source pixels, below min_box_size
+    ], np.float32)
+    boxes, scores, classes, names = rows[:, :4], rows[:, 4], rows[:, 5], ["person", None, "car"]
+    found = decode_none(boxes, scores, classes, decode, names, (100, 100), geometry)
+    assert found["rows"].tolist() == [0, 1] and found["class_indices"].tolist() == [0, 0]
+    np.testing.assert_allclose(found["scores"], [0.6, 0.9], rtol=1e-6)
+    np.testing.assert_allclose(found["boxes"], [[20, 40, 60, 120]] * 2)  # the stretch 100 x 100 to 200 x 400
+    # With no size filter, the clamped box of row 5 stays, and the output is not padded to max_detections.
+    every = decode_none(boxes, scores, classes, decode.model_copy(update={"min_box_size": None}), names, (100, 100), geometry)
+    assert every["rows"].tolist() == [0, 1, 5] and every["class_indices"].tolist() == [0, 0, 2]
+    np.testing.assert_allclose(every["boxes"][2], [0, 360, 4, 400])
+    unclamped = decode_none(boxes, scores, classes, decode.model_copy(update={"clamp_boxes": False}), names, (100, 100), geometry)
+    np.testing.assert_allclose(unclamped["boxes"][2], [-40, 360, 4, 480])
+    cars = decode_none(boxes, scores, classes, decode.model_copy(update={"keep_classes": ["car"], "clamp_boxes": False}), names, (100, 100), geometry)
+    assert cars["rows"].tolist() == [5]
+    # The value of the caller replaces min_score, and a sidecar with no class source gives the class index 0.
+    no_source = decode_none(boxes, scores, None, decode, ["person"], (100, 100), None, min_score=0.85)
+    assert no_source["rows"].tolist() == [1, 3, 4] and no_source["class_indices"].tolist() == [0, 0, 0]
+    assert no_source["boxes"].tolist() == boxes[[1, 3, 4]].tolist()  # model-input pixels with no geometry
+    empty = decode_none(boxes[:0], scores[:0], classes[:0], decode, names, (100, 100), geometry)
+    assert empty["rows"].shape == (0,) and empty["boxes"].shape == (0, 4)
 
 
 # ---------------------------------------------------------------------------

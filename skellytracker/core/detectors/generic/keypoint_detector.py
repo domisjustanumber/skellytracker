@@ -23,6 +23,7 @@ from skellytracker.core.detectors.processing.pre.resize_affine_crop import (
     crop_size,
     roi_values,
 )
+from skellytracker.core.model_spec.model import SidecarSpec  # noqa: F401 - beartype reads the inherited hints here
 
 
 @dataclass(frozen=True)
@@ -44,6 +45,7 @@ class KeypointDetections:
     raw_scores: np.ndarray
 
 
+@dataclass
 class GenericKeypointDetector(GenericDetector):
     """One keypoint model: the sidecar preprocessing, the inference and the sidecar decode (`GenericDetector`).
 
@@ -55,7 +57,7 @@ class GenericKeypointDetector(GenericDetector):
         if "keypoint_detector" not in self.sidecar.role or keypoint is None:
             raise ValueError(f"{self.sidecar.model_id} is not a keypoint detector")
         if "object_detector" in self.sidecar.role:
-            raise ValueError(f"this release does not run {self.sidecar.model_id}: a model with both roles")
+            raise ValueError(f"{self.sidecar.model_id} has both roles: GenericObjectDetector runs it and gives its keypoints")
         if keypoint.decode.method != "simcc":
             raise ValueError(f"this release has no decode for keypoint.decode.method: {keypoint.decode.method}")
         self.sidecar.artifact(self.size, self.precision)  # an unknown size or precision is an error

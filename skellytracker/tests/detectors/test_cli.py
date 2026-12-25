@@ -11,7 +11,7 @@ import pytest
 from skellytracker.core.detectors.cli import main
 from skellytracker.core.model_spec import artifacts
 from skellytracker.tests.detectors.test_catalog import KEY, put
-from skellytracker.tests.model_spec.sidecars import BASES, MISSING, changed
+from skellytracker.tests.model_spec.sidecars import BASES, changed, write_yaml
 
 
 @pytest.fixture(autouse=True)
@@ -20,14 +20,15 @@ def private_hash_cache(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
 
 
 def test_detectors_prints_one_line_for_each_entry(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
-    put(tmp_path / "user", changed(BASES["nms"](), {"object.decode.selection": "none", "object.decode.nms": MISSING}))
+    write_yaml(tmp_path / "user" / "landmark_schemas" / "Demo3.yaml", {"name": "Demo3", "source": "test", "groups": [{"name": "body", "points": ["a", "b", "c"]}]})
+    put(tmp_path / "user", changed(BASES["simcc"](), {"keypoint.estimator_type": "bottom_up"}), "detectors/keypoint_detectors/demo/body/demo-body.yaml")
     assert main(["detectors", "--user-root", str(tmp_path / "user")]) == 0
     lines = capsys.readouterr().out.splitlines()
-    assert lines[0].startswith(f"{KEY}==0.1.0  [onnx]  unavailable: the sidecar uses spec sections")
+    assert lines[0].startswith("demo-body@demo-exporter==0.1.0  [onnx]  unavailable: the sidecar uses spec sections")
     assert "charuco@skellytracker  [calibration]  available" in lines
     assert main(["detectors", "--json", "--user-root", str(tmp_path / "user")]) == 0
     entries = json.loads(capsys.readouterr().out)
-    assert entries[0]["key"] == KEY and entries[0]["artifacts"][0]["filename"] == "demo-n_b3_fp32.onnx"
+    assert entries[0]["key"] == "demo-body@demo-exporter" and entries[0]["artifacts"][0]["filename"] == "demo-body-m_b3_fp32.onnx"
 
 
 def test_describe_prints_one_entry_and_exits_with_1_for_an_unknown_key(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
