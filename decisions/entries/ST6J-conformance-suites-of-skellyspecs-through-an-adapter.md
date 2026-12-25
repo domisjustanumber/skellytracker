@@ -15,9 +15,10 @@
 4. **The expected results** are in `spec_expected.toml` and `spec_expected_old_resize.toml`. Each test
    that does not pass has a row there with its reason.
 5. **No import.** No file imports Python code of `skellyspecs`. The suites run in a new process.
-6. **The sidecar version.** The loader takes `2.0.0-alpha.1`, the version of `formats.toml`
-   (skellyspecs ADR-YA05), which the package sidecars have. It also takes `2.0.0`, until its release, for
-   the sidecars that an exporter wrote before that rule, for example on Hugging Face.
+6. **The versions.** The sidecar loader takes only the current version of `formats.toml` (skellyspecs
+   ADR-YA05), which the package sidecars have, and the pipeline loader takes only the current version of
+   the pipeline files. Each refuses a file with an other value, also an older pre-release, with an error
+   that names the version (skellyspecs ADR-2T62).
 
 ## Reason
 
