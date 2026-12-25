@@ -11,6 +11,7 @@ from skellytracker.core.model_spec.landmark_schemas import (
 )
 from skellytracker.core.model_spec.model import KeypointDecodeSpec, KeypointSpec
 from skellytracker.core.model_spec.rules.values import (
+    CLAMP_RESIZE_METHODS,
     COORDINATE_SPACES,
     DECODE_METHODS,
     DEPTH_UNITS,
@@ -40,6 +41,12 @@ def check_keypoint_schema(view: SidecarView) -> None:
         view.fail(rule + "3", f"keypoint.estimator_type must be one of {list(ESTIMATOR_TYPES)}")
     if "decode" in keypoint and not is_one_of(decode.get("method"), DECODE_METHODS):
         view.fail(rule + "3", f"keypoint.decode.method must be one of {list(DECODE_METHODS)}")
+    clamp = decode.get("clamp_keypoints", False)
+    if not isinstance(clamp, bool):
+        view.fail(rule + "12", "keypoint.decode.clamp_keypoints must be a boolean")
+    elif clamp and view.method not in CLAMP_RESIZE_METHODS:
+        # A coordinate of `fit` and `affine_crop` is a pixel index: 0, W and H are not the edges of the image.
+        view.fail(rule + "13", f"keypoint.decode.clamp_keypoints: true needs input.resize.method: one of {list(CLAMP_RESIZE_METHODS)}")
 
     points = view.point_names
     if "point_names" in keypoint:
@@ -219,6 +226,8 @@ def _check_score_fit(view: SidecarView, at: str, fit: Any, schema: LandmarkSchem
         view.fail(rule + "7", f"{at}.unannotated_points names {unknown}, which are not points of the landmark schema")
     if len(set(names)) != len(names):
         view.fail(rule + "7", f"{at}.unannotated_points must have each name one time")
+    if schema is not None and set(schema.point_names) <= set(names):
+        view.fail(rule + "7", f"{at}.unannotated_points must not hold each point of the landmark schema: the fit then has no data")
     return set(names)
 
 

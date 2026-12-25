@@ -13,6 +13,7 @@ from skellytracker.core.detectors.processing.post.keypoint_schema import (
     derived_points,
     mark_missing,
 )
+from skellytracker.core.detectors.processing.post.object_decode import clamp
 from skellytracker.core.detectors.processing.post.object_selection_nms import decode_nms
 from skellytracker.core.detectors.processing.post.object_selection_none import (
     decode_none,
@@ -102,11 +103,15 @@ def decode_row_keypoints(
     Implements: post.keypoint.decode.coordinate
 
     `xy` (N, P, 2) are in `object.decode.box_space`, and `scores` are (N, P). The keypoints take
-    the unprojection of the boxes, and no clamp. A `coordinate` size has no score map, so the
-    scores are the raw scores.
+    the unprojection of the boxes. `keypoint.decode.clamp_keypoints` clamps them to the source
+    image before the missing rule (`post.keypoint.schema`); `clamp_boxes` does not. A
+    `coordinate` size has no score map, so the scores are the raw scores.
     """
     keypoint = sidecar.keypoint
-    points, marked = mark_missing(unproject_points(xy, decode.box_space, geometry), scores)
+    points = unproject_points(xy, decode.box_space, geometry)
+    if keypoint.decode.clamp_keypoints:
+        points = clamp(points, geometry.src_w, geometry.src_h)
+    points, marked = mark_missing(points, scores)
     derived, derived_scores = derived_points(points, marked, keypoint.point_names, keypoint.derived_points)
     return KeypointDetections(points, marked, derived, derived_scores, marked)
 

@@ -91,6 +91,7 @@ def clamp(boxes_xyxy: Any, src_w: float | int, src_h: float | int) -> np.ndarray
     Implements: post.object.decode
 
     The caller applies it only when `clamp_boxes` is true. The clamp keeps a box with zero area.
+    It also clamps `(..., 2)` xy positions, for `keypoint.decode.clamp_keypoints`: NaN stays NaN.
     """
     out = np.array(boxes_xyxy, dtype=np.float64)
     out[..., 0::2] = out[..., 0::2].clip(0, src_w)

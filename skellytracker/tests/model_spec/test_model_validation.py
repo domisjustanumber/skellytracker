@@ -239,6 +239,10 @@ CASES: list[tuple[str, str, dict[str, Any]]] = [
     ("V-post.keypoint.schema-10", "simcc", {"keypoint.landmark_schema": "Nothing"}),
     ("V-post.keypoint.schema-10", "simcc", {"keypoint.point_names": ["b", "a", "c"]}),
     ("V-post.keypoint.schema-11", "simcc", {"keypoint.point_names": ["a", "b c", "body/c"]}),
+    ("V-post.keypoint.schema-12", "packed", {"keypoint.decode.clamp_keypoints": "yes"}),
+    ("V-post.keypoint.schema-12", "packed", {"keypoint.decode.clamp_keypoints": 1}),
+    ("V-post.keypoint.schema-13", "simcc", {"keypoint.decode.clamp_keypoints": True}),  # `affine_crop`
+    ("V-post.keypoint.schema-13", "packed", {"keypoint.decode.clamp_keypoints": True, "input.resize": {"method": "fit"}}),
     ("V-post.keypoint.decode.coordinate-1", "simcc", {"keypoint.decode.coordinate_space": "pixel"}),
     ("V-post.keypoint.decode.coordinate-1", "instance", {"keypoint.decode.coordinate_space": "source"}),
     # post.keypoint.score_map
@@ -261,6 +265,7 @@ CASES: list[tuple[str, str, dict[str, Any]]] = [
     ("V-post.keypoint.score_map-5", "simcc", {"sizes.m.score_map.fit.unannotated_points": "c"}),
     ("V-post.keypoint.score_map-7", "simcc", {"sizes.m.score_map.fit.unannotated_points": ["tail"]}),
     ("V-post.keypoint.score_map-7", "simcc", {"sizes.m.score_map.fit.unannotated_points": ["c", "c"]}),
+    ("V-post.keypoint.score_map-7", "simcc", {"sizes.m.score_map.fit.unannotated_points": ["a", "b", "c"]}),
     ("V-post.keypoint.score_map-8", "simcc", {"sizes.m.score_map.groups": {"feet": {"a": 1.0, "b": 0.0}}, "sizes.m.score_map.fit.unannotated_points": ["c"]}),
     ("V-post.keypoint.score_map-8", "simcc", {"sizes.m.score_map.groups": {"body": {"a": 1.0, "b": 0.0}}, "sizes.m.score_map.fit.unannotated_points": ["c"]}),
     ("V-post.keypoint.score_map-6", "nms", {"sizes.n.score_map": {"method": "logistic", "a": 1.0, "b": 0.0}}),
@@ -312,6 +317,8 @@ VALID_CASES: list[tuple[str, dict[str, Any]]] = [
     ("simcc", {"keypoint.overlay.parts.body.edges": [["b", "a"]], "keypoint.overlay.parts.rest": {"edge_color": [1, 2, 3]}}),
     ("simcc", {"keypoint.overlay.skeleton": [["a", "c"]], "keypoint.overlay.parts.body.edges": [["a", "c"]]}),
     ("simcc", {"sizes.m.score_map.groups": {"body": {"a": 2, "b": -1.5}}, "sizes.m.score_map.fit.unannotated_points": ["a"]}),
+    ("simcc", {"keypoint.decode.clamp_keypoints": False}),
+    ("packed", {"keypoint.decode.clamp_keypoints": True}),  # no resize
 ]
 
 
@@ -356,7 +363,7 @@ def test_nms_with_class_logits_fails_only_the_nms_rule_of_its_section() -> None:
     [
         ("detectors/keypoint_detectors/demo/body/other.yaml", "V-common.identity-1"),
         ("detectors/keypoint_detectors/rtmo/body/demo-body.yaml", "V-common.identity-7"),
-        ("detectors/keypoint_detectors/demo/demo-body.yaml", "V-common.identity-7"),
+        ("detectors/keypoint_detectors/demo/demo-body.yaml", "V-common.identity-9"),
         ("detectors/keypoint_detectors/demo/hands/demo-body.yaml", "V-common.identity-8"),
         ("detectors/keypoint_detectors/demo/body7/demo-body.yaml", "V-common.identity-8"),
     ],
@@ -375,5 +382,9 @@ def test_the_role_gives_the_branch_of_a_sidecar_under_detectors() -> None:
     assert rule in failed(simcc, relative_path="detectors/pose/demo/body/demo-body.yaml")
     assert rule in failed(nms, relative_path="detectors/keypoint_detectors/demo/body/demo.yaml")
     assert rule in failed(nms, relative_path="detectors/object_detectors/demo.yaml")
+    # The rules of the id and the group folder check only a keypoint sidecar in its `{family}/{group}/` folder.
+    for path in ("detectors/keypoint_detectors/demo/demo-body.yaml", "detectors/keypoint_detectors/demo/body/extra/demo-body.yaml"):
+        assert failed(simcc, relative_path=path) == {rule}
+    assert failed(nms, relative_path="detectors/keypoint_detectors/demo/coco17/demo.yaml") == {rule}
     # A flat file of a user folder is outside the storage layout.
     assert failed(simcc, relative_path="demo-body.yaml") == failed(nms, relative_path="models/demo.yaml") == set()

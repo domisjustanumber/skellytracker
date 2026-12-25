@@ -244,12 +244,14 @@ class OverlaySpec(SpecModel):
 class KeypointDecodeSpec(SpecModel):
     """`keypoint.decode`. An absent `coordinate_space` of a `coordinate` decoder means `pixel`.
 
-    Packed keypoints use `object.decode.box_space`, and have no `coordinate_space`.
+    Packed keypoints use `object.decode.box_space`, and have no `coordinate_space`. With
+    `clamp_keypoints`, the host clamps each unprojected keypoint to the source image.
     """
 
     method: Literal["simcc", "coordinate"]
     depth_unit: Literal["m", "mm", "pixel"] | None = None
     coordinate_space: CoordinateSpace | None = None
+    clamp_keypoints: bool = False
 
 
 class KeypointSpec(SpecModel):

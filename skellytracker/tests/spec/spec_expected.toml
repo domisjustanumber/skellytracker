@@ -7,6 +7,6 @@ outcome = "skip"
 reason = "The input pixels have fractions, and `normalize` takes an 8-bit image."
 
 [[result]]
-test = "test_vector[post.keypoint.schema:packed-row-3d-with-no-score-component]"
+test = "test_vector[post.keypoint.schema:packed-row-3d-*]"
 outcome = "skip"
 reason = "The package reads no packed `z`: its capability check refuses a model with 3D packed keypoints."

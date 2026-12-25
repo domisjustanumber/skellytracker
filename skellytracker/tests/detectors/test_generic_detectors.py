@@ -258,6 +258,23 @@ def test_the_packed_keypoints_use_the_box_space_and_a_packed_row_with_no_score_h
     assert found.keypoints.scores.tolist() == [[1.0, 1.0, 0.0], [1.0, 1.0, 1.0]]
 
 
+def test_clamp_keypoints_clamps_each_unprojected_keypoint_to_the_source_image_before_the_missing_rule() -> None:
+    sidecar = pose_sidecar()
+    sidecar["keypoint"]["decode"]["clamp_keypoints"] = True
+    model = SidecarSpec.model_validate(sidecar)
+    rows = POSE_ROWS.copy()
+    rows[0, 1, 6:8] = [np.inf, -np.inf]  # point a of row 1
+    rows[0, 1, 12] = np.nan  # x of point c of row 1
+    (found,) = decode_objects({"output0": rows}, model, model.object.decode, [resize_geometry(model.input.resize, [32, 32], 64, 64)])
+    # An infinite coordinate goes to a bound, so point a of row 1 is not missing. NaN stays, so its point c is missing.
+    # The points b and c of the last row were outside the 64 x 64 image.
+    np.testing.assert_array_equal(
+        found.keypoints.keypoints, [[[8, 8], [16, 16], [np.nan] * 2], [[64, 0], [18, 18], [np.nan] * 2], [[60, 52], [64, 60], [0, 64]]]
+    )
+    np.testing.assert_allclose(found.keypoints.scores, [[0.9, 0.8, 0], [0.7, 0.6, 0], [0.9, 0.4, 0.3]], rtol=1e-6)  # the clamp changes no score
+    np.testing.assert_allclose(found.boxes, [[4, 4, 20, 20], [6, 6, 22, 22], [40, 40, 64, 64]])
+
+
 def test_a_model_with_both_roles_that_uses_a_section_with_no_decode_gives_no_detector(root: Path) -> None:
     pose = SidecarSpec.model_validate(pose_sidecar())
     with pytest.raises(ValueError, match="demo-body has both roles: GenericObjectDetector runs it"):

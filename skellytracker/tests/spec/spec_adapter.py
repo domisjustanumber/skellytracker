@@ -270,11 +270,21 @@ def score_map_runner(function: Any, case: dict[str, Any]) -> dict[str, Any] | No
 
 
 def packed_row_runner(function: Any, case: dict[str, Any]) -> dict[str, Any]:
-    """Run `read_packed_keypoints`, then `mark_missing`, on the keypoint columns of one packed row."""
+    """Run `read_packed_keypoints`, then `decode_row_keypoints`, on the keypoint columns of one packed row.
+
+    The row is in source pixels, so the geometry is the one of `none`: the unprojection changes nothing.
+    """
     from skellytracker.core.detectors.generic.object_detector import (
         read_packed_keypoints,
     )
-    from skellytracker.core.model_spec.model import OutputSpec, SidecarSpec
+    from skellytracker.core.detectors.processing.pre.preprocess import ResizeGeometry
+    from skellytracker.core.model_spec.model import (
+        KeypointDecodeSpec,
+        KeypointSpec,
+        ObjectDecodeSpec,
+        OutputSpec,
+        SidecarSpec,
+    )
 
     components = case["params"]["components"]
     if "z" in components:
@@ -283,9 +293,15 @@ def packed_row_runner(function: Any, case: dict[str, Any]) -> dict[str, Any]:
         name="rows", dtype={"fp32": "float32"}, semantic="packed_detections", packed_keypoints={"offset": 0, "components": components}
     )
     # `model_construct` checks nothing: a case gives only the keypoint columns of a row.
+    decode = KeypointDecodeSpec(method="coordinate", clamp_keypoints=case["params"].get("clamp_keypoints", False))
+    keypoint = KeypointSpec.model_construct(point_names=[], derived_points={}, decode=decode)
     xy, scores = read_packed_keypoints({"rows": np.asarray(case["input"]["row"], dtype=np.float32)}, SidecarSpec.model_construct(outputs=[output]))
-    points, marked = function(xy, scores)
-    return {"coordinates": points.tolist(), "scores": marked.tolist()}
+    width, height = case["input"].get("src_w", 0), case["input"].get("src_h", 0)
+    found = function(
+        xy, scores, SidecarSpec.model_construct(keypoint=keypoint), ObjectDecodeSpec.model_construct(box_space="pixel"),
+        ResizeGeometry("none", width, height, (height, width), {}),
+    )
+    return {"coordinates": found.keypoints.tolist(), "scores": found.scores.tolist()}
 
 
 def nms_runner(function: Any, case: dict[str, Any]) -> dict[str, Any] | None:
@@ -816,7 +832,7 @@ RUNNERS: dict[str, tuple[tuple[str, str, Runner], ...]] = {
         (f"{POST}.keypoint_decode_simcc", "decode_simcc", simcc_runner),
     ),
     "post.keypoint.schema": (
-        (f"{POST}.keypoint_schema", "mark_missing", packed_row_runner),
+        ("skellytracker.core.detectors.generic.object_detector", "decode_row_keypoints", packed_row_runner),
     ),
     "post.keypoint.score_map": (
         (f"{POST}.keypoint_score_map", "map_scores", score_map_runner),

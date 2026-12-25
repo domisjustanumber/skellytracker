@@ -83,18 +83,16 @@ def check_folder(view: SidecarView) -> None:
     # A sidecar root can hold flat files, for example a user folder: the storage layout applies only under `detectors/`.
     if parts[:1] != ("detectors",):
         return
-    in_keypoint_branch = parts[:2] == _KEYPOINT_BRANCH
-    if "keypoint_detector" in view.roles:
-        home, at_home = "detectors/keypoint_detectors/{family}/{group}/", in_keypoint_branch and len(parts) == 5
+    has_keypoints = "keypoint_detector" in view.roles
+    if has_keypoints:
+        home, at_home = "detectors/keypoint_detectors/{family}/{group}/", parts[:2] == _KEYPOINT_BRANCH and len(parts) == 5
     else:
         home, at_home = "detectors/object_detectors/{family}/", parts[:2] == _OBJECT_BRANCH and len(parts) == 4
     if not at_home:
         view.fail("V-common.identity-9", f"{view.relative_path} is not in {home}, the folder of a sidecar with the role {view.roles}")
     model_id = view.sidecar.get("model_id")
-    if not in_keypoint_branch or not isinstance(model_id, str):
-        return
-    if len(parts) != 5:
-        view.fail("V-common.identity-7", f"{view.relative_path} is not in detectors/keypoint_detectors/{{family}}/{{group}}/")
+    # -7 and -8 read `{family}` and `{group}`: only a keypoint sidecar in its `{family}/{group}/` folder has them.
+    if not (has_keypoints and at_home) or not isinstance(model_id, str):
         return
     family, group = parts[2], parts[3]
     stem = f"{family}-{group}"
