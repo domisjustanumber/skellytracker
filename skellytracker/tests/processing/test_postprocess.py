@@ -208,6 +208,13 @@ def test_a_keypoint_with_a_score_at_or_below_zero_or_a_nan_score_is_missing() ->
     assert np.isnan(integer_points).all()
 
 
+def test_a_keypoint_with_a_coordinate_that_is_not_finite_is_missing_also_with_a_score() -> None:
+    keypoints = np.array([[1, 2, 3], [np.nan, 2, 3], [1, np.inf, 3], [1, 2, -np.inf], [0, 0, 0]], dtype=np.float32)
+    points, marked = mark_missing(keypoints, np.full(5, 0.75, dtype=np.float32))
+    assert marked.tolist() == [0.75, 0.0, 0.0, 0.0, 0.75]
+    assert np.isnan(points[1:4]).all() and points[[0, 4]].tolist() == [[1, 2, 3], [0, 0, 0]]
+
+
 def test_the_derived_points_of_a_loaded_keypoint_block() -> None:
     spec = KeypointSpec.model_validate(
         {

@@ -80,7 +80,7 @@ def read_packed_keypoints(outputs: Mapping[str, np.ndarray], sidecar: SidecarSpe
 
     Component `c` of keypoint `k` is the column `offset + k * len(components) + index(c)` of the
     `packed_detections` output. The positions are in `object.decode.box_space`. With no `score`
-    component, a keypoint with finite coordinates has the score 1, and each other keypoint has NaN.
+    component, a keypoint has no score source: its score is 1 (`post.keypoint.schema`).
     """
     primary = next((spec for spec in sidecar.outputs if spec.packed_keypoints is not None), None)
     if primary is None:
@@ -91,7 +91,7 @@ def read_packed_keypoints(outputs: Mapping[str, np.ndarray], sidecar: SidecarSpe
     xy = points[..., [components.index("x"), components.index("y")]]
     if "score" in components:
         return xy, points[..., components.index("score")]
-    return xy, np.where(np.isfinite(xy).all(axis=-1), np.float32(1), np.float32(np.nan))
+    return xy, np.ones(xy.shape[:-1], np.float32)
 
 
 def decode_row_keypoints(

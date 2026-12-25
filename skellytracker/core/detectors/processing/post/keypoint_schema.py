@@ -15,13 +15,14 @@ def mark_missing(keypoints: np.ndarray, scores: np.ndarray) -> tuple[np.ndarray,
     Implements: post.keypoint.schema
 
     `keypoints` has the shape (..., P, D) and `scores` has the shape (..., P). A keypoint with a
-    score `<= 0` or a NaN score is missing: each coordinate becomes NaN and the score becomes 0.
-    The results are new float arrays. A host compares the scores with its thresholds after this
-    rule.
+    score `<= 0`, a NaN score, or a coordinate that is not finite is missing: each coordinate
+    becomes NaN and the score becomes 0. The results are new float arrays. A host compares the
+    scores with its thresholds after this rule.
     """
     points = np.array(keypoints, dtype=np.result_type(keypoints.dtype, np.float32))
     marked = np.array(scores, dtype=np.result_type(scores.dtype, np.float32))
-    missing = ~(marked > 0)  # A comparison with NaN is false, so a NaN score is missing too.
+    # A comparison with NaN is false, so a NaN score is missing too.
+    missing = ~((marked > 0) & np.isfinite(points).all(axis=-1))
     points[missing] = np.nan
     marked[missing] = 0
     return points, marked
