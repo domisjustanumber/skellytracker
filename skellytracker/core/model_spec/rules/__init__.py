@@ -91,7 +91,8 @@ def check_sidecar(
 
     `relative_path` is the path of the sidecar under its sidecar root, with `/`. With it, the
     function checks V-common.identity-1, -7, -8 and -9. `landmark_schemas` is the registry. With it, the
-    function checks V-post.keypoint.schema-10 and the group names of V-post.keypoint.score_map-4.
+    function checks V-post.keypoint.schema-10, the group names of V-post.keypoint.score_map-4, the
+    point names of -7, and -8.
     `in_examples` is True for a file under
     `model-sidecars/examples/`, where the placeholder `sha256` is valid.
     """

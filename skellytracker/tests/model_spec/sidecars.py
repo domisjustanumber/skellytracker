@@ -13,13 +13,16 @@ from skellytracker.core.model_spec.landmark_schemas import LandmarkGroup, Landma
 POINTS_3 = ["a", "b", "c"]
 POINTS_17 = [f"p{index}" for index in range(17)]
 SCHEMAS = {
-    "Demo3": LandmarkSchema("Demo3", "test", (LandmarkGroup("body", tuple(POINTS_3)),), {}, Path("Demo3.yaml")),
+    "Demo3": LandmarkSchema("Demo3", "test", (LandmarkGroup("body", tuple(POINTS_3[:2])), LandmarkGroup("feet", tuple(POINTS_3[2:]))), {}, Path("Demo3.yaml")),
     "Demo17": LandmarkSchema("Demo17", "test", (LandmarkGroup("body", tuple(POINTS_17)),), {}, Path("Demo17.yaml")),
 }
 SHA = "a" * 64
 
 
-SCORE_MAP = {"method": "logistic", "a": 1.0, "b": 0.0}
+SCORE_MAP = {
+    "method": "logistic", "a": 1.0, "b": 0.0,
+    "fit": {"dataset": "d", "split": "val", "recipe": "score-map-fit-v1", "unannotated_points": []},
+}
 """The score map of a `simcc` size in the test sidecars: the mapped score is `1 / (1 + exp(-raw))`."""
 
 

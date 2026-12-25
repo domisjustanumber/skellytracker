@@ -307,6 +307,7 @@ class ScoreFitSpec(SpecModel):
     dataset: str
     split: str
     recipe: str
+    unannotated_points: list[str]
 
 
 class ScoreMapSpec(SpecModel):
@@ -315,7 +316,7 @@ class ScoreMapSpec(SpecModel):
     Implements: post.keypoint.score_map
 
     `groups` holds the pair of some groups of the landmark schema. Each other keypoint uses `a` and
-    `b`. The host does not read `fit`.
+    `b`. The host does not read `fit`, so only `check_sidecar` requires it (V-post.keypoint.score_map-2).
     """
 
     method: Literal["logistic"]

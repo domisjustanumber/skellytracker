@@ -5,6 +5,7 @@ from typing import Any
 
 from skellytracker.core.model_spec.derived_points import expand_derived_points
 from skellytracker.core.model_spec.landmark_schemas import (
+    LandmarkSchema,
     has_bad_point_character,
     source_names,
 )
@@ -171,7 +172,7 @@ def _check_packed_keypoints(view: SidecarView, output: dict[Any, Any], points: l
 
 
 def check_score_map(view: SidecarView, where: str, entry: dict[Any, Any]) -> None:
-    """V-post.keypoint.score_map-1 to -6: the score map of one size."""
+    """V-post.keypoint.score_map-1 to -8: the score map of one size."""
     rule = "V-post.keypoint.score_map-"
     simcc = view.keypoint_decode.get("method") == "simcc"
     if "score_map" not in entry:
@@ -184,18 +185,41 @@ def check_score_map(view: SidecarView, where: str, entry: dict[Any, Any]) -> Non
     if not isinstance(block, dict):
         view.fail(rule + "2", f"{at} must be a mapping")
         return
-    if missing := [key for key in ("method", "a", "b") if key not in block]:
+    if missing := [key for key in ("method", "a", "b", "fit") if key not in block]:
         view.fail(rule + "2", f"{at} must have {missing}")
     view.only(block, {"method", "a", "b", "groups", "fit"}, at, rule + "2")
     if "method" in block and block["method"] != "logistic":
         view.fail(rule + "2", f"{at}.method must be logistic")
     _check_score_pair(view, at, block)
-    if "groups" in block:
-        _check_score_groups(view, f"{at}.groups", block["groups"])
+    name = view.keypoint.get("landmark_schema")
+    schema = view.landmark_schemas.get(name) if view.landmark_schemas is not None and isinstance(name, str) else None
+    unannotated: set[str] = set()
     if "fit" in block:
-        fit = block["fit"]
-        if not (isinstance(fit, dict) and set(fit) == {"dataset", "split", "recipe"} and all(is_text(v) for v in fit.values())):
-            view.fail(rule + "5", f"{at}.fit must have exactly dataset, split and recipe, each a non-empty string")
+        unannotated = _check_score_fit(view, f"{at}.fit", block["fit"], schema)
+    if "groups" in block:
+        _check_score_groups(view, f"{at}.groups", block["groups"], schema, unannotated)
+
+
+def _check_score_fit(view: SidecarView, at: str, fit: Any, schema: LandmarkSchema | None) -> set[str]:
+    """V-post.keypoint.score_map-5 and -7: the record of the fit. Return the unannotated points."""
+    rule = "V-post.keypoint.score_map-"
+    listed = fit.get("unannotated_points") if isinstance(fit, dict) else None
+    if not (
+        isinstance(fit, dict)
+        and set(fit) == {"dataset", "split", "recipe", "unannotated_points"}
+        and all(is_text(fit[key]) for key in ("dataset", "split", "recipe"))
+        and isinstance(listed, list)
+    ):
+        view.fail(rule + "5", f"{at} must have exactly dataset, split and recipe, each a non-empty string, and the list unannotated_points")
+    if not isinstance(listed, list):
+        return set()
+    names = [item for item in listed if isinstance(item, str)]
+    known = names if schema is None else schema.point_names
+    if unknown := [item for item in listed if not isinstance(item, str) or item not in known]:
+        view.fail(rule + "7", f"{at}.unannotated_points names {unknown}, which are not points of the landmark schema")
+    if len(set(names)) != len(names):
+        view.fail(rule + "7", f"{at}.unannotated_points must have each name one time")
+    return set(names)
 
 
 def _check_score_pair(view: SidecarView, at: str, pair: dict[Any, Any]) -> None:
@@ -207,18 +231,19 @@ def _check_score_pair(view: SidecarView, at: str, pair: dict[Any, Any]) -> None:
         view.fail("V-post.keypoint.score_map-3", f"{at}.b must be a finite number")
 
 
-def _check_score_groups(view: SidecarView, at: str, groups: Any) -> None:
-    """V-post.keypoint.score_map-4, and -3 on each pair: the pairs of the landmark-schema groups."""
+def _check_score_groups(view: SidecarView, at: str, groups: Any, schema: LandmarkSchema | None, unannotated: set[str]) -> None:
+    """V-post.keypoint.score_map-4 and -8, and -3 on each pair: the pairs of the landmark-schema groups."""
     rule = "V-post.keypoint.score_map-4"
     if not (isinstance(groups, dict) and groups):
         view.fail(rule, f"{at} must be a non-empty mapping")
         return
-    name = view.keypoint.get("landmark_schema")
-    schema = view.landmark_schemas.get(name) if view.landmark_schemas is not None and isinstance(name, str) else None
-    known = None if schema is None else {group.name for group in schema.groups}
+    known = None if schema is None else {group.name: set(group.points) for group in schema.groups}
     for group, pair in groups.items():
         if known is not None and group not in known:
-            view.fail(rule, f"{at}.{group} is not a group of the landmark schema {name!r}")
+            view.fail(rule, f"{at}.{group} is not a group of the landmark schema {schema.name!r}")
+        elif known is not None and (known[group] <= unannotated or set(schema.point_names) - known[group] <= unannotated):
+            # The fit of such a group has no point, or it is the fit of the size pair.
+            view.fail("V-post.keypoint.score_map-8", f"{at}.{group}: each point of the group, or each point outside it, is in fit.unannotated_points")
         if not (isinstance(pair, dict) and set(pair) == {"a", "b"}):
             view.fail(rule, f"{at}.{group} must have exactly the keys a and b")
         if isinstance(pair, dict):

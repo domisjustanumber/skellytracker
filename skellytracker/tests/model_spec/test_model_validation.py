@@ -247,6 +247,7 @@ CASES: list[tuple[str, str, dict[str, Any]]] = [
     ("V-post.keypoint.score_map-2", "simcc", {"sizes.m.score_map.method": "linear"}),
     ("V-post.keypoint.score_map-2", "simcc", {"sizes.m.score_map.b": MISSING}),
     ("V-post.keypoint.score_map-2", "simcc", {"sizes.m.score_map.c": 0.0}),
+    ("V-post.keypoint.score_map-2", "simcc", {"sizes.m.score_map.fit": MISSING}),
     ("V-post.keypoint.score_map-3", "simcc", {"sizes.m.score_map.a": 0.0}),
     ("V-post.keypoint.score_map-3", "simcc", {"sizes.m.score_map.a": float("inf")}),
     ("V-post.keypoint.score_map-3", "simcc", {"sizes.m.score_map.b": True}),
@@ -254,8 +255,14 @@ CASES: list[tuple[str, str, dict[str, Any]]] = [
     ("V-post.keypoint.score_map-4", "simcc", {"sizes.m.score_map.groups": {}}),
     ("V-post.keypoint.score_map-4", "simcc", {"sizes.m.score_map.groups": {"tail": {"a": 1.0, "b": 0.0}}}),
     ("V-post.keypoint.score_map-4", "simcc", {"sizes.m.score_map.groups": {"body": {"a": 1.0}}}),
-    ("V-post.keypoint.score_map-5", "simcc", {"sizes.m.score_map.fit": {"dataset": "d", "split": "", "recipe": "r"}}),
-    ("V-post.keypoint.score_map-5", "simcc", {"sizes.m.score_map.fit": {"dataset": "d", "split": "s"}}),
+    ("V-post.keypoint.score_map-5", "simcc", {"sizes.m.score_map.fit.split": ""}),
+    ("V-post.keypoint.score_map-5", "simcc", {"sizes.m.score_map.fit.recipe": MISSING}),
+    ("V-post.keypoint.score_map-5", "simcc", {"sizes.m.score_map.fit.unannotated_points": MISSING}),
+    ("V-post.keypoint.score_map-5", "simcc", {"sizes.m.score_map.fit.unannotated_points": "c"}),
+    ("V-post.keypoint.score_map-7", "simcc", {"sizes.m.score_map.fit.unannotated_points": ["tail"]}),
+    ("V-post.keypoint.score_map-7", "simcc", {"sizes.m.score_map.fit.unannotated_points": ["c", "c"]}),
+    ("V-post.keypoint.score_map-8", "simcc", {"sizes.m.score_map.groups": {"feet": {"a": 1.0, "b": 0.0}}, "sizes.m.score_map.fit.unannotated_points": ["c"]}),
+    ("V-post.keypoint.score_map-8", "simcc", {"sizes.m.score_map.groups": {"body": {"a": 1.0, "b": 0.0}}, "sizes.m.score_map.fit.unannotated_points": ["c"]}),
     ("V-post.keypoint.score_map-6", "nms", {"sizes.n.score_map": {"method": "logistic", "a": 1.0, "b": 0.0}}),
     ("V-post.keypoint.bottom_up-1", "instance", {"outputs.1.keypoint_axis": 1}),
     ("V-post.keypoint.bottom_up-1", "instance", {"outputs.1.shape": [-1, 100, 17, 3]}),
@@ -304,7 +311,7 @@ VALID_CASES: list[tuple[str, dict[str, Any]]] = [
     ("simcc", {"keypoint.derived_points": {"mid": ["a", "b"], "copy": "c", "lean": {"a": 1.5, "b": -0.5}}, "keypoint.skeletons.0.edges": [["mid", "copy"]]}),
     ("simcc", {"keypoint.overlay.parts.body.edges": [["b", "a"]], "keypoint.overlay.parts.rest": {"edge_color": [1, 2, 3]}}),
     ("simcc", {"keypoint.overlay.skeleton": [["a", "c"]], "keypoint.overlay.parts.body.edges": [["a", "c"]]}),
-    ("simcc", {"sizes.m.score_map.groups": {"body": {"a": 2, "b": -1.5}}, "sizes.m.score_map.fit": {"dataset": "d", "split": "val", "recipe": "score-map-fit-v1"}}),
+    ("simcc", {"sizes.m.score_map.groups": {"body": {"a": 2, "b": -1.5}}, "sizes.m.score_map.fit.unannotated_points": ["a"]}),
 ]
 
 

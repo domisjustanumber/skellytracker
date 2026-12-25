@@ -71,7 +71,7 @@ nodes:
     inputs: {image: frame.image, boxes: crop.boxes}
     params:
       key: rtmw-wholebody133@openmmlab-exporter
-      sidecar_sha256: ada209b345ed5014cc00de4f0484a00b18485974461bc721ce7ab378125b975b
+      sidecar_sha256: 755cf704586da55ff3918cd8d216e4c8a2eb136816f0d8e4c78f1a4c94252d6f
       size: l-384
 outputs:
   wholebody: wholebody.keypoints
