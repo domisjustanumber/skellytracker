@@ -33,6 +33,7 @@ from skellytracker.core.model_spec.spdx import has_license_ref, is_spdx_expressi
 
 _KEYPOINT_SET = re.compile(r"[a-z]+([1-9][0-9]*)")
 _KEYPOINT_BRANCH = ("detectors", "keypoint_detectors")
+_OBJECT_BRANCH = ("detectors", "object_detectors")
 
 
 def check_nulls(view: SidecarView, node: Any, path: tuple[Any, ...]) -> None:
@@ -74,13 +75,23 @@ def check_identity(view: SidecarView) -> None:
             view.fail(rule + "6", f"source.name {source['name']!r} must match ^[a-z0-9]+(-[a-z0-9]+)*$")
 
 
-def check_keypoint_folder(view: SidecarView) -> None:
-    """V-common.identity-7 and -8: the folder of a sidecar under `detectors/keypoint_detectors/`."""
-    model_id = view.sidecar.get("model_id")
-    if view.relative_path is None or not isinstance(model_id, str):
+def check_folder(view: SidecarView) -> None:
+    """V-common.identity-7, -8 and -9: the folder of a sidecar under `detectors/`."""
+    if view.relative_path is None:
         return
     parts = PurePosixPath(view.relative_path).parts
-    if parts[:2] != _KEYPOINT_BRANCH:
+    # A sidecar root can hold flat files, for example a user folder: the storage layout applies only under `detectors/`.
+    if parts[:1] != ("detectors",):
+        return
+    in_keypoint_branch = parts[:2] == _KEYPOINT_BRANCH
+    if "keypoint_detector" in view.roles:
+        home, at_home = "detectors/keypoint_detectors/{family}/{group}/", in_keypoint_branch and len(parts) == 5
+    else:
+        home, at_home = "detectors/object_detectors/{family}/", parts[:2] == _OBJECT_BRANCH and len(parts) == 4
+    if not at_home:
+        view.fail("V-common.identity-9", f"{view.relative_path} is not in {home}, the folder of a sidecar with the role {view.roles}")
+    model_id = view.sidecar.get("model_id")
+    if not in_keypoint_branch or not isinstance(model_id, str):
         return
     if len(parts) != 5:
         view.fail("V-common.identity-7", f"{view.relative_path} is not in detectors/keypoint_detectors/{{family}}/{{group}}/")

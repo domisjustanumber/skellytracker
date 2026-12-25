@@ -25,8 +25,8 @@ from skellytracker.core.model_spec.landmark_schemas import LandmarkSchema
 from skellytracker.core.model_spec.model import SidecarSpec
 from skellytracker.core.model_spec.rules.common import (
     check_batching,
+    check_folder,
     check_identity,
-    check_keypoint_folder,
     check_license,
     check_nulls,
     check_outputs,
@@ -90,7 +90,7 @@ def check_sidecar(
     Implements: post.unprojection
 
     `relative_path` is the path of the sidecar under its sidecar root, with `/`. With it, the
-    function checks V-common.identity-1, -7 and -8. `landmark_schemas` is the registry. With it, the
+    function checks V-common.identity-1, -7, -8 and -9. `landmark_schemas` is the registry. With it, the
     function checks V-post.keypoint.schema-10 and the group names of V-post.keypoint.score_map-4.
     `in_examples` is True for a file under
     `model-sidecars/examples/`, where the placeholder `sha256` is valid.
@@ -101,7 +101,7 @@ def check_sidecar(
     if failure := check_schema_version(view.sidecar.get("schema_version")):
         view.failures.append(failure)
     check_identity(view)
-    check_keypoint_folder(view)
+    check_folder(view)
     check_sizes(view)
     check_batching(view)
     check_input(view)

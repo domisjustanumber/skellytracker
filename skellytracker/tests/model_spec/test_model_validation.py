@@ -360,3 +360,13 @@ def test_load_sidecar_checks_the_path_rules(tmp_path: Path, relative_path: str, 
     with pytest.raises(SidecarValidationError) as info:
         load_sidecar(tmp_path / relative_path, tmp_path)
     assert rule in info.value.rules
+
+
+def test_the_role_gives_the_branch_of_a_sidecar_under_detectors() -> None:
+    rule, simcc, nms = "V-common.identity-9", BASES["simcc"](), BASES["nms"]()
+    assert rule in failed(simcc, relative_path="detectors/object_detectors/demo-body/demo-body.yaml")
+    assert rule in failed(simcc, relative_path="detectors/pose/demo/body/demo-body.yaml")
+    assert rule in failed(nms, relative_path="detectors/keypoint_detectors/demo/body/demo.yaml")
+    assert rule in failed(nms, relative_path="detectors/object_detectors/demo.yaml")
+    # A flat file of a user folder is outside the storage layout.
+    assert failed(simcc, relative_path="demo-body.yaml") == failed(nms, relative_path="models/demo.yaml") == set()
