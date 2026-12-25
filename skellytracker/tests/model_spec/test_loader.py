@@ -79,7 +79,7 @@ def test_the_sizes_keep_the_order_of_the_file(tmp_path: Path) -> None:
 
 @pytest.mark.parametrize(
     ("version", "rule"),
-    [("3.0.0", "V-format.versioning-2"), ("2.0.0-rc.1", "V-format.versioning-2"), ("2.0.0-alpha.3", "V-format.versioning-2"), ("v2024.09.1019", "V-format.versioning-1"), (2.0, "V-format.versioning-1")],
+    [("3.0.0", "V-format.versioning-2"), ("2.0.0", "V-format.versioning-2"), ("2.0.0-rc.1", "V-format.versioning-2"), ("2.0.0-alpha.3", "V-format.versioning-2"), ("v2024.09.1019", "V-format.versioning-1"), (2.0, "V-format.versioning-1")],
 )
 def test_a_version_that_the_release_does_not_implement_is_refused_by_name(tmp_path: Path, version: Any, rule: str) -> None:
     with pytest.raises(SidecarSchemaVersionError, match=str(version).replace(".", r"\.")) as info:
@@ -87,10 +87,17 @@ def test_a_version_that_the_release_does_not_implement_is_refused_by_name(tmp_pa
     assert info.value.rules == (rule,)
 
 
-def test_the_release_loads_each_version_that_it_implements(tmp_path: Path) -> None:
-    assert IMPLEMENTED_SCHEMA_VERSIONS == ("2.0.0", "2.0.0-alpha.1", "2.0.0-alpha.2")
-    for version in IMPLEMENTED_SCHEMA_VERSIONS:
-        assert load(tmp_path, changed(BASES["nms"](), {"schema_version": version})).schema_version == version
+def test_the_release_reads_only_the_current_version(tmp_path: Path) -> None:
+    assert IMPLEMENTED_SCHEMA_VERSIONS == ("2.0.0-alpha.2",)
+    assert load(tmp_path, BASES["nms"]()).schema_version == "2.0.0-alpha.2"
+    # A key that the current rules refuse: the version is the one error, and no rule of the current version runs first.
+    with pytest.raises(SidecarSchemaVersionError) as info:
+        load(tmp_path, changed(BASES["nms"](), {"schema_version": "2.0.0-alpha.1", "key_of_no_version": 1}))
+    assert info.value.rules == ("V-format.versioning-2",)
+    assert str(info.value) == (
+        "V-format.versioning-2: the sidecar has schema_version '2.0.0-alpha.1', and this release reads only '2.0.0-alpha.2'. "
+        f"Export the sidecar again with an exporter that writes '2.0.0-alpha.2'. (file: {info.value.file_path})"
+    )
 
 
 def test_a_sidecar_that_fails_rules_names_each_rule(tmp_path: Path) -> None:

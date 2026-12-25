@@ -21,6 +21,7 @@ is also a `ValueError`.
 from __future__ import annotations
 
 import json
+import re
 from collections.abc import Mapping
 from dataclasses import dataclass
 from pathlib import Path
@@ -34,13 +35,14 @@ from skellytracker.core.model_spec.resolution import (
 )
 from skellytracker.core.pipelines._runtime.resolve import resolve, sidecar_hashes
 from skellytracker.core.pipelines.config import PipelineConfig, written_form
+from skellytracker.core.pipelines.params import SEMVER
 from skellytracker.core.pipelines.warnings import PipelineWarning
 
-IMPLEMENTED_VERSIONS: tuple[str, ...] = ("2.0.0", "2.0.0-alpha.1", "2.0.0-alpha.2", "2.0.0-alpha.3")
+IMPLEMENTED_VERSIONS: tuple[str, ...] = ("2.0.0-alpha.3",)
 """The `schema_version` values of a pipeline file that this release loads.
 
-They are the version headings and the pre-release lines of `tracker-pipelines/changelog.md`. A doc
-test checks it.
+Only the current one: the rules of an older pre-release are not the current rules, so a file with an
+older value is refused and not read with the current rules.
 """
 
 FILE_SUFFIXES = (".yaml", ".yml", ".json")
@@ -76,22 +78,34 @@ def read_pipeline_file(path: Path | str) -> Any:
         raise ValueError(f"{exc} (file: {path.name})") from exc
 
 
-def _validate(data: Any) -> PipelineConfig:
+def version_problem(data: Mapping[str, Any]) -> str | None:
+    """Return the text for a `schema_version` that this release does not read (`V-pipeline.file-1`), else None.
+
+    A value that is not a SemVer string gives None: the config model refuses it.
+    """
+    version = data.get("schema_version")
+    if not isinstance(version, str) or not re.fullmatch(SEMVER, version) or version in IMPLEMENTED_VERSIONS:
+        return None
+    current = IMPLEMENTED_VERSIONS[-1]
+    return (
+        f"schema_version {version!r} is not the version that this release reads, {current!r}. Write \"{current}\" in the file, "
+        "then check the file against the rules of that version: python -m skellytracker validate <file>"
+    )
+
+
+def _validate(data: Any, name: str = "the pipeline config") -> PipelineConfig:
     if not isinstance(data, Mapping):
         raise ValueError("V-pipeline.file-4: the top level of a pipeline config must be a mapping")  # noqa: TRY004 - a bad value of a file
-    config = PipelineConfig.model_validate(dict(data))
-    if config.schema_version not in IMPLEMENTED_VERSIONS:
-        raise ValueError(
-            f"V-pipeline.file-1: this release does not load schema_version {config.schema_version!r}; "
-            f"it loads {list(IMPLEMENTED_VERSIONS)}"
-        )
-    return config
+    # Before the config model: a file of an other version must not give an error of the current rules.
+    if problem := version_problem(data):
+        raise ValueError(f"V-pipeline.file-1: {name}: {problem}")
+    return PipelineConfig.model_validate(dict(data))
 
 
 def load_pipeline_file(path: Path | str) -> PipelineConfig:
     """Load the pipeline file at `path`. A load by path does not use the catalog."""
     path = lexical_path(path)
-    config = _validate(read_pipeline_file(path))
+    config = _validate(read_pipeline_file(path), path.name)
     expected = f"{config.pipeline_id}.pipeline.yaml"
     if path.suffix.lower() != ".json" and path.name != expected:
         raise ValueError(f"V-pipeline.file-2: the name of the pipeline file {path.name} must be {expected}")

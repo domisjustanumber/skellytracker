@@ -130,6 +130,8 @@ def test_the_offers_have_one_default_and_the_files_of_the_user_come_last(tmp_pat
 def test_the_format_and_the_models_are_what_an_editor_needs(tmp_path: Path) -> None:
     new = {**pipeline_format().new_pipeline, "nodes": BASE["nodes"], "outputs": BASE["outputs"]}
     assert rules(new, tmp_path) == []
+    # A file of an other version: the version is the one problem, before each rule of the current version.
+    assert rules({**new, "schema_version": "2.0.0-alpha.2", "key_of_no_version": 1}, tmp_path) == ["V-pipeline.file-1"]
     for version in ("0.1.0", "2.0.0-alpha.2", "1.0rc1", "3"):  # an editor accepts no version that a save refuses
         assert re.search(pipeline_format().version_pattern, version) and Version(version)
     node = next(info for info in list_node_types() if info.model_param is not None)

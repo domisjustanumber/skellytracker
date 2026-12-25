@@ -21,11 +21,21 @@ from bundle_samples import (  # noqa: E402
     YOLOX_SIDECAR,
     model_fields,
     pipeline_fields,
-    pipeline_file,
     pipeline_payload,
 )
+from bundle_samples import pipeline_file as sample_pipeline_file  # noqa: E402
 
+from skellytracker.core.pipelines.loading import IMPLEMENTED_VERSIONS  # noqa: E402
 from skellytracker.tests.repo_tools import intake_gate as gate  # noqa: E402
+
+VERSION_LINE = f'schema_version: "{IMPLEMENTED_VERSIONS[-1]}"'
+
+
+def pipeline_file(sha: str) -> str:
+    """The sample pipeline file of the spec tools, with the version that the package reads: the sample has `2.0.0`."""
+    text = sample_pipeline_file(sha)
+    assert text.count('schema_version: "2.0.0"') == 1
+    return text.replace('schema_version: "2.0.0"', VERSION_LINE)
 
 
 @pytest.fixture
@@ -462,7 +472,7 @@ def test_a_valid_pipeline_file_passes_the_load_checks(tmp_path: Path, root: Path
 @pytest.mark.parametrize(
     ("old", "new", "rule"),
     [
-        ('schema_version: "2.0.0"', 'schema_version: "9.9.9"', "V-pipeline.file-1"),  # a structural rule of the loader
+        (VERSION_LINE, 'schema_version: "9.9.9"', "V-pipeline.file-1"),  # a structural rule of the loader
         ("size: m", "size: zz", "V-node.onnx_model-4"),  # a rule that needs the sidecar
         ("boxes: person.boxes", "wholebody: person.keypoints", "V-node.onnx_model-2"),
     ],

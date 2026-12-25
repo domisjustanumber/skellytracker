@@ -1,11 +1,9 @@
 """The `schema_version` values that this release implements.
 
 A host loads only the versions that it implements. There is no legacy reading of an older version.
-skellyspecs gives the versions (`formats.toml`; skellyspecs ADR-YA05). `"2.0.0-alpha.2"` is the current
-one, and the package sidecars have it. `"2.0.0-alpha.1"` stays for the sidecars of the release that wrote
-it (skellyspecs ADR-18SZ), and `"2.0.0"` for those that an exporter wrote before that rule, for example in
-the model sources on Hugging Face. Each of them has the one reading of the current rules. A final release
-removes the pre-release values.
+skellyspecs gives the versions (`formats.toml`; skellyspecs ADR-YA05). This release reads only the current
+one, which the package sidecars have: the rules of an older pre-release are not the current rules, so a
+sidecar with an older value is refused and not read with the current rules.
 """
 from __future__ import annotations
 
@@ -14,7 +12,7 @@ from typing import Any
 
 from skellytracker.core.model_spec.errors import Failure
 
-IMPLEMENTED_SCHEMA_VERSIONS: tuple[str, ...] = ("2.0.0", "2.0.0-alpha.1", "2.0.0-alpha.2")
+IMPLEMENTED_SCHEMA_VERSIONS: tuple[str, ...] = ("2.0.0-alpha.2",)
 
 # SemVer MAJOR.MINOR.PATCH with an optional pre-release tag, and no build metadata.
 _IDENTIFIER = r"(?:0|[1-9]\d*|\d*[A-Za-z-][0-9A-Za-z-]*)"
@@ -29,11 +27,12 @@ def check_schema_version(value: Any) -> Failure | None:
     if not isinstance(value, str) or not SEMVER.fullmatch(value):
         return Failure(
             "V-format.versioning-1",
-            f"schema_version {value!r} is not a SemVer string in quotes, for example \"2.0.0\"",
+            f"schema_version {value!r} is not a SemVer string in quotes, for example \"{IMPLEMENTED_SCHEMA_VERSIONS[-1]}\"",
         )
     if value not in IMPLEMENTED_SCHEMA_VERSIONS:
         return Failure(
             "V-format.versioning-2",
-            f"this release does not implement schema_version {value!r}; it implements {list(IMPLEMENTED_SCHEMA_VERSIONS)}",
+            f"the sidecar has schema_version {value!r}, and this release reads only {IMPLEMENTED_SCHEMA_VERSIONS[-1]!r}. "
+            f"Export the sidecar again with an exporter that writes {IMPLEMENTED_SCHEMA_VERSIONS[-1]!r}.",
         )
     return None

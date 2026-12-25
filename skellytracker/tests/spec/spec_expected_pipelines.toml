@@ -50,3 +50,8 @@ reason = "skellyspecs ADR-NG47 (`boxes_from_points` takes the box of the instanc
 test = "test_vector[node.boxes_from_points:box-rule-target-needs-start-and-end]"
 outcome = "fail"
 reason = "skellyspecs ADR-NG47 (`boxes_from_points` takes the box of the instance source): not implemented, under review. The node has no input `boxes`, no value `box` of `size_rule` and no rule `V-node.boxes_from_points-8`."
+
+[[result]]
+test = "test_the_versions_are_the_versions_of_the_changelog"
+outcome = "fail"
+reason = "Owner decision of 2026-12-25: the package reads only the current pre-release of the pipeline format, and refuses a file with an other value of the changelog (`V-pipeline.file-1`). The test requires that the package reads each version of the changelog."

@@ -46,6 +46,7 @@ from skellytracker.core.pipelines.loading import (
     export_pipeline,
     load_pipeline,
     read_pipeline_file,
+    version_problem,
 )
 from skellytracker.core.pipelines.node_types import BY_TYPE
 from skellytracker.core.pipelines.params import (
@@ -121,6 +122,8 @@ def pipeline_problems(data: Mapping[str, Any], *, user_root: Path | str | None =
 
     The checks that need the sidecars run only when no other problem is there, and give one problem.
     """
+    if problem := version_problem(data):
+        return [PipelineProblem(problem, "V-pipeline.file-1")]
     try:
         config = PipelineConfig.model_validate(dict(data))
     except ValidationError as exc:
@@ -183,8 +186,6 @@ def _file_problems(config: PipelineConfig, user_root: Path | str | None) -> list
     from skellytracker.core.eps import load_catalog
 
     found = []
-    if config.schema_version not in IMPLEMENTED_VERSIONS:
-        found.append(PipelineProblem(f"this release does not load schema_version {config.schema_version!r}; it loads {list(IMPLEMENTED_VERSIONS)}", "V-pipeline.file-1"))
     if config.pipeline_id in _DEVICE_NAMES:
         found.append(PipelineProblem(f"Windows does not allow a file with the name {config.pipeline_id!r}. Use an other pipeline_id."))
     if len(config.pipeline_id) > MAX_ID_LENGTH:

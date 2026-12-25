@@ -25,6 +25,7 @@ import pytest
 
 from skellytracker.core.detectors import catalog
 from skellytracker.core.model_spec import artifacts
+from skellytracker.core.pipelines.loading import IMPLEMENTED_VERSIONS
 from skellytracker.tests.model_spec.sidecars import BASES, SCORE_MAP, _size, write_yaml
 
 OBJECT_NAME = "demo@demo-exporter"
@@ -109,7 +110,7 @@ def detector_pipeline(**person_params: Any) -> dict[str, Any]:
     `person.boxes`).
     """
     return {
-        "schema_version": "2.0.0",
+        "schema_version": IMPLEMENTED_VERSIONS[-1],
         "pipeline_id": "demo-models",
         "source": {"name": "demo-source", "version": "1.0.0"},
         "nodes": [
@@ -128,7 +129,7 @@ def pose_pipeline(**pose_params: Any) -> dict[str, Any]:
     The node has the id `body`, because a schema with one group gives its group the id of the node, and `wholebody` needs the group `body`.
     """
     return {
-        "schema_version": "2.0.0",
+        "schema_version": IMPLEMENTED_VERSIONS[-1],
         "pipeline_id": "demo-pose",
         "source": {"name": "demo-source", "version": "1.0.0"},
         "nodes": [
@@ -184,6 +185,6 @@ def tracking_pipeline() -> dict[str, Any]:
     ]
     outputs = {"wholebody": "smooth.keypoints", "boxes": "crop.boxes"}
     return {
-        "schema_version": "2.0.0", "pipeline_id": "demo-tracking", "source": {"name": "demo-source", "version": "1.0.0"},
+        "schema_version": IMPLEMENTED_VERSIONS[-1], "pipeline_id": "demo-tracking", "source": {"name": "demo-source", "version": "1.0.0"},
         "nodes": nodes, "outputs": outputs,
     }

@@ -39,6 +39,7 @@ from skellytracker.core.pipelines._runtime import (
 )
 from skellytracker.core.pipelines._runtime.resolve import resolve
 from skellytracker.core.pipelines.config import PipelineConfig
+from skellytracker.core.pipelines.loading import IMPLEMENTED_VERSIONS
 from skellytracker.tests.detectors.onnx_models import object_model
 from skellytracker.tests.detectors.test_generic_download import fake_fetch
 from skellytracker.tests.pipelines.pipeline_models import (
@@ -53,7 +54,7 @@ from skellytracker.tests.pipelines.pipeline_models import (
 )
 
 MEDIAPIPE = {
-    "schema_version": "2.0.0", "pipeline_id": "demo-mediapipe", "source": {"name": "demo-source", "version": "1.0.0"},
+    "schema_version": IMPLEMENTED_VERSIONS[-1], "pipeline_id": "demo-mediapipe", "source": {"name": "demo-source", "version": "1.0.0"},
     "nodes": [{"id": "holistic", "type": "mediapipe_tasks", "inputs": {"image": "frame.image"}, "params": {"variant": "holistic"}}],
     "outputs": {"holistic": "holistic.keypoints"},
 }

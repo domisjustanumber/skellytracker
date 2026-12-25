@@ -8,13 +8,14 @@ from skellytracker.core.pipelines import Frame, load_pipeline, start_pipeline
 from skellytracker.core.pipelines._runtime import node_associate as node
 from skellytracker.core.pipelines._runtime.context import FrameContext
 from skellytracker.core.pipelines.canonical import HandKeypoints
+from skellytracker.core.pipelines.loading import IMPLEMENTED_VERSIONS
 from skellytracker.core.pipelines.params import AssociateParams
 from skellytracker.core.pipelines.values import InstanceKeypoints, PortInfo
 
 NAMES = tuple(f"hands/p{i}" for i in range(4))
 LEFT, RIGHT = 0, 1
 HANDS = {
-    "schema_version": "2.0.0",
+    "schema_version": IMPLEMENTED_VERSIONS[-1],
     "pipeline_id": "hands-test",
     "source": {"name": "skellytracker", "version": "2.0.0"},
     "description": "Hands only.",

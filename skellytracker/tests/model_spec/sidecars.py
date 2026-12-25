@@ -8,6 +8,7 @@ from typing import Any
 
 import yaml
 
+from skellytracker.core.model_spec import IMPLEMENTED_SCHEMA_VERSIONS
 from skellytracker.core.model_spec.landmark_schemas import LandmarkGroup, LandmarkSchema
 
 POINTS_3 = ["a", "b", "c"]
@@ -28,7 +29,7 @@ SCORE_MAP = {
 
 def _common(model_id: str, role: list[str]) -> dict[str, Any]:
     return {
-        "schema_version": "2.0.0",
+        "schema_version": IMPLEMENTED_SCHEMA_VERSIONS[-1],
         "source": {"name": "demo-exporter", "version": "0.1.0"},
         "model_id": model_id,
         "display_name": "Demo",
