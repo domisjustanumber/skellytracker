@@ -83,7 +83,7 @@ def test_a_failed_write_keeps_the_old_file_and_leaves_nothing(tmp_path: Path, mo
 @pytest.mark.parametrize(("change", "reason"), [
     ({"pipeline_id": "../outside"}, "pipeline_id"), ({"pipeline_id": "con"}, "Windows"), ({"pipeline_id": "a" * 101}, "limit"),
     ({"source": {"name": "skellytracker", "version": "0.1.0"}}, "reserved"), ({"source": {"name": "user", "version": "one"}}, "version number"),
-    ({"schema_version": "9.0.0"}, "V-pipeline.file-1"), ({"nodes": []}, "nodes")])
+    ({"schema_version": "9.0.0"}, "V-pipeline.file-6"), ({"nodes": []}, "nodes")])
 def test_a_bad_file_name_source_or_version_is_refused_and_nothing_is_written(tmp_path: Path, change: dict[str, Any], reason: str) -> None:
     with pytest.raises(PipelineInvalidError, match=reason):
         save_pipeline({**MINE, **change}, user_root=tmp_path)
@@ -131,7 +131,7 @@ def test_the_format_and_the_models_are_what_an_editor_needs(tmp_path: Path) -> N
     new = {**pipeline_format().new_pipeline, "nodes": BASE["nodes"], "outputs": BASE["outputs"]}
     assert rules(new, tmp_path) == []
     # A file of an other version: the version is the one problem, before each rule of the current version.
-    assert rules({**new, "schema_version": "2.0.0-alpha.2", "key_of_no_version": 1}, tmp_path) == ["V-pipeline.file-1"]
+    assert rules({**new, "schema_version": "2.0.0-alpha.2", "key_of_no_version": 1}, tmp_path) == ["V-pipeline.file-6"]
     for version in ("0.1.0", "2.0.0-alpha.2", "1.0rc1", "3"):  # an editor accepts no version that a save refuses
         assert re.search(pipeline_format().version_pattern, version) and Version(version)
     node = next(info for info in list_node_types() if info.model_param is not None)

@@ -123,7 +123,7 @@ def pipeline_problems(data: Mapping[str, Any], *, user_root: Path | str | None =
     The checks that need the sidecars run only when no other problem is there, and give one problem.
     """
     if problem := version_problem(data):
-        return [PipelineProblem(problem, "V-pipeline.file-1")]
+        return [PipelineProblem(problem, "V-pipeline.file-6")]
     try:
         config = PipelineConfig.model_validate(dict(data))
     except ValidationError as exc:

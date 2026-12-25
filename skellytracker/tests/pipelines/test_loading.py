@@ -82,7 +82,7 @@ def test_v_pipeline_file_1_schema_version_must_be_a_semver_string(version: Any) 
         load_pipeline(changed(schema_version=version))
 
 
-def test_v_pipeline_file_1_the_release_reads_only_the_current_version(tmp_path: Path) -> None:
+def test_v_pipeline_file_6_the_release_reads_only_the_current_version(tmp_path: Path) -> None:
     assert IMPLEMENTED_VERSIONS == ("2.0.0-alpha.3",)
     assert load_pipeline(changed()).schema_version == "2.0.0-alpha.3"
     # An unknown key of the current rules: the version is the one error, and no rule of the current version runs first.
@@ -92,12 +92,12 @@ def test_v_pipeline_file_1_the_release_reads_only_the_current_version(tmp_path: 
     with pytest.raises(ValueError) as error:
         load_pipeline(path)
     assert str(error.value) == (
-        "V-pipeline.file-1: demo.pipeline.yaml: schema_version '2.0.0-alpha.2' is not the version that this release reads, "
+        "V-pipeline.file-6: demo.pipeline.yaml: schema_version '2.0.0-alpha.2' is not the version that this release reads, "
         "'2.0.0-alpha.3'. Write \"2.0.0-alpha.3\" in the file, then check the file against the rules of that version: "
         "python -m skellytracker validate <file>"
     )
     for version in ("2.0.0", "2.0.0-alpha.1", "2.0.1"):
-        with pytest.raises(ValueError, match=f"V-pipeline.file-1: the pipeline config: schema_version '{version}' is not the version"):
+        with pytest.raises(ValueError, match=f"V-pipeline.file-6: the pipeline config: schema_version '{version}' is not the version"):
             load_pipeline(changed(schema_version=version))
 
 

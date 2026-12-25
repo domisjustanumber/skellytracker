@@ -472,7 +472,7 @@ def test_a_valid_pipeline_file_passes_the_load_checks(tmp_path: Path, root: Path
 @pytest.mark.parametrize(
     ("old", "new", "rule"),
     [
-        (VERSION_LINE, 'schema_version: "9.9.9"', "V-pipeline.file-1"),  # a structural rule of the loader
+        (VERSION_LINE, 'schema_version: "9.9.9"', "V-pipeline.file-6"),  # a structural rule of the loader
         ("size: m", "size: zz", "V-node.onnx_model-4"),  # a rule that needs the sidecar
         ("boxes: person.boxes", "wholebody: person.keypoints", "V-node.onnx_model-2"),
     ],

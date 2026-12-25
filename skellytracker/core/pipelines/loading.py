@@ -10,7 +10,7 @@ A `Path` is a file. A string that ends in `.yaml`, `.yml` or `.json` is a file. 
 is a key of the pipeline catalog. A file that ends in `.json` is JSON. Each other file is YAML.
 
 This module does the checks of a pipeline file that the model `PipelineConfig` does not do: the
-implemented versions (`V-pipeline.file-1`), the file name of a YAML file (`V-pipeline.file-2`) and
+implemented versions (`V-pipeline.file-6`), the file name of a YAML file (`V-pipeline.file-2`) and
 duplicate keys (`V-pipeline.file-5`). Each of these checks raises `ValueError` with a message that
 starts with its rule ID. A config that the model refuses raises `pydantic.ValidationError`, which
 is also a `ValueError`.
@@ -79,7 +79,7 @@ def read_pipeline_file(path: Path | str) -> Any:
 
 
 def version_problem(data: Mapping[str, Any]) -> str | None:
-    """Return the text for a `schema_version` that this release does not read (`V-pipeline.file-1`), else None.
+    """Return the text for a `schema_version` that this release does not read (`V-pipeline.file-6`), else None.
 
     A value that is not a SemVer string gives None: the config model refuses it.
     """
@@ -98,7 +98,7 @@ def _validate(data: Any, name: str = "the pipeline config") -> PipelineConfig:
         raise ValueError("V-pipeline.file-4: the top level of a pipeline config must be a mapping")  # noqa: TRY004 - a bad value of a file
     # Before the config model: a file of an other version must not give an error of the current rules.
     if problem := version_problem(data):
-        raise ValueError(f"V-pipeline.file-1: {name}: {problem}")
+        raise ValueError(f"V-pipeline.file-6: {name}: {problem}")
     return PipelineConfig.model_validate(dict(data))
 
 
