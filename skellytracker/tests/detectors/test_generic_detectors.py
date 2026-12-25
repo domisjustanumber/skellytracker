@@ -364,6 +364,24 @@ def test_a_bottom_up_model_takes_the_full_image(root: Path) -> None:
         detector.detect([frame(7)], [(1.0, 1.0, 2.0, 2.0, 0.0)])
 
 
+def test_clamp_keypoints_also_clamps_the_keypoints_of_a_simcc_model(root: Path) -> None:
+    put(root, keypoint_sidecar(), keypoint_model())
+    top_down = load_detector_sidecar(KEYPOINT_KEY, root)
+    session = create_onnx_detector(KEYPOINT_KEY, execution_provider="cpu", user_root=root).session
+
+    def first_points(clamp_keypoints: bool) -> np.ndarray:
+        decode = top_down.keypoint.decode.model_copy(update={"clamp_keypoints": clamp_keypoints})
+        model = top_down.model_copy(update={
+            "keypoint": top_down.keypoint.model_copy(update={"estimator_type": "bottom_up", "decode": decode}),
+            "input": top_down.input.model_copy(update={"resize": ResizeSpec(method="letterbox", pad_position="top_left", rounding="half_up")}),
+        })
+        return GenericKeypointDetector(model, "m", "fp32", session).detect([frame(7, 40, 120)]).keypoints[0, :2]
+
+    # The letterbox pads below the 12 x 4 image: the first point is in the pad, below the source image of the height 40.
+    np.testing.assert_allclose(first_points(False), [[60, 80], [0, 0]])
+    np.testing.assert_allclose(first_points(True), [[60, 40], [0, 0]])
+
+
 def test_the_overlay_groups_come_from_the_parts_and_the_skeleton(root: Path) -> None:
     sidecar = keypoint_sidecar()
     sidecar["keypoint"]["skeletons"].append({"name": "full", "edges": [["a", "b"], ["b", "c"], ["a", "c"]]})

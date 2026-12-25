@@ -17,6 +17,7 @@ from skellytracker.core.detectors.processing.post.keypoint_schema import (
     mark_missing,
 )
 from skellytracker.core.detectors.processing.post.keypoint_score_map import map_scores
+from skellytracker.core.detectors.processing.post.object_decode import clamp
 from skellytracker.core.detectors.processing.post.unprojection import resize_inverse
 from skellytracker.core.detectors.processing.pre.preprocess import ResizeGeometry
 from skellytracker.core.detectors.processing.pre.resize_affine_crop import (
@@ -126,6 +127,8 @@ class GenericKeypointDetector(GenericDetector):
             }
             decoded = decode_simcc(simcc["simcc_x"], simcc["simcc_y"], geometries[0].input_size)
             source = np.stack([resize_inverse(decoded["keypoints"][index], geometry) for index, geometry in enumerate(geometries)])
+            if keypoint.decode.clamp_keypoints:
+                source = np.stack([clamp(points, geometry.src_w, geometry.src_h) for points, geometry in zip(source, geometries, strict=True)])
             points, scores = mark_missing(source, decoded["scores"])
         raw_scores = scores
         scores = map_scores(raw_scores, self.sidecar.sizes[self.size].score_map, self.sidecar.point_groups)
