@@ -269,11 +269,13 @@ def score_map_runner(function: Any, case: dict[str, Any]) -> dict[str, Any] | No
     return {"scores": scores.astype(np.float64).tolist()}
 
 
-def packed_row_runner(function: Any, case: dict[str, Any]) -> dict[str, Any]:
+def packed_row_runner(function: Any, case: dict[str, Any]) -> dict[str, Any] | None:
     """Run `read_packed_keypoints`, then `decode_row_keypoints`, on the keypoint columns of one packed row.
 
     The row is in source pixels, so the geometry is the one of `none`: the unprojection changes nothing.
     """
+    if "function" in case:
+        return None
     from skellytracker.core.detectors.generic.object_detector import (
         read_packed_keypoints,
     )

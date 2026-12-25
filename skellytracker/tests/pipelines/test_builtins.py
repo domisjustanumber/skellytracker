@@ -17,11 +17,12 @@ from skellytracker.core.pipelines.timing import pipeline_sha256
 BUILT_INS = ("mediapipe-hands-tasks", "mediapipe-holistic-tasks", "yolox-rtmw-wholebody-high-res", "yolox-rtmw-wholebody")
 HASH_LINE = "sidecar_sha256:"
 # A recorded tap replays only with the same `pipeline_sha256`: a new param with a default must not change the hash of a built-in.
+# The hash follows `schema_version` and each `sidecar_sha256` of the file (skellyspecs ADR-18SZ).
 PIPELINE_HASHES = {
-    "mediapipe-hands-tasks": "3f5a79a8714a234ce505f5b861fd7f722b9c56bd45f1678d9f863ce755505b3a",
-    "mediapipe-holistic-tasks": "e6471788a0c36e08215f5d499e7315f23a4f95bf73f063c4c9d00f2e54face7d",
-    "yolox-rtmw-wholebody-high-res": "d646120b99f6ce471a90b60d521f860f33a7da8b6321e4fb35a2b2c76245b627",
-    "yolox-rtmw-wholebody": "217f987663868b7374518f5631f9e962274b74b30877cf7b8d41c64e8361ce88",
+    "mediapipe-hands-tasks": "216000f090f10ea1a126f06e84c6de8156b354ec4c6ffb429019a12a002f3a54",
+    "mediapipe-holistic-tasks": "260b5cb07e98e4f0884f9c3ecd18bfbc8e482ce237abfa2479f053ae956abcce",
+    "yolox-rtmw-wholebody-high-res": "f130528c6cffd9d86635e5dacfad4f1adcc9158894bc542daeff779e4d251d9a",
+    "yolox-rtmw-wholebody": "2e7bcf480cf536903fcaaeba9f67515767f3e5c09f0797c46e729150ac494589",
 }
 
 
@@ -56,7 +57,6 @@ def test_the_resolved_export_of_a_built_in_loads_again_and_does_not_change(name:
 
 @pytest.mark.parametrize("name", BUILT_INS)
 def test_a_built_in_keeps_its_pipeline_hash(name: str, tmp_path: Path) -> None:
-    """skellyspecs ADR-S1BF: the hashes are those of the package before the param `keypoint_decode`."""
     assert pipeline_sha256(load_pipeline(f"{name}@skellytracker", user_root=tmp_path)) == PIPELINE_HASHES[name]
 
 

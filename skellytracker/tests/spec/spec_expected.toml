@@ -10,3 +10,118 @@ reason = "The input pixels have fractions, and `normalize` takes an 8-bit image.
 test = "test_vector[post.keypoint.schema:packed-row-3d-*]"
 outcome = "skip"
 reason = "The package reads no packed `z`: its capability check refuses a model with 3D packed keypoints."
+
+[[result]]
+test = "test_vector[post.keypoint.schema:two-crop-score-outputs]"
+outcome = "fail"
+reason = "skellyspecs ADR-RRP1 (crop score and binary class of a top-down keypoint model): not implemented, under review. The package does not check `V-post.keypoint.schema-14`."
+
+[[result]]
+test = "test_vector[post.keypoint.schema:crop-score-of-a-bottom-up-model]"
+outcome = "fail"
+reason = "skellyspecs ADR-RRP1 (crop score and binary class of a top-down keypoint model): not implemented, under review. The package does not check `V-post.keypoint.schema-14`."
+
+[[result]]
+test = "test_vector[post.keypoint.schema:crop-score-with-three-axes]"
+outcome = "fail"
+reason = "skellyspecs ADR-RRP1 (crop score and binary class of a top-down keypoint model): not implemented, under review. The package does not check `V-post.keypoint.schema-14`."
+
+[[result]]
+test = "test_vector[post.keypoint.schema:crop-score-with-no-threshold]"
+outcome = "fail"
+reason = "skellyspecs ADR-RRP1 (crop score and binary class of a top-down keypoint model): not implemented, under review. The package does not check `V-post.keypoint.schema-15`."
+
+[[result]]
+test = "test_vector[post.keypoint.schema:threshold-with-no-crop-score-output]"
+outcome = "fail"
+reason = "skellyspecs ADR-RRP1 (crop score and binary class of a top-down keypoint model): not implemented, under review. The package does not check `V-post.keypoint.schema-15`."
+
+[[result]]
+test = "test_vector[post.keypoint.schema:threshold-of-1]"
+outcome = "fail"
+reason = "skellyspecs ADR-RRP1 (crop score and binary class of a top-down keypoint model): not implemented, under review. The package does not check `V-post.keypoint.schema-15`."
+
+[[result]]
+test = "test_vector[post.keypoint.schema:binary-class-with-no-names]"
+outcome = "fail"
+reason = "skellyspecs ADR-RRP1 (crop score and binary class of a top-down keypoint model): not implemented, under review. The package does not check `V-post.keypoint.schema-16`."
+
+[[result]]
+test = "test_vector[post.keypoint.schema:binary-class-names-with-no-output]"
+outcome = "fail"
+reason = "skellyspecs ADR-RRP1 (crop score and binary class of a top-down keypoint model): not implemented, under review. The package does not check `V-post.keypoint.schema-16`."
+
+[[result]]
+test = "test_vector[post.keypoint.schema:binary-class-names-are-equal]"
+outcome = "fail"
+reason = "skellyspecs ADR-RRP1 (crop score and binary class of a top-down keypoint model): not implemented, under review. The package does not check `V-post.keypoint.schema-16`."
+
+[[result]]
+test = "test_vector[post.keypoint.schema:binary-class-with-a-third-key]"
+outcome = "fail"
+reason = "skellyspecs ADR-RRP1 (crop score and binary class of a top-down keypoint model): not implemented, under review. The package does not check `V-post.keypoint.schema-16`."
+
+[[result]]
+test = "test_vector[post.keypoint.schema:crop-score-above-the-threshold]"
+outcome = "skip"
+reason = "skellyspecs ADR-RRP1 (crop score and binary class of a top-down keypoint model): not implemented, under review. The package has no function for `crop_instance`."
+
+[[result]]
+test = "test_vector[post.keypoint.schema:crop-score-equal-to-the-threshold]"
+outcome = "skip"
+reason = "skellyspecs ADR-RRP1 (crop score and binary class of a top-down keypoint model): not implemented, under review. The package has no function for `crop_instance`."
+
+[[result]]
+test = "test_vector[post.keypoint.schema:crop-score-next-float32-above-the-threshold]"
+outcome = "skip"
+reason = "skellyspecs ADR-RRP1 (crop score and binary class of a top-down keypoint model): not implemented, under review. The package has no function for `crop_instance`."
+
+[[result]]
+test = "test_vector[post.keypoint.schema:crop-score-is-nan]"
+outcome = "skip"
+reason = "skellyspecs ADR-RRP1 (crop score and binary class of a top-down keypoint model): not implemented, under review. The package has no function for `crop_instance`."
+
+[[result]]
+test = "test_vector[post.keypoint.schema:binary-class-equal-to-0-5]"
+outcome = "skip"
+reason = "skellyspecs ADR-RRP1 (crop score and binary class of a top-down keypoint model): not implemented, under review. The package has no function for `crop_instance`."
+
+[[result]]
+test = "test_vector[post.keypoint.schema:binary-class-next-float32-above-0-5]"
+outcome = "skip"
+reason = "skellyspecs ADR-RRP1 (crop score and binary class of a top-down keypoint model): not implemented, under review. The package has no function for `crop_instance`."
+
+[[result]]
+test = "test_vector[post.keypoint.schema:binary-class-is-nan]"
+outcome = "skip"
+reason = "skellyspecs ADR-RRP1 (crop score and binary class of a top-down keypoint model): not implemented, under review. The package has no function for `crop_instance`."
+
+[[result]]
+test = "test_vector[post.keypoint.schema:binary-class-with-no-crop-score-output]"
+outcome = "skip"
+reason = "skellyspecs ADR-RRP1 (crop score and binary class of a top-down keypoint model): not implemented, under review. The package has no function for `crop_instance`."
+
+[[result]]
+test = "test_vector[post.keypoint.schema:present-instance-with-a-coordinate-that-is-not-finite]"
+outcome = "skip"
+reason = "skellyspecs ADR-RRP1 (crop score and binary class of a top-down keypoint model): not implemented, under review. The package has no function for `crop_instance`."
+
+[[result]]
+test = "test_vector[post.keypoint.schema:depth-normalized-01-affine-crop]"
+outcome = "skip"
+reason = "skellyspecs ADR-VW9V (depth of a keypoint in pixels): not implemented, under review. The package reads no `z` of an ONNX model: its capability check refuses a model with 3D keypoints."
+
+[[result]]
+test = "test_vector[post.keypoint.schema:depth-pixel-letterbox]"
+outcome = "skip"
+reason = "skellyspecs ADR-VW9V (depth of a keypoint in pixels): not implemented, under review. The package reads no `z` of an ONNX model: its capability check refuses a model with 3D keypoints."
+
+[[result]]
+test = "test_vector[post.keypoint.schema:depth-normalized-11-stretch]"
+outcome = "skip"
+reason = "skellyspecs ADR-VW9V (depth of a keypoint in pixels): not implemented, under review. The package reads no `z` of an ONNX model: its capability check refuses a model with 3D keypoints."
+
+[[result]]
+test = "test_vector[post.keypoint.schema:depth-in-mm-does-not-change]"
+outcome = "skip"
+reason = "skellyspecs ADR-VW9V (depth of a keypoint in pixels): not implemented, under review. The package reads no `z` of an ONNX model: its capability check refuses a model with 3D keypoints."

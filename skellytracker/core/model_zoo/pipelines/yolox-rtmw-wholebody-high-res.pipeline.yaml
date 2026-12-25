@@ -1,4 +1,4 @@
-schema_version: "2.0.0-alpha.2"
+schema_version: "2.0.0-alpha.3"
 pipeline_id: yolox-rtmw-wholebody-high-res
 name: YOLOX+RTMW High-res
 source: {name: skellytracker, version: "2.0.0"}
@@ -30,7 +30,7 @@ nodes:
     inputs: {image: frame.image, run_if: trigger.redetect}
     params:
       key: yolox-person@openmmlab-exporter
-      sidecar_sha256: 7b9fe9acc74869d24c8b57b4e7bc05b2691fe2d0b6db0718a6380fe350bcbd0e
+      sidecar_sha256: 59f892fc94b86211d761a8d2b6d7725a22750cecf8d45a97a13e938cfadea8f8
       size: m
       object_decode:
         nms: {post_nms_top_k: 1}
@@ -71,7 +71,7 @@ nodes:
     inputs: {image: frame.image, boxes: crop.boxes}
     params:
       key: rtmw-wholebody133@openmmlab-exporter
-      sidecar_sha256: 755cf704586da55ff3918cd8d216e4c8a2eb136816f0d8e4c78f1a4c94252d6f
+      sidecar_sha256: 215b00d1ed49d6e8be802b754c9900596cb9ea1adca558b7e470f3f41addfdb8
       size: l-384
 outputs:
   wholebody: wholebody.keypoints

@@ -36,7 +36,7 @@ from skellytracker.core.pipelines._runtime.resolve import resolve, sidecar_hashe
 from skellytracker.core.pipelines.config import PipelineConfig, written_form
 from skellytracker.core.pipelines.warnings import PipelineWarning
 
-IMPLEMENTED_VERSIONS: tuple[str, ...] = ("2.0.0", "2.0.0-alpha.1", "2.0.0-alpha.2")
+IMPLEMENTED_VERSIONS: tuple[str, ...] = ("2.0.0", "2.0.0-alpha.1", "2.0.0-alpha.2", "2.0.0-alpha.3")
 """The `schema_version` values of a pipeline file that this release loads.
 
 They are the version headings and the pre-release lines of `tracker-pipelines/changelog.md`. A doc

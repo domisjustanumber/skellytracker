@@ -4,9 +4,49 @@
 [[result]]
 test = "test_the_config_model_has_the_schema_of_the_spec"
 outcome = "fail"
-reason = "The package has the param `keypoint_decode` of the `onnx_model` node (skellyspecs ADR-S1BF), and the pinned commit does not have it yet. Delete this file and its `expected` line in pyproject.toml when the pin has the param."
+reason = "skellyspecs ADR-NG47 (`boxes_from_points` takes the box of the instance source): not implemented, under review. skellyspecs ADR-7HRC (side and absent instance of a top-down keypoint model): not implemented, under review. The config model has no value `box` of `size_rule`, no param `side_from_class`, and no `min_crop_score` in `keypoint_decode`. The schema file of the package is the schema of that model."
 
 [[result]]
 test = "test_the_shipped_schema_file_is_a_copy"
 outcome = "fail"
-reason = "The package has the param `keypoint_decode` of the `onnx_model` node (skellyspecs ADR-S1BF), and the pinned commit does not have it yet. Delete this file and its `expected` line in pyproject.toml when the pin has the param."
+reason = "skellyspecs ADR-NG47 (`boxes_from_points` takes the box of the instance source): not implemented, under review. skellyspecs ADR-7HRC (side and absent instance of a top-down keypoint model): not implemented, under review. The config model has no value `box` of `size_rule`, no param `side_from_class`, and no `min_crop_score` in `keypoint_decode`. The schema file of the package is the schema of that model."
+
+[[result]]
+test = "test_vector[node.boxes_from_points:box-rule-upright-palm]"
+outcome = "fail"
+reason = "skellyspecs ADR-NG47 (`boxes_from_points` takes the box of the instance source): not implemented, under review. The node has no input `boxes`, no value `box` of `size_rule` and no rule `V-node.boxes_from_points-8`."
+
+[[result]]
+test = "test_vector[node.boxes_from_points:box-rule-palm-turned-90-degrees]"
+outcome = "fail"
+reason = "skellyspecs ADR-NG47 (`boxes_from_points` takes the box of the instance source): not implemented, under review. The node has no input `boxes`, no value `box` of `size_rule` and no rule `V-node.boxes_from_points-8`."
+
+[[result]]
+test = "test_vector[node.boxes_from_points:box-rule-rows]"
+outcome = "fail"
+reason = "skellyspecs ADR-NG47 (`boxes_from_points` takes the box of the instance source): not implemented, under review. The node has no input `boxes`, no value `box` of `size_rule` and no rule `V-node.boxes_from_points-8`."
+
+[[result]]
+test = "test_vector[node.boxes_from_points:box-rule-with-no-rotation]"
+outcome = "fail"
+reason = "skellyspecs ADR-NG47 (`boxes_from_points` takes the box of the instance source): not implemented, under review. The node has no input `boxes`, no value `box` of `size_rule` and no rule `V-node.boxes_from_points-8`."
+
+[[result]]
+test = "test_vector[node.boxes_from_points:box-rule-empty-boxes-input]"
+outcome = "fail"
+reason = "skellyspecs ADR-NG47 (`boxes_from_points` takes the box of the instance source): not implemented, under review. The node has no input `boxes`, no value `box` of `size_rule` and no rule `V-node.boxes_from_points-8`."
+
+[[result]]
+test = "test_vector[node.boxes_from_points:box-rule-needs-the-boxes-input]"
+outcome = "fail"
+reason = "skellyspecs ADR-NG47 (`boxes_from_points` takes the box of the instance source): not implemented, under review. The node has no input `boxes`, no value `box` of `size_rule` and no rule `V-node.boxes_from_points-8`."
+
+[[result]]
+test = "test_vector[node.boxes_from_points:boxes-input-needs-the-box-rule]"
+outcome = "fail"
+reason = "skellyspecs ADR-NG47 (`boxes_from_points` takes the box of the instance source): not implemented, under review. The node has no input `boxes`, no value `box` of `size_rule` and no rule `V-node.boxes_from_points-8`."
+
+[[result]]
+test = "test_vector[node.boxes_from_points:box-rule-target-needs-start-and-end]"
+outcome = "fail"
+reason = "skellyspecs ADR-NG47 (`boxes_from_points` takes the box of the instance source): not implemented, under review. The node has no input `boxes`, no value `box` of `size_rule` and no rule `V-node.boxes_from_points-8`."
