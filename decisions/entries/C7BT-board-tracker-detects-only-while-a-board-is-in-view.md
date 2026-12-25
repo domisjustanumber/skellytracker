@@ -46,6 +46,9 @@ for live tracking.
 - Item 7: a user can fill in the frames that a run did not check, with a new run.
 - Item 8: None keeps "not checked" apart from "no board". A recording file keeps them apart too (skellyspecs,
   recording files).
+- Item 2, `start()`: FreeMoCap measured that the pose results of a pipeline changed from run to run while a call of
+  `start()` ran at the same time as the pipeline call. The cause is not known. FreeMoCap calls `process()` before the
+  pipeline call (FreeMoCap ADR-DSB2).
 - Item 9: `cv2.setNumThreads` is one setting for the whole process, so it belongs to the application. Measured
   for 3 cameras: 8.0 ms on 8 cores with the OpenCV default of 28 threads, 8.5 ms on 2.6 cores with one.
 

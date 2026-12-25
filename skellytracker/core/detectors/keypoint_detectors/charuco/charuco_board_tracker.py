@@ -9,8 +9,10 @@ that it did not check. `start` does the same on a thread of the tracker, so that
 its own work at the same time:
 
         pending = tracker.start(images=images, timestamp_ms=timestamp_ms)
-        ...                                                       # for example the call of a pipeline run
+        ...                                                       # other work of the caller
         points = pending.result()
+
+Beside a call of a pipeline run, `start` changed the pose results of the pipeline from run to run (ADR-C7BT).
 
 - Searching: it checks one call, then waits. The wait grows by 1/30 s for each check that finds no
   marker, to a maximum of 1 s.
