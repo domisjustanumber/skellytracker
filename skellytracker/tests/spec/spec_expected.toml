@@ -7,6 +7,11 @@ outcome = "skip"
 reason = "The input pixels have fractions, and `normalize` takes an 8-bit image."
 
 [[result]]
+test = "test_vector[post.keypoint.decode.coordinate:normalized-01-to-source-pixels-with-no-clamp]"
+outcome = "fail"
+reason = "The case gives the output value 1.05, which fp32 does not hold: the fp32 output tensor of a model gives x = 2015.99990845, and the case wants 2016 at the tolerance 0.00001 (ADR-VW9V). With a float64 tensor, the package gives 2016."
+
+[[result]]
 test = "test_vector[post.keypoint.schema:packed-row-3d-*]"
 outcome = "skip"
 reason = "The package reads no packed `z`: its capability check refuses a model with 3D packed keypoints."
