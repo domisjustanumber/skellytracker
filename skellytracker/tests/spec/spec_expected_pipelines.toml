@@ -1,2 +1,12 @@
 # The tests of the suite `tracker-pipelines` of skellyspecs that this package does not pass, each with its reason.
 # A test with no row must pass. The first row that matches applies. `*` matches any text.
+
+[[result]]
+test = "test_the_config_model_has_the_schema_of_the_spec"
+outcome = "fail"
+reason = "The description and the source of `precision` of an `onnx_model` node are those of the spec commit 2f6b1c2 (ADR-ZDT1), which is after the pin. Remove this row when the pin moves to it."
+
+[[result]]
+test = "test_the_shipped_schema_file_is_a_copy"
+outcome = "fail"
+reason = "The description and the source of `precision` of an `onnx_model` node are those of the spec commit 2f6b1c2 (ADR-ZDT1), which is after the pin. Remove this row when the pin moves to it."
