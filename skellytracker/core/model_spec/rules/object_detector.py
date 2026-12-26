@@ -9,6 +9,7 @@ from skellytracker.core.model_spec.rules.values import (
     COORDINATE_SPACES,
     DETECTION_SEMANTICS,
     FLOAT_DTYPES,
+    NMS_METHODS,
     PRIMARY_SEMANTICS,
     SCORE_ACTIVATIONS,
     SELECTIONS,
@@ -132,6 +133,17 @@ def _class_count(view: SidecarView) -> int | None:
     return None if found is None or found[0][found[1]] == -1 else found[0][found[1]]
 
 
+def _check_weighted_merge(view: SidecarView) -> None:
+    """The weighted merge has one class and means of x and y only (ADR-AWT7)."""
+    rule = "V-post.object.selection.nms-2"
+    if "class_field" in view.object_decode:
+        view.fail(rule, "a sidecar with nms.method: weighted must not have class_field")
+    if "keypoint_detector" in view.roles:
+        packed = [as_dict(output["packed_keypoints"]) for output in view.outputs if "packed_keypoints" in output]
+        if len(packed) != 1 or sorted(as_texts(packed[0].get("components"))) != ["x", "y"]:
+            view.fail(rule, "the keypoints of a sidecar with nms.method: weighted must be packed_keypoints with only the components x and y")
+
+
 def check_selection(view: SidecarView) -> None:
     decode, selection, primary = view.object_decode, view.object_decode.get("selection"), view.primary
     present = lambda *keys: [key for key in keys if key in decode]
@@ -164,3 +176,8 @@ def check_selection(view: SidecarView) -> None:
             view.fail(rule, "nms.class_agnostic must be a boolean")
         if "post_nms_top_k" in nms and not is_positive_int(nms["post_nms_top_k"]):
             view.fail(rule, "nms.post_nms_top_k must be a positive integer")
+        method = nms.get("method", "hard")
+        if not is_one_of(method, NMS_METHODS):
+            view.fail("V-post.object.selection.nms-2", f"nms.method must be one of {list(NMS_METHODS)}")
+        elif method == "weighted":
+            _check_weighted_merge(view)

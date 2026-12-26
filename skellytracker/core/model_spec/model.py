@@ -190,6 +190,7 @@ class NmsSpec(SpecModel):
     score_threshold: float
     class_agnostic: bool = False
     post_nms_top_k: int | None = None
+    method: Literal["hard", "weighted"] = "hard"
 
 
 class ObjectDecodeSpec(SpecModel):

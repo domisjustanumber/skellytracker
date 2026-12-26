@@ -38,7 +38,7 @@ def package_function(module: str, name: str) -> Any:
 
 PRE = "skellytracker.core.detectors.processing.pre"
 POST = "skellytracker.core.detectors.processing.post"
-NMS_KEYS = ("iou_threshold", "score_threshold", "class_agnostic", "post_nms_top_k")
+NMS_KEYS = ("iou_threshold", "score_threshold", "class_agnostic", "post_nms_top_k", "method")
 
 
 def sibling(function: Any, name: str) -> Any:
@@ -334,8 +334,9 @@ def rows_result(function: Any, case: dict[str, Any], selection: str, fields: dic
     else:
         boxes, scores = inp["boxes"], inp["scores"]
     geometry = case_geometry(params["resize"], inp) if "resize" in params else None
-    found = function(boxes, scores, class_indexes, decode, params["classes"], params.get("input_size", [1, 1]), geometry)
-    return selection_result(found, geometry)
+    keypoints = {"keypoints": inp["keypoints"]} if "keypoints" in inp else {}
+    found = function(boxes, scores, class_indexes, decode, params["classes"], params.get("input_size", [1, 1]), geometry, **keypoints)
+    return selection_result(found, geometry) | ({"keypoints_xy": found["keypoints"].tolist()} if keypoints else {})
 
 
 def top_k_runner(function: Any, case: dict[str, Any]) -> dict[str, Any] | None:

@@ -139,7 +139,6 @@ def decode_objects(
         logits = np.moveaxis(outputs[spec.name], spec.class_axis, -1)
     elif scores is None:
         raise ValueError(f"selection: {decode.selection} needs a score source: score_field or scores_output")
-    decode_rows = decode_none if decode.selection == "none" else decode_nms
     results = []
     for index, geometry in enumerate(geometries):
         if logits is not None:
@@ -147,13 +146,13 @@ def decode_objects(
                 boxes[index], logits[index], decode, sidecar.object.classes, geometry.input_size, geometry, min_score,
             )
         else:
-            found = decode_rows(
-                boxes[index], scores[index], None if classes is None else classes[index],
-                decode, sidecar.object.classes, geometry.input_size, geometry, min_score,
-            )
+            rows = (boxes[index], scores[index], None if classes is None else classes[index], decode, sidecar.object.classes, geometry.input_size, geometry, min_score)
+            found = decode_none(*rows) if decode.selection == "none" else decode_nms(*rows, None if packed is None else packed[0][index])
         keypoints = None
         if packed is not None:
-            keypoints = decode_row_keypoints(packed[0][index][found["rows"]], packed[1][index][found["rows"]], sidecar, decode, geometry)
+            # The weighted merge gives the mean of a cluster, which is not a row of the model.
+            xy = found["keypoints"] if "keypoints" in found else packed[0][index][found["rows"]]
+            keypoints = decode_row_keypoints(xy, packed[1][index][found["rows"]], sidecar, decode, geometry)
         results.append(ObjectDetections(found["boxes"], found["scores"], found["class_indices"], keypoints))
     return results
 
