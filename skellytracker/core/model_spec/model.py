@@ -73,6 +73,7 @@ class CustomNormalization(SpecModel):
 class CropPolicySpec(SpecModel):
     expand_ratio: float = 1.25
     maintain_aspect_ratio: bool = True
+    border_mode: Literal["constant", "replicate"] = "constant"
     pad_value: float | list[float] = 0
 
 

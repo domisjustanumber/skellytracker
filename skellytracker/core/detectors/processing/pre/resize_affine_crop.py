@@ -138,13 +138,16 @@ def affine_crop(
     maintain_aspect_ratio: bool,
     pad_value: Sequence[float],
     interpolation: int,
+    border_mode: str = "constant",
 ) -> tuple[np.ndarray, dict[str, Any]]:
     """Warp one ROI of an `(H, W, 3)` image to `target_size`. Return the crop and the geometry.
 
     Implements: pre.resize.affine_crop
 
     `pad_value` holds one border value for each channel, in the channel order of the image.
-    `interpolation` is the OpenCV filter constant. The crop has the dtype of the image.
+    `interpolation` is the OpenCV filter constant. The crop has the dtype of the image. With the
+    `border_mode` `replicate`, a pixel outside the image has the value of the nearest pixel of the
+    image, and the function does not read `pad_value`.
     """
     geometry = crop_geometry(roi, target_size, expand_ratio, maintain_aspect_ratio)
     border = tuple(float(value) for value in pad_value)
@@ -155,10 +158,14 @@ def affine_crop(
         geometry["matrix"],
         (int(target_size[1]), int(target_size[0])),
         flags=interpolation,
-        borderMode=cv2.BORDER_CONSTANT,
+        borderMode=BORDER_MODES[border_mode],
         borderValue=border,
     )
     return crop, geometry
+
+
+BORDER_MODES = {"constant": cv2.BORDER_CONSTANT, "replicate": cv2.BORDER_REPLICATE}
+"""The OpenCV border of each `crop_policy.border_mode`."""
 
 
 def unproject(model_xy: Any, matrix: Any) -> np.ndarray:

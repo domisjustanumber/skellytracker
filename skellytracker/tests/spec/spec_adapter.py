@@ -182,28 +182,31 @@ def crop_unproject_runner(function: Any, case: dict[str, Any]) -> dict[str, Any]
 
 
 def affine_crop_runner(function: Any, case: dict[str, Any]) -> dict[str, Any] | None:
-    """Run `affine_crop` on a black image: pixel (0, 0) of a `border` case."""
+    """Run `affine_crop` on the `rows` of a `border` case, or on a black image: pixel (0, 0) of the crop."""
     from skellytracker.core.detectors.processing.pre.resize_interpolation import (
         border_values,
+        interpolation_flag,
     )
 
     if case.get("function") != "border":
         return None
     params, inp = case["params"], case["input"]
     roi = inp["roi"] if "roi" in inp else sibling(function, "roi_from_box")(inp["bbox_xyxy"])
+    image = np.repeat(np.asarray(inp["rows"], np.uint8)[:, :, None], 3, axis=2) if "rows" in inp else flat_image(case, 0)
+    interpolation = params.get("interpolation", "linear")
     crop, _ = function(
-        flat_image(case, 0),
+        image,
         roi,
         params["target_size"],
         float(params.get("expand_ratio", 1.25)),
         params.get("maintain_aspect_ratio", True),
         border_values(params.get("pad_value", 0)),
-        cv2.INTER_LINEAR,
+        interpolation_flag(interpolation),
+        params.get("border_mode", "constant"),
     )
-    policy = {key: params[key] for key in ("expand_ratio", "maintain_aspect_ratio", "pad_value") if key in params}
-    np.testing.assert_array_equal(
-        batch_tensor(border_input("affine_crop", crop_policy=policy), flat_image(case, 0), target_size=params["target_size"], roi=roi), crop
-    )
+    policy = {key: params[key] for key in ("expand_ratio", "maintain_aspect_ratio", "pad_value", "border_mode") if key in params}
+    resize = border_input("affine_crop", crop_policy=policy, interpolation=interpolation)
+    np.testing.assert_array_equal(batch_tensor(resize, image, target_size=params["target_size"], roi=roi), crop)
     return {"border": crop[0, 0].tolist()}
 
 

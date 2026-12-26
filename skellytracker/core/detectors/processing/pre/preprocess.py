@@ -127,7 +127,8 @@ def resize_image(
     else:
         policy = resize.crop_policy
         resized, _ = resize_affine_crop.affine_crop(
-            pixels, roi, target_size, policy.expand_ratio, policy.maintain_aspect_ratio, _bgr_border(policy.pad_value, color_format), flag
+            pixels, roi, target_size, policy.expand_ratio, policy.maintain_aspect_ratio, _bgr_border(policy.pad_value, color_format), flag,
+            policy.border_mode,
         )
     return resized, geometry
 
@@ -186,6 +187,7 @@ class BatchPreprocessor:
         normalization = spec.normalization_for(precision)
         # One pixel of the pad through `normalize`: the pad values of letterbox, and the errors of `normalize` now.
         self.flag = self.border = None
+        self.border_mode = cv2.BORDER_CONSTANT
         compute = np.uint8
         if self.method != "none":
             compute = COMPUTE_DTYPES[str(resize.compute_dtype)]
@@ -193,6 +195,8 @@ class BatchPreprocessor:
             pad = resize.crop_policy.pad_value if self.method == "affine_crop" else resize.pad_value
             if self.method != "stretch":
                 self.border = _bgr_border(pad, spec.color_format)
+            if self.method == "affine_crop":
+                self.border_mode = resize_affine_crop.BORDER_MODES[resize.crop_policy.border_mode]
         pixel = np.asarray(self.border or (0.0, 0.0, 0.0), np.float64).astype(compute).reshape(1, 1, 3)
         self.pad = normalize(pixel, normalization, spec.color_format, spec.dtype[precision]).reshape(3, 1, 1)
         # The constants of each output channel, as float32, in the order of `color_format`.
@@ -276,7 +280,7 @@ class BatchPreprocessor:
                 else:
                     matrix = values["matrix"]
                 content = cv2.warpAffine(
-                    source, matrix, (t_w, t_h), dst=self.canvas, flags=self.flag, borderMode=cv2.BORDER_CONSTANT, borderValue=self.border
+                    source, matrix, (t_w, t_h), dst=self.canvas, flags=self.flag, borderMode=self.border_mode, borderValue=self.border
                 )
         planes = cv2.split(content)
         for channel in range(3):

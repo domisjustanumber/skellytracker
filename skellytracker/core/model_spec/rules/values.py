@@ -24,6 +24,7 @@ RESIZE_METHODS = ("letterbox", "stretch", "fit", "affine_crop", "none")
 # The resize methods whose coordinates are positions on the image plane (V-post.keypoint.schema-13).
 CLAMP_RESIZE_METHODS = ("letterbox", "stretch", "none")
 INTERPOLATIONS = ("linear", "area", "cubic", "nearest")
+BORDER_MODES = ("constant", "replicate")
 COMPUTE_DTYPES = ("uint8", "float32")
 NORMALIZATION_MODES = ("none", "unit_float", "imagenet")
 DETECTION_SEMANTICS = ("packed_detections", "boxes", "scores", "class_logits")

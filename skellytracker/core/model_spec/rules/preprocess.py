@@ -4,6 +4,7 @@ from __future__ import annotations
 from skellytracker.core.model_spec.model import CropPolicySpec, InputSpec, ResizeSpec
 from skellytracker.core.model_spec.rules.common import dtype_problem
 from skellytracker.core.model_spec.rules.values import (
+    BORDER_MODES,
     COMPUTE_DTYPES,
     INPUT_DTYPES,
     INTERPOLATIONS,
@@ -71,6 +72,11 @@ def check_resize(view: SidecarView) -> None:
         target_and_keys("V-pre.resize.fit-1", "pad_position", "rounding", "crop_policy")
     elif method == "affine_crop":
         target_and_keys("V-pre.resize.affine_crop-3", "pad_value", "pad_position", "rounding")
+        policy = as_dict(resize.get("crop_policy"))
+        if "border_mode" in policy and not is_one_of(policy["border_mode"], BORDER_MODES):
+            view.fail("V-pre.resize.affine_crop-4", f"input.resize.crop_policy.border_mode must be one of {list(BORDER_MODES)}")
+        elif policy.get("border_mode") == "replicate" and "pad_value" in policy:
+            view.fail("V-pre.resize.affine_crop-4", "a crop_policy with border_mode: replicate must not declare pad_value")
     elif method == "none":
         rule = "V-pre.resize.none-1"
         if with_target := sorted(str(name) for name, found in has_target.items() if found):
