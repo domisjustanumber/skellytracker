@@ -237,6 +237,12 @@ class _Resolver:
 
         decode = self.decode(node, found, sidecar)
         sidecar = self.with_keypoint_decode(node, found, sidecar)
+        if (sides := params.side_from_class) is not None:
+            names = None if sidecar.keypoint is None else sidecar.keypoint.binary_class
+            if not takes_boxes or names is None:
+                raise ValueError(f"{rule}8: {node.id}: side_from_class needs a top-down keypoint model with a binary_class output; {params.key} is not one")
+            if set(sides.values()) != {names.high, names.low}:
+                raise ValueError(f"{rule}8: {node.id}: side_from_class names {sorted(sides.values())}, but keypoint.binary_class has {sorted((names.high, names.low))}")
         if "object_detector" in sidecar.role:
             kind = "object"
             if decode.selection == "top_k":

@@ -44,6 +44,11 @@ class OnnxModelRunner:
             self.detectors: list[Any] = [GenericObjectDetector(model.sidecar, model.size, precision, session, model.decode) for session in sessions]
         else:
             self.detectors = [GenericKeypointDetector(model.sidecar, model.size, precision, session) for session in sessions]
+        # The side of the classes `low`, `high` and "no class", in the order of the class codes 0, 1 and -1 (`side_from_class`).
+        self.sides: np.ndarray | None = None
+        if (sides := node.node.params.side_from_class) is not None:
+            names = model.sidecar.keypoint.binary_class
+            self.sides = np.array([int(sides["right"] == names.low), int(sides["right"] == names.high), -1])
 
     def run(
         self, device: int, images: Sequence[Any], boxes: Sequence[InstanceBoxes] | None = None, timer: Timer | None = None,
@@ -53,7 +58,8 @@ class OnnxModelRunner:
         `device` is the index of the session. `images` holds host frames. An object detector gives
         `boxes`, and a model with both roles also gives `keypoints`. `boxes` holds the `boxes`
         value of each image of a top-down model: the model runs once for each present row with a valid
-        crop. A row with no valid crop stays a padding row (skellyspecs ADR-2P5T). `timer` gets the
+        crop. A row with no valid crop stays a padding row (skellyspecs ADR-2P5T), and so does a row
+        whose instance is not present by its crop score (skellyspecs ADR-7HRC). `timer` gets the
         spans `preprocess`, `inference` and `postprocess`.
         """
         detector = self.detectors[device]
@@ -64,8 +70,14 @@ class OnnxModelRunner:
         found = detector.detect([images[index] for index, _ in pairs], [rois[pair] for pair in pairs], timer=timer)
         values = [self.outputs_info["keypoints"].empty() for _ in images]
         for position, (index, row) in enumerate(pairs):
+            if found.present is not None and not found.present[position]:
+                continue
             value = values[index]
-            value.xy[row] = found.keypoints[position]  # z of a `3d` model stays NaN: the decode of this release gives x and y
+            value.xy[row] = found.keypoints[position]
+            if found.z is not None:
+                value.z[row] = found.z[position]
+            if self.sides is not None:
+                value.side[row] = self.sides[found.classes[position]]
             value.score[row] = found.scores[position]
             value.raw_score[row] = found.raw_scores[position]
             value.instance_score[row] = boxes[index].instance_score[row]

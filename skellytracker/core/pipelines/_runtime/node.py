@@ -38,12 +38,13 @@ Facts = tuple[dict[str, PortInfo], list[dict[str, Any]]]
 """The facts of the output ports of a node, and its load warnings."""
 
 
-def keypoint_port_info(node_id: str, keypoint: KeypointSpec, schema: LandmarkSchema, boxes: PortInfo) -> PortInfo:
+def keypoint_port_info(node_id: str, keypoint: KeypointSpec, schema: LandmarkSchema, boxes: PortInfo, sided: bool = False) -> PortInfo:
     """Return the facts of the port `keypoints` of a keypoint model (pipeline.graph, Behaviour items 7 and 8).
 
     A schema with one group gives the group the id of the node. The rows and the instance source
     come from `boxes`: the `boxes` input of a top-down model, or the `boxes` output of a one-stage
-    model. An edge with a derived point name is not in `edges`.
+    model. An edge with a derived point name is not in `edges`. `sided` is true for a node that
+    sets the side of its rows.
     """
     from skellytracker.core.detectors.generic.overlay import (
         overlay_edges,  # the package `generic` imports the detectors
@@ -68,7 +69,7 @@ def keypoint_port_info(node_id: str, keypoint: KeypointSpec, schema: LandmarkSch
     return PortInfo(
         "keypoints", max_instances=boxes.max_instances, instance_source=boxes.instance_source, point_names=tuple(names),
         groups=tuple(groups), geometry=keypoint.geometry, depth_unit=keypoint.decode.depth_unit if keypoint.geometry == "3d" else None,
-        edges=edges, tracked=boxes.tracked,
+        edges=edges, tracked=boxes.tracked, sided=sided,
     )
 
 
@@ -212,7 +213,9 @@ class OnnxModelNode(NodeKind):
             if keypoint.landmark_schema not in registry:
                 raise ValueError(f"{node.id}: the landmark schema {keypoint.landmark_schema!r} is not in the registry")
             boxes = outputs["boxes"] if "boxes" in outputs else inputs["boxes"]
-            outputs["keypoints"] = keypoint_port_info(node.id, keypoint, registry[keypoint.landmark_schema], boxes)
+            outputs["keypoints"] = keypoint_port_info(
+                node.id, keypoint, registry[keypoint.landmark_schema], boxes, sided=node.params.side_from_class is not None,
+            )
         return outputs, []
 
     made_groups = MediapipeNode.made_groups

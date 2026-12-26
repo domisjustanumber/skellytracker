@@ -1,6 +1,7 @@
 """The node type `onnx_model` in a run, on ONNX models that `onnx.helper` makes, on the CPU EP."""
 from __future__ import annotations
 
+import hashlib
 from pathlib import Path
 
 import numpy as np
@@ -18,13 +19,14 @@ from skellytracker.core.pipelines._runtime.onnx_model import (
 from skellytracker.core.pipelines._runtime.resolve import resolve
 from skellytracker.core.pipelines.config import PipelineConfig
 from skellytracker.core.pipelines.values import InstanceBoxes
-from skellytracker.tests.detectors.onnx_models import tiny_model
+from skellytracker.tests.detectors.onnx_models import coordinate_model, tiny_model
 from skellytracker.tests.detectors.test_generic_detectors import (
     PACKED_ROWS,
     POSE_ROWS,
     none_sidecar,
     pose_sidecar,
 )
+from skellytracker.tests.model_spec.sidecars import BASES, _size, write_yaml
 from skellytracker.tests.pipelines.pipeline_models import (
     KEYPOINT_KEY,
     KEYPOINT_RAW_SCORES,
@@ -131,6 +133,92 @@ def test_a_top_down_model_gives_row_i_from_box_row_i_with_the_instance_score_of_
     np.testing.assert_allclose(body.raw_score, [KEYPOINT_RAW_SCORES, KEYPOINT_RAW_SCORES, [0, 0, 0]], rtol=1e-6)
     assert np.isnan(body.xy[:2, 2]).all() and np.isnan(body.xy[2]).all()
     assert body.z is None and body.geometry == "2d"  # a `2d` model gives no z
+
+
+def test_a_top_down_model_with_a_crop_score_and_a_class_gives_a_padding_row_the_side_and_the_depth(root: Path) -> None:
+    """The form of a hand landmark model: the crop score is the mean of the crop, and the class value is 0.6 times it."""
+    write_sidecar(root, BASES["coordinate"](), coordinate_model())
+    data = detector_pipeline(max_instances=2)
+    data["nodes"][1]["params"]["side_from_class"] = {"left": "left", "right": "right"}
+    data["outputs"] = {"hands": "body.keypoints"}
+    config = load_pipeline(data, user_root=root)
+    with start_pipeline(config, camera_ids=[0], running_mode="image", user_root=root) as run:
+        schema = run.output_schema["hands"]
+        assert (schema["sided"], schema["geometry"], schema["depth_unit"]) == (True, "3d", "input_pixel")
+        frames = {}
+        for value in (255, 204, 51):
+            result = run.process(Frame(image(value), 0))
+            frames[value] = port_values(run)["body.keypoints"]
+            assert result["node_ran"] == {"person": True, "body": True}  # the model ran, also when no instance is present
+            assert result["hands"].side.tolist() == frames[value].side.tolist()
+    # The two crops go over the edge of the image, so their mean is a little below the value of the image / 255.
+    bright, dim, dark = frames[255], frames[204], frames[51]
+    assert bright.present.tolist() == dim.present.tolist() == [True, True]
+    assert (bright.side.tolist(), dim.side.tolist()) == ([1, 1], [0, 0])  # the class `high` is `right`, and `low` is `left`
+    np.testing.assert_allclose(bright.xy[:, 0], [[6, 6], [25, 25]])
+    np.testing.assert_allclose(bright.z, [[3, -6, np.nan]] * 2)
+    assert bright.score.tolist() == [[1, 1, 0]] * 2
+    # An instance that is not present by its crop score: a padding row at its index, with no side. Its box row stays.
+    assert dark.present.tolist() == [False, False] and dark.side.tolist() == [-1, -1]
+    assert np.isnan(dark.xy).all() and np.isnan(dark.z).all() and not dark.score.any() and not dark.instance_score.any()
+    # `keypoint_decode` changes the threshold of the sidecar for one node.
+    data["nodes"][1]["params"]["keypoint_decode"] = {"min_crop_score": 0.1}
+    with start_pipeline(load_pipeline(data, user_root=root), camera_ids=[0], running_mode="image", user_root=root) as run:
+        run.process(Frame(image(51), 0))
+        low = port_values(run)["body.keypoints"]
+    assert low.present.tolist() == [True, True] and low.side.tolist() == [0, 0]
+
+
+@pytest.mark.parametrize("loop", [True, False])
+def test_the_two_hand_pipeline_forms_of_adr_w7yw_load_and_run_on_a_palm_model_and_a_hand_model(root: Path, loop: bool) -> None:
+    """The graph of skellyspecs ADR-W7YW on generated models: a detector with both roles, and a top-down model with a crop score and a class."""
+    write_sidecar(root, BASES["coordinate"](), coordinate_model())
+    palm, content = pose_sidecar(), tiny_model([3, 3, 32, 32], {"output0": POSE_ROWS})
+    palm["model_id"], palm["sizes"] = "demo-palm3", {"n": _size("demo-palm3", "n", 32, 32, [[3, 4, 15]])}
+    folder = root / "detectors" / "keypoint_detectors" / "demo" / "palm3"
+    folder.mkdir(parents=True)
+    for artifact in palm["sizes"]["n"]["onnx"]["precision_artifacts"].values():
+        artifact["sha256"] = hashlib.sha256(content).hexdigest()
+        (folder / artifact["filename"]).write_bytes(content)
+    write_yaml(folder / "demo-palm3.yaml", palm)
+    rows = 3 if loop else 4
+    palm_node = {"id": "palm", "type": "onnx_model", "inputs": {"image": "frame.image"},
+                 "params": {"key": "demo-palm3@demo-exporter==0.1.0", "size": "n", "max_instances": rows - 1 if loop else rows, "execution_provider": "cpu"}}
+    nodes = [
+        palm_node,
+        {"id": "palm_roi", "type": "boxes_from_points", "inputs": {"keypoints": "palm.keypoints", "boxes": "palm.boxes"},
+         "params": {"size_rule": "box", "alignment_start": "palm/a", "alignment_end": "palm/b", "target_rotation_deg": 90, "shift_y": -0.5,
+                    "square_long": True, "expand_ratio": 2.6}},
+        {"id": "roi", "type": "union_boxes", "inputs": ["palm_roi.boxes"], "params": {"keep": "last", "iou_threshold": 0.5, "max_instances": rows}},
+        {"id": "hands", "type": "onnx_model", "inputs": {"image": "frame.image", "boxes": "roi.boxes"},
+         "params": {"key": KEYPOINT_KEY, "size": "m", "side_from_class": {"left": "left", "right": "right"}, "execution_provider": "cpu"}},
+        {"id": "tracked", "type": "associate", "inputs": {"keypoints": "hands.keypoints"}},
+    ]
+    if loop:
+        palm_node["inputs"]["run_if"] = "need_palm.flag"
+        nodes[2]["inputs"].insert(0, "next_roi.boxes")
+        nodes[:0] = [
+            {"id": "next_roi", "type": "boxes_from_points", "inputs": {"keypoints": "hands.keypoints@prev"},
+             "params": {"points": ["hands/a", "hands/b"], "derived_points": {"mcp": {"hands/a": 0.5, "hands/b": 0.5}}, "size_rule": "axis_aligned_bounds",
+                        "alignment_start": "hands/a", "alignment_end": "mcp", "target_rotation_deg": 90, "shift_y": -0.1, "square_long": True,
+                        "expand_ratio": 2.1}},
+            {"id": "need_palm", "type": "flag_when", "inputs": {"value": "next_roi.boxes"}, "params": {"mode": "count_below", "count": 2}},
+        ]
+    data = {**detector_pipeline(), "nodes": nodes, "outputs": {"hands": "tracked.keypoints"}}
+    with start_pipeline(load_pipeline(data, user_root=root), camera_ids=[0], running_mode="video", fps=30.0, user_root=root) as run:
+        schema = run.output_schema["hands"]
+        assert (schema["sided"], schema["geometry"], schema["tracked"], schema["max_instances"], schema["instance_source"]) == (True, "3d", True, rows, "roi")
+        present = []
+        for index, value in enumerate((255, 255, 51, 255)):
+            result = run.process(Frame(image(value, 64, 64), index, timestamp_ms=index * 1000 / 30))
+            hands, ports = result["hands"], port_values(run)
+            assert result["node_ran"] == {"palm": True, "hands": True}  # fewer than 2 hands in each frame, so the palm model runs
+            # A hand that is not present by its crop score is a padding row at the index of its ROI: no side, no track and no point.
+            assert not (hands.present & ~ports["roi.boxes"].present).any()
+            assert ((hands.side >= 0) == hands.present).all() and ((hands.track_ids >= 0) == hands.present).all()
+            assert np.isfinite(hands.z[hands.present][:, :2]).all() and np.isnan(hands.xy[~hands.present]).all()
+            present.append(int(hands.present.sum()))
+        assert present == [1, 1, 0, 1]  # the dark frame has no crop score above the threshold
 
 
 def test_a_boxes_value_with_a_padding_row_before_a_present_row_keeps_its_rows_and_a_padded_crop_gives_no_row(root: Path) -> None:

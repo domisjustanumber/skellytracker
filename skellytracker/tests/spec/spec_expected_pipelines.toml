@@ -1,12 +1,2 @@
 # The tests of the suite `tracker-pipelines` of skellyspecs that this package does not pass, each with its reason.
 # A test with no row must pass. The first row that matches applies. `*` matches any text.
-
-[[result]]
-test = "test_the_config_model_has_the_schema_of_the_spec"
-outcome = "fail"
-reason = "skellyspecs ADR-7HRC (side and absent instance of a top-down keypoint model): not implemented. The config model has no param `side_from_class`, and no `min_crop_score` in `keypoint_decode`. The schema file of the package is the schema of that model."
-
-[[result]]
-test = "test_the_shipped_schema_file_is_a_copy"
-outcome = "fail"
-reason = "skellyspecs ADR-7HRC (side and absent instance of a top-down keypoint model): not implemented. The config model has no param `side_from_class`, and no `min_crop_score` in `keypoint_decode`. The schema file of the package is the schema of that model."

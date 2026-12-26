@@ -62,7 +62,7 @@ class RecordedDetector:
             )]
         assert len(boxes) == 1  # one camera, one person
         scores = self.data["keypoints_score"][k : k + 1]  # the recording has one score: it serves as the raw score too
-        return SimpleNamespace(keypoints=self.data["keypoints_xy"][k : k + 1], scores=scores, raw_scores=scores)
+        return SimpleNamespace(keypoints=self.data["keypoints_xy"][k : k + 1], scores=scores, raw_scores=scores, z=None, present=None)
 
     def close(self) -> None:
         pass
@@ -83,6 +83,7 @@ def recorded(monkeypatch: pytest.MonkeyPatch, tmp_path_factory: pytest.TempPathF
             if node.type == "onnx_model":
                 runner = object.__new__(OnnxModelRunner)  # the real rows of the node, with no detector of a session
                 runner.kind, runner.outputs_info, runner.detectors = node.model.kind, node.outputs_info, [RecordedDetector(data, frame)]
+                runner.sides = None
                 self.models[node_id] = runner
         return {}
 

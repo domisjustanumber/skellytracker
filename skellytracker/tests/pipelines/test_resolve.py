@@ -295,7 +295,7 @@ def test_v_node_onnx_model_3_the_changes_nest_and_each_other_field_keeps_the_val
 
 def test_v_node_onnx_model_7_keypoint_decode_holds_only_a_boolean_clamp_keypoints_of_a_keypoint_model(root: Path) -> None:
     for changes in ({"clamp_keypoints": 1}, {"clamp_keypoints": "true"}, {"method": "simcc"}):
-        with pytest.raises(ValidationError, match="keypoint_decode"):
+        with pytest.raises(ValidationError, match="keypoint_decode|V-node.onnx_model-7"):
             config_of(detector_pipeline(keypoint_decode=changes))
     with pytest.raises(ValueError, match="^V-node.onnx_model-7: person: .*no role keypoint_detector"):
         resolve(config_of(detector_pipeline(keypoint_decode={"clamp_keypoints": False})), root)
@@ -306,6 +306,42 @@ def test_v_node_onnx_model_7_keypoint_decode_holds_only_a_boolean_clamp_keypoint
         resolve(config_of(on_body), root)
     on_body["nodes"][1]["params"]["keypoint_decode"] = {"clamp_keypoints": False}
     assert resolve(config_of(on_body), root).nodes["body"].model.sidecar.keypoint.decode.clamp_keypoints is False
+
+
+def test_v_node_onnx_model_7_min_crop_score_needs_a_crop_score_output_and_its_range(root: Path) -> None:
+    for score in (1, -0.1, True, float("nan")):
+        with pytest.raises(ValidationError, match="keypoint_decode|V-node.onnx_model-7"):
+            config_of(detector_pipeline(keypoint_decode={"min_crop_score": score}))
+    on_body = detector_pipeline()
+    on_body["nodes"][1]["params"]["keypoint_decode"] = {"min_crop_score": 0}
+    with pytest.raises(ValueError, match="^V-node.onnx_model-7: body: V-post.keypoint.schema-15: "):
+        resolve(config_of(on_body), root)
+    write_sidecar(root, BASES["coordinate"]())
+    assert resolve(config_of(on_body), root).nodes["body"].model.sidecar.keypoint.decode.min_crop_score == 0.0
+
+
+def test_v_node_onnx_model_8_side_from_class_names_the_two_classes_of_a_top_down_model_with_a_binary_class(root: Path) -> None:
+    def sided(sides: Any, node: int = 1) -> PipelineConfig:
+        data = detector_pipeline()
+        data["nodes"][node]["params"]["side_from_class"] = sides
+        return config_of(data)
+
+    for sides in ({"left": "left"}, {"left": "a", "right": "a"}, {"left": "", "right": "a"}, {"left": "a", "right": "b", "up": "c"}):
+        with pytest.raises(ValidationError, match="side_from_class"):
+            sided(sides)
+    names = {"left": "left", "right": "right"}
+    for node, node_id in ((0, "person"), (1, "body")):  # an object detector, and a keypoint model with no `binary_class` output
+        with pytest.raises(ValueError, match=f"^V-node.onnx_model-8: {node_id}: side_from_class needs a top-down keypoint model with a binary_class output"):
+            resolve(sided(names, node), root)
+    write_sidecar(root, BASES["coordinate"]())
+    with pytest.raises(ValueError, match="^V-node.onnx_model-8: body: side_from_class names .*'port'"):
+        resolve(sided({"left": "port", "right": "right"}), root)
+    resolved = resolve(sided(names), root)
+    assert resolved.nodes["body"].outputs_info["keypoints"].sided
+    # A node with no `side_from_class` is not sided, and its resolved form does not hold the param.
+    plain = resolve(config_of(detector_pipeline()), root)
+    assert not plain.nodes["body"].outputs_info["keypoints"].sided
+    assert "side_from_class" not in plain.config.model_dump(mode="json")["nodes"][1]["params"]
 
 
 def test_v_node_onnx_model_7_keypoint_decode_changes_the_sidecar_of_its_node_and_not_the_catalog(root: Path) -> None:
