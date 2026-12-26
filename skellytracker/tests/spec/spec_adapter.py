@@ -528,6 +528,50 @@ def boxes_rows(value: Any) -> list[Any]:
     return [row.tolist() if present else None for row, present in zip(value.boxes, value.present, strict=True)]
 
 
+def load_runner(function: Any, case: dict[str, Any]) -> dict[str, Any] | None:
+    """Run the load checks that need no sidecar on the pipeline file of a load case: the checks of the config model, then the checks of each node.
+
+    The model keys of a load case are placeholders. So each `onnx_model` node gets a model with the role that its inputs
+    show, and with the point names that the file uses. The checks of the outputs do not run: they need the groups of the sidecars.
+    """
+    if case.get("function") != "load":
+        return None
+    import json
+    import re
+    from types import SimpleNamespace
+
+    from skellytracker.core.model_spec.landmark_schemas import (
+        LandmarkGroup,
+        LandmarkSchema,
+    )
+    from skellytracker.core.model_spec.model import KeypointDecodeSpec, KeypointSpec
+    from skellytracker.core.pipelines.config import PipelineConfig
+
+    text = json.dumps(case["input"]["pipeline"])
+    resolver = function(PipelineConfig.model_validate(case["input"]["pipeline"]), ROOT)
+    resolver._registry = {}
+    for node in resolver.config.nodes:
+        if node.type != "onnx_model":
+            continue
+        top_down = "boxes" in node.inputs
+        points = list(dict.fromkeys(re.findall(rf'"{node.id}/([^"/@]+)"', text))) or ["point"]
+        keypoint = None
+        if top_down or "keypoints" in resolver.used_ports(node.id):
+            keypoint = KeypointSpec.model_construct(
+                point_names=points, landmark_schema=node.id, geometry="2d", decode=KeypointDecodeSpec(method="coordinate"), skeletons=[], overlay=None,
+            )
+            resolver._registry[node.id] = LandmarkSchema(node.id, "a load case", (LandmarkGroup("group", tuple(points)),), {}, ROOT)
+        sidecar = SimpleNamespace(object=SimpleNamespace(classes=["object"]), keypoint=keypoint)
+        resolver.models[node.id] = SimpleNamespace(kind="top_down" if top_down else "object", sidecar=sidecar)
+    facts = resolver.port_facts()
+    for node_id in resolver.order:
+        resolver.node_facts(resolver.by_id[node_id], resolver.gather(node_id, facts, "full"))
+    return {"loads": True}
+
+
+LOAD = (f"{NODES}.resolve", "_Resolver", load_runner)
+
+
 def first_of_runner(function: Any, case: dict[str, Any]) -> dict[str, Any]:
     from skellytracker.core.pipelines.params import NoParams
 
@@ -550,10 +594,15 @@ def first_of_runner(function: Any, case: dict[str, Any]) -> dict[str, Any]:
 
 
 def union_boxes_runner(function: Any, case: dict[str, Any]) -> dict[str, Any]:
+    from dataclasses import replace
+
     from skellytracker.core.pipelines.params import UnionBoxesParams
     from skellytracker.core.pipelines.values import InstanceBoxes
 
     params = UnionBoxesParams(**case["params"])
+    if case.get("function") == "output_schema":
+        inputs = [replace(boxes_info(params.max_instances, f"source_{i}"), tracked=tracked) for i, tracked in enumerate(case["input"]["tracked"])]
+        return {"tracked": sibling(function, "output_info")("node", params, inputs)[0]["boxes"].tracked}
     values = []
     for item in case["input"]["values"]:
         value = InstanceBoxes.empty(len(item or [None]))
@@ -916,10 +965,15 @@ RUNNERS: dict[str, tuple[tuple[str, str, Runner], ...]] = {
         (f"{NODES}.node_boxes_from_points", "run", boxes_from_points_runner),
     ),
     "node.hold_boxes": (
+        LOAD,
         (f"{NODES}.node_hold_boxes", "run", hold_boxes_runner),
     ),
     "node.gate": (
+        LOAD,
         (f"{NODES}.node_gate", "run", gate_runner),
+    ),
+    "node.onnx_model": (
+        LOAD,
     ),
     "node.first_of": (
         (f"{NODES}.node_first_of", "run", first_of_runner),
