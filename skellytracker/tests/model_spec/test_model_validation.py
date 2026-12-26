@@ -238,6 +238,7 @@ CASES: list[tuple[str, str, dict[str, Any]]] = [
     ("V-post.keypoint.schema-9", "simcc", {"keypoint.decode.depth_unit": "mm"}),
     ("V-post.keypoint.schema-9", "packed", {"keypoint.geometry": "3d"}),
     ("V-post.keypoint.schema-9", "packed", {"keypoint.geometry": "3d", "keypoint.decode.depth_unit": "voxel"}),
+    ("V-post.keypoint.schema-9", "packed", {"keypoint.geometry": "3d", "keypoint.decode.depth_unit": "input_pixel"}),
     ("V-post.keypoint.schema-10", "simcc", {"keypoint.landmark_schema": "Nothing"}),
     ("V-post.keypoint.schema-10", "simcc", {"keypoint.point_names": ["b", "a", "c"]}),
     ("V-post.keypoint.schema-11", "simcc", {"keypoint.point_names": ["a", "b c", "body/c"]}),
@@ -331,7 +332,7 @@ def test_a_valid_change_passes(base: str, changes: dict[str, Any]) -> None:
     SidecarSpec.model_validate(sidecar)
 
 
-@pytest.mark.parametrize("unit", ["m", "mm", "pixel", "input_pixel"])
+@pytest.mark.parametrize("unit", ["m", "mm", "pixel"])
 def test_each_depth_unit_of_the_spec_passes_the_depth_rule(unit: str) -> None:
     sidecar = changed(BASES["packed"](), {"keypoint.geometry": "3d", "keypoint.decode.depth_unit": unit})
     assert "V-post.keypoint.schema-9" not in failed(sidecar)

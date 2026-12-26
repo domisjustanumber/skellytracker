@@ -8,6 +8,8 @@ from typing import Any
 import numpy as np
 from numpy.typing import NDArray
 
+from skellytracker.core.detectors.processing.pre.preprocess import ResizeGeometry
+
 
 def mark_missing(keypoints: np.ndarray, scores: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
     """Apply the rule of a missing keypoint, after the decode and the unprojection.
@@ -56,18 +58,31 @@ def crop_instances(
     return points, scores, present, classes
 
 
-def depth_scale(depth_unit: str | None, space: str, input_size: Sequence[int]) -> float:
-    """Return the factor of `z` of a decoded keypoint. `input_size` is `(height, width)` of the model input.
+def depth_scale(depth_unit: str | None, space: str, geometry: ResizeGeometry) -> float:
+    """Return the factor of `z` of a decoded keypoint, to source-image pixels along the x axis.
 
     Implements: post.keypoint.schema
 
-    Only `input_pixel` has a factor: the scale of `x` in the conversion from `space` to model-input
-    pixels, with no shift. The inverse of the resize method does not change `z`.
+    Only `pixel` has a factor: the scale of `x` of the two steps of the unprojection, with no shift.
+    The factor of `affine_crop` is the crop width and not an entry of the matrix: such an entry is
+    near 0 for an ROI with a rotation of 90 degrees.
     """
-    if depth_unit != "input_pixel":
+    if depth_unit != "pixel":
         return 1.0
-    width = float(input_size[1])
-    return {"pixel": 1.0, "normalized_01": width, "normalized_11": width / 2}[space]
+    width = float(geometry.input_size[1])
+    to_input = {"pixel": 1.0, "normalized_01": width, "normalized_11": width / 2}[space]
+    method, values = geometry.method, geometry.values
+    if method == "letterbox":
+        return to_input * geometry.src_w / values["n_w"]
+    if method == "stretch":
+        return to_input * geometry.src_w / width
+    if method == "fit":
+        return to_input / values["scale"]
+    if method == "affine_crop":
+        return to_input * values["crop_w"] / width
+    if method == "none":
+        return to_input
+    raise ValueError(f"unsupported resize method: {method!r}")
 
 
 @dataclass(frozen=True)

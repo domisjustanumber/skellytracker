@@ -144,7 +144,7 @@ def test_a_top_down_model_with_a_crop_score_and_a_class_gives_a_padding_row_the_
     config = load_pipeline(data, user_root=root)
     with start_pipeline(config, camera_ids=[0], running_mode="image", user_root=root) as run:
         schema = run.output_schema["hands"]
-        assert (schema["sided"], schema["geometry"], schema["depth_unit"]) == (True, "3d", "input_pixel")
+        assert (schema["sided"], schema["geometry"], schema["depth_unit"]) == (True, "3d", "pixel")
         frames = {}
         for value in (255, 204, 51):
             result = run.process(Frame(image(value), 0))
@@ -156,7 +156,8 @@ def test_a_top_down_model_with_a_crop_score_and_a_class_gives_a_padding_row_the_
     assert bright.present.tolist() == dim.present.tolist() == [True, True]
     assert (bright.side.tolist(), dim.side.tolist()) == ([1, 1], [0, 0])  # the class `high` is `right`, and `low` is `left`
     np.testing.assert_allclose(bright.xy[:, 0], [[6, 6], [25, 25]])
-    np.testing.assert_allclose(bright.z, [[3, -6, np.nan]] * 2)
+    # The model gives z as 0.25 and -0.5 of its input width. In source pixels that is the same part of the crop width: 10 and 12.5.
+    np.testing.assert_allclose(bright.z, [[2.5, -5, np.nan], [3.125, -6.25, np.nan]])
     assert bright.score.tolist() == [[1, 1, 0]] * 2
     # An instance that is not present by its crop score: a padding row at its index, with no side. Its box row stays.
     assert dark.present.tolist() == [False, False] and dark.side.tolist() == [-1, -1]

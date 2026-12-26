@@ -189,7 +189,7 @@ def coordinate_keypoint_detector() -> dict[str, Any]:
     ]
     sidecar["keypoint"].update(
         geometry="3d", binary_class={"high": "right", "low": "left"},
-        decode={"method": "coordinate", "coordinate_space": "normalized_01", "depth_unit": "input_pixel", "min_crop_score": 0.5},
+        decode={"method": "coordinate", "coordinate_space": "normalized_01", "depth_unit": "pixel", "min_crop_score": 0.5},
     )
     sidecar["sizes"] = {"m": _size("demo-body", "m", 16, 12, [[3, 3, 3], [3, 1], [3, 1]])}
     return sidecar

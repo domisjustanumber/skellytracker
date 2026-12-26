@@ -361,7 +361,7 @@ def depth_runner(function: Any, case: dict[str, Any]) -> dict[str, Any] | None:
     if case.get("function") != "depth":
         return None
     params = case["params"]
-    return {"z": case["input"]["z"] * function(params["depth_unit"], params["scale"], params["input_size"])}
+    return {"z": case["input"]["z"] * function(params["depth_unit"], params["scale"], case_geometry(params["resize"], case["input"]))}
 
 
 def nms_runner(function: Any, case: dict[str, Any]) -> dict[str, Any] | None:

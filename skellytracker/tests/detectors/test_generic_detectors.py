@@ -354,8 +354,8 @@ def test_the_keypoint_detector_decodes_the_coordinates_the_depth_the_crop_score_
     found = detector.detect([frame(value, 120, 100) for value in (255, 204, 51)], [(50.0, 60.0, 30.0, 40.0, 0.0)] * 3)
     assert found.present.tolist() == [True, True, False] and found.classes.tolist() == [1, 0, -1]
     np.testing.assert_allclose(found.keypoints[:2], [[[50, 60], [31.25, 35], [np.nan] * 2]] * 2, atol=1e-4)
-    # `input_pixel` with `normalized_01`: z times the model input width 12. The inverse of the crop does not change it.
-    np.testing.assert_allclose(found.z[:2], [[3, -6, np.nan]] * 2)
+    # `pixel` with `normalized_01`: z times the model input width 12, and then times the crop width 37.5 / 12, as x.
+    np.testing.assert_allclose(found.z[:2], [[9.375, -18.75, np.nan]] * 2)
     assert np.isnan(found.keypoints[2]).all() and np.isnan(found.z[2]).all()
     # A keypoint has no score source: 1.0, and 0 for a missing keypoint and for an instance that is not present.
     assert found.scores.tolist() == found.raw_scores.tolist() == [[1, 1, 0], [1, 1, 0], [0, 0, 0]]

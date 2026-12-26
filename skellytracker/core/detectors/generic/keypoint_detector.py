@@ -173,8 +173,8 @@ class GenericKeypointDetector(GenericDetector):
                 coordinates[index, :, :2] = unproject_points(raw[index, :, :2], space, geometry)
                 if decode.clamp_keypoints:
                     coordinates[index, :, :2] = clamp(coordinates[index, :, :2], geometry.src_w, geometry.src_h)
-            if axes == 3:
-                coordinates[..., 2] = raw[..., 2].astype(np.float64) * depth_scale(decode.depth_unit, space, geometries[0].input_size)
+                if axes == 3:
+                    coordinates[index, :, 2] = raw[index, :, 2].astype(np.float64) * depth_scale(decode.depth_unit, space, geometry)
             crop_scores = outputs[names["crop_score"]] if "crop_score" in names else None
             class_values = outputs[names["binary_class"]] if "binary_class" in names else None
         points, scores, present, classes = crop_instances(coordinates, crop_scores, decode.min_crop_score, class_values)
