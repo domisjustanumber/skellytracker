@@ -11,6 +11,11 @@ One call runs each node in the same-frame order. An inference node runs one time
 of the call, on each GPU at the same time. A glue node runs for each camera. A call commits the new
 node states and the new `@prev` values of its cameras only when each node ran: a refused call changes
 nothing.
+
+A stepwise run compares a pipeline that has an `@prev` input with an upstream program, frame by frame
+(skellyspecs ADR-74DC). A call takes the final output of that program for its frame as the value of a
+port. The `@prev` inputs of the next call read that value, and the values that the nodes of the
+pipeline make from it. The results of the call and the node states come from the values of the pipeline.
 """
 from __future__ import annotations
 
@@ -205,6 +210,11 @@ class Executor:
         self.params: dict[str, Any] = {node_id: node.node.params for node_id, node in resolved.nodes.items()}
         self.infos: dict[str, Any] = {node_id: node.infos for node_id, node in resolved.nodes.items()}
         self.prev_ports = sorted({(item.node, item.port) for node_id in self.order for item in resolved.nodes[node_id].inputs if item.prev})
+        # The nodes that give a port of `prev_ports` its value in a call, through the inputs with no `@prev`.
+        self.loop_nodes = {node_id for node_id, _ in self.prev_ports}
+        for node_id in reversed(self.order):
+            if node_id in self.loop_nodes:
+                self.loop_nodes |= {item.node for item in resolved.nodes[node_id].inputs if not item.prev}
 
         # The start checks of the models, and the devices.
         models = [node for node in resolved.nodes.values() if node.type == "onnx_model"]
@@ -407,6 +417,54 @@ class Executor:
             found.append((item.name, value))
         return [value for _, value in found] if isinstance(node.inputs_info, list) else dict(found)
 
+    def _stepwise_nodes(self, ports: set[Port]) -> list[str]:
+        """Return the nodes that make an `@prev` value of the next call from the given ports, in the run order."""
+        changed, nodes = set(ports), []
+        given = {node_id for node_id, _ in ports}
+        for node_id in self.order:
+            node = self.resolved.nodes[node_id]
+            if node_id in self.loop_nodes - given and any(not item.prev and (item.node, item.port) in changed for item in node.inputs):
+                nodes.append(node_id)
+                changed |= {(node_id, port) for port in node.outputs_info}
+        return nodes
+
+    def _check_stepwise(self, stepwise: Mapping[Any, Mapping[str, Any]], cameras: Sequence[Any]) -> None:
+        """Refuse the values of a stepwise run that the `@prev` inputs of the next call cannot take."""
+        if self.running_mode == "image":
+            raise CallRefusedError("stepwise: the running mode image has no previous frame")
+        for camera_id, given in stepwise.items():
+            if camera_id not in cameras:
+                raise CallRefusedError(f"stepwise: the call has no frame of the camera {camera_id!r}")
+            for ref, value in given.items():
+                node_id, port = _port(ref)
+                info = self.resolved.nodes[node_id].outputs_info.get(port) if node_id in self.resolved.nodes else None
+                empty = None if info is None else info.empty()
+                if (
+                    empty is None or type(value) is not type(empty) or len(value.present) != len(empty.present)
+                    or getattr(value, "point_names", ()) != getattr(empty, "point_names", ()) or getattr(value, "geometry", None) != getattr(empty, "geometry", None)
+                ):
+                    raise CallRefusedError(f"stepwise: {ref} needs a value in the form of a boxes or keypoints port of that name: its rows, point names and geometry")
+            ports = set(map(_port, given))
+            nodes = self._stepwise_nodes(ports)
+            if models := [node_id for node_id in nodes if NODE_KINDS[self.resolved.nodes[node_id].type].runs_inference]:
+                raise CallRefusedError(f"stepwise: {', '.join(models)} runs a model between {', '.join(given)} and an `@prev` input")
+            if not (ports | {(node_id, port) for node_id in nodes for port in self.resolved.nodes[node_id].outputs_info}) & set(self.prev_ports):
+                raise CallRefusedError(f"stepwise: no `@prev` input reads {', '.join(given)} or a port that the nodes make from it")
+
+    def _stepwise_values(self, camera_id: Any, given: Mapping[str, Any], values: Mapping[Port, Any], context: FrameContext) -> dict[Port, Any]:
+        """Return the `@prev` values of the next call that come from the given values of a stepwise run."""
+        changed = {_port(ref): value for ref, value in given.items()}
+        for node_id in self._stepwise_nodes(set(changed)):
+            node = self.resolved.nodes[node_id]
+            inputs = self._inputs(node, camera_id, {**values, **changed})
+            if self._stops(node, inputs):
+                outputs = {port: info.empty() for port, info in node.outputs_info.items()}
+            else:
+                # A temporal node starts from its state of before the call. Its new state is not kept: the run keeps the state of its own values.
+                outputs, _ = NODE_KINDS[node.type].run(self.params[node_id], inputs, self.states.get((camera_id, node_id)), context, self.infos[node_id])
+            changed.update({(node_id, port): value for port, value in outputs.items()})
+        return {port: changed[port] for port in self.prev_ports if port in changed}
+
     @staticmethod
     def _stops(node: ResolvedNode, inputs: Any) -> bool:
         """Return true when an empty required input or a false `run_if` stops the node (pipeline.graph, Behaviour item 6)."""
@@ -418,16 +476,20 @@ class Executor:
         reads = NODE_KINDS[node.type].reads_empty
         return any(name in inputs and name not in reads and is_empty(inputs[name]) for name in required)
 
-    def process(self, frames: Mapping[Any, Any]) -> dict[Any, dict[str, Any]]:
+    def process(self, frames: Mapping[Any, Any], stepwise: Mapping[Any, Mapping[str, Any]] | None = None) -> dict[Any, dict[str, Any]]:
         """Run one call: one frame for each camera of the call. Return the result of each camera.
 
         A frame has `image`, `frame_index`, `timestamp_ms` and `rotation_deg`. A call that breaks a
-        rule of the call raises `CallRefusedError` before a node runs.
+        rule of the call raises `CallRefusedError` before a node runs. `stepwise` gives, for a camera
+        of a stepwise run, port reference -> the value of the upstream program for the frame.
         """
         clock = time.perf_counter_ns
         start = clock()
         timestamps = self._check_call(frames)
         cameras = list(timestamps)
+        stepwise = stepwise or {}
+        if stepwise:
+            self._check_stepwise(stepwise, cameras)
         images = [(frames[camera_id].frame_index, camera_id) for camera_id in cameras]
         events: list[dict[str, Any]] = []
         pixels = self._frame_images(frames, cameras)
@@ -471,6 +533,7 @@ class Executor:
                 for camera_id in ready:
                     node_ran[camera_id][node_id] = True
 
+        loop = {camera_id: self._stepwise_values(camera_id, given, values[camera_id], contexts[camera_id]) for camera_id, given in stepwise.items()}
         results: dict[Any, dict[str, Any]] = {}
         for camera_id in cameras:
             frame, context = frames[camera_id], contexts[camera_id]
@@ -488,7 +551,7 @@ class Executor:
         self.states.update(new_states)
         for camera_id in cameras:
             if self.running_mode != "image":
-                self.prev[camera_id].update({port: values[camera_id][port] for port in self.prev_ports})
+                self.prev[camera_id].update({port: values[camera_id][port] for port in self.prev_ports} | loop.get(camera_id, {}))
             self.last_timestamp[camera_id] = timestamps[camera_id]
             self.gives_timestamp[camera_id] = frames[camera_id].timestamp_ms is not None
         self.calls += 1

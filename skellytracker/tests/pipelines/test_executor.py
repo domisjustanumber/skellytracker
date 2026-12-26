@@ -1,6 +1,7 @@
 """The executor of a pipeline run (`_runtime/executor.py`), on generated ONNX models on the CPU EP."""
 from __future__ import annotations
 
+import dataclasses
 import logging
 from pathlib import Path
 from typing import Any
@@ -25,7 +26,7 @@ from skellytracker.core.pipelines._runtime.context import (
 from skellytracker.core.pipelines._runtime.executor import Executor
 from skellytracker.core.pipelines._runtime.resolve import resolve
 from skellytracker.core.pipelines.config import PipelineConfig
-from skellytracker.core.pipelines.values import is_empty
+from skellytracker.core.pipelines.values import InstanceBoxes, is_empty
 from skellytracker.tests.pipelines.pipeline_models import (
     detector_pipeline,
     image,
@@ -271,6 +272,49 @@ def test_prev_is_empty_on_the_first_frame_and_then_gives_the_value_of_the_previo
     for camera in sizes:
         np.testing.assert_allclose(second[camera]["boxes"].xyxy[0], xyxy(points_box(body[camera])))
         np.testing.assert_array_equal(second[camera]["boxes"].score, body[camera].instance_score)
+
+
+def test_a_stepwise_run_gives_the_prev_inputs_of_the_next_call_the_given_value_and_changes_no_result_of_its_call(root: Path) -> None:
+    with start(root, prev_pipeline()) as plain, start(root, prev_pipeline()) as run:
+        own = plain.process(Frame(image(1), 0))
+        body = port_values(plain)["body.keypoints"]
+        upstream = dataclasses.replace(body, xy=body.xy + 10)
+        first = run.process(Frame(image(1), 0), stepwise={"body.keypoints": upstream})
+        np.testing.assert_array_equal(first["wholebody"].xy, own["wholebody"].xy)
+        second = run.process(Frame(image(1), 1))
+        np.testing.assert_allclose(second["boxes"].xyxy[0], xyxy(points_box(upstream)))
+        # With no `stepwise`, the next call reads the value of the pipeline again.
+        np.testing.assert_allclose(run.process(Frame(image(1), 2))["boxes"].xyxy[0], xyxy(points_box(body)))
+        for refused in ({"smooth.keypoints": upstream}, {"body.keypoints": body.xy}, {"nobody.keypoints": upstream}):
+            with pytest.raises(CallRefusedError, match="^stepwise: "):
+                run.process(Frame(image(1), 3), stepwise=refused)
+        np.testing.assert_allclose(run.process(Frame(image(1), 3))["boxes"].xyxy[0], xyxy(points_box(body)))  # a refused call changed nothing
+    with start(root, prev_pipeline(), running_mode="image") as run, pytest.raises(CallRefusedError, match="^stepwise: "):
+        run.process(Frame(image(1), 0), stepwise={"body.keypoints": upstream})
+
+
+def test_a_stepwise_run_makes_the_prev_value_of_another_port_with_the_nodes_of_the_pipeline_and_refuses_a_model_between(root: Path) -> None:
+    data = detector_pipeline(max_instances=2)
+    person = data["nodes"][0]
+    person["inputs"]["run_if"] = "few.flag"
+    data["nodes"] = [
+        {"id": "few", "type": "flag_when", "inputs": {"value": "roi.boxes@prev"}, "params": {"mode": "count_below", "count": 2}},
+        person,
+        {"id": "roi", "type": "union_boxes", "inputs": ["roi.boxes@prev", "person.boxes"], "params": {"keep": "first", "max_instances": 3}},
+    ]
+    data["outputs"] = {"boxes": "roi.boxes"}
+    with start(root, data) as run:
+        run.process(Frame(image(1), 0))
+        found = port_values(run)["person.boxes"]
+        assert found.present.tolist() == [True, True]
+    with start(root, data) as run:
+        # The detector finds nobody on the frame 0. The union node makes `roi.boxes` of the next call from the given rows.
+        assert not run.process(Frame(image(0), 0), stepwise={"person.boxes": found})["boxes"].present.any()
+        second = run.process(Frame(image(0), 1))
+        assert second["node_ran"]["person"] is False and second["boxes"].present.tolist() == [True, True, False]
+        np.testing.assert_array_equal(port_values(run)["roi.boxes"].boxes[:2], found.boxes)
+    with start(root, prev_pipeline()) as run, pytest.raises(CallRefusedError, match="^stepwise: body runs a model"):
+        run.process(Frame(image(1), 0), stepwise={"person.boxes": InstanceBoxes.empty(1)})
 
 
 def test_each_prev_value_is_empty_in_the_running_mode_image(root: Path) -> None:

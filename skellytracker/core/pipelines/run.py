@@ -151,7 +151,9 @@ class PipelineRun:
             }
         return found
 
-    def process_batch(self, frames: Mapping[CameraId, Frame]) -> dict[CameraId, dict[str, Any]]:
+    def process_batch(
+        self, frames: Mapping[CameraId, Frame], stepwise: Mapping[CameraId, Mapping[str, Any]] | None = None
+    ) -> dict[CameraId, dict[str, Any]]:
         """Run one call. Return the result of each camera of the call.
 
         In `video` and `image`, `frames` must hold one frame for each camera id of the run. In
@@ -161,19 +163,29 @@ class PipelineRun:
         state, and the run accepts the next call. A session that runs out of memory raises
         `VRAMExhaustionError`: the run does not retry the call and does not change the batch. It
         closes the run, so each later call raises `RunClosedError`.
+
+        `stepwise` is for a stepwise run, the comparison of a pipeline that has an `@prev` input with
+        an upstream program (skellyspecs ADR-74DC). For a camera, it maps `<node>.<port>` to the
+        final output of the upstream program for this frame, in the form of that port: an
+        `InstanceKeypoints` or an `InstanceBoxes` with the rows, the point names and the geometry of
+        the port. The `@prev` inputs of the next call then read this value in place of the value of
+        the port, and the values that the nodes after the port make from it. The result of this call
+        and each node state do not change. The run refuses `stepwise` in the running mode `image`,
+        for a port that leads to no `@prev` input, and when a model runs between the port and the
+        `@prev` input.
         """
         with self._lock:
             self._check_open()
-            return self._process(frames)
+            return self._process(frames, stepwise)
 
-    def process(self, frame: Frame) -> dict[str, Any]:
-        """Run one call of a run with one camera. Return the result of that camera."""
+    def process(self, frame: Frame, stepwise: Mapping[str, Any] | None = None) -> dict[str, Any]:
+        """Run one call of a run with one camera. Return the result of that camera. `stepwise` is that of `process_batch`, for the one camera."""
         with self._lock:
             self._check_open()
             if len(self._executor.camera_ids) != 1:
                 raise ValueError(f"process() is for a run with one camera; this run has {len(self._executor.camera_ids)}. Use process_batch().")
             camera_id = self._executor.camera_ids[0]
-            return self._process({camera_id: frame})[camera_id]
+            return self._process({camera_id: frame}, None if stepwise is None else {camera_id: stepwise})[camera_id]
 
     def set_params(self, node_id: str, params: Mapping[str, Any]) -> None:
         """Set params of one node. Only a param with the mark `set_during_run` can change.
@@ -192,9 +204,11 @@ class PipelineRun:
         with self._lock:
             self._executor.close()
 
-    def _process(self, frames: Mapping[CameraId, Frame]) -> dict[CameraId, dict[str, Any]]:
+    def _process(
+        self, frames: Mapping[CameraId, Frame], stepwise: Mapping[CameraId, Mapping[str, Any]] | None = None
+    ) -> dict[CameraId, dict[str, Any]]:
         try:
-            return self._executor.process(frames)
+            return self._executor.process(frames, stepwise)
         except VRAMExhaustionError:
             self._executor.close()  # no retry and no smaller batch: the run is closed
             raise
