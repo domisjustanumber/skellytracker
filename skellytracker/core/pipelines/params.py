@@ -120,6 +120,13 @@ class OnnxModelParams(Strict):
         source="ADR-S1BF",
     )
 
+    @model_validator(mode="after")
+    def _decode_rules(self) -> OnnxModelParams:
+        nms = self.object_decode.get("nms")
+        if isinstance(nms, dict) and "method" in nms:
+            raise ValueError("V-node.onnx_model-3: object_decode must not hold nms.method: only the sidecar gives the method")
+        return self
+
     @model_serializer(mode="wrap")
     def _no_empty_keypoint_decode(self, handler: Callable[[Any], dict[str, Any]]) -> dict[str, Any]:
         """Leave out an empty `keypoint_decode`, so that the hashes of a pipeline that does not use it stay (pipeline.file, Behaviour item 8)."""

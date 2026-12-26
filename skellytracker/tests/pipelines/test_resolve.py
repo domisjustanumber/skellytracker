@@ -276,6 +276,12 @@ def test_v_node_onnx_model_3_each_name_of_object_decode_must_be_a_field_of_the_s
         resolve(config_of(detector_pipeline(object_decode=changes)), root)
 
 
+@pytest.mark.parametrize("method", ["hard", "weighted"])
+def test_v_node_onnx_model_3_object_decode_must_not_hold_the_nms_method(method: str) -> None:
+    with pytest.raises(ValidationError, match="V-node.onnx_model-3: object_decode must not hold nms.method"):
+        config_of(detector_pipeline(object_decode={"nms": {"method": method}}))
+
+
 def test_v_node_onnx_model_3_the_changes_nest_and_each_other_field_keeps_the_value_of_the_sidecar(root: Path) -> None:
     changes = {"min_score": 0.25, "nms": {"post_nms_top_k": 1}}
     decode = resolve(config_of(detector_pipeline(object_decode=changes)), root).nodes["person"].model.decode
