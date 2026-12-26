@@ -156,6 +156,12 @@ eps:
     ep_name: DmlExecutionProvider
     platforms: [win_amd64]
     precision_order: [fp32, fp16]  # fp16 files fail on it (ADR-FZ7Y)
+    # A GPU that a rule matches is a GPU of the EP only for a caller that names its device key: no default takes it.
+    # A GPU whose `is_integrated` is not known matches no rule. `reason` is the text for a user (ADR-F5K4).
+    default_exclusions:
+      - vendor: intel
+        is_integrated: true
+        reason: "DirectML gave wrong results on an Intel integrated GPU, so it runs on one only when you name that GPU by its device key"
     l3_atol: 1.5e-2
     options: {allowed: {}, defaults: {}}
     status: ready  # with no certify report (ADR-W3DM)

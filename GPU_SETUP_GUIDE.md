@@ -150,7 +150,8 @@ print(report.used_ep, report.cpu_nodes, report.cpu_op_types)
   `EpUnavailableError` with the install command when the pack is not ready.
 - A node of a model can run on the CPU EP. `report.cpu_nodes` and `report.cpu_op_types` report it.
 - With no `device_key`, a session uses the GPU with the most VRAM. `eps.run_devices("cuda")` lists
-  the GPUs with their device keys. `directml` can use each GPU of the host.
+  the GPUs with their device keys. `directml` can use each GPU of the host. It takes an Intel integrated GPU only
+  when a `device_key` names it ([ADR-F5K4](decisions/entries/F5K4-directml-takes-no-intel-integrated-gpu-by-default.md)).
 - The session takes the ONNX Runtime device of the GPU of `device_key`: the PCI ids, then the LUID
   on Windows. For DirectML, the ONNX Runtime option `device_id` is the DXGI adapter index. On a host
   with two GPUs, that index can name the other GPU.

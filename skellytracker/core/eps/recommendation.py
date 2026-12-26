@@ -137,7 +137,7 @@ def precision_gpus(execution_provider: str, device: str | Sequence[str] | None =
     """The GPUs that a run on the EP can use, for the default precision. It raises no error: a `device` key that is not a GPU is skipped."""
     catalog = load_catalog()
     wanted = None if device is None else {device} if isinstance(device, str) else set(device)
-    return tuple(gpu for key, gpu in ep_gpus(catalog, execution_provider, probe_host()) if wanted is None or key in wanted)
+    return tuple(gpu for key, gpu in ep_gpus(catalog, execution_provider, probe_host(), wanted or ()) if wanted is None or key in wanted)
 
 
 def select_precision(execution_provider: str, artifact_keys: Collection[str], gpus: Sequence[GpuInfo] = ()) -> str:
@@ -155,14 +155,15 @@ def run_devices(execution_provider: str, device: str | Sequence[str] | None = No
 
     The GPU with the most VRAM is first; on a tie, the GPU with the lowest PCI bus id. `device` is
     one device key or a list of device keys. The result then holds exactly those GPUs. A key that is
-    not such a GPU raises `EpUnavailableError`. `cpu` and `coreml` give no GPU.
+    not such a GPU raises `EpUnavailableError`. `cpu` and `coreml` give no GPU. With no `device`, `directml`
+    gives no Intel integrated GPU; a `device` key can name one (ADR-F5K4).
     """
     catalog = load_catalog()
-    usable = ep_gpus(catalog, execution_provider, probe_host())
+    wanted = [] if device is None else [device] if isinstance(device, str) else list(device)
+    usable = ep_gpus(catalog, execution_provider, probe_host(), wanted)
     if catalog_module.platform_tag() not in catalog.data["platforms"]:
         usable = []
     if device is not None:
-        wanted = [device] if isinstance(device, str) else list(device)
         known = dict(usable)
         for key in wanted:
             if key not in known:

@@ -294,7 +294,7 @@ class PackStatus:
     - `download_bytes`: the download of the pack. `disk_bytes`: its unpacked size. `licences`: its licences.
     - `checks`: one `DeviceCheck` for each GPU of this host that passes the floors of the EP, in the
       order of `run_devices(key)`, also when the EP is not installed. `checks[n].usable` gives the
-      state of one GPU.
+      state of one GPU. `directml` has none for an Intel integrated GPU (ADR-F5K4).
     - `installed`: true when the EP store holds the pack of the EP, or the record of an install of its Windows ML
       package that ended. False when it does not. None for an EP that needs no pack, for example `directml` and
       `cpu`. It does not depend on `state`: a `field-test` EP with no opt-in has the state `field_test`, and

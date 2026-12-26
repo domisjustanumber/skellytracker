@@ -128,7 +128,8 @@ def collect() -> list[str]:
 
 
 def _targets(execution_provider: str, device_key: str | None) -> list[EpTarget]:
-    found = targets(load_catalog(), execution_provider, probe_host())  # an unknown or reserved key raises `EpRequestError`
+    named = () if device_key is None else (device_key,)
+    found = targets(load_catalog(), execution_provider, probe_host(), named)  # an unknown or reserved key raises `EpRequestError`
     if device_key is not None:
         found = [target for target in found if target.check_key == device_key]
         if not found:

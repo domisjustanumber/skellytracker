@@ -154,6 +154,15 @@ class EpCatalog:
             return not low <= version_tuple(core)[: len(high)] <= high
         return core not in ort.get("verified_by_us", ())
 
+    def default_exclusion(self, key: str, gpu) -> str | None:
+        """The reason of the first rule of `default_exclusions` of an EP row that a GPU (`GpuInfo`) matches, or `None`.
+
+        The EP runs on such a GPU only for a caller that names its device key (ADR-F5K4). A rule matches the vendor and
+        `is_integrated`, so a GPU whose `is_integrated` is not known matches no rule.
+        """
+        return next((rule["reason"] for rule in self.ep(key).get("default_exclusions", ())
+                     if gpu.vendor == rule["vendor"] and gpu.is_integrated is rule["is_integrated"]), None)
+
     def floors_reason(self, pack: dict, gpu) -> tuple[ReasonCode, str] | None:
         """Why a GPU (`GpuInfo`) does not pass the floors of a pack: `(reason code, reason)`, or `None`."""
         requires = pack.get("requires", {})

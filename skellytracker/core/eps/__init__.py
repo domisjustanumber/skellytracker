@@ -31,6 +31,7 @@ and takes its recommended and automatic choices from `recommend()`:
   the order of `run_devices(key)`. `status()` still loads no library and uses no network.
 - `PackStatus.checks` holds one `DeviceCheck` for each GPU that passes the floors of the EP:
   `certified`, `local_result` and `usable`. An application offers an EP on a GPU from `checks[n].usable`.
+  `directml` has no check and no device for an Intel integrated GPU: only a device key names that GPU (ADR-F5K4).
 - The check rule (`gate.py`, ADR-ER5X): `check_start()` and `build_session()` raise `EpUnavailableError` for an EP that
   failed on the GPU on this PC, for example after two unclean exits in a row or a failed trial run. `PackStatus.usable`,
   `PackStatus.devices` and `recommend()` obey the rule. `clear_local_failure(key, device_key)` removes the failure
