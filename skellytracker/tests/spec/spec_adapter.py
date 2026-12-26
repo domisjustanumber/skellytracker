@@ -633,6 +633,8 @@ def union_boxes_runner(function: Any, case: dict[str, Any]) -> dict[str, Any]:
     from skellytracker.core.pipelines.params import UnionBoxesParams
     from skellytracker.core.pipelines.values import InstanceBoxes
 
+    if case.get("function") == "depends_on_previous_frame":
+        return {"depends": sibling(function, "depends_on_previous_frame")(case["input"]["inputs"], case["input"]["nodes"])}
     params = UnionBoxesParams(**case["params"])
     if case.get("function") == "output_schema":
         inputs = [replace(boxes_info(params.max_instances, f"source_{i}"), tracked=tracked) for i, tracked in enumerate(case["input"]["tracked"])]
@@ -651,7 +653,8 @@ def union_boxes_runner(function: Any, case: dict[str, Any]) -> dict[str, Any]:
     info = sibling(function, "output_info")("node", params, infos)[0]["boxes"]
     assert (info.max_instances, info.instance_source) == (params.max_instances, "node")
     assert not executor_stops(function, values)
-    out = function(params, values, None, node_frame())[0]["boxes"]
+    frame = node_frame(running_mode=case["input"].get("running_mode", "video"))
+    out = function(params, values, None, frame, case["input"].get("depends_on_previous_frame", False))[0]["boxes"]
     if not out.present.any():
         return {"boxes": None}
     return {"boxes": [
@@ -659,6 +662,24 @@ def union_boxes_runner(function: Any, case: dict[str, Any]) -> dict[str, Any]:
          "track_id": int(out.track_ids[i])} if out.present[i] else None
         for i in range(len(out.present))
     ]}
+
+
+def unique_keypoints_runner(function: Any, case: dict[str, Any]) -> dict[str, Any]:
+    from skellytracker.core.pipelines.params import UniqueKeypointsParams
+
+    params = UniqueKeypointsParams(**case["params"])
+    rows = case["input"]["keypoints"] or [None]
+    info = keypoints_info(case["input"]["point_names"], len(rows))
+    outputs, _ = sibling(function, "output_info")("node", params, {"keypoints": info})
+    assert outputs["keypoints"] == info
+    value = info.empty()
+    for i, row in enumerate(rows):
+        if row is not None:
+            value.xy[i], value.present[i] = row["xy"], True
+    if executor_stops(function, {"keypoints": value}):
+        return {"present": None}
+    plan = sibling(function, "prepare")("node", params, {"keypoints": info}, outputs)
+    return {"present": function(params, {"keypoints": value}, None, node_frame(), plan)[0]["keypoints"].present.tolist()}
 
 
 def assign_keypoints_runner(function: Any, case: dict[str, Any]) -> dict[str, Any]:
@@ -1017,6 +1038,9 @@ RUNNERS: dict[str, tuple[tuple[str, str, Runner], ...]] = {
     ),
     "node.union_boxes": (
         (f"{NODES}.node_union_boxes", "run", union_boxes_runner),
+    ),
+    "node.unique_keypoints": (
+        (f"{NODES}.node_unique_keypoints", "run", unique_keypoints_runner),
     ),
     "node.assign_keypoints": (
         (f"{NODES}.node_assign_keypoints", "run", assign_keypoints_runner),

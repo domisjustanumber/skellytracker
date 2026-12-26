@@ -159,14 +159,12 @@ def _row_box(
     elif params.size_rule == "box":
         cx, cy, w, h = box[:4]  # the rotation of the input box is not used (step 8)
     else:
-        # `axis_aligned_bounds` measures along the image axes; the rotation of step 6 stays for step 9.
-        bc, bs = (1.0, 0.0) if params.size_rule == "axis_aligned_bounds" else (c, s)
         x, y = points[:, 0], points[:, 1]
-        us, vs = x * bc + y * bs, -x * bs + y * bc
+        us, vs = x * c + y * s, -x * s + y * c
         u0, u1, v0, v1 = float(us.min()), float(us.max()), float(vs.min()), float(vs.max())
         w, h = u1 - u0, v1 - v0
         uc, vc = (u1 + u0) / 2, (v1 + v0) / 2
-        cx, cy = uc * bc - vc * bs, uc * bs + vc * bc
+        cx, cy = uc * c - vc * s, uc * s + vc * c
     cx += w * params.shift_x * c - h * params.shift_y * s
     cy += w * params.shift_x * s + h * params.shift_y * c
     if params.square_long:

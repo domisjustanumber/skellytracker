@@ -32,6 +32,7 @@ from skellytracker.core.pipelines.params import (
     SmoothKeypointsParams,
     Strict,
     UnionBoxesParams,
+    UniqueKeypointsParams,
 )
 
 
@@ -126,6 +127,15 @@ class UnionBoxes(NodeType):
     outputs = {"boxes": ("boxes",)}
 
 
+class UniqueKeypoints(NodeType):
+    type = "unique_keypoints"
+    section = "node.unique_keypoints"
+    Params = UniqueKeypointsParams
+    inputs = {"keypoints": ("keypoints",)}
+    outputs = {"keypoints": ("keypoints",)}
+    required_inputs = ("keypoints",)
+
+
 class AssignKeypoints(NodeType):
     type = "assign_keypoints"
     section = "node.assign_keypoints"
@@ -193,8 +203,8 @@ class RedetectTrigger(NodeType):
 
 
 NODE_TYPES: tuple[type[NodeType], ...] = (
-    OnnxModel, MediapipeTasks, BoxesFromPoints, HoldBoxes, Gate, FirstOf, UnionBoxes, AssignKeypoints, Associate, Merge, FlagWhen, SmoothKeypoints,
-    SmoothBoxes, RedetectTrigger,
+    OnnxModel, MediapipeTasks, BoxesFromPoints, HoldBoxes, Gate, FirstOf, UnionBoxes, UniqueKeypoints, AssignKeypoints, Associate, Merge, FlagWhen,
+    SmoothKeypoints, SmoothBoxes, RedetectTrigger,
 )
 BY_TYPE: dict[str, type[NodeType]] = {node.type: node for node in NODE_TYPES}
 
@@ -250,6 +260,11 @@ class UnionBoxesNode(VariadicNodeBase):
     params: UnionBoxesParams
 
 
+class UniqueKeypointsNode(NodeBase):
+    type: Literal["unique_keypoints"]
+    params: UniqueKeypointsParams
+
+
 class AssignKeypointsNode(NodeBase):
     type: Literal["assign_keypoints"]
     params: AssignKeypointsParams
@@ -287,7 +302,7 @@ class RedetectTriggerNode(NodeBase):
 
 NodeConfig = Annotated[
     OnnxModelNode | MediapipeTasksNode | BoxesFromPointsNode | HoldBoxesNode | GateNode | FirstOfNode | UnionBoxesNode
-    | AssignKeypointsNode | AssociateNode | MergeNode | FlagWhenNode | SmoothKeypointsNode | SmoothBoxesNode | RedetectTriggerNode,
+    | UniqueKeypointsNode | AssignKeypointsNode | AssociateNode | MergeNode | FlagWhenNode | SmoothKeypointsNode | SmoothBoxesNode | RedetectTriggerNode,
     Field(discriminator="type"),
 ]
 

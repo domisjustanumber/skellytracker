@@ -630,7 +630,7 @@ def test_a_union_of_the_previous_boxes_and_the_detector_runs_the_detector_while_
     data["nodes"] = [
         {"id": "few", "type": "flag_when", "inputs": {"value": "roi.boxes@prev"}, "params": {"mode": "count_below", "count": 2}},
         person,
-        {"id": "roi", "type": "union_boxes", "inputs": ["roi.boxes@prev", "person.boxes"], "params": {"keep": "last", "max_instances": 3}},
+        {"id": "roi", "type": "union_boxes", "inputs": ["roi.boxes@prev", "person.boxes"], "params": {"keep": "first", "max_instances": 3}},
     ]
     data["outputs"] = {"boxes": "roi.boxes"}
     with start(root, data) as run:

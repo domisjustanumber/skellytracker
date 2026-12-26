@@ -253,6 +253,8 @@ def _point_name_problems(config: Any) -> Iterator[PipelineProblem]:
             names = list(node.params.map)
         elif node.type in ("gate", "flag_when"):
             names = node.params.points or []
+        elif node.type == "unique_keypoints":
+            names = node.params.base_points
         else:
             continue
         for name in names:

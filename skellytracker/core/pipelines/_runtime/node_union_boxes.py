@@ -1,9 +1,10 @@
-"""The node ``union_boxes``: the present rows of its inputs, without each row that a later row overlaps.
+"""The node ``union_boxes``: the present rows of its inputs, without each later row that overlaps a row that stays.
 
 Implements: node.union_boxes
 """
 from __future__ import annotations
 
+from collections.abc import Mapping, Sequence
 from typing import Any
 
 import numpy as np
@@ -34,12 +35,25 @@ def output_info(node_id: str, params: UnionBoxesParams, inputs: list[PortInfo]) 
     return {"boxes": out}, []
 
 
-def run(
-    params: UnionBoxesParams, inputs: list[Any], state: Any, frame: FrameContext, infos: Any = None
-) -> tuple[dict[str, InstanceBoxes], None]:
-    """Give the candidates that no later candidate overlaps, in candidate order. The node keeps no state.
+def depends_on_previous_frame(inputs: Sequence[str], refs: Mapping[str, Sequence[str]]) -> bool:
+    """Return true when an item of `inputs` depends on the previous frame (Behaviour step 4).
 
     Implements: node.union_boxes
+
+    An item depends on it with the suffix `@prev`, or when it names a port of a node that has such an
+    input. `refs` gives the port reference of each input of each node, `run_if` included.
+    """
+    return any(ref.endswith("@prev") or depends_on_previous_frame(refs.get(ref.split(".")[0], ()), refs) for ref in inputs)
+
+
+def run(
+    params: UnionBoxesParams, inputs: list[Any], state: Any, frame: FrameContext, infos: bool = False
+) -> tuple[dict[str, InstanceBoxes], None]:
+    """Give each candidate of the first input and each later candidate that overlaps no candidate that stays.
+
+    Implements: node.union_boxes
+
+    `infos` is the result of `depends_on_previous_frame` for the node. The node keeps no state.
     """
     out = InstanceBoxes.empty(params.max_instances)
     values = [value for value in inputs if not is_empty(value)]
@@ -49,8 +63,14 @@ def run(
     boxes = np.concatenate([value.boxes for value in values])[present]
     half = boxes[:, 2:4] / 2
     corners = np.concatenate([boxes[:, :2] - half, boxes[:, :2] + half], axis=1)
-    overlaps = box_iou(corners.T[:, :, None], corners) > params.iou_threshold  # row i, column j: the candidates i and j
-    rows = np.flatnonzero(~np.triu(overlaps, 1).any(axis=1))[: params.max_instances]
+    stays = np.ones(len(boxes), dtype=bool)
+    # A single image has no previous frame: a box that comes from one is then no box of this image, and it must remove none.
+    if not (frame.running_mode == "image" and infos):
+        overlaps = box_iou(corners.T[:, :, None], corners) > params.iou_threshold  # row i, column j: the candidates i and j
+        first = 0 if is_empty(inputs[0]) else int(inputs[0].present.sum())
+        for i in range(first, len(boxes)):  # a candidate that goes removes none, so each one needs the result of the ones before it
+            stays[i] = not (overlaps[i, :i] & stays[:i]).any()
+    rows = np.flatnonzero(stays)[: params.max_instances]
     for name in ROW_VALUES:
         getattr(out, name)[: len(rows)] = np.concatenate([getattr(value, name) for value in values])[present][rows]
     out.present[: len(rows)] = True

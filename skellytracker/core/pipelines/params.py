@@ -251,13 +251,12 @@ class BoxesFromPointsParams(Strict):
         set_during_run=False,
         source="ADR-7NY2 item 6; ADR-88WQ item 6",
     )
-    size_rule: Literal["bounds", "alignment", "box", "axis_aligned_bounds"] = param(
+    size_rule: Literal["bounds", "alignment", "box"] = param(
         "bounds",
         description="`bounds`: the box around the points, in the rotated frame. `alignment`: centre at the start point, size 2 × the distance "
-        "from start to end. `box`: the centre and the size of the row of the input `boxes`. `axis_aligned_bounds`: the box around the "
-        "points along the image axes.",
+        "from start to end. `box`: the centre and the size of the row of the input `boxes`.",
         set_during_run=False,
-        source="MediaPipe AlignmentPointsRectsCalculator; ADR-7NY2 item 6; ADR-2MYG",
+        source="MediaPipe AlignmentPointsRectsCalculator; ADR-7NY2 item 6",
     )
     alignment_start: str | None = param(
         None, description="The start point of the alignment rule.", set_during_run=False, source="ADR-7NY2 item 6"
@@ -312,7 +311,7 @@ class BoxesFromPointsParams(Strict):
                 raise ValueError(f"V-node.boxes_from_points-5: the weights of {name!r} do not sum to 1")
         if self.size_rule != "alignment" and self.target_rotation_deg is not None and no_alignment:
             raise ValueError(
-                "V-node.boxes_from_points-4: the size rule bounds, axis_aligned_bounds or box with a target rotation needs "
+                "V-node.boxes_from_points-4: the size rule bounds or box with a target rotation needs "
                 "alignment_start and alignment_end"
             )
         return self
@@ -414,18 +413,44 @@ class FlagWhenParams(Strict):
 
 
 class UnionBoxesParams(Strict):
-    keep: Literal["last"] = param(
-        description="The candidate that stays when two candidates overlap. `last`: the later candidate.",
+    keep: Literal["first"] = param(
+        description="The candidates that stay. `first`: each candidate of the first input, and each later candidate that overlaps "
+        "no candidate that stays.",
         set_during_run=False,
-        source="ADR-2JKJ; MediaPipe AssociationCalculator",
+        source="ADR-2JKJ; MediaPipe HandAssociationCalculator",
     )
     iou_threshold: float = param(
         0.5, description="Two candidates overlap when the IoU of their upright boxes is greater than this value.",
-        set_during_run=True, source="ADR-2JKJ; MediaPipe hand graph of 2020, min_similarity_threshold", ge=0.0, le=1.0,
+        set_during_run=True, source="ADR-2JKJ; MediaPipe hand landmarker, min_tracking_confidence", ge=0.0, le=1.0,
     )
     max_instances: int = param(
         description="The number of instance rows `I` of the output.", set_during_run=False, source="ADR-2JKJ", ge=1,
     )
+
+
+class UniqueKeypointsParams(Strict):
+    base_points: list[str] = param(
+        description="Three point names of the input. The base length of a row is the largest distance between them.",
+        set_during_run=False, source="ADR-RQ86", min_length=3, max_length=3,
+    )
+    distance_ratio: float = param(
+        description="A point is near when its two positions are nearer than this ratio times the larger base length of the two rows.",
+        set_during_run=True, source="ADR-RQ86", gt=0.0,
+    )
+    min_points: int = param(
+        description="A row is a duplicate only when this number of points or more are near.",
+        set_during_run=False, source="ADR-RQ86", ge=1,
+    )
+    iou_threshold: float = param(
+        description="A row is a duplicate only when the IoU of the two point boxes is greater than this value.",
+        set_during_run=True, source="ADR-RQ86", ge=0.0, le=1.0,
+    )
+
+    @model_validator(mode="after")
+    def _check(self) -> UniqueKeypointsParams:
+        if len(set(self.base_points)) != 3:
+            raise ValueError("V-node.unique_keypoints-1: base_points must hold three different names")
+        return self
 
 
 class NoParams(Strict):

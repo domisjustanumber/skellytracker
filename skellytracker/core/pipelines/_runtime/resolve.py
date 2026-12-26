@@ -383,6 +383,7 @@ class _Resolver:
             ))
 
         facts = self.port_facts()
+        refs = {node.id: [ref for _, ref in input_items(node)] for node in self.config.nodes}
         nodes: dict[str, ResolvedNode] = {}
         for node_id in self.order:  # the pass that checks the rules: each node with all its inputs
             node = self.by_id[node_id]
@@ -394,7 +395,7 @@ class _Resolver:
                 PipelineWarning(item["code"], item["message"], tuple(item.get("node_ids", (node_id,))), dict(item.get("details", {})))
                 for item in found
             ]
-            infos = NODE_KINDS[node.type].prepare(node, inputs, outputs, self.registry)
+            infos = NODE_KINDS[node.type].prepare(node, inputs, outputs, self.registry, refs)
             nodes[node_id] = ResolvedNode(node_id, node.type, node, self.inputs[node_id], inputs, outputs, infos, self.models.get(node_id))
 
         self.check_rows(nodes)

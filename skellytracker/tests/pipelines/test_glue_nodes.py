@@ -26,6 +26,7 @@ from skellytracker.core.pipelines._runtime import (
     node_smooth_boxes,
     node_smooth_keypoints,
     node_union_boxes,
+    node_unique_keypoints,
 )
 from skellytracker.core.pipelines._runtime.context import FrameContext
 from skellytracker.core.pipelines.params import (
@@ -40,6 +41,7 @@ from skellytracker.core.pipelines.params import (
     SmoothBoxesParams,
     SmoothKeypointsParams,
     UnionBoxesParams,
+    UniqueKeypointsParams,
 )
 from skellytracker.core.pipelines.values import (
     Group,
@@ -205,6 +207,10 @@ def scenarios() -> dict[str, Scenario]:
         "smooth_keypoints": Scenario(
             node_smooth_keypoints, SmoothKeypointsParams(max_gap_ms=100.0), {"keypoints": kp_info(BODY)},
             [{"keypoints": body()}, {"keypoints": body(5)}, {"keypoints": kp(BODY, [None, None])}], "keypoints",
+        ),
+        "unique_keypoints": Scenario(
+            node_unique_keypoints, UniqueKeypointsParams(base_points=list(BODY), distance_ratio=0.2, min_points=3, iou_threshold=0.2),
+            {"keypoints": kp_info(BODY)}, [{"keypoints": body()}, {"keypoints": body(5)}], "keypoints",
         ),
         "smooth_boxes": Scenario(
             node_smooth_boxes, SmoothBoxesParams(), {"boxes": boxes_info()},
@@ -421,7 +427,7 @@ def test_gate_reads_the_threshold_at_each_call() -> None:
 
 
 def test_v_node_union_boxes_1_the_inputs_with_class_names_have_equal_class_names() -> None:
-    params = UnionBoxesParams(keep="last", max_instances=3)
+    params = UnionBoxesParams(keep="first", max_instances=3)
     palm, fist = (dataclasses.replace(boxes_info(source="palm"), class_names=(name,)) for name in ("palm", "fist"))
     refuses("V-node.union_boxes-1", node_union_boxes.output_info, "n", params, [palm, fist])
     # The node is its own instance source. An input with no class names does not count.
@@ -434,12 +440,46 @@ def test_union_boxes_copies_each_row_value_and_changes_no_input() -> None:
     old, new = boxes([[100.0, 100, 100, 100, 0.25], [400, 100, 100, 100, 0]], [0.6, 0.7]), boxes([None, [125.0, 100, 100, 100, 0.5]], [0, 0.9])
     old.track_ids[:], new.class_index[1] = [3, 5], 0
     before = copy.deepcopy([old, new])
-    out = node_union_boxes.run(UnionBoxesParams(keep="last", max_instances=3), [old, new], None, frame())[0]["boxes"]
+    params = UnionBoxesParams(keep="first", max_instances=3)
+    out = node_union_boxes.run(params, [old, new], None, frame())[0]["boxes"]
     assert same([old, new], before)
-    # The new row overlaps row 0 of the old value, so it takes its place after the old row that stays.
-    assert out.boxes[:2].tolist() == [[400, 100, 100, 100, 0], [125, 100, 100, 100, 0.5]] and is_padding(out, 2)
-    assert (out.instance_score[:2].tolist(), out.class_index[:2].tolist(), out.track_ids[:2].tolist()) == ([0.7, 0.9], [-1, 0], [5, -1])
-    assert same(node_union_boxes.run(UnionBoxesParams(keep="last", max_instances=2), [InstanceBoxes.empty(1), None], None, frame())[0]["boxes"], InstanceBoxes.empty(2))
+    # The new row overlaps row 0 of the old value, so it goes, and the two old rows stay.
+    assert out.boxes[:2].tolist() == [[100, 100, 100, 100, 0.25], [400, 100, 100, 100, 0]] and is_padding(out, 2)
+    assert (out.instance_score[:2].tolist(), out.class_index[:2].tolist(), out.track_ids[:2].tolist()) == ([0.6, 0.7], [-1, -1], [3, 5])
+    # A single image has no previous frame: with an input that depends on it, each candidate stays. With no such input the test runs.
+    assert node_union_boxes.run(params, [old, new], None, frame(mode="image"), True)[0]["boxes"].present.tolist() == [True] * 3
+    assert node_union_boxes.run(params, [old, new], None, frame(mode="image"), False)[0]["boxes"].present.tolist() == [True, True, False]
+    assert same(node_union_boxes.run(UnionBoxesParams(keep="first", max_instances=2), [InstanceBoxes.empty(1), None], None, frame())[0]["boxes"], InstanceBoxes.empty(2))
+
+
+# ---------------------------------------------------------------------------------------------
+# unique_keypoints
+# ---------------------------------------------------------------------------------------------
+
+
+def test_v_node_unique_keypoints_1_and_2_need_the_points_of_the_input() -> None:
+    params = {"base_points": list(BODY), "distance_ratio": 0.2, "min_points": 3, "iou_threshold": 0.2}
+    info = {"keypoints": dataclasses.replace(kp_info(BODY), tracked=True)}
+    assert node_unique_keypoints.output_info("n", UniqueKeypointsParams(**params), info)[0] == info
+    refuses("V-node.unique_keypoints-1", node_unique_keypoints.output_info, "n", UniqueKeypointsParams(**{**params, "base_points": [*BODY[:2], "body/x"]}), info)
+    refuses("V-node.unique_keypoints-2", node_unique_keypoints.output_info, "n", UniqueKeypointsParams(**{**params, "min_points": 4}), info)
+    with pytest.raises(ValueError, match="V-node.unique_keypoints-1"):
+        UniqueKeypointsParams(**{**params, "base_points": [BODY[0], BODY[1], BODY[0]]})
+
+
+def test_unique_keypoints_makes_a_duplicate_row_of_a_3d_value_a_padding_row_at_its_index() -> None:
+    params = UniqueKeypointsParams(base_points=list(BODY), distance_ratio=0.2, min_points=3, iou_threshold=0.2)
+    info = {"keypoints": kp_info(BODY, rows=4, geometry="3d")}
+    first = [[0.0, 0], [100, 0], [0, 100]]
+    value = kp(BODY, [first, None, [[x + 5, y] for x, y in first], [[x + 500, y] for x, y in first]], scores=[0.6, 0, 0.9, 0.7])
+    value = dataclasses.replace(value, z=np.where(value.present[:, None], 2.0, np.full((4, 3), np.nan)), side=np.array([0, -1, 1, 1]))
+    value.track_ids[:] = [4, -1, 6, 7]
+    plan = node_unique_keypoints.prepare("n", params, info, info)
+    out = node_unique_keypoints.run(params, {"keypoints": value}, None, frame(), plan)[0]["keypoints"]
+    assert out.present.tolist() == [True, False, False, True] and is_padding(out, 1) and is_padding(out, 2)
+    assert (out.side.tolist(), out.track_ids.tolist()) == ([0, -1, -1, 1], [4, -1, -1, 7])
+    for row in (0, 3):
+        assert same(out.instance(row), value.instance(row))
 
 
 # ---------------------------------------------------------------------------------------------

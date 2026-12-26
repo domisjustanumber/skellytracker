@@ -189,7 +189,7 @@ def test_the_two_hand_pipeline_forms_of_adr_w7yw_load_and_run_on_a_palm_model_an
         {"id": "palm_roi", "type": "boxes_from_points", "inputs": {"keypoints": "palm.keypoints", "boxes": "palm.boxes"},
          "params": {"size_rule": "box", "alignment_start": "palm/a", "alignment_end": "palm/b", "target_rotation_deg": 90, "shift_y": -0.5,
                     "square_long": True, "expand_ratio": 2.6}},
-        {"id": "roi", "type": "union_boxes", "inputs": ["palm_roi.boxes"], "params": {"keep": "last", "iou_threshold": 0.5, "max_instances": rows}},
+        {"id": "roi", "type": "union_boxes", "inputs": ["palm_roi.boxes"], "params": {"keep": "first", "iou_threshold": 0.5, "max_instances": rows}},
         {"id": "hands", "type": "onnx_model", "inputs": {"image": "frame.image", "boxes": "roi.boxes"},
          "params": {"key": KEYPOINT_KEY, "size": "m", "side_from_class": {"left": "left", "right": "right"}, "execution_provider": "cpu"}},
         {"id": "tracked", "type": "associate", "inputs": {"keypoints": "hands.keypoints"}},
@@ -199,7 +199,7 @@ def test_the_two_hand_pipeline_forms_of_adr_w7yw_load_and_run_on_a_palm_model_an
         nodes[2]["inputs"].insert(0, "next_roi.boxes")
         nodes[:0] = [
             {"id": "next_roi", "type": "boxes_from_points", "inputs": {"keypoints": "hands.keypoints@prev"},
-             "params": {"points": ["hands/a", "hands/b"], "derived_points": {"mcp": {"hands/a": 0.5, "hands/b": 0.5}}, "size_rule": "axis_aligned_bounds",
+             "params": {"points": ["hands/a", "hands/b"], "derived_points": {"mcp": {"hands/a": 0.5, "hands/b": 0.5}}, "size_rule": "bounds",
                         "alignment_start": "hands/a", "alignment_end": "mcp", "target_rotation_deg": 90, "shift_y": -0.1, "square_long": True,
                         "expand_ratio": 2.1}},
             {"id": "need_palm", "type": "flag_when", "inputs": {"value": "next_roi.boxes"}, "params": {"mode": "count_below", "count": 2}},
@@ -218,7 +218,8 @@ def test_the_two_hand_pipeline_forms_of_adr_w7yw_load_and_run_on_a_palm_model_an
             assert ((hands.side >= 0) == hands.present).all() and ((hands.track_ids >= 0) == hands.present).all()
             assert np.isfinite(hands.z[hands.present][:, :2]).all() and np.isnan(hands.xy[~hands.present]).all()
             present.append(int(hands.present.sum()))
-        assert present == [1, 1, 0, 1]  # the dark frame has no crop score above the threshold
+        # The dark frame has no crop score above the threshold. With one input, `union_boxes` tests no candidate: the two palm rows stay.
+        assert present == ([1, 1, 0, 1] if loop else [2, 2, 0, 2])
 
 
 def test_a_boxes_value_with_a_padding_row_before_a_present_row_keeps_its_rows_and_a_padded_crop_gives_no_row(root: Path) -> None:

@@ -106,7 +106,8 @@ def _passes(params: GateParams, columns: NDArray[np.intp] | None, condition: Any
 
 def keep_rows(value: Any, keep: np.ndarray) -> Any:
     """Return an instance value with the rows of ``value`` where ``keep`` is true, and padding rows elsewhere."""
-    padding = type(value).empty(value.point_names, len(keep)) if isinstance(value, InstanceKeypoints) else type(value).empty(len(keep))
+    is_keypoints = isinstance(value, InstanceKeypoints)
+    padding = type(value).empty(value.point_names, len(keep), value.geometry) if is_keypoints else type(value).empty(len(keep))
     fields = {}
     for field in dataclasses.fields(value):
         given = getattr(value, field.name)
