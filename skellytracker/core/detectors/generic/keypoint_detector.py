@@ -156,6 +156,8 @@ class GenericKeypointDetector(GenericDetector):
     def _decode_coordinates(self, outputs: Mapping[str, np.ndarray] | None, geometries: Sequence[ResizeGeometry]) -> KeypointDetections:
         """Decode the output `keypoint_coordinates` of N crops: the single-person form of `post.keypoint.decode.coordinate`.
 
+        Implements: post.keypoint.decode.coordinate
+
         A keypoint has no score source: its score and its raw score are 1.0, or 0 for a missing keypoint.
         """
         keypoint, decode = self.sidecar.keypoint, self.sidecar.keypoint.decode

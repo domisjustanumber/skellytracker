@@ -309,6 +309,40 @@ def packed_row_runner(function: Any, case: dict[str, Any]) -> dict[str, Any] | N
     return {"coordinates": found.keypoints.tolist(), "scores": found.scores.tolist()}
 
 
+def coordinate_decode_runner(function: Any, case: dict[str, Any]) -> dict[str, Any]:
+    """Run `GenericKeypointDetector._decode_coordinates` on the output values of one crop."""
+    from types import SimpleNamespace
+
+    from skellytracker.core.model_spec.model import (
+        KeypointDecodeSpec,
+        KeypointSpec,
+        OutputSpec,
+        SidecarSpec,
+    )
+
+    params, inp = case["params"], case["input"]
+    names = params.get("binary_class")
+    semantics = ["keypoint_coordinates", *(["crop_score"] if "crop_score" in inp else []), *(["binary_class"] if names else [])]
+    outputs = [OutputSpec(name=semantic, dtype={"fp32": "float32"}, semantic=semantic) for semantic in semantics]
+    decode = KeypointDecodeSpec(
+        method="coordinate", **{key: params[key] for key in ("coordinate_space", "clamp_keypoints", "depth_unit", "min_crop_score") if key in params}
+    )
+    # `model_construct` checks nothing: a case gives only the fields that the decode reads.
+    keypoint = KeypointSpec.model_construct(
+        point_names=[str(index) for index in range(len(inp["output"]))], derived_points={}, decode=decode, geometry=params.get("geometry", "2d"),
+    )
+    values = {"keypoint_coordinates": [inp["output"]], "crop_score": [[inp.get("crop_score")]], "binary_class": [[inp.get("class_value")]]}
+    found = function._decode_coordinates(
+        SimpleNamespace(sidecar=SidecarSpec.model_construct(outputs=outputs, keypoint=keypoint)),
+        {semantic: np.asarray(values[semantic], dtype=np.float32) for semantic in semantics}, [case_geometry(params["resize"], inp)],
+    )
+    points = found.keypoints[0] if found.z is None else np.concatenate([found.keypoints[0], found.z[0][:, None]], axis=1)
+    name = None if found.classes is None else {1: names["high"], 0: names["low"], -1: None}[int(found.classes[0])]
+    return {
+        "present": found.present is None or bool(found.present[0]), "class": name, "coordinates": points.tolist(), "scores": found.scores[0].tolist(),
+    }
+
+
 def crop_instance_runner(function: Any, case: dict[str, Any]) -> dict[str, Any] | None:
     if case.get("function") != "crop_instance":
         return None
@@ -939,6 +973,9 @@ RUNNERS: dict[str, tuple[tuple[str, str, Runner], ...]] = {
     ),
     "post.keypoint.decode.simcc": (
         (f"{POST}.keypoint_decode_simcc", "decode_simcc", simcc_runner),
+    ),
+    "post.keypoint.decode.coordinate": (
+        ("skellytracker.core.detectors.generic.keypoint_detector", "GenericKeypointDetector", coordinate_decode_runner),
     ),
     "post.keypoint.schema": (
         ("skellytracker.core.detectors.generic.object_detector", "decode_row_keypoints", packed_row_runner),
