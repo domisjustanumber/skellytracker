@@ -169,6 +169,9 @@ print(report.used_ep, report.cpu_nodes, report.cpu_op_types)
 
 `device_id` is refused for each EP. Use `device_key`.
 
+Each `coreml` session uses `ModelFormat=MLProgram`. It is not an option: with the other format, most of a model
+runs on the CPU.
+
 ## Exit codes of `skellytracker-eps`
 
 | Code | 0 | 1 | 2 | 3 | 4 | 5 | 6 |
