@@ -51,7 +51,9 @@ VARIADIC = "*"
 # The optional inputs of `merge`: each part joins `body` and gives the group of its name (ADR-9HTX item 11).
 MERGE_PARTS = ("left_hand", "right_hand", "face")
 # The inputs whose box a node passes to its output with its rotation (V-pipeline.outputs-5).
-PASSES_BOXES = {"gate": ("value",), "first_of": (VARIADIC,), "hold_boxes": ("previous", "current"), "smooth_boxes": ("boxes",)}
+PASSES_BOXES = {
+    "gate": ("value",), "first_of": (VARIADIC,), "union_boxes": (VARIADIC,), "hold_boxes": ("previous", "current"), "smooth_boxes": ("boxes",),
+}
 # The tolerance of the weight sum of a weighted derived point (sidecar spec, post.keypoint.schema).
 WEIGHT_SUM_TOLERANCE = 1e-6
 
@@ -385,6 +387,21 @@ class FlagWhenParams(Strict):
         if self.mode != "count_below":
             data.pop("count", None)
         return data
+
+
+class UnionBoxesParams(Strict):
+    keep: Literal["last"] = param(
+        description="The candidate that stays when two candidates overlap. `last`: the later candidate.",
+        set_during_run=False,
+        source="ADR-2JKJ; MediaPipe AssociationCalculator",
+    )
+    iou_threshold: float = param(
+        0.5, description="Two candidates overlap when the IoU of their upright boxes is greater than this value.",
+        set_during_run=True, source="ADR-2JKJ; MediaPipe hand graph of 2020, min_similarity_threshold", ge=0.0, le=1.0,
+    )
+    max_instances: int = param(
+        description="The number of instance rows `I` of the output.", set_during_run=False, source="ADR-2JKJ", ge=1,
+    )
 
 
 class NoParams(Strict):

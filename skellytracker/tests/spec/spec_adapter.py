@@ -406,7 +406,7 @@ def node_frame(index: int = 0, timestamp_ms: float | int | None = 0.0, running_m
     return FrameContext(index, stamp, 640, 480, running_mode)
 
 
-def executor_stops(function: Any, inputs: dict[str, Any]) -> bool:
+def executor_stops(function: Any, inputs: dict[str, Any] | list[Any]) -> bool:
     """True when the executor does not call the node, for example for an empty required input. Its output is then empty."""
     from skellytracker.core.pipelines._runtime.executor import Executor
     from skellytracker.core.pipelines._runtime.resolve import ResolvedNode
@@ -526,6 +526,35 @@ def first_of_runner(function: Any, case: dict[str, Any]) -> dict[str, Any]:
     if not value.present.any():
         return {"value": None}
     return {"value": keypoints_mapping(value, infos[next(i for i, item in enumerate(values) if item is value)])}
+
+
+def union_boxes_runner(function: Any, case: dict[str, Any]) -> dict[str, Any]:
+    from skellytracker.core.pipelines.params import UnionBoxesParams
+    from skellytracker.core.pipelines.values import InstanceBoxes
+
+    params = UnionBoxesParams(**case["params"])
+    values = []
+    for item in case["input"]["values"]:
+        value = InstanceBoxes.empty(len(item or [None]))
+        for i, row in enumerate(item or []):
+            if row is not None:
+                value.boxes[i], value.instance_score[i], value.class_index[i], value.track_ids[i] = (
+                    row["box"], row["instance_score"], row["class_index"], row["track_id"],
+                )
+                value.present[i] = True
+        values.append(value)
+    infos = [boxes_info(len(value.present), f"source_{i}") for i, value in enumerate(values)]
+    info = sibling(function, "output_info")("node", params, infos)[0]["boxes"]
+    assert (info.max_instances, info.instance_source) == (params.max_instances, "node")
+    assert not executor_stops(function, values)
+    out = function(params, values, None, node_frame())[0]["boxes"]
+    if not out.present.any():
+        return {"boxes": None}
+    return {"boxes": [
+        {"box": out.boxes[i].tolist(), "instance_score": float(out.instance_score[i]), "class_index": int(out.class_index[i]),
+         "track_id": int(out.track_ids[i])} if out.present[i] else None
+        for i in range(len(out.present))
+    ]}
 
 
 def assign_keypoints_runner(function: Any, case: dict[str, Any]) -> dict[str, Any]:
@@ -871,6 +900,9 @@ RUNNERS: dict[str, tuple[tuple[str, str, Runner], ...]] = {
     ),
     "node.first_of": (
         (f"{NODES}.node_first_of", "run", first_of_runner),
+    ),
+    "node.union_boxes": (
+        (f"{NODES}.node_union_boxes", "run", union_boxes_runner),
     ),
     "node.assign_keypoints": (
         (f"{NODES}.node_assign_keypoints", "run", assign_keypoints_runner),

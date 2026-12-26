@@ -25,6 +25,7 @@ from skellytracker.core.pipelines._runtime import (
     node_redetect_trigger,
     node_smooth_boxes,
     node_smooth_keypoints,
+    node_union_boxes,
 )
 from skellytracker.core.pipelines._runtime.context import FrameContext
 from skellytracker.core.pipelines.params import (
@@ -38,6 +39,7 @@ from skellytracker.core.pipelines.params import (
     RedetectTriggerParams,
     SmoothBoxesParams,
     SmoothKeypointsParams,
+    UnionBoxesParams,
 )
 from skellytracker.core.pipelines.values import (
     Group,
@@ -359,6 +361,13 @@ def test_v_node_gate_3_two_instance_ports_have_the_same_number_of_rows() -> None
     node_gate.output_info("n", params, {"value": boxes_info(rows=1), "condition": kp_info(BODY, rows=1)})
 
 
+def test_v_node_gate_3_two_instance_ports_with_more_than_one_row_have_one_instance_source() -> None:
+    params = GateParams(mode="is_present")
+    previous = {"value": boxes_info(rows=2), "condition": kp_info(BODY, rows=2, source="person@prev")}
+    refuses("V-node.gate-3", node_gate.output_info, "n", params, previous)
+    node_gate.output_info("n", params, {"value": boxes_info(rows=1), "condition": kp_info(BODY, rows=1, source="hands")})
+
+
 def gate(params: GateParams, value: Any, condition: Any, value_info: PortInfo, condition_info: PortInfo) -> Any:
     infos = {"value": value_info, "condition": condition_info}
     outputs, _ = node_gate.output_info("n", params, infos)
@@ -404,6 +413,33 @@ def test_gate_reads_the_threshold_at_each_call() -> None:
     value, condition = boxes([[1, 2, 3, 4, 0.0], None]), body()
     assert gate(GateParams(mode="score_above", threshold=0.5), value, condition, boxes_info(), kp_info(BODY)).present.tolist() == [True, False]
     assert gate(GateParams(mode="score_above", threshold=0.95), value, condition, boxes_info(), kp_info(BODY)).present.tolist() == [False, False]
+
+
+# ---------------------------------------------------------------------------------------------
+# union_boxes
+# ---------------------------------------------------------------------------------------------
+
+
+def test_v_node_union_boxes_1_the_inputs_with_class_names_have_equal_class_names() -> None:
+    params = UnionBoxesParams(keep="last", max_instances=3)
+    palm, fist = (dataclasses.replace(boxes_info(source="palm"), class_names=(name,)) for name in ("palm", "fist"))
+    refuses("V-node.union_boxes-1", node_union_boxes.output_info, "n", params, [palm, fist])
+    # The node is its own instance source. An input with no class names does not count.
+    outputs, _ = node_union_boxes.output_info("n", params, [boxes_info(rows=1, source="n@prev"), palm])
+    assert outputs["boxes"] == PortInfo("boxes", max_instances=3, instance_source="n", class_names=("palm",))
+    assert node_union_boxes.output_info("n", params, [boxes_info()])[0]["boxes"].class_names is None
+
+
+def test_union_boxes_copies_each_row_value_and_changes_no_input() -> None:
+    old, new = boxes([[100.0, 100, 100, 100, 0.25], [400, 100, 100, 100, 0]], [0.6, 0.7]), boxes([None, [125.0, 100, 100, 100, 0.5]], [0, 0.9])
+    old.track_ids[:], new.class_index[1] = [3, 5], 0
+    before = copy.deepcopy([old, new])
+    out = node_union_boxes.run(UnionBoxesParams(keep="last", max_instances=3), [old, new], None, frame())[0]["boxes"]
+    assert same([old, new], before)
+    # The new row overlaps row 0 of the old value, so it takes its place after the old row that stays.
+    assert out.boxes[:2].tolist() == [[400, 100, 100, 100, 0], [125, 100, 100, 100, 0.5]] and is_padding(out, 2)
+    assert (out.instance_score[:2].tolist(), out.class_index[:2].tolist(), out.track_ids[:2].tolist()) == ([0.7, 0.9], [-1, 0], [5, -1])
+    assert same(node_union_boxes.run(UnionBoxesParams(keep="last", max_instances=2), [InstanceBoxes.empty(1), None], None, frame())[0]["boxes"], InstanceBoxes.empty(2))
 
 
 # ---------------------------------------------------------------------------------------------

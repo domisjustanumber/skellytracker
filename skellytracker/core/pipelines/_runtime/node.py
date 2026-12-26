@@ -27,6 +27,7 @@ from skellytracker.core.pipelines._runtime import (
     node_redetect_trigger,
     node_smooth_boxes,
     node_smooth_keypoints,
+    node_union_boxes,
 )
 from skellytracker.core.pipelines._runtime.context import FrameContext
 from skellytracker.core.pipelines.values import Group, PortInfo
@@ -96,6 +97,8 @@ class NodeKind:
     """One node type. This class is a glue node: `run` works on one frame of one camera."""
 
     runs_inference = False
+    joins_sources = False
+    """True for an instance source that runs no inference: its `detector_ran` comes from the inference nodes of its inputs."""
 
     def __init__(self, module: ModuleType, temporal_in: tuple[str, ...] = (), one_row: bool = False) -> None:
         self.module = module
@@ -168,6 +171,12 @@ class MergeNode(AssignKeypointsNode):
         return []  # each part gets the group of its input name
 
 
+class UnionBoxesNode(NodeKind):
+    """`union_boxes`: it makes its own instance rows from the rows of its inputs."""
+
+    joins_sources = True
+
+
 class MediapipeNode(NodeKind):
     """`mediapipe_tasks`: the state of a camera is its landmarker."""
 
@@ -216,6 +225,7 @@ NODE_KINDS: dict[str, NodeKind] = {
     "hold_boxes": NodeKind(node_hold_boxes),
     "gate": PreparedNode(node_gate),
     "first_of": PreparedNode(node_first_of),
+    "union_boxes": UnionBoxesNode(node_union_boxes),
     "assign_keypoints": AssignKeypointsNode(node_assign_keypoints),
     "merge": MergeNode(node_merge),
     "flag_when": PreparedNode(node_flag_when),

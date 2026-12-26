@@ -468,18 +468,20 @@ def test_v_pipeline_graph_11_each_input_of_a_temporal_node_must_have_one_row(roo
         resolve(config_of(with_nodes(node, max_instances=2)), root)
 
 
-def test_v_pipeline_graph_11_each_prev_input_must_have_one_row(root: Path, tmp_path: Path) -> None:
+def test_a_prev_value_with_more_than_one_row_has_the_instance_source_of_the_previous_frame(root: Path, tmp_path: Path) -> None:
     hold = {"id": "hold", "type": "hold_boxes", "inputs": {"previous": "hold.boxes@prev", "current": "person.boxes"}}
     resolve(config_of(with_nodes(hold)), root)
-    with pytest.raises(ValueError, match="^V-pipeline.graph-11: hold: the input hold.boxes@prev has I = 2"):
+    # Row i of the previous frame can be another instance, so a rule that needs one instance source refuses the pair.
+    with pytest.raises(ValueError, match="^V-node.hold_boxes-3: hold: previous does not have the instance source of current"):
         resolve(config_of(with_nodes(hold, max_instances=2)), root)
-    # The same input with no `@prev` is not an input of a temporal node: I can be more than 1.
     hold["inputs"]["previous"] = "person.boxes"
     resolve(config_of(with_nodes(hold, max_instances=2)), root)
     box = {"id": "box", "type": "boxes_from_points", "inputs": {"keypoints": "mp.keypoints@prev"}}
-    resolve(config_of(mediapipe_pipeline(box, outputs={"boxes": "box.boxes"})), tmp_path)
-    with pytest.raises(ValueError, match="^V-pipeline.graph-11: box: the input mp.keypoints@prev has I = 2"):
-        resolve(config_of(mediapipe_pipeline(box, outputs={"boxes": "box.boxes"}, max_instances=2)), tmp_path)
+    sources = [
+        resolve(config_of(mediapipe_pipeline(box, outputs={"boxes": "box.boxes"}, **params)), tmp_path).output_schema["boxes"]["instance_source"]
+        for params in ({}, {"max_instances": 2})
+    ]
+    assert sources == ["mp", "mp@prev"]
 
 
 def test_v_pipeline_outputs_2_each_point_name_of_an_output_must_be_unique(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:

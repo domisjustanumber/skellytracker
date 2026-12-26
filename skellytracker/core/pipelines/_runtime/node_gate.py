@@ -54,6 +54,9 @@ def output_info(
         raise ValueError(f"V-node.gate-2: {node_id}: {params.mode} needs a boxes or keypoints condition, not {condition.port_type}")
     if condition.port_type in INSTANCE_TYPES and value.max_instances != condition.max_instances:
         raise ValueError(f"V-node.gate-3: {node_id}: value has {value.max_instances} rows and condition has {condition.max_instances}")
+    # At I = 1 the row 0 of two sources is one test, so only more rows need one source (pipeline.graph, Behaviour item 8).
+    if condition.port_type in INSTANCE_TYPES and value.max_instances > 1 and value.instance_source != condition.instance_source:
+        raise ValueError(f"V-node.gate-3: {node_id}: value and condition have {value.max_instances} rows and not one instance source")
     check_points("V-node.gate-5", node_id, params.points, "condition", condition)
     return {"value": value}, []
 

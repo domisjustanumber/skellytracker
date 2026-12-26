@@ -4,14 +4,9 @@
 [[result]]
 test = "test_the_config_model_has_the_schema_of_the_spec"
 outcome = "fail"
-reason = "skellyspecs ADR-2JKJ (node `union_boxes`): not implemented. skellyspecs ADR-7HRC (side and absent instance of a top-down keypoint model): not implemented. The config model has no node `union_boxes`, no param `side_from_class`, and no `min_crop_score` in `keypoint_decode`. The schema file of the package is the schema of that model."
+reason = "skellyspecs ADR-7HRC (side and absent instance of a top-down keypoint model): not implemented. The config model has no param `side_from_class`, and no `min_crop_score` in `keypoint_decode`. The schema file of the package is the schema of that model."
 
 [[result]]
 test = "test_the_shipped_schema_file_is_a_copy"
 outcome = "fail"
-reason = "skellyspecs ADR-2JKJ (node `union_boxes`): not implemented. skellyspecs ADR-7HRC (side and absent instance of a top-down keypoint model): not implemented. The config model has no node `union_boxes`, no param `side_from_class`, and no `min_crop_score` in `keypoint_decode`. The schema file of the package is the schema of that model."
-
-[[result]]
-test = "test_vector[node.union_boxes:*]"
-outcome = "skip"
-reason = "skellyspecs ADR-2JKJ (node `union_boxes`): not implemented. The package has no node `union_boxes`."
+reason = "skellyspecs ADR-7HRC (side and absent instance of a top-down keypoint model): not implemented. The config model has no param `side_from_class`, and no `min_crop_score` in `keypoint_decode`. The schema file of the package is the schema of that model."

@@ -13,13 +13,14 @@ ID. An ONNX file that is absent, or an optional extra that is not installed, is 
 gives the warning `missing_dependency`. `resolve` opens no session and loads no MediaPipe.
 
 The facts of `x@prev` are the facts of `x`, and `x` can be downstream of the node that reads
-`x@prev`. `_Resolver.port_facts` gives the order in which the facts come.
+`x@prev`. `_Resolver.port_facts` gives the order in which the facts come. At `I` > 1, `x@prev` has the
+instance source `<id>@prev`, with `<id>` the instance source of `x`.
 """
 from __future__ import annotations
 
 import copy
 import logging
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Any, Literal
 
@@ -318,6 +319,9 @@ class _Resolver:
                 info = _FRAME_INFO
             elif item.node in facts:
                 info = facts[item.node][item.port]
+                # Row i of the previous frame can be another instance than row i of this frame (pipeline.graph, Behaviour item 8).
+                if item.prev and info.instance_source is not None and (info.max_instances or 0) > 1:
+                    info = replace(info, instance_source=f"{info.instance_source}@prev")
             elif pending == "full":
                 return None
             elif pending == "omit":
@@ -408,11 +412,10 @@ class _Resolver:
         for node in nodes.values():
             infos = list(node.inputs_info.values()) if isinstance(node.inputs_info, dict) else node.inputs_info
             for item, info in zip(node.inputs, infos, strict=True):
-                if (NODE_KINDS[node.type].one_row or item.prev) and info.port_type in INSTANCE_TYPES and info.max_instances != 1:
+                if NODE_KINDS[node.type].one_row and info.port_type in INSTANCE_TYPES and info.max_instances != 1:
                     ref = f"{item.node}.{item.port}{'@prev' if item.prev else ''}"
                     raise ValueError(
-                        f"V-pipeline.graph-11: {node.id}: the input {ref} has I = {info.max_instances}; "
-                        f"each input of a temporal node and each `@prev` input must have I = 1"
+                        f"V-pipeline.graph-11: {node.id}: the input {ref} has I = {info.max_instances}; each input of a temporal node must have I = 1"
                     )
 
     def check_groups(self, nodes: dict[str, ResolvedNode]) -> None:

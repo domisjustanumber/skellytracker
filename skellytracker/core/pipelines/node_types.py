@@ -31,6 +31,7 @@ from skellytracker.core.pipelines.params import (
     SmoothBoxesParams,
     SmoothKeypointsParams,
     Strict,
+    UnionBoxesParams,
 )
 
 
@@ -117,6 +118,14 @@ class FirstOf(NodeType):
     any_from = (VARIADIC,)
 
 
+class UnionBoxes(NodeType):
+    type = "union_boxes"
+    section = "node.union_boxes"
+    Params = UnionBoxesParams
+    inputs = {VARIADIC: ("boxes",)}
+    outputs = {"boxes": ("boxes",)}
+
+
 class AssignKeypoints(NodeType):
     type = "assign_keypoints"
     section = "node.assign_keypoints"
@@ -184,8 +193,8 @@ class RedetectTrigger(NodeType):
 
 
 NODE_TYPES: tuple[type[NodeType], ...] = (
-    OnnxModel, MediapipeTasks, BoxesFromPoints, HoldBoxes, Gate, FirstOf, AssignKeypoints, Associate, Merge, FlagWhen, SmoothKeypoints, SmoothBoxes,
-    RedetectTrigger,
+    OnnxModel, MediapipeTasks, BoxesFromPoints, HoldBoxes, Gate, FirstOf, UnionBoxes, AssignKeypoints, Associate, Merge, FlagWhen, SmoothKeypoints,
+    SmoothBoxes, RedetectTrigger,
 )
 BY_TYPE: dict[str, type[NodeType]] = {node.type: node for node in NODE_TYPES}
 
@@ -236,6 +245,11 @@ class FirstOfNode(VariadicNodeBase):
     params: NoParams = Field(default_factory=NoParams)
 
 
+class UnionBoxesNode(VariadicNodeBase):
+    type: Literal["union_boxes"]
+    params: UnionBoxesParams
+
+
 class AssignKeypointsNode(NodeBase):
     type: Literal["assign_keypoints"]
     params: AssignKeypointsParams
@@ -272,7 +286,7 @@ class RedetectTriggerNode(NodeBase):
 
 
 NodeConfig = Annotated[
-    OnnxModelNode | MediapipeTasksNode | BoxesFromPointsNode | HoldBoxesNode | GateNode | FirstOfNode
+    OnnxModelNode | MediapipeTasksNode | BoxesFromPointsNode | HoldBoxesNode | GateNode | FirstOfNode | UnionBoxesNode
     | AssignKeypointsNode | AssociateNode | MergeNode | FlagWhenNode | SmoothKeypointsNode | SmoothBoxesNode | RedetectTriggerNode,
     Field(discriminator="type"),
 ]

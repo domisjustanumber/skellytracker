@@ -622,6 +622,33 @@ def test_flag_when_on_the_previous_keypoints_runs_the_detector_only_when_the_per
         assert [run.process(Frame(image(1), index))["node_ran"]["person"] for index in range(2)] == [True, True]
 
 
+def test_a_union_of_the_previous_boxes_and_the_detector_runs_the_detector_while_it_has_fewer_rows_than_the_count(root: Path) -> None:
+    """The loop of the two-hand graph of MediaPipe, on the detector alone: `count_below`, an `@prev` value with I > 1 and `union_boxes`."""
+    data = detector_pipeline(max_instances=2)
+    person = data["nodes"][0]
+    person["inputs"]["run_if"] = "few.flag"
+    data["nodes"] = [
+        {"id": "few", "type": "flag_when", "inputs": {"value": "roi.boxes@prev"}, "params": {"mode": "count_below", "count": 2}},
+        person,
+        {"id": "roi", "type": "union_boxes", "inputs": ["roi.boxes@prev", "person.boxes"], "params": {"keep": "last", "max_instances": 3}},
+    ]
+    data["outputs"] = {"boxes": "roi.boxes"}
+    with start(root, data) as run:
+        schema = run.output_schema["boxes"]
+        assert (schema["instance_source"], schema["max_instances"], schema["class_names"]) == ("roi", 3, ["person"])
+        results, ports = [], []
+        for index, value in enumerate((0, 1, 1, 1)):
+            results.append(run.process(Frame(image(value), index)))
+            ports.append(port_values(run))
+    # Frame 0: the detector finds nobody. Frame 1: it finds two. Then the union holds two rows, and the detector does not run.
+    assert [result["node_ran"]["person"] for result in results] == [True, True, False, False]
+    assert [result["boxes"].present.tolist() for result in results] == [[False] * 3, [True, True, False], [True, True, False], [True, True, False]]
+    # `detector_ran` of a union is the `node_ran` of the detector of its inputs, also for a row of the previous frame.
+    assert [result["boxes"].detector_ran.tolist() for result in results] == [[True] * 3, [True] * 3, [False] * 3, [False] * 3]
+    for name in ("boxes", "instance_score", "class_index"):
+        np.testing.assert_array_equal(getattr(ports[3]["roi.boxes"], name)[:2], getattr(ports[1]["person.boxes"], name))
+
+
 def test_detector_ran_is_the_node_ran_of_the_instance_source_of_the_output_boxes(root: Path) -> None:
     with start(root, tracking_pipeline()) as run:
         assert run.output_schema["boxes"]["instance_source"] == "person"

@@ -86,17 +86,25 @@ def running_nodes(resolved: ResolvedPipeline, replayed: set[Port], recorded: Seq
     return runs
 
 
-def deliver(info: PortInfo, value: Any, node_ran: Mapping[str, bool], user_root: Path, name: str | None = None) -> Any:
-    """Return the delivered form of the value of an output port (pipeline.outputs, Behaviour item 6).
+def deliver(
+    info: PortInfo, value: Any, node_ran: Mapping[str, bool], user_root: Path, name: str | None = None,
+    joined: Mapping[str, tuple[str, ...]] | None = None,
+) -> Any:
+    """Return the delivered form of the value of an output port (pipeline.outputs, Behaviour items 6 and 10).
 
     A `keypoints` value gives its canonical form. A `boxes` value gives `OutputBoxes`, with the
-    `node_ran` of its instance source as `detector_ran`.
+    `node_ran` of its instance source as `detector_ran`. A source `<id>@prev` reads the value of `<id>`.
+    `joined` gives, for each instance source that runs no inference, the inference nodes of its inputs:
+    its `detector_ran` is true when one of them ran.
     """
     if name == "hands":  # the canonical form, with the side and the track id of each row
         return to_hand_keypoints(value, info.groups, user_root=user_root)
     if info.port_type == "keypoints":
         return to_canonical(value, info.groups, user_root=user_root)
-    return to_output_boxes(value, node_ran[info.instance_source])
+    source = info.instance_source.partition("@")[0]
+    if joined is not None and source in joined:
+        return to_output_boxes(value, any(node_ran[node_id] for node_id in joined[source]))
+    return to_output_boxes(value, node_ran[source])
 
 
 def _with_groups(current: BaseModel, params: Mapping[str, Any], where: str, prefix: str = "") -> dict[str, Any]:
@@ -190,6 +198,10 @@ class Executor:
                 raise ValueError(f"V-pipeline.running-5: the node {node_id} runs, but its output port {node_id}.{port} is replayed")
         self.order = [node_id for node_id in resolved.order if node_id in self.runs]
         self.inference_nodes = [node.id for node in config.nodes if NODE_KINDS[node.type].runs_inference]
+        self.joined_sources = {
+            node_id: tuple(info.instance_source for info in node.inputs_info if info.instance_source in self.inference_nodes)
+            for node_id, node in resolved.nodes.items() if NODE_KINDS[node.type].joins_sources
+        }
         self.params: dict[str, Any] = {node_id: node.node.params for node_id, node in resolved.nodes.items()}
         self.infos: dict[str, Any] = {node_id: node.infos for node_id, node in resolved.nodes.items()}
         self.prev_ports = sorted({(item.node, item.port) for node_id in self.order for item in resolved.nodes[node_id].inputs if item.prev})
@@ -399,7 +411,7 @@ class Executor:
     def _stops(node: ResolvedNode, inputs: Any) -> bool:
         """Return true when an empty required input or a false `run_if` stops the node (pipeline.graph, Behaviour item 6)."""
         if isinstance(inputs, list):
-            return False  # `first_of` reads each empty item of its list
+            return False  # a variadic node reads each empty item of its list
         if inputs.get("run_if") is False:
             return True
         required = BY_TYPE[node.type].required_inputs + (("boxes",) if node.model is not None and node.model.kind == "top_down" else ())
@@ -462,7 +474,7 @@ class Executor:
         results: dict[Any, dict[str, Any]] = {}
         for camera_id in cameras:
             frame, context = frames[camera_id], contexts[camera_id]
-            result = {name: deliver(info, values[camera_id][port], node_ran[camera_id], self.resolved.user_root, name) for name, port, info in self.outputs}
+            result = {name: deliver(info, values[camera_id][port], node_ran[camera_id], self.resolved.user_root, name, self.joined_sources) for name, port, info in self.outputs}
             result.update(frame_index=frame.frame_index, image_width=context.image_width, image_height=context.image_height, timestamp_ms=timestamps[camera_id], node_ran=node_ran[camera_id])
             results[camera_id] = result
             for record in self.records:
