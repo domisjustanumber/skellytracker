@@ -337,6 +337,15 @@ def test_the_keypoint_detector_runs_a_top_down_model_on_a_batch_of_crops(root: P
     assert empty.keypoints.shape == (0, 3, 2) and empty.derived_scores.shape == (0, 1)
 
 
+def test_a_graph_output_that_the_sidecar_does_not_list_refuses_no_file_and_is_not_read(root: Path) -> None:
+    # The extra output is the first one of the graph: its value 7 would show in a result that read the outputs by their place.
+    put(root, BASES["coordinate"](), coordinate_model({"world": np.full((1, 3, 3), 7, np.float32)}))
+    detector = create_onnx_detector(KEYPOINT_KEY, execution_provider="cpu", user_root=root)
+    found = detector.detect([frame(255, 120, 100)], [(50.0, 60.0, 30.0, 40.0, 0.0)])
+    assert found.present.tolist() == [True] and found.classes.tolist() == [1]
+    np.testing.assert_allclose(found.keypoints, [[[50, 60], [31.25, 35], [np.nan] * 2]], atol=1e-4)
+
+
 def test_the_keypoint_detector_decodes_the_coordinates_the_depth_the_crop_score_and_the_class_of_a_top_down_model(root: Path) -> None:
     put(root, BASES["coordinate"](), coordinate_model())
     detector = create_onnx_detector(KEYPOINT_KEY, execution_provider="cpu", user_root=root)
