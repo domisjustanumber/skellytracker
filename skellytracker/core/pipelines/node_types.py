@@ -83,7 +83,8 @@ class BoxesFromPoints(NodeType):
     section = "node.boxes_from_points"
     Params = BoxesFromPointsParams
     # `previous_boxes` and `reference_boxes` are optional: they give the sizes of two size floors.
-    inputs = {"keypoints": ("keypoints",), "previous_boxes": ("boxes",), "reference_boxes": ("boxes",)}
+    # `boxes` gives the centre and the size of the size rule `box` (V-node.boxes_from_points-8).
+    inputs = {"keypoints": ("keypoints",), "boxes": ("boxes",), "previous_boxes": ("boxes",), "reference_boxes": ("boxes",)}
     outputs = {"boxes": ("boxes",)}
     required_inputs = ("keypoints",)
 

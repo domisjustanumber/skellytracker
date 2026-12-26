@@ -660,7 +660,7 @@ def boxes_from_points_runner(function: Any, case: dict[str, Any]) -> dict[str, A
     params = BoxesFromPointsParams(**case["params"])
     rows = 1 if keypoints is None else len(keypoints["present"])
     infos = {"keypoints": keypoints_info(inp["point_names"], rows)}
-    floors = [name for name in ("previous_boxes", "reference_boxes") if name in inp]
+    floors = [name for name in ("boxes", "previous_boxes", "reference_boxes") if name in inp]
     infos.update({name: boxes_info(rows) for name in floors})
     outputs, _ = sibling(function, "output_info")("node", params, infos)
     values = {
@@ -670,10 +670,14 @@ def boxes_from_points_runner(function: Any, case: dict[str, Any]) -> dict[str, A
         ),
         **{name: boxes_value(inp[name], rows) for name in floors},
     }
+    if "class_index" in inp:
+        values["boxes"].class_index[:] = inp["class_index"]
     if executor_stops(function, values):
         return {"boxes": None}
     result = function(params, values, None, node_frame(), sibling(function, "prepare")("node", params, infos, outputs))[0]["boxes"]
     out = {"boxes": boxes_rows(result)}
+    if "class_index" in inp:
+        out["class_index"] = result.class_index.tolist()
     if "instance_score" in keypoints:
         out["instance_score"] = result.instance_score.tolist()
     return out

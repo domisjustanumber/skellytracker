@@ -261,7 +261,7 @@ def _point_name_problems(config: Any) -> Iterator[PipelineProblem]:
 
 
 def _optional_input_problems(config: Any) -> Iterator[PipelineProblem]:
-    """Check the optional inputs that a param or a check needs (V-node.boxes_from_points-6, V-node.redetect_trigger-2)."""
+    """Check the optional inputs that a param or a check needs (V-node.boxes_from_points-6 and -8, V-node.redetect_trigger-2)."""
     for node in config.nodes:
         if node.params is None:
             continue
@@ -269,6 +269,8 @@ def _optional_input_problems(config: Any) -> Iterator[PipelineProblem]:
             for name, port in (("min_previous_ratio", "previous_boxes"), ("min_reference_ratio", "reference_boxes")):
                 if getattr(node.params, name) is not None and port not in node.inputs:
                     yield PipelineProblem(f"{node.id}: {name} needs the input {port}", "V-node.boxes_from_points-6", node.id)
+            if ("boxes" in node.inputs) != (node.params.size_rule == "box"):
+                yield PipelineProblem(f"{node.id}: the input boxes and the size rule box need each other", "V-node.boxes_from_points-8", node.id)
         elif node.type == "redetect_trigger":
             checks = {check.check for check in node.params.fitness_checks}
             if "box_missing" in checks and "previous_boxes" not in node.inputs:

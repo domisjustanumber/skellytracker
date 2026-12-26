@@ -51,7 +51,9 @@ def output_info(
 
     Implements: node.boxes_from_points
 
-    It checks V-node.boxes_from_points-2, -6 and -7. The params model checks -1, -3, -4 and -5.
+    It checks V-node.boxes_from_points-2, -6, -7 and -8. The params model checks -1, -3, -4 and -5.
+    With the size rule ``box``, each row has the class index of the input ``boxes``, so the output has
+    its class names (pipeline.outputs, Behaviour item 5).
     """
     keypoints = inputs["keypoints"]
     names, derived = set(keypoints.point_names), set(params.derived_points)
@@ -66,13 +68,18 @@ def output_info(
     for name, port in FLOOR_INPUTS.items():
         if getattr(params, name) is not None and port not in inputs:
             raise ValueError(f"V-node.boxes_from_points-6: {node_id}: {name} needs the input {port}")
-    for port in FLOOR_INPUTS.values():
+    if ("boxes" in inputs) != (params.size_rule == "box"):
+        raise ValueError(f"V-node.boxes_from_points-8: {node_id}: the input boxes and the size rule box need each other")
+    for port in ("boxes", *FLOOR_INPUTS.values()):
         info = inputs.get(port)
         if info is not None and (info.instance_source, info.max_instances) != (keypoints.instance_source, keypoints.max_instances):
             raise ValueError(
                 f"V-node.boxes_from_points-7: {node_id}: {port} does not have the instance source and the rows of keypoints"
             )
-    out = PortInfo("boxes", max_instances=keypoints.max_instances, instance_source=keypoints.instance_source, tracked=keypoints.tracked)
+    out = PortInfo(
+        "boxes", max_instances=keypoints.max_instances, instance_source=keypoints.instance_source, tracked=keypoints.tracked,
+        class_names=inputs["boxes"].class_names if "boxes" in inputs else None,
+    )
     return {"boxes": out}, []
 
 
@@ -106,8 +113,14 @@ def _row_box(
     counts: NDArray[np.bool_],
     previous: list[float] | None,
     reference: list[float] | None,
+    box: list[float] | None,
 ) -> list[float] | None:
-    """Return the box of one present row, or None for an empty row (Behaviour steps 3 to 10). `counts`: the points that count."""
+    """Return the box of one present row, or None for an empty row (Behaviour steps 3 to 10).
+
+    `counts`: the points that count. `box`: the row of the input `boxes`, for the size rule `box`.
+    """
+    if params.size_rule == "box" and box is None:
+        return None
     found = {
         name: point
         for name, point, there in zip(plan.names, xy[plan.columns].tolist(), counts[plan.columns].tolist(), strict=True) if there
@@ -120,7 +133,7 @@ def _row_box(
             ]
     if params.points is None:
         points = xy[counts]  # each present point of the input; no point is required (step 5)
-        if not len(points):
+        if not len(points) and params.size_rule != "box":  # the size rule `box` reads no point of `points`
             return None
     else:
         chosen = []
@@ -143,13 +156,17 @@ def _row_box(
         (x0, y0), (x1, y1) = found[start], found[end]
         cx, cy = x0, y0
         w = h = 2 * math.hypot(x1 - x0, y1 - y0)
+    elif params.size_rule == "box":
+        cx, cy, w, h = box[:4]  # the rotation of the input box is not used (step 8)
     else:
+        # `axis_aligned_bounds` measures along the image axes; the rotation of step 6 stays for step 9.
+        bc, bs = (1.0, 0.0) if params.size_rule == "axis_aligned_bounds" else (c, s)
         x, y = points[:, 0], points[:, 1]
-        us, vs = x * c + y * s, -x * s + y * c
+        us, vs = x * bc + y * bs, -x * bs + y * bc
         u0, u1, v0, v1 = float(us.min()), float(us.max()), float(vs.min()), float(vs.max())
         w, h = u1 - u0, v1 - v0
         uc, vc = (u1 + u0) / 2, (v1 + v0) / 2
-        cx, cy = uc * c - vc * s, uc * s + vc * c
+        cx, cy = uc * bc - vc * bs, uc * bs + vc * bc
     cx += w * params.shift_x * c - h * params.shift_y * s
     cy += w * params.shift_x * s + h * params.shift_y * c
     if params.square_long:
@@ -179,16 +196,18 @@ def run(
     Implements: node.boxes_from_points
     """
     keypoints: InstanceKeypoints = inputs["keypoints"]
-    previous, reference = inputs.get("previous_boxes"), inputs.get("reference_boxes")
+    previous, reference, given = inputs.get("previous_boxes"), inputs.get("reference_boxes"), inputs.get("boxes")
     count = len(keypoints.present)
     out = InstanceBoxes.empty(count)
     counts = (keypoints.score > params.score_threshold) & ~np.isnan(keypoints.xy).any(axis=2)
     for i in range(count):
         if not keypoints.present[i]:
             continue
-        roi = _row_box(params, infos, keypoints.xy[i], counts[i], _row(previous, i), _row(reference, i))
+        roi = _row_box(params, infos, keypoints.xy[i], counts[i], _row(previous, i), _row(reference, i), _row(given, i))
         if roi is not None:
             out.boxes[i] = roi
+            if given is not None:
+                out.class_index[i] = given.class_index[i]
             out.instance_score[i] = keypoints.instance_score[i]
             out.present[i] = True
     return {"boxes": out}, None

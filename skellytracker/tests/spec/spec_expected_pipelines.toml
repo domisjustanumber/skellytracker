@@ -4,67 +4,12 @@
 [[result]]
 test = "test_the_config_model_has_the_schema_of_the_spec"
 outcome = "fail"
-reason = "skellyspecs ADR-2MYG (size rule `axis_aligned_bounds` of `boxes_from_points`): not implemented. skellyspecs ADR-NG47 (`boxes_from_points` takes the box of the instance source): not implemented. skellyspecs ADR-2JKJ (node `union_boxes`): not implemented. skellyspecs ADR-7HRC (side and absent instance of a top-down keypoint model): not implemented. The config model has no value `axis_aligned_bounds` of `size_rule`, no value `box` of `size_rule`, no node `union_boxes`, no param `side_from_class`, and no `min_crop_score` in `keypoint_decode`. The schema file of the package is the schema of that model."
+reason = "skellyspecs ADR-2JKJ (node `union_boxes`): not implemented. skellyspecs ADR-7HRC (side and absent instance of a top-down keypoint model): not implemented. The config model has no node `union_boxes`, no param `side_from_class`, and no `min_crop_score` in `keypoint_decode`. The schema file of the package is the schema of that model."
 
 [[result]]
 test = "test_the_shipped_schema_file_is_a_copy"
 outcome = "fail"
-reason = "skellyspecs ADR-2MYG (size rule `axis_aligned_bounds` of `boxes_from_points`): not implemented. skellyspecs ADR-NG47 (`boxes_from_points` takes the box of the instance source): not implemented. skellyspecs ADR-2JKJ (node `union_boxes`): not implemented. skellyspecs ADR-7HRC (side and absent instance of a top-down keypoint model): not implemented. The config model has no value `axis_aligned_bounds` of `size_rule`, no value `box` of `size_rule`, no node `union_boxes`, no param `side_from_class`, and no `min_crop_score` in `keypoint_decode`. The schema file of the package is the schema of that model."
-
-[[result]]
-test = "test_vector[node.boxes_from_points:box-rule-upright-palm]"
-outcome = "fail"
-reason = "skellyspecs ADR-NG47 (`boxes_from_points` takes the box of the instance source): not implemented, under review. The node has no input `boxes`, no value `box` of `size_rule` and no rule `V-node.boxes_from_points-8`."
-
-[[result]]
-test = "test_vector[node.boxes_from_points:box-rule-palm-turned-90-degrees]"
-outcome = "fail"
-reason = "skellyspecs ADR-NG47 (`boxes_from_points` takes the box of the instance source): not implemented, under review. The node has no input `boxes`, no value `box` of `size_rule` and no rule `V-node.boxes_from_points-8`."
-
-[[result]]
-test = "test_vector[node.boxes_from_points:box-rule-rows]"
-outcome = "fail"
-reason = "skellyspecs ADR-NG47 (`boxes_from_points` takes the box of the instance source): not implemented, under review. The node has no input `boxes`, no value `box` of `size_rule` and no rule `V-node.boxes_from_points-8`."
-
-[[result]]
-test = "test_vector[node.boxes_from_points:box-rule-with-no-rotation]"
-outcome = "fail"
-reason = "skellyspecs ADR-NG47 (`boxes_from_points` takes the box of the instance source): not implemented, under review. The node has no input `boxes`, no value `box` of `size_rule` and no rule `V-node.boxes_from_points-8`."
-
-[[result]]
-test = "test_vector[node.boxes_from_points:box-rule-empty-boxes-input]"
-outcome = "fail"
-reason = "skellyspecs ADR-NG47 (`boxes_from_points` takes the box of the instance source): not implemented, under review. The node has no input `boxes`, no value `box` of `size_rule` and no rule `V-node.boxes_from_points-8`."
-
-[[result]]
-test = "test_vector[node.boxes_from_points:box-rule-needs-the-boxes-input]"
-outcome = "fail"
-reason = "skellyspecs ADR-NG47 (`boxes_from_points` takes the box of the instance source): not implemented, under review. The node has no input `boxes`, no value `box` of `size_rule` and no rule `V-node.boxes_from_points-8`."
-
-[[result]]
-test = "test_vector[node.boxes_from_points:boxes-input-needs-the-box-rule]"
-outcome = "fail"
-reason = "skellyspecs ADR-NG47 (`boxes_from_points` takes the box of the instance source): not implemented, under review. The node has no input `boxes`, no value `box` of `size_rule` and no rule `V-node.boxes_from_points-8`."
-
-[[result]]
-test = "test_vector[node.boxes_from_points:box-rule-target-needs-start-and-end]"
-outcome = "fail"
-reason = "skellyspecs ADR-NG47 (`boxes_from_points` takes the box of the instance source): not implemented, under review. The node has no input `boxes`, no value `box` of `size_rule` and no rule `V-node.boxes_from_points-8`."
-
-[[result]]
-test = "test_vector[node.boxes_from_points:box-rule-with-no-present-point]"
-outcome = "fail"
-reason = "skellyspecs ADR-NG47 (`boxes_from_points` takes the box of the instance source): not implemented, under review. The node has no input `boxes`, no value `box` of `size_rule` and no rule `V-node.boxes_from_points-8`."
-
-[[result]]
-test = "test_vector[node.boxes_from_points:box-rule-copies-the-class-index]"
-outcome = "fail"
-reason = "skellyspecs ADR-NG47 (`boxes_from_points` takes the box of the instance source): not implemented, under review. The node has no input `boxes`, no value `box` of `size_rule` and no rule `V-node.boxes_from_points-8`."
-
-[[result]]
-test = "test_vector[node.boxes_from_points:axis-aligned-bounds-*]"
-outcome = "fail"
-reason = "skellyspecs ADR-2MYG (size rule `axis_aligned_bounds` of `boxes_from_points`): not implemented. The node has no value `axis_aligned_bounds` of `size_rule`."
+reason = "skellyspecs ADR-2JKJ (node `union_boxes`): not implemented. skellyspecs ADR-7HRC (side and absent instance of a top-down keypoint model): not implemented. The config model has no node `union_boxes`, no param `side_from_class`, and no `min_crop_score` in `keypoint_decode`. The schema file of the package is the schema of that model."
 
 [[result]]
 test = "test_vector[node.union_boxes:*]"
