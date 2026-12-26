@@ -15,11 +15,14 @@ def unimplemented_sections(model: SidecarSpec) -> tuple[str, ...]:
     """
     semantics = {output.semantic for output in model.outputs}
     keypoint = model.keypoint
-    # The package runs one form of the two keypoint sections: the packed 2D keypoints of a model with both roles.
+    # The package runs two forms of the two keypoint sections: the packed 2D keypoints of a model with both
+    # roles, and the `keypoint_coordinates` output of a top-down model (2D and 3D).
     packed = any(output.packed_keypoints is not None for output in model.outputs)
+    coordinate = keypoint is not None and keypoint.decode.method == "coordinate"
+    single_person = coordinate and keypoint.estimator_type == "top_down" and "keypoint_coordinates" in semantics and not packed
     uses = {
-        "post.keypoint.decode.coordinate": "keypoint_coordinates" in semantics
-        or (keypoint is not None and keypoint.decode.method == "coordinate" and (not packed or keypoint.geometry == "3d")),
+        "post.keypoint.decode.coordinate": not single_person
+        and ("keypoint_coordinates" in semantics or (coordinate and (not packed or keypoint.geometry == "3d"))),
         "post.keypoint.bottom_up": "instance_keypoints" in semantics
         or (keypoint is not None and keypoint.estimator_type == "bottom_up" and not packed),
     }

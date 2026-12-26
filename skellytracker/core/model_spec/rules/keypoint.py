@@ -13,6 +13,7 @@ from skellytracker.core.model_spec.model import KeypointDecodeSpec, KeypointSpec
 from skellytracker.core.model_spec.rules.values import (
     CLAMP_RESIZE_METHODS,
     COORDINATE_SPACES,
+    CROP_SEMANTICS,
     DECODE_METHODS,
     DEPTH_UNITS,
     ESTIMATOR_TYPES,
@@ -136,6 +137,7 @@ def check_keypoint_outputs(view: SidecarView) -> None:
     if bottom_up and view.object_decode.get("selection") == "top_k":
         view.fail("V-post.keypoint.bottom_up-3", "a bottom-up model must not have object.decode.selection: top_k")
 
+    _check_crop_outputs(view)
     points = view.point_names or []
     primary_shape = as_shape(view.primary.get("shape")) if view.primary else None
     for output in view.outputs:
@@ -150,6 +152,35 @@ def check_keypoint_outputs(view: SidecarView) -> None:
                 view.fail(rule, f"the instance axis of {name!r} must equal the row axis of the primary detection output")
     for output in packed:
         _check_packed_keypoints(view, output, points)
+
+
+def _check_crop_outputs(view: SidecarView) -> None:
+    """V-post.keypoint.schema-14 to -16: the outputs `crop_score` and `binary_class`, with the field that each needs."""
+    rule, keypoint, decode = "V-post.keypoint.schema-", view.keypoint, view.keypoint_decode
+    found = {semantic: view.with_semantic(semantic) for semantic in CROP_SEMANTICS}
+    for semantic, outputs in found.items():
+        if len(outputs) > 1:
+            view.fail(rule + "14", f"a sidecar must not have more than one {semantic} output")
+        if outputs and not (keypoint.get("estimator_type") == "top_down" and decode.get("method") == "coordinate"):
+            view.fail(rule + "14", f"a {semantic} output needs keypoint.estimator_type: top_down and keypoint.decode.method: coordinate")
+        for output in outputs:
+            shape = output.get("shape")
+            if "shape" in output and not (isinstance(shape, list) and (len(shape) == 1 or (len(shape) == 2 and shape[1] == 1))):
+                view.fail(rule + "14", f"the {semantic} output {output.get('name')!r} must have the shape (B) or (B, 1)")
+            if "keypoint_axis" in output or "keypoint_count" in output:
+                view.fail(rule + "14", f"the {semantic} output {output.get('name')!r} must not have keypoint_axis or keypoint_count")
+    score = decode.get("min_crop_score")
+    if ("min_crop_score" in decode) != bool(found["crop_score"]):
+        view.fail(rule + "15", "keypoint.decode.min_crop_score and an output with the semantic crop_score need each other")
+    elif "min_crop_score" in decode and not (is_number(score) and 0 <= score < 1):
+        view.fail(rule + "15", "keypoint.decode.min_crop_score must be a finite number that is >= 0 and < 1")
+    names = keypoint.get("binary_class")
+    if ("binary_class" in keypoint) != bool(found["binary_class"]):
+        view.fail(rule + "16", "keypoint.binary_class and an output with the semantic binary_class need each other")
+    elif "binary_class" in keypoint and not (
+        isinstance(names, dict) and set(names) == {"high", "low"} and is_text(names["high"]) and is_text(names["low"]) and names["high"] != names["low"]
+    ):
+        view.fail(rule + "16", "keypoint.binary_class must have exactly the keys high and low, with two different non-empty class names")
 
 
 def _check_packed_keypoints(view: SidecarView, output: dict[Any, Any], points: list[str]) -> None:

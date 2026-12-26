@@ -498,6 +498,8 @@ def test_get_detector_hashes_only_the_files_of_its_model(root: Path, monkeypatch
     [
         ("nms", {}, ()),
         ("simcc", {}, ()),
+        ("coordinate", {}, ()),
+        ("coordinate", {"keypoint.estimator_type": "bottom_up"}, ("post.keypoint.decode.coordinate", "post.keypoint.bottom_up")),
         ("packed", {}, ()),
         ("packed", {"keypoint.geometry": "3d"}, ("post.keypoint.decode.coordinate",)),  # the decode gives no z
         ("instance", {}, ("post.keypoint.decode.coordinate", "post.keypoint.bottom_up")),

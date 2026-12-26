@@ -178,12 +178,30 @@ def simcc_keypoint_detector() -> dict[str, Any]:
     }
 
 
+def coordinate_keypoint_detector() -> dict[str, Any]:
+    """A top-down keypoint detector with 3D coordinates, a crop score and a binary class: the form of a hand landmark model."""
+    sidecar = simcc_keypoint_detector()
+    sidecar["input"]["normalization"] = "unit_float"
+    sidecar["outputs"] = [
+        {"name": "points", "dtype": {"fp32": "float32"}, "semantic": "keypoint_coordinates"},
+        {"name": "presence", "dtype": {"fp32": "float32"}, "semantic": "crop_score"},
+        {"name": "side", "dtype": {"fp32": "float32"}, "semantic": "binary_class"},
+    ]
+    sidecar["keypoint"].update(
+        geometry="3d", binary_class={"high": "right", "low": "left"},
+        decode={"method": "coordinate", "coordinate_space": "normalized_01", "depth_unit": "input_pixel", "min_crop_score": 0.5},
+    )
+    sidecar["sizes"] = {"m": _size("demo-body", "m", 16, 12, [[3, 3, 3], [3, 1], [3, 1]])}
+    return sidecar
+
+
 BASES = {
     "nms": nms_detector,
     "top_k": top_k_detector,
     "packed": packed_pose_detector,
     "instance": instance_pose_detector,
     "simcc": simcc_keypoint_detector,
+    "coordinate": coordinate_keypoint_detector,
 }
 MISSING = object()
 

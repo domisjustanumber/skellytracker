@@ -45,3 +45,13 @@ def keypoint_model() -> bytes:
     simcc_x[0, 0, 12], simcc_y[0, 0, 16] = 5, 3  # point a: the centre of the crop, score 3
     simcc_x[0, 1, 0], simcc_y[0, 1, 0] = 2, 4  # point b: the top-left corner of the crop, score 2
     return tiny_model([3, 3, 16, 12], {"simcc_x": simcc_x, "simcc_y": simcc_y})  # point c: score -1, missing
+
+
+def coordinate_model() -> bytes:
+    """The graph of `sidecars.coordinate_keypoint_detector`: the crop score is the mean of the crop, and the class value is 0.6 times it.
+
+    The points are in the space `normalized_01`: `a` at the centre of the crop with z 0.25, `b` at its top-left corner with z -0.5, and `c` with no x.
+    """
+    points = np.array([[[0.5, 0.5, 0.25], [0, 0, -0.5], [np.nan, 0.5, 0]]], np.float32)
+    constants = {"points": points, "presence": np.ones((1, 1), np.float32), "side": np.full((1, 1), 0.6, np.float32)}
+    return tiny_model([3, 3, 16, 12], constants, scaled=("presence", "side"))

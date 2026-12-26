@@ -38,6 +38,7 @@ from skellytracker.core.model_spec.model import (
 )
 from skellytracker.tests.detectors.onnx_models import (
     BOXES,
+    coordinate_model,
     keypoint_model,
     object_model,
     tiny_model,
@@ -48,6 +49,7 @@ from skellytracker.tests.detectors.test_generic_download import (
 )
 from skellytracker.tests.model_spec.sidecars import (
     BASES,
+    MISSING,
     SCORE_MAP,
     _size,
     changed,
@@ -333,6 +335,26 @@ def test_the_keypoint_detector_runs_a_top_down_model_on_a_batch_of_crops(root: P
         detector.detect([image])
     empty = detector.detect([], [])
     assert empty.keypoints.shape == (0, 3, 2) and empty.derived_scores.shape == (0, 1)
+
+
+def test_the_keypoint_detector_decodes_the_coordinates_the_depth_the_crop_score_and_the_class_of_a_top_down_model(root: Path) -> None:
+    put(root, BASES["coordinate"](), coordinate_model())
+    detector = create_onnx_detector(KEYPOINT_KEY, execution_provider="cpu", user_root=root)
+    assert isinstance(detector, GenericKeypointDetector) and detector.takes_crops
+    # The crop score is the value of the image / 255, and the class value is 0.6 times it. The ROI is that of the SimCC test.
+    found = detector.detect([frame(value, 120, 100) for value in (255, 204, 51)], [(50.0, 60.0, 30.0, 40.0, 0.0)] * 3)
+    assert found.present.tolist() == [True, True, False] and found.classes.tolist() == [1, 0, -1]
+    np.testing.assert_allclose(found.keypoints[:2], [[[50, 60], [31.25, 35], [np.nan] * 2]] * 2, atol=1e-4)
+    # `input_pixel` with `normalized_01`: z times the model input width 12. The inverse of the crop does not change it.
+    np.testing.assert_allclose(found.z[:2], [[3, -6, np.nan]] * 2)
+    assert np.isnan(found.keypoints[2]).all() and np.isnan(found.z[2]).all()
+    # A keypoint has no score source: 1.0, and 0 for a missing keypoint and for an instance that is not present.
+    assert found.scores.tolist() == found.raw_scores.tolist() == [[1, 1, 0], [1, 1, 0], [0, 0, 0]]
+    empty = detector.detect([], [])
+    assert (empty.keypoints.shape, empty.z.shape, empty.present.shape, empty.classes.shape) == ((0, 3, 2), (0, 3), (0,), (0,))
+    two_d = changed(BASES["coordinate"](), {"keypoint.geometry": "2d", "keypoint.decode.depth_unit": MISSING})
+    plain = GenericKeypointDetector(SidecarSpec.model_validate(two_d), "m", "fp32", detector.session).detect([frame(255, 120, 100)], [(50.0, 60.0, 30.0, 40.0, 0.0)])
+    assert plain.z is None and plain.keypoints.shape == (1, 3, 2)
 
 
 def test_the_keypoint_detector_checks_its_model_when_it_is_made(root: Path) -> None:

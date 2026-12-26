@@ -159,7 +159,7 @@ class OutputSpec(SpecModel):
     shape: list[int] | None = None
     semantic: Literal[
         "packed_detections", "boxes", "scores", "class_logits",
-        "simcc_x", "simcc_y", "keypoint_coordinates", "instance_keypoints",
+        "simcc_x", "simcc_y", "keypoint_coordinates", "instance_keypoints", "crop_score", "binary_class",
     ]
     fields: list[str] | None = None
     class_axis: int | None = None
@@ -248,12 +248,21 @@ class KeypointDecodeSpec(SpecModel):
 
     Packed keypoints use `object.decode.box_space`, and have no `coordinate_space`. With
     `clamp_keypoints`, the host clamps each unprojected keypoint to the source image.
+    `min_crop_score` is the threshold of the output `crop_score`: a sidecar has the two or none.
     """
 
     method: Literal["simcc", "coordinate"]
     depth_unit: Literal["m", "mm", "pixel", "input_pixel"] | None = None
     coordinate_space: CoordinateSpace | None = None
     clamp_keypoints: bool = False
+    min_crop_score: float | None = None
+
+
+class BinaryClassSpec(SpecModel):
+    """`keypoint.binary_class`: the class name of a value `> 0.5` of the output `binary_class`, and of each other value."""
+
+    high: str
+    low: str
 
 
 class KeypointSpec(SpecModel):
@@ -270,6 +279,7 @@ class KeypointSpec(SpecModel):
     derived_points: dict[str, Derivation] = {}
     decode: KeypointDecodeSpec
     overlay: OverlaySpec | None = None
+    binary_class: BinaryClassSpec | None = None
 
     @model_validator(mode="before")
     @classmethod

@@ -28,6 +28,48 @@ def mark_missing(keypoints: np.ndarray, scores: np.ndarray) -> tuple[np.ndarray,
     return points, marked
 
 
+def crop_instances(
+    keypoints: np.ndarray, crop_scores: Any = None, min_crop_score: float | None = None, class_values: Any = None,
+) -> tuple[np.ndarray, np.ndarray, NDArray[np.bool_], NDArray[np.int8]]:
+    """Return the keypoints, their scores, the presence and the class of N instances of a top-down model with no keypoint score source.
+
+    Implements: post.keypoint.schema
+
+    `keypoints` has the shape (N, P, D), after the unprojection. `crop_scores` and `class_values`
+    hold the N values of the outputs `crop_score` and `binary_class`, or None for a sidecar with no
+    such output. An instance is present when its crop score is `> min_crop_score`, in float32: a
+    NaN is not present. With no crop score, each instance is present. The class is 1 (`high`) for
+    a value `> 0.5`, 0 (`low`) for each other number, and -1 for a NaN and for an instance that
+    is not present. A keypoint of a present instance has the score 1.0. Each keypoint of an
+    instance that is not present is missing, as a keypoint with a coordinate that is not finite.
+    """
+    count = len(keypoints)
+    present = np.ones(count, dtype=bool)
+    if crop_scores is not None:
+        present = np.asarray(crop_scores, dtype=np.float32).reshape(count) > np.float32(min_crop_score)
+    classes = np.full(count, -1, dtype=np.int8)
+    if class_values is not None:
+        values = np.asarray(class_values, dtype=np.float32).reshape(count)
+        known = present & ~np.isnan(values)
+        classes[known] = values[known] > np.float32(0.5)
+    points, scores = mark_missing(keypoints, np.repeat(present[:, None], keypoints.shape[1], axis=1).astype(np.float32))
+    return points, scores, present, classes
+
+
+def depth_scale(depth_unit: str | None, space: str, input_size: Sequence[int]) -> float:
+    """Return the factor of `z` of a decoded keypoint. `input_size` is `(height, width)` of the model input.
+
+    Implements: post.keypoint.schema
+
+    Only `input_pixel` has a factor: the scale of `x` in the conversion from `space` to model-input
+    pixels, with no shift. The inverse of the resize method does not change `z`.
+    """
+    if depth_unit != "input_pixel":
+        return 1.0
+    width = float(input_size[1])
+    return {"pixel": 1.0, "normalized_01": width, "normalized_11": width / 2}[space]
+
+
 @dataclass(frozen=True)
 class DerivedPoint:
     """One entry of `keypoint.derived_points`, with the columns of its sources."""

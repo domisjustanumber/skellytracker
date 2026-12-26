@@ -31,6 +31,7 @@ RELATIVE_PATHS = {
     "packed": "detectors/keypoint_detectors/demo/body/demo-body.yaml",
     "instance": "detectors/keypoint_detectors/demo/body/demo-body.yaml",
     "simcc": "detectors/keypoint_detectors/demo/body/demo-body.yaml",
+    "coordinate": "detectors/keypoint_detectors/demo/body/demo-body.yaml",
 }
 
 

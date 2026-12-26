@@ -309,6 +309,27 @@ def packed_row_runner(function: Any, case: dict[str, Any]) -> dict[str, Any] | N
     return {"coordinates": found.keypoints.tolist(), "scores": found.scores.tolist()}
 
 
+def crop_instance_runner(function: Any, case: dict[str, Any]) -> dict[str, Any] | None:
+    if case.get("function") != "crop_instance":
+        return None
+    params, inp = case["params"], case["input"]
+    names = params.get("binary_class", {})
+    points, scores, present, classes = function(
+        np.array([inp["keypoints"]], dtype=np.float64),
+        [inp["crop_score"]] if "min_crop_score" in params else None, params.get("min_crop_score"),
+        [inp["class_value"]] if names else None,
+    )
+    name = {1: names.get("high"), 0: names.get("low"), -1: None}[int(classes[0])]
+    return {"present": bool(present[0]), "class": name, "coordinates": points[0].tolist(), "scores": scores[0].tolist()}
+
+
+def depth_runner(function: Any, case: dict[str, Any]) -> dict[str, Any] | None:
+    if case.get("function") != "depth":
+        return None
+    params = case["params"]
+    return {"z": case["input"]["z"] * function(params["depth_unit"], params["scale"], params["input_size"])}
+
+
 def nms_runner(function: Any, case: dict[str, Any]) -> dict[str, Any] | None:
     """Run `decode_nms` on a numeric case. The box space comes from `resize` of the case (ADR-0PK7)."""
     if case.get("function") == "none":
@@ -872,6 +893,8 @@ RUNNERS: dict[str, tuple[tuple[str, str, Runner], ...]] = {
     ),
     "post.keypoint.schema": (
         ("skellytracker.core.detectors.generic.object_detector", "decode_row_keypoints", packed_row_runner),
+        (f"{POST}.keypoint_schema", "crop_instances", crop_instance_runner),
+        (f"{POST}.keypoint_schema", "depth_scale", depth_runner),
     ),
     "post.keypoint.score_map": (
         (f"{POST}.keypoint_score_map", "map_scores", score_map_runner),

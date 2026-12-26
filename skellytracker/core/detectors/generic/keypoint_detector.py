@@ -13,12 +13,17 @@ from skellytracker.core.detectors.processing.post.keypoint_decode_simcc import (
     decode_simcc,
 )
 from skellytracker.core.detectors.processing.post.keypoint_schema import (
+    crop_instances,
+    depth_scale,
     derived_points,
     mark_missing,
 )
 from skellytracker.core.detectors.processing.post.keypoint_score_map import map_scores
 from skellytracker.core.detectors.processing.post.object_decode import clamp
-from skellytracker.core.detectors.processing.post.unprojection import resize_inverse
+from skellytracker.core.detectors.processing.post.unprojection import (
+    resize_inverse,
+    unproject_points,
+)
 from skellytracker.core.detectors.processing.pre.preprocess import ResizeGeometry
 from skellytracker.core.detectors.processing.pre.resize_affine_crop import (
     crop_size,
@@ -37,6 +42,12 @@ class KeypointDetections:
     `derived_scores` (N, D) are in the order of `keypoint.derived_points`; a derived score is the
     minimum of the mapped scores of its sources. A missing point has NaN coordinates, the score 0
     and the raw score 0.
+
+    `z` (N, P) is the depth of each point of a `3d` model, in `keypoint.decode.depth_unit`: NaN for
+    a missing point, and None for a `2d` model. A derived point has no depth. `present` (N,) is
+    false for an instance that is not present by its crop score, and None for a model with no
+    crop score. `classes` (N,) is 1 for the class `high` of `keypoint.binary_class`, 0 for `low`
+    and -1 for an instance with no class. It is None for a model with no such output.
     """
 
     keypoints: np.ndarray
@@ -44,6 +55,9 @@ class KeypointDetections:
     derived_keypoints: np.ndarray
     derived_scores: np.ndarray
     raw_scores: np.ndarray
+    z: np.ndarray | None = None
+    present: np.ndarray | None = None
+    classes: np.ndarray | None = None
 
 
 @dataclass
@@ -59,9 +73,11 @@ class GenericKeypointDetector(GenericDetector):
             raise ValueError(f"{self.sidecar.model_id} is not a keypoint detector")
         if "object_detector" in self.sidecar.role:
             raise ValueError(f"{self.sidecar.model_id} has both roles: GenericObjectDetector runs it and gives its keypoints")
-        if keypoint.decode.method != "simcc":
-            raise ValueError(f"this release has no decode for keypoint.decode.method: {keypoint.decode.method}")
+        if keypoint.decode.method == "coordinate" and keypoint.estimator_type == "bottom_up":
+            raise ValueError("this release has no decode for keypoint.decode.method: coordinate of a bottom_up model")
         self.sidecar.artifact(self.size, self.precision)  # an unknown size or precision is an error
+        if keypoint.decode.method == "coordinate":
+            return  # a keypoint has no score source, so a size has no score map (V-post.keypoint.score_map-6)
         score_map = self.sidecar.sizes[self.size].score_map
         if score_map is None:
             raise ValueError(f"the size {self.size!r} of {self.sidecar.model_id} has no score_map (V-post.keypoint.score_map-1)")
@@ -117,6 +133,8 @@ class GenericKeypointDetector(GenericDetector):
         `outputs` maps each output name to its N rows, as `run_batches` gives them. It is None for no item.
         """
         keypoint = self.sidecar.keypoint
+        if keypoint.decode.method == "coordinate":
+            return self._decode_coordinates(outputs, geometries)
         count = len(keypoint.point_names)
         if not geometries:
             points, scores = np.zeros((0, count, 2)), np.zeros((0, count), np.float32)
@@ -134,3 +152,32 @@ class GenericKeypointDetector(GenericDetector):
         scores = map_scores(raw_scores, self.sidecar.sizes[self.size].score_map, self.sidecar.point_groups)
         derived, derived_scores = derived_points(points, scores, keypoint.point_names, keypoint.derived_points, present=raw_scores > 0)
         return KeypointDetections(points, scores, derived, derived_scores, raw_scores)
+
+    def _decode_coordinates(self, outputs: Mapping[str, np.ndarray] | None, geometries: Sequence[ResizeGeometry]) -> KeypointDetections:
+        """Decode the output `keypoint_coordinates` of N crops: the single-person form of `post.keypoint.decode.coordinate`.
+
+        A keypoint has no score source: its score and its raw score are 1.0, or 0 for a missing keypoint.
+        """
+        keypoint, decode = self.sidecar.keypoint, self.sidecar.keypoint.decode
+        names = {spec.semantic: spec.name for spec in self.sidecar.outputs}
+        axes = 3 if keypoint.geometry == "3d" else 2
+        space = decode.coordinate_space or "pixel"
+        coordinates = np.zeros((len(geometries), len(keypoint.point_names), axes))
+        crop_scores = class_values = None
+        if geometries:
+            spec = next(spec for spec in self.sidecar.outputs if spec.semantic == "keypoint_coordinates")
+            raw = np.moveaxis(outputs[spec.name], spec.keypoint_axis, 1)
+            for index, geometry in enumerate(geometries):
+                coordinates[index, :, :2] = unproject_points(raw[index, :, :2], space, geometry)
+                if decode.clamp_keypoints:
+                    coordinates[index, :, :2] = clamp(coordinates[index, :, :2], geometry.src_w, geometry.src_h)
+            if axes == 3:
+                coordinates[..., 2] = raw[..., 2].astype(np.float64) * depth_scale(decode.depth_unit, space, geometries[0].input_size)
+            crop_scores = outputs[names["crop_score"]] if "crop_score" in names else None
+            class_values = outputs[names["binary_class"]] if "binary_class" in names else None
+        points, scores, present, classes = crop_instances(coordinates, crop_scores, decode.min_crop_score, class_values)
+        derived, derived_scores = derived_points(points[..., :2], scores, keypoint.point_names, keypoint.derived_points, present=scores > 0)
+        return KeypointDetections(
+            points[..., :2], scores, derived, derived_scores, scores, z=points[..., 2] if axes == 3 else None,
+            present=present if "crop_score" in names else None, classes=classes if "binary_class" in names else None,
+        )
