@@ -145,7 +145,7 @@ class OnnxModelParams(Strict):
         if "min_crop_score" in changes:
             changes["min_crop_score"] = float(score)  # the resolved form holds a float, as each number param: 0 and 0.0 give one hash
         sides = self.side_from_class
-        if sides is not None and (set(sides) != {"left", "right"} or not sides["left"] or sides["left"] == sides["right"]):
+        if sides is not None and (set(sides) != {"left", "right"} or not sides["left"] or not sides["right"] or sides["left"] == sides["right"]):
             raise ValueError("V-node.onnx_model-8: side_from_class needs the keys left and right with two different class names")
         return self
 

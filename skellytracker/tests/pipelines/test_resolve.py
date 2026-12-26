@@ -326,7 +326,7 @@ def test_v_node_onnx_model_8_side_from_class_names_the_two_classes_of_a_top_down
         data["nodes"][node]["params"]["side_from_class"] = sides
         return config_of(data)
 
-    for sides in ({"left": "left"}, {"left": "a", "right": "a"}, {"left": "", "right": "a"}, {"left": "a", "right": "b", "up": "c"}):
+    for sides in ({"left": "left"}, {"left": "a", "right": "a"}, {"left": "", "right": "a"}, {"left": "a", "right": ""}, {"left": "a", "right": "b", "up": "c"}):
         with pytest.raises(ValidationError, match="side_from_class"):
             sided(sides)
     names = {"left": "left", "right": "right"}
