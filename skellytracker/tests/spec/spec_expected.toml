@@ -130,3 +130,113 @@ reason = "skellyspecs ADR-VW9V (depth of a keypoint in pixels): not implemented,
 test = "test_vector[post.keypoint.schema:depth-in-source-pixels-does-not-change]"
 outcome = "skip"
 reason = "skellyspecs ADR-VW9V (depth of a keypoint in pixels): not implemented, under review. The package reads no `z` of an ONNX model: its capability check refuses a model with 3D keypoints."
+
+[[result]]
+test = "test_vector[post.object.selection.nms:weighted-mean-of-a-cluster]"
+outcome = "fail"
+reason = "skellyspecs ADR-AWT7 (`nms.method: weighted`): not implemented. The package has no field `nms.method` and no weighted merge."
+
+[[result]]
+test = "test_vector[post.object.selection.nms:weighted-overlap-is-with-the-first-row-only]"
+outcome = "fail"
+reason = "skellyspecs ADR-AWT7 (`nms.method: weighted`): not implemented. The package has no field `nms.method` and no weighted merge."
+
+[[result]]
+test = "test_vector[post.object.selection.nms:weighted-iou-equal-to-the-threshold-does-not-merge]"
+outcome = "fail"
+reason = "skellyspecs ADR-AWT7 (`nms.method: weighted`): not implemented. The package has no field `nms.method` and no weighted merge."
+
+[[result]]
+test = "test_vector[post.object.selection.nms:weighted-survivors-can-overlap]"
+outcome = "fail"
+reason = "skellyspecs ADR-AWT7 (`nms.method: weighted`): not implemented. The package has no field `nms.method` and no weighted merge."
+
+[[result]]
+test = "test_vector[post.object.selection.nms:weighted-first-row-with-no-area]"
+outcome = "fail"
+reason = "skellyspecs ADR-AWT7 (`nms.method: weighted`): not implemented. The package has no field `nms.method` and no weighted merge."
+
+[[result]]
+test = "test_vector[post.object.selection.nms:weighted-score-threshold-is-before-the-merge]"
+outcome = "fail"
+reason = "skellyspecs ADR-AWT7 (`nms.method: weighted`): not implemented. The package has no field `nms.method` and no weighted merge."
+
+[[result]]
+test = "test_vector[post.object.selection.nms:weighted-min-score-is-after-the-merge]"
+outcome = "fail"
+reason = "skellyspecs ADR-AWT7 (`nms.method: weighted`): not implemented. The package has no field `nms.method` and no weighted merge."
+
+[[result]]
+test = "test_vector[post.object.selection.nms:weighted-merge-comes-before-the-clamp]"
+outcome = "fail"
+reason = "skellyspecs ADR-AWT7 (`nms.method: weighted`): not implemented. The package has no field `nms.method` and no weighted merge."
+
+[[result]]
+test = "test_vector[post.object.selection.nms:nms-method-is-hard-or-weighted]"
+outcome = "fail"
+reason = "skellyspecs ADR-AWT7 (`nms.method: weighted`): not implemented. The package has no field `nms.method` and no weighted merge."
+
+[[result]]
+test = "test_vector[post.object.selection.nms:weighted-nms-has-no-class-field]"
+outcome = "fail"
+reason = "skellyspecs ADR-AWT7 (`nms.method: weighted`): not implemented. The package has no field `nms.method` and no weighted merge."
+
+[[result]]
+test = "test_vector[post.object.selection.nms:weighted-nms-keypoints-have-only-x-and-y]"
+outcome = "fail"
+reason = "skellyspecs ADR-AWT7 (`nms.method: weighted`): not implemented. The package has no field `nms.method` and no weighted merge."
+
+[[result]]
+test = "test_vector[post.object.selection.nms:weighted-mean-reads-the-corners-in-order]"
+outcome = "fail"
+reason = "skellyspecs ADR-AWT7 (`nms.method: weighted`): not implemented. The package has no field `nms.method` and no weighted merge."
+
+[[result]]
+test = "test_vector[post.object.selection.nms:weighted-mean-of-a-row-with-both-corners-exchanged]"
+outcome = "fail"
+reason = "skellyspecs ADR-AWT7 (`nms.method: weighted`): not implemented. The package has no field `nms.method` and no weighted merge."
+
+[[result]]
+test = "test_vector[post.object.selection.nms:weighted-no-candidate-with-keypoints]"
+outcome = "fail"
+reason = "skellyspecs ADR-AWT7 (`nms.method: weighted`): not implemented. The package has no field `nms.method` and no weighted merge."
+
+[[result]]
+test = "test_vector[post.object.selection.nms:weighted-nan-score-is-dropped]"
+outcome = "fail"
+reason = "skellyspecs ADR-AWT7 (`nms.method: weighted`): not implemented. The package has no field `nms.method` and no weighted merge."
+
+[[result]]
+test = "test_vector[post.object.selection.nms:weighted-post-nms-top-k-is-after-the-merge]"
+outcome = "fail"
+reason = "skellyspecs ADR-AWT7 (`nms.method: weighted`): not implemented. The package has no field `nms.method` and no weighted merge."
+
+[[result]]
+test = "test_vector[pre.resize.affine_crop:replicate-border-takes-the-edge-pixel]"
+outcome = "fail"
+reason = "skellyspecs ADR-F6AT (`crop_policy.border_mode: replicate`): not implemented. The package has no field `crop_policy.border_mode`."
+
+[[result]]
+test = "test_vector[pre.resize.affine_crop:replicate-border-is-before-the-interpolation]"
+outcome = "fail"
+reason = "skellyspecs ADR-F6AT (`crop_policy.border_mode: replicate`): not implemented. The package has no field `crop_policy.border_mode`."
+
+[[result]]
+test = "test_vector[pre.resize.affine_crop:affine-crop-border-mode-is-constant-or-replicate]"
+outcome = "fail"
+reason = "skellyspecs ADR-F6AT (`crop_policy.border_mode: replicate`): not implemented. The package has no field `crop_policy.border_mode`."
+
+[[result]]
+test = "test_vector[pre.resize.affine_crop:replicate-border-has-no-pad-value]"
+outcome = "fail"
+reason = "skellyspecs ADR-F6AT (`crop_policy.border_mode: replicate`): not implemented. The package has no field `crop_policy.border_mode`."
+
+[[result]]
+test = "test_vector[pre.resize.affine_crop:replicate-border-past-the-right-and-bottom-edges]"
+outcome = "fail"
+reason = "skellyspecs ADR-F6AT (`crop_policy.border_mode: replicate`): not implemented. The package has no field `crop_policy.border_mode`."
+
+[[result]]
+test = "test_vector[pre.resize.affine_crop:replicate-border-right-of-the-image-reads-two-edge-pixels]"
+outcome = "fail"
+reason = "skellyspecs ADR-F6AT (`crop_policy.border_mode: replicate`): not implemented. The package has no field `crop_policy.border_mode`."
