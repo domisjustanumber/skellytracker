@@ -14,7 +14,7 @@ from skellytracker.core.pipelines._runtime.context import FrameContext
 from skellytracker.core.pipelines.params import FlagWhenParams
 from skellytracker.core.pipelines.values import PortInfo
 
-# The node runs with an empty `value`: the mode `is_empty` tests for it (Behaviour step 1).
+# The node runs with an empty `value`: the modes `is_empty` and `count_below` test for it (Behaviour step 1).
 READS_EMPTY: frozenset[str] = frozenset({"value"})
 
 
@@ -44,6 +44,8 @@ def run(
         flag = not rows
     elif params.mode == "is_present":
         flag = bool(rows)
+    elif params.mode == "count_below":
+        flag = len(rows) < params.count
     else:  # the score of a row is that of `gate` (Fields)
         flag = any(node_gate.row_score(value, i, infos) > params.threshold for i in rows)
     return {"flag": flag}, None

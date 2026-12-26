@@ -316,6 +316,16 @@ def test_v_node_onnx_model_7_keypoint_decode_changes_the_sidecar_of_its_node_and
     assert clamp() is False and load_detector_sidecar(KEYPOINT_KEY, root).keypoint.decode.clamp_keypoints is False
 
 
+def test_the_count_of_a_flag_when_node_is_in_the_resolved_form_only_with_its_mode() -> None:
+    """A file from before the param `count` keeps its `pipeline_sha256` (pipeline.file, Behaviour item 8)."""
+    def flag(**params: Any) -> dict[str, Any]:
+        node = {"id": "lost", "type": "flag_when", "inputs": {"value": "person.boxes"}, "params": params}
+        return config_of(with_nodes(node)).nodes[-1].params.model_dump(mode="json")
+
+    assert flag(mode="is_empty") == {"mode": "is_empty", "threshold": None, "points": None}
+    assert flag(mode="count_below", count=2)["count"] == 2
+
+
 def test_an_empty_keypoint_decode_is_absent_from_the_resolved_form() -> None:
     """A recorded tap replays only with the same hashes: the param must not change them for a pipeline that does not use it."""
     plain, empty, used = (config_of(pose_pipeline(**params)) for params in ({}, {"keypoint_decode": {}}, {"keypoint_decode": {"clamp_keypoints": False}}))
