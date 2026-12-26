@@ -21,6 +21,7 @@ These entries are `accepted`.
 
 | # | Decision | Status |
 |---|----------|--------|
+| [FZ7Y](entries/FZ7Y-fp32-default-on-directml.md) | fp32 is the default precision on `directml`; the published fp16 files stay | accepted |
 | [W3DM](entries/W3DM-directml-leaves-the-field-test.md) | `directml` is `ready` with no opt-in and no certify report; Auto never selects it | accepted |
 | [H2VD](entries/H2VD-offers-editing-and-ep-choice-for-an-application.md) | What an application needs: pipeline offers, a safe save for the user, all problems of a config, the facts of the format, the EP choice with its texts | accepted |
 | [P3Y5](entries/P3Y5-first-upstream-release-of-the-pipelines.md) | First upstream release of the pipelines: beside the old tracker, `cuda` pack for both, decoded frames only, no certify, check rule off by default | accepted |

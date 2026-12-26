@@ -177,6 +177,7 @@ def test_apple_silicon_gives_coreml_with_fp16(monkeypatch):
 @pytest.mark.parametrize(("key", "artifacts", "expected"), [
     ("cuda", {"fp32", "fp16"}, "fp16"), ("trt-rtx", ["fp32", "fp16"], "fp16"), ("coreml", ("fp16", "fp32"), "fp16"),
     ("cuda", {"fp32"}, "fp32"), ("cpu", {"fp32", "fp16"}, "fp32"), ("cpu", {"fp32"}, "fp32"),
+    ("directml", {"fp32", "fp16"}, "fp32"), ("directml", {"fp16"}, "fp16"),  # ADR-FZ7Y
 ])
 def test_select_precision(key, artifacts, expected):
     assert eps.select_precision(key, artifacts) == expected

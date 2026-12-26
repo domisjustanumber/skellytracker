@@ -141,7 +141,7 @@ def precision_gpus(execution_provider: str, device: str | Sequence[str] | None =
 
 
 def select_precision(execution_provider: str, artifact_keys: Collection[str], gpus: Sequence[GpuInfo] = ()) -> str:
-    """The default precision of a model on an EP: fp16 on a GPU EP when the model has an fp16 artifact, else fp32.
+    """The default precision of a model on an EP: the first precision of its `precision_order` that the model has, else fp32.
 
     A precision that `precision_exclusions` of the EP bars for a GPU of `gpus` is not a default. The run uses one precision
     for all its GPUs, so one such GPU bars it for the run. fp32 is the default on a GTX 16 series GPU with the EP `cuda`.

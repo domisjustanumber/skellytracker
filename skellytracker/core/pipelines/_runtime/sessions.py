@@ -71,7 +71,7 @@ def node_plan(node: ResolvedNode, execution_provider: str | None, ep_options: Ma
 
     The EP of the node is its `execution_provider`, else the EP of the run. Its options are its
     `ep_options`. When they are empty and the node uses the EP of the run, they are the options of
-    the run. With no `precision`, the precision is fp16 on a GPU EP and fp32 on the CPU EP, and
+    the run. With no `precision`, the precision is the first of the `precision_order` of the EP, and
     fp32 when the size has no fp16 artifact or when a GPU of the run is one that the EP bars from fp16
     (`select_precision()`; `device` is the device of the run). An unknown or reserved EP key raises `EpRequestError`.
     """
