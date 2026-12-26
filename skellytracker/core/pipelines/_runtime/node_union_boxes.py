@@ -22,13 +22,14 @@ def output_info(node_id: str, params: UnionBoxesParams, inputs: list[PortInfo]) 
     """Check V-node.union_boxes-1, and return the facts of the output ``boxes``. The node is its instance source.
 
     Implements: node.union_boxes
+
+    The output is not tracked, also when each input is: two tracked inputs can hold the same track id.
     """
     names = {info.class_names for info in inputs if info.class_names is not None}
     if len(names) > 1:
         raise ValueError(f"V-node.union_boxes-1: {node_id}: the inputs have different class_names: {sorted(map(list, names), key=str)}")
     out = PortInfo(
-        "boxes", max_instances=params.max_instances, instance_source=node_id, class_names=next(iter(names), None),
-        tracked=all(info.tracked for info in inputs),
+        "boxes", max_instances=params.max_instances, instance_source=node_id, class_names=next(iter(names), None), tracked=False,
     )
     return {"boxes": out}, []
 
