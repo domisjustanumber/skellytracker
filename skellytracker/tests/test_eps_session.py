@@ -307,6 +307,19 @@ def test_each_ep_that_compiles_keeps_its_copy_for_the_next_start_of_the_same_mod
     assert folder != session.model_cache(catalog, "coreml", b"new weights")
 
 
+@pytest.mark.parametrize("options", [{}, {"MLComputeUnits": "CPUAndGPU"}])
+def test_each_core_ml_session_uses_the_ml_program_format(gpu_host, monkeypatch, options):
+    """Also a session with no options (the check of an install) and one whose caller gives its own options."""
+    monkeypatch.setattr(session, "probe_host", lambda: types.SimpleNamespace(os_build="15.5"))
+    monkeypatch.setattr(onnxruntime, "get_available_providers", lambda: ["CoreMLExecutionProvider", CPU])
+    session.open_session(b"model", eps.load_catalog(), "coreml", options)
+    [(name, given)] = FakeSession.created[0][1]
+    assert name == "CoreMLExecutionProvider" and given.pop("ModelCacheDirectory")
+    assert given == {**options, "ModelFormat": "MLProgram"}
+    with pytest.raises(EpRequestError, match="ModelFormat"):
+        eps.load_catalog().check_options("coreml", {"ModelFormat": "NeuralNetwork"})
+
+
 def test_a_failed_build_removes_the_compiled_copy_of_that_model_only(gpu_host, monkeypatch):
     other = session.model_cache(eps.load_catalog(), "trt-rtx", b"other", LARGE)
     other.mkdir(parents=True)
