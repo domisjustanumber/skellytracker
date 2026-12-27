@@ -162,6 +162,7 @@ def model_id(key: str, version: str) -> str:
 
 
 def file_id(key: str, version: str, filename: str) -> str:
+    """The id of a model file in the list, for example from the fields of a `ModelDownloadItem`."""
     return f"{model_id(key, version)}:{filename}"
 
 
@@ -350,5 +351,6 @@ __all__ = [
     "LibraryProvider",
     "LibrarySource",
     "Place",
+    "file_id",
     "read_library",
 ]

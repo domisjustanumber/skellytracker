@@ -98,4 +98,4 @@ def test_a_model_that_the_user_put_there_names_its_own_file(downloads):
 
 def test_the_list_loads_no_runtime_of_a_model():
     code = "import sys, skellytracker.core.library as l; l.read_library(); print({'onnxruntime', 'mediapipe'} & set(sys.modules))"
-    assert subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, timeout=120, check=True).stdout.strip() == "set()"
+    assert subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, timeout=120, check=True).stdout.strip() == "set()"  # noqa: S603
