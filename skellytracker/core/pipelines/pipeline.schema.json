@@ -1794,7 +1794,7 @@
       "properties": {
         "image_overlap_test": {
           "default": true,
-          "description": "`false`: in the running mode `image` the node does no overlap test, and each candidate stays.",
+          "description": "`true`: the overlap test in each running mode. `false`: no overlap test in the running mode `image`, where each candidate stays.",
           "set_during_run": false,
           "source": "ADR-2JKJ",
           "title": "Image Overlap Test",

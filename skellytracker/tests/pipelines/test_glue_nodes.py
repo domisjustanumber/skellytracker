@@ -467,7 +467,7 @@ def test_v_node_unique_keypoints_1_and_2_need_the_points_of_the_input() -> None:
     refuses("V-node.unique_keypoints-2", node_unique_keypoints.output_info, "n", UniqueKeypointsParams(**{**params, "min_points": 4}), info)
     with pytest.raises(ValueError, match="V-node.unique_keypoints-1"):
         UniqueKeypointsParams(**{**params, "base_points": [BODY[0], BODY[1], BODY[0]]})
-    with pytest.raises(ValueError, match="base_points"):
+    with pytest.raises(ValueError, match="V-node.unique_keypoints-1"):
         UniqueKeypointsParams(**{**params, "base_points": [BODY[0]]})
     node_unique_keypoints.output_info("n", UniqueKeypointsParams(**{**params, "base_points": list(BODY[:2])}), info)
 

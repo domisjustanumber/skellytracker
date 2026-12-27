@@ -24,6 +24,7 @@ from pydantic import (
     StrictBool,
     StrictFloat,
     StrictInt,
+    field_validator,
     model_serializer,
     model_validator,
 )
@@ -424,7 +425,7 @@ class UnionBoxesParams(Strict):
         set_during_run=True, source="ADR-2JKJ; MediaPipe hand landmarker, min_tracking_confidence", ge=0.0, le=1.0,
     )
     image_overlap_test: bool = param(
-        True, description="`false`: in the running mode `image` the node does no overlap test, and each candidate stays.",
+        True, description="`true`: the overlap test in each running mode. `false`: no overlap test in the running mode `image`, where each candidate stays.",
         set_during_run=False, source="ADR-2JKJ",
     )
     max_instances: int = param(
@@ -450,10 +451,17 @@ class UniqueKeypointsParams(Strict):
         set_during_run=True, source="ADR-RQ86", ge=0.0, le=1.0,
     )
 
+    @field_validator("base_points", mode="before")
+    @classmethod
+    def _two_or_more(cls, names: Any) -> Any:
+        if isinstance(names, list) and len(names) < 2:  # before the length check of the field, whose error names no rule
+            raise ValueError("V-node.unique_keypoints-1: base_points must hold two or more names")
+        return names
+
     @model_validator(mode="after")
     def _check(self) -> UniqueKeypointsParams:
         if len(set(self.base_points)) != len(self.base_points):
-            raise ValueError("V-node.unique_keypoints-1: base_points must hold different names")
+            raise ValueError("V-node.unique_keypoints-1: base_points must hold each name one time only")
         return self
 
 

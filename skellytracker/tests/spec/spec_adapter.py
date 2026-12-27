@@ -352,6 +352,7 @@ def crop_instance_runner(function: Any, case: dict[str, Any]) -> dict[str, Any] 
         np.array([inp["keypoints"]], dtype=np.float64),
         [inp["crop_score"]] if "min_crop_score" in params else None, params.get("min_crop_score"),
         [inp["class_value"]] if names else None,
+        None if "scores" not in inp else np.array([inp["scores"]], dtype=np.float32),
     )
     name = {1: names.get("high"), 0: names.get("low"), -1: None}[int(classes[0])]
     return {"present": bool(present[0]), "class": name, "coordinates": points[0].tolist(), "scores": scores[0].tolist()}
