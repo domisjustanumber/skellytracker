@@ -35,7 +35,7 @@ from typing import Any, Literal
 import platformdirs
 from packaging.version import InvalidVersion, Version
 
-from skellytracker.core.detectors import sources
+from skellytracker.core.detectors.models import sources
 from skellytracker.core.model_spec import artifacts
 from skellytracker.core.model_spec.artifacts import HashCache, check_artifact_hash
 from skellytracker.core.model_spec.errors import SidecarError
@@ -170,8 +170,8 @@ class StaticDetector:
         return f"{self.detector_type}@{RESERVED_SOURCE}"
 
 
-_MEDIAPIPE = "skellytracker.core.detectors.keypoint_detectors.mediapipe"
-_CALIBRATION = "skellytracker.core.detectors.keypoint_detectors"
+_MEDIAPIPE = "skellytracker.core.legacy.detectors.keypoint_detectors.mediapipe"
+_CALIBRATION = "skellytracker.core.detectors.marker_detectors"
 STATIC_DETECTORS: tuple[StaticDetector, ...] = (
     StaticDetector("mediapipe_pose", "mediapipe", "MediaPipe Pose", f"{_MEDIAPIPE}.body.mediapipe_pose_detector", "MediapipePoseKeypointDetector"),
     StaticDetector("mediapipe_hand", "mediapipe", "MediaPipe Hands", f"{_MEDIAPIPE}.hands.mediapipe_hand_detector", "MediapipeHandKeypointDetector"),

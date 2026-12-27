@@ -7,7 +7,7 @@ import numpy as np
 
 from skellytracker.core.data_primitives.bounding_box import BoundingBox
 from skellytracker.core.data_primitives.keypoints import Keypoints
-from skellytracker.core.temporal_processing.temporal_processing_config import (
+from skellytracker.core.legacy.temporal_processing.temporal_processing_config import (
     BBoxAreaCollapseConfig,
     BBoxFitnessCheckConfig,
     BBoxPolicyConfig,
@@ -15,7 +15,7 @@ from skellytracker.core.temporal_processing.temporal_processing_config import (
     MaxFramesWithoutRedetectConfig,
     MinKeypointVisibilityConfig,
 )
-from skellytracker.core.tracker.tracker_state import StageState
+from skellytracker.core.legacy.tracker.tracker_state import StageState
 
 
 @runtime_checkable

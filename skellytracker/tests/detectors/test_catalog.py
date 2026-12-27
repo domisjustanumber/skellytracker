@@ -14,8 +14,8 @@ from typing import Any
 import pytest
 
 from skellytracker.core import detectors
-from skellytracker.core.detectors import catalog
-from skellytracker.core.detectors.catalog import (
+from skellytracker.core.detectors.models import catalog
+from skellytracker.core.detectors.models.catalog import (
     STATIC_DETECTORS,
     DetectorNotFoundError,
     DetectorUnavailableError,

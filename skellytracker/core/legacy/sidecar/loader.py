@@ -12,13 +12,13 @@ from pathlib import Path
 from pydantic import ValidationError
 
 from skellytracker import __version__ as _INSTALLED_VERSION
-from skellytracker.core.sidecar.errors import (
+from skellytracker.core.legacy.sidecar.errors import (
     SidecarSchemaVersionError,
     SidecarValidationError,
 )
-from skellytracker.core.sidecar.model import SidecarModel
-from skellytracker.core.sidecar.resolution import resolve_sidecar_composition
-from skellytracker.core.sidecar.versioning import is_schema_version_supported
+from skellytracker.core.legacy.sidecar.model import SidecarModel
+from skellytracker.core.legacy.sidecar.resolution import resolve_sidecar_composition
+from skellytracker.core.legacy.sidecar.versioning import is_schema_version_supported
 
 
 def load_sidecar(path: Path, cache_dir: Path | None = None) -> SidecarModel:

@@ -9,14 +9,12 @@ import pytest
 from skellytracker.core.detectors import (
     ModelSourceError,
     add_model_source,
-    catalog,
     list_detectors,
     list_model_sources,
     refresh_model_source,
     remove_model_source,
-    source_refresh,
-    sources,
 )
+from skellytracker.core.detectors.models import catalog, source_refresh, sources
 from skellytracker.core.pipelines import list_pipelines
 from skellytracker.tests.detectors.test_catalog import (  # noqa: F401 - fixtures
     BASES,
@@ -207,7 +205,7 @@ def test_the_plan_names_the_files_of_a_fetched_source_and_the_download_makes_the
     root: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, all_sections: None  # noqa: F811
 ) -> None:
     from skellytracker.core.detectors import download_models, plan_model_download
-    from skellytracker.core.detectors.generic import download
+    from skellytracker.core.detectors.models import artifact_download as download
     from skellytracker.core.model_spec import artifacts
     from skellytracker.tests.detectors.test_catalog import KEY, ONNX, PIN
     from skellytracker.tests.detectors.test_generic_download import fake_fetch
@@ -247,7 +245,7 @@ def test_download_models_raises_the_public_errors_for_a_cancel_and_for_a_full_di
         ModelDownloadPlan,
         download_models,
     )
-    from skellytracker.core.detectors.generic import download
+    from skellytracker.core.detectors.models import artifact_download as download
     from skellytracker.core.eps import _download
     from skellytracker.core.model_spec import artifacts
 
@@ -271,7 +269,8 @@ def test_download_models_raises_the_public_errors_for_a_cancel_and_for_a_full_di
 
 
 def test_the_plan_gives_no_address_for_a_folder_and_the_pinned_commit_of_prod_for_the_package(root: Path, all_sections: None) -> None:  # noqa: F811
-    from skellytracker.core.detectors import model_download, plan_model_download
+    from skellytracker.core.detectors import plan_model_download
+    from skellytracker.core.detectors.models import model_download
     from skellytracker.tests.detectors.test_catalog import KEY, PIN
 
     put(root, BASES["nms"](), files=False)

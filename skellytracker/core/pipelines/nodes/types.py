@@ -12,7 +12,7 @@ from typing import Annotated, Any, ClassVar, Literal
 
 from pydantic import BaseModel, Field
 
-from skellytracker.core.pipelines.params import (
+from skellytracker.core.pipelines.nodes.params import (
     INSTANCE_TYPES,
     MERGE_PARTS,
     NAME,

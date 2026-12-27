@@ -7,7 +7,7 @@ sfn26's confidence, landmark ordering, model-download and session-ownership cont
 PR 81's branch history, resize additions and proposed exporter specification are
 integrated [@skellytrackerSidecarExtensions]. The specification's `vNEXT` sections
 describe future functionality; they do not declare a released schema version.
-Accepted fields are defined by `core/sidecar/model.py`; unknown fields fail validation.
+Accepted fields are defined by `core/legacy/sidecar/model.py`; unknown fields fail validation.
 
 UTF-8 YAML composition is resolved at initialization. `sidecar_model_spec` creates
 descriptors without network/file I/O; normal session creation resolves artifacts.
@@ -65,7 +65,7 @@ Optional model variants without cached weights are reported as skipped.
 
 ## Tracker construction
 
-`core/tracker/tracker_factory.py` integrates registry discovery from PR 90
+`core/legacy/tracker/tracker_factory.py` integrates registry discovery from PR 90
 [@skellytrackerFactoryIntegration]. `collect_required_sessions(config)` describes
 the nested stage requirements without loading model files. `tracker_session_requests`
 returns requests for `SharedSessionPool`; `build_tracker` and
@@ -74,7 +74,7 @@ construction failure. Callers register detector classes by importing their modul
 as with the existing registries. Unsupported backends, missing model descriptors,
 and conflicting descriptors with the same name fail before session allocation.
 The factory builders, `collect_required_sessions`, and `tracker_session_requests`
-are exported from `skellytracker.core.tracker` as well as their defining module.
+are exported from `skellytracker.core.legacy.tracker` as well as their defining module.
 The standalone builders own their sessions; shared callers acquire tracker leases
 from `SharedSessionPool` using the same factory-generated requests. Closing a lease
 releases its detector state, while model sessions remain alive until the last lease

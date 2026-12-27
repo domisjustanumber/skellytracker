@@ -21,7 +21,7 @@ from skellytracker.core.pipelines._runtime.context import (
     TIMESTAMP_RULE,
     TimestampOrderError,
 )
-from skellytracker.core.pipelines.params import MediapipeTasksParams
+from skellytracker.core.pipelines.nodes.params import MediapipeTasksParams
 from skellytracker.core.pipelines.values import Group, InstanceKeypoints, PortInfo
 
 READS_EMPTY: frozenset[str] = frozenset()
@@ -30,7 +30,7 @@ TEMPORAL_IN: tuple[str, ...] = ("video", "live")
 EXTRA = "mediapipe"
 """The optional extra of ``pyproject.toml`` that the node needs."""
 
-_ASSETS = Path(__file__).parents[2] / "detectors" / "keypoint_detectors" / "mediapipe"
+_ASSETS = Path(__file__).parents[3] / "detectors" / "keypoint_detectors" / "mediapipe"
 _PART_FILES = {"body": "body/mediapipe_body.yaml", "hand": "hands/mediapipe_hand.yaml", "face": "face/mediapipe_face_contour.yaml"}
 _FACE = tuple(f"face_{i:04d}" for i in range(478))
 _HOLISTIC = (("body", "body"), ("right_hand", "hand"), ("left_hand", "hand"), ("face", "face"))
@@ -105,7 +105,9 @@ class MediapipeTasksRunner:
         self._closed = False
         self._holistic: Any = None
         if params.variant == "holistic":
-            from skellytracker.core.detectors.mediapipe_holistic import HolisticRunner
+            from skellytracker.core.detectors.keypoint_detectors.mediapipe.mediapipe_holistic import (
+                HolisticRunner,
+            )
 
             self._holistic = HolisticRunner(
                 "video" if self._video else "image", params.min_detection_score, params.min_presence_score,

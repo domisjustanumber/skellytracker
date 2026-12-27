@@ -10,7 +10,7 @@ import cv2
 import numpy as np
 import pytest
 
-from skellytracker.core.detectors.mediapipe_holistic import (
+from skellytracker.core.detectors.keypoint_detectors.mediapipe.mediapipe_holistic import (
     GROUPS,
     POINT_NAMES,
     HolisticKeypoints,
@@ -99,7 +99,7 @@ def test_close_twice_and_run_after_close(test_image):
 _GC_ON_WORKER_THREAD = """
 import gc, threading
 import numpy as np
-from skellytracker.core.detectors.mediapipe_holistic import HolisticRunner
+from skellytracker.core.detectors.keypoint_detectors.mediapipe.mediapipe_holistic import HolisticRunner
 runner = HolisticRunner("image")
 runner.cycle = runner
 runner.run(np.zeros((64, 64, 3), np.uint8))

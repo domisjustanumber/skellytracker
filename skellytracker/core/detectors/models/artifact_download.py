@@ -9,7 +9,7 @@ from collections.abc import Iterator
 from pathlib import Path
 from typing import Any
 
-from skellytracker.core.detectors.model_download import ArtifactDownloadError
+from skellytracker.core.detectors.models.model_download import ArtifactDownloadError
 from skellytracker.core.eps._download import DownloadError, fetch, file_lock
 from skellytracker.core.model_spec import artifacts
 from skellytracker.core.model_spec.model import ArtifactSpec

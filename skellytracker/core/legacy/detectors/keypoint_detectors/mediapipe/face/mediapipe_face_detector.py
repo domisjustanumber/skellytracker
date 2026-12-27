@@ -8,7 +8,7 @@ from typing import Any, Literal
 import numpy as np
 from numpy.typing import NDArray
 
-from skellytracker.core.annotation.keypoint_annotator import KeypointAnnotator, KeypointAnnotatorConfig, StageAnnotationSchema
+from skellytracker.core.legacy.annotation.keypoint_annotator import KeypointAnnotator, KeypointAnnotatorConfig, StageAnnotationSchema
 from skellytracker.core.config.detector_configs import KeypointDetectorConfig
 from skellytracker.core.data_primitives import Keypoints
 from skellytracker.core.detectors.detection_context import DetectionContext
@@ -20,10 +20,10 @@ from skellytracker.core.detectors.metadata import EmptyMetadata
 from skellytracker.core.sessions.session import Session
 from skellytracker.core.detectors.keypoint_detectors._schema_loader import load_point_names
 from skellytracker.core.detectors.keypoint_detectors.mediapipe.mediapipe_model_manager import get_face_model_path
-from skellytracker.core.sessions.mediapipe_session import MediaPipeSession
-from skellytracker.core.detectors.keypoint_detectors.mediapipe.mediapipe_task import MediaPipeTask
+from skellytracker.core.legacy.sessions.mediapipe_session import MediaPipeSession
+from skellytracker.core.legacy.detectors.keypoint_detectors.mediapipe.mediapipe_task import MediaPipeTask
 
-_POINT_NAMES: tuple[str, ...] = load_point_names(Path(__file__).parent / "mediapipe_face_contour.yaml")
+_POINT_NAMES: tuple[str, ...] = load_point_names(Path(__file__).parents[5] / "detectors/keypoint_detectors/mediapipe/face/mediapipe_face_contour.yaml")
 
 # FaceLandmarker returns 478 points (468 mesh + 10 iris). Extract contour subset
 # by parsing the numeric index encoded in each name (e.g. "face_0033" → 33).
@@ -151,7 +151,7 @@ class MediapipeFaceKeypointDetector(KeypointDetector):
     @classmethod
     def connections(cls) -> tuple[tuple[str, str], ...]:
         from skellytracker.core.detectors.keypoint_detectors._schema_loader import load_connections
-        return load_connections(Path(__file__).parent / "mediapipe_face_contour.yaml")
+        return load_connections(Path(__file__).parents[5] / "detectors/keypoint_detectors/mediapipe/face/mediapipe_face_contour.yaml")
 
     @classmethod
     def create(
@@ -194,11 +194,11 @@ def _to_rgb(image: NDArray[np.uint8]) -> NDArray[np.uint8]:
 
 
 def run_demo(config: MediapipeFaceDetectorConfig | None = None, camera_index: int = 0) -> None:
-    from skellytracker.core.config.detection_stage_config import DetectionStageConfig
-    from skellytracker.core.config.tracker_config import TrackerConfig
-    from skellytracker.core.io.demo_manager import DemoManager
+    from skellytracker.core.legacy.config.detection_stage_config import DetectionStageConfig
+    from skellytracker.core.legacy.config.tracker_config import TrackerConfig
+    from skellytracker.core.legacy.io.demo_manager import DemoManager
 
-    from skellytracker.core.tracker.tracker import Tracker
+    from skellytracker.core.legacy.tracker.tracker import Tracker
     if config is None:
         config = MediapipeFaceDetectorConfig()
     session = MediaPipeSession.create()

@@ -9,7 +9,7 @@ from dataclasses import dataclass, field, replace
 from numpy.typing import NDArray
 import numpy as np
 
-from skellytracker.core.config.detection_stage_config import DetectionStageConfig
+from skellytracker.core.legacy.config.detection_stage_config import DetectionStageConfig
 from skellytracker.core.data_primitives import BoundingBox, Keypoints
 from skellytracker.core.detectors.detection_context import DetectionContext
 from skellytracker.core.detectors.detector_base_classes import (
@@ -20,16 +20,16 @@ from skellytracker.core.detectors.detector_base_classes import (
 )
 from skellytracker.core.data_primitives.observation import StageObservation
 from skellytracker.core.sessions.session import Session
-from skellytracker.core.temporal_processing.bbox_policy import BBoxPolicy, predict_bbox_from_keypoints
-from skellytracker.core.temporal_processing.bbox_smoothing import apply_bbox_one_euro
-from skellytracker.core.temporal_processing.temporal_processing_config import BBoxSmoothingConfig
-from skellytracker.core.temporal_processing.keypoint_filtering import (
+from skellytracker.core.legacy.temporal_processing.bbox_policy import BBoxPolicy, predict_bbox_from_keypoints
+from skellytracker.core.legacy.temporal_processing.bbox_smoothing import apply_bbox_one_euro
+from skellytracker.core.legacy.temporal_processing.temporal_processing_config import BBoxSmoothingConfig
+from skellytracker.core.legacy.temporal_processing.keypoint_filtering import (
     KalmanFilter,
     OneEuroFilter,
     make_keypoint_filter,
 )
-from skellytracker.core.temporal_processing.keypoint_reset_policy import KeypointResetPolicy
-from skellytracker.core.tracker.tracker_state import BBoxSmoothingState, KeypointSmoothingState, StageState
+from skellytracker.core.legacy.temporal_processing.keypoint_reset_policy import KeypointResetPolicy
+from skellytracker.core.legacy.tracker.tracker_state import BBoxSmoothingState, KeypointSmoothingState, StageState
 
 
 @dataclass
@@ -869,7 +869,7 @@ class DetectionStage:
                 children.append(child)
             stage_type = cls
             if any(getattr(d.config, "independent_hand_count", None) for d in keypoint_detectors):
-                from skellytracker.core.tracker.hand_tracking_stage import HandTrackingStage
+                from skellytracker.core.legacy.tracker.hand_tracking_stage import HandTrackingStage
                 if object_detector or children or len(keypoint_detectors) != 1:
                     raise ValueError("Independent hand tracking requires a single full-frame hand detector")
                 stage_type = HandTrackingStage

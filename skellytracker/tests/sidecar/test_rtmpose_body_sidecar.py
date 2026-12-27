@@ -13,11 +13,12 @@ import numpy as np
 import pytest
 from skellytracker.tests.sidecar.model_fixtures import cached_model_spec, assert_original_pose_processing
 
-from skellytracker.core.sidecar.loader import load_sidecar
+from skellytracker.core.legacy.sidecar.loader import load_sidecar
 
 _BODY_DIR = (
     Path(__file__).resolve().parents[2]
     / "core"
+    / "legacy"
     / "detectors"
     / "keypoint_detectors"
     / "rtmpose"
@@ -64,11 +65,11 @@ class TestRTMPoseBodySidecarValidation:
 class TestRTMPoseBodyParityAgainstOriginalProcessing:
     def test_detect_matches_original_processing_by_name(self, model_name, test_image):
         pytest.importorskip("onnxruntime", reason="onnxruntime not installed")
-        from skellytracker.core.detectors.keypoint_detectors.rtmpose.body.rtmpose_body_detector import (
+        from skellytracker.core.legacy.detectors.keypoint_detectors.rtmpose.body.rtmpose_body_detector import (
             RTMPoseBodyDetector,
             RTMPoseBodyDetectorConfig,
         )
-        from skellytracker.core.sessions.onnx_session import (
+        from skellytracker.core.legacy.sessions.onnx_session import (
             OnnxSession,
             OnnxSessionConfig,
         )
@@ -97,19 +98,19 @@ def _fake_response(body: bytes) -> MagicMock:
 
 class TestRTMPoseBodyModelSpecVerification:
     def test_model_spec_performs_no_network_io(self):
-        from skellytracker.core.detectors.keypoint_detectors.rtmpose.body.rtmpose_body_detector import (
+        from skellytracker.core.legacy.detectors.keypoint_detectors.rtmpose.body.rtmpose_body_detector import (
             RTMPoseBodyDetector,
         )
 
         with patch(
-            "skellytracker.core.sessions.model_registry.requests.get"
+            "skellytracker.core.legacy.sessions.model_registry.requests.get"
         ) as mock_get:
             for model_name in _MODEL_NAMES:
                 RTMPoseBodyDetector.model_spec(model_name)
         mock_get.assert_not_called()
 
     def test_model_spec_populates_expected_filename_and_sha256(self):
-        from skellytracker.core.detectors.keypoint_detectors.rtmpose.body.rtmpose_body_detector import (
+        from skellytracker.core.legacy.detectors.keypoint_detectors.rtmpose.body.rtmpose_body_detector import (
             RTMPoseBodyDetector,
         )
 
@@ -131,10 +132,10 @@ class TestRTMPoseBodyModelSpecVerification:
         import io
         import zipfile
 
-        from skellytracker.core.detectors.keypoint_detectors.rtmpose.body.rtmpose_body_detector import (
+        from skellytracker.core.legacy.detectors.keypoint_detectors.rtmpose.body.rtmpose_body_detector import (
             RTMPoseBodyDetector,
         )
-        from skellytracker.core.sessions.model_registry import resolve_model_path
+        from skellytracker.core.legacy.sessions.model_registry import resolve_model_path
 
         spec = RTMPoseBodyDetector.model_spec("rtmpose-s_256x192")
         onnx_bytes = b"fake-onnx-inside-zip"
@@ -145,7 +146,7 @@ class TestRTMPoseBodyModelSpecVerification:
         digest = hashlib.sha256(zip_bytes).hexdigest()
 
         with patch(
-            "skellytracker.core.sessions.model_registry.requests.get",
+            "skellytracker.core.legacy.sessions.model_registry.requests.get",
             return_value=_fake_response(zip_bytes),
         ):
             path = resolve_model_path(
@@ -158,10 +159,10 @@ class TestRTMPoseBodyModelSpecVerification:
         assert path.name == spec.expected_filename
 
     def test_resolve_model_path_rejects_mismatched_sha256(self, tmp_path):
-        from skellytracker.core.detectors.keypoint_detectors.rtmpose.body.rtmpose_body_detector import (
+        from skellytracker.core.legacy.detectors.keypoint_detectors.rtmpose.body.rtmpose_body_detector import (
             RTMPoseBodyDetector,
         )
-        from skellytracker.core.sessions.model_registry import (
+        from skellytracker.core.legacy.sessions.model_registry import (
             ModelIntegrityError,
             resolve_model_path,
         )
@@ -170,7 +171,7 @@ class TestRTMPoseBodyModelSpecVerification:
         body = b"fake-zip-bytes-for-body"
 
         with patch(
-            "skellytracker.core.sessions.model_registry.requests.get",
+            "skellytracker.core.legacy.sessions.model_registry.requests.get",
             return_value=_fake_response(body),
         ):
             with pytest.raises(ModelIntegrityError):

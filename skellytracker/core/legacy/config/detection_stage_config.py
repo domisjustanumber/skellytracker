@@ -6,7 +6,7 @@ from skellytracker.core.config.detector_configs import (
     KeypointDetectorConfig,
     ObjectDetectorConfig,
 )
-from skellytracker.core.temporal_processing.temporal_processing_config import (
+from skellytracker.core.legacy.temporal_processing.temporal_processing_config import (
     BBoxPolicyConfig,
     BBoxSmoothingConfig,
     KalmanKeypointSmoothingConfig,
@@ -43,14 +43,14 @@ def _restore_detector_config(value, *, keypoint: bool):
     if not isinstance(value, dict):
         return value
     # Register built-ins without constructing sessions or loading model assets.
-    import skellytracker.core.detectors.keypoint_detectors.dlc
-    import skellytracker.core.detectors.keypoint_detectors.aruco
-    import skellytracker.core.detectors.keypoint_detectors.charuco
+    import skellytracker.core.legacy.detectors.keypoint_detectors.dlc
+    import skellytracker.core.detectors.marker_detectors.aruco
+    import skellytracker.core.detectors.marker_detectors.charuco
     import skellytracker.core.detectors.keypoint_detectors.mediapipe
-    import skellytracker.core.detectors.keypoint_detectors.rtmw.wholebody.rtmw_wholebody_detector
-    import skellytracker.core.detectors.keypoint_detectors.rtmpose
+    import skellytracker.core.legacy.detectors.keypoint_detectors.rtmw.wholebody.rtmw_wholebody_detector
+    import skellytracker.core.legacy.detectors.keypoint_detectors.rtmpose
     if not keypoint:
-        import skellytracker.core.detectors.object_detectors.yolox
+        import skellytracker.core.legacy.detectors.object_detectors.yolox
     from typing import get_type_hints
     from skellytracker.core.detectors.detector_base_classes import (
         KEYPOINT_DETECTOR_REGISTRY, OBJECT_DETECTOR_REGISTRY,

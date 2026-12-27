@@ -2,11 +2,11 @@
 
 from pathlib import Path
 
-from skellytracker.core.config.tracker_config import TrackerConfig
-from skellytracker.core.detectors.keypoint_detectors.mediapipe_onnx.hand_detector import (
+from skellytracker.core.legacy.config.tracker_config import TrackerConfig
+from skellytracker.core.legacy.detectors.keypoint_detectors.mediapipe_onnx.hand_detector import (
     OnnxHandDetectorConfig,
 )
-from skellytracker.core.tracker.tracker_presets import combined_tracker_config
+from skellytracker.core.legacy.tracker.tracker_presets import combined_tracker_config
 
 
 def experimental_tracker_config(

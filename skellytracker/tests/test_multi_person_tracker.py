@@ -13,10 +13,10 @@ from skellytracker.core.data_primitives.keypoints import Keypoints
 from skellytracker.core.detectors.detection_context import DetectionContext
 from skellytracker.core.detectors.detector_base_classes import KeypointDetector, ObjectDetector
 from skellytracker.core.sessions.session import Session
-from skellytracker.core.temporal_processing.multi_person_config import MultiPersonTrackingConfig
-from skellytracker.core.tracker.detection_stage import DetectionStage
-from skellytracker.core.tracker.multi_person_tracker import MultiPersonTracker
-from skellytracker.core.tracker.person_track import PersonTrackState
+from skellytracker.core.legacy.temporal_processing.multi_person_config import MultiPersonTrackingConfig
+from skellytracker.core.legacy.tracker.detection_stage import DetectionStage
+from skellytracker.core.legacy.tracker.multi_person_tracker import MultiPersonTracker
+from skellytracker.core.legacy.tracker.person_track import PersonTrackState
 
 
 class _FakeObjectDetectorConfig(ObjectDetectorConfig):

@@ -91,7 +91,7 @@ class ModelSourceEntry:
 
 
 def _beside_user_root(user_root: Path | str | None) -> Path:
-    from skellytracker.core.detectors.catalog import (
+    from skellytracker.core.detectors.models.catalog import (
         resolve_user_root,  # the catalog imports this module
     )
 

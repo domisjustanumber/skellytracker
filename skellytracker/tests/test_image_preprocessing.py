@@ -6,18 +6,18 @@ import cv2
 import numpy as np
 import pytest
 
-from skellytracker.core.detectors.processing.image_preprocessing import (
+from skellytracker.core.legacy.detectors.processing.image_preprocessing import (
     build_normalization_fn,
     fit_preprocess,
     letterbox_preprocess,
     preprocess_image,
     resolve_normalization_mode,
 )
-from skellytracker.core.detectors.processing.affine_crop import (
+from skellytracker.core.legacy.detectors.processing.affine_crop import (
     bbox_xyxy2cs,
     top_down_affine,
 )
-from skellytracker.core.sidecar.model import InputSpec
+from skellytracker.core.legacy.sidecar.model import InputSpec
 
 class TestLetterboxPreprocess:
     def test_output_shape_matches_target(self):

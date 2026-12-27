@@ -5,8 +5,8 @@ import pytest
 
 from skellytracker.core.data_primitives.bounding_box import BoundingBox
 from skellytracker.core.data_primitives.keypoints import Keypoints
-from skellytracker.core.temporal_processing.multi_person_config import MultiPersonTrackingConfig
-from skellytracker.core.temporal_processing.track_association import (
+from skellytracker.core.legacy.temporal_processing.multi_person_config import MultiPersonTrackingConfig
+from skellytracker.core.legacy.temporal_processing.track_association import (
     associate,
     combined_cost_matrix,
     iou,

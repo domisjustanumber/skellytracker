@@ -25,8 +25,11 @@ from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path, PurePosixPath
 
-from skellytracker.core.detectors import sources
-from skellytracker.core.detectors.sources import ModelSourceEntry, ModelSourceError
+from skellytracker.core.detectors.models import sources
+from skellytracker.core.detectors.models.sources import (
+    ModelSourceEntry,
+    ModelSourceError,
+)
 from skellytracker.core.eps._download import DownloadError, https_opener
 
 MAX_FILE_BYTES = 1 << 20

@@ -1,4 +1,4 @@
-"""Tests for skellytracker.core.sidecar.resolution — pure $ref/base/deep-merge logic.
+"""Tests for skellytracker.core.legacy.sidecar.resolution — pure $ref/base/deep-merge logic.
 
 Fixture files are written to `tmp_path` per test (acting as `{cache_dir}`)
 rather than checked into the repo, so each test's directory tree is visible
@@ -12,8 +12,8 @@ from pathlib import Path
 import pytest
 import yaml
 
-from skellytracker.core.sidecar.errors import SidecarParseError, SidecarRefError
-from skellytracker.core.sidecar.resolution import (
+from skellytracker.core.legacy.sidecar.errors import SidecarParseError, SidecarRefError
+from skellytracker.core.legacy.sidecar.resolution import (
     _deep_merge,
     resolve_sidecar_composition,
 )

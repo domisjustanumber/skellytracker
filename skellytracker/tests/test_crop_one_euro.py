@@ -6,11 +6,11 @@ import pytest
 from skellytracker.core.data_primitives.bounding_box import BoundingBox
 from skellytracker.core.detectors.detection_context import DetectionContext
 from skellytracker.core.detectors.detector_base_classes import ObjectDetector
-from skellytracker.core.temporal_processing.bbox_smoothing import apply_bbox_one_euro
-from skellytracker.core.temporal_processing.one_euro_array import OneEuroWorkspace, one_euro_step
-from skellytracker.core.temporal_processing.temporal_processing_config import BBoxSmoothingConfig
-from skellytracker.core.tracker.detection_stage import DetectionStage
-from skellytracker.core.tracker.tracker_state import BBoxSmoothingState, StageState
+from skellytracker.core.legacy.temporal_processing.bbox_smoothing import apply_bbox_one_euro
+from skellytracker.core.legacy.temporal_processing.one_euro_array import OneEuroWorkspace, one_euro_step
+from skellytracker.core.legacy.temporal_processing.temporal_processing_config import BBoxSmoothingConfig
+from skellytracker.core.legacy.tracker.detection_stage import DetectionStage
+from skellytracker.core.legacy.tracker.tracker_state import BBoxSmoothingState, StageState
 
 
 def test_array_filter_matches_scalar_equations_and_reuses_workspace():

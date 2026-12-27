@@ -13,7 +13,7 @@ from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
-from skellytracker.core.detectors import sources
+from skellytracker.core.detectors.models import sources
 from skellytracker.core.io.pipeline_observations import (
     ObservationLayout,
     observation_layout,
@@ -167,7 +167,7 @@ def refresh_pipeline_offers(user_root: Path | str | None = None, *, wanted: str 
     source = next((source for source in sources.list_model_sources(user_root) if source.name == EXPERIMENTAL_SOURCE), None)
     if source is None or (wanted is None and source.fetched_at and datetime.now(UTC) - datetime.fromisoformat(source.fetched_at) < REFRESH_AFTER):
         return None
-    from skellytracker.core.detectors.source_refresh import refresh_model_source
+    from skellytracker.core.detectors.models.source_refresh import refresh_model_source
     try:
         refresh_model_source(EXPERIMENTAL_SOURCE, user_root)
     except Exception as exc:  # noqa: BLE001 - a computer with no network still tracks, and the user sees why the pipeline is absent

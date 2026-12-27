@@ -5,18 +5,18 @@ from unittest.mock import Mock
 import numpy as np
 import pytest
 
-from skellytracker.core.config.detection_stage_config import DetectionStageConfig
 from skellytracker.core.detectors.detection_context import DetectionContext
-from skellytracker.core.sessions.mediapipe_session import MediaPipeSession
-from skellytracker.core.tracker.detection_stage import DetectionStage
-from skellytracker.core.tracker.tracker_state import StageState
+from skellytracker.core.legacy.config.detection_stage_config import DetectionStageConfig
+from skellytracker.core.legacy.sessions.mediapipe_session import MediaPipeSession
+from skellytracker.core.legacy.tracker.detection_stage import DetectionStage
+from skellytracker.core.legacy.tracker.tracker_state import StageState
 
 
 @pytest.mark.parametrize("folder,name", [("hands", "Hand"), ("body", "Pose"), ("face", "Face")])
 def test_native_tasks_created_only_for_used_camera_streams(folder, name, monkeypatch):
     from mediapipe.tasks.python import vision
     module = importlib.import_module(
-        f"skellytracker.core.detectors.keypoint_detectors.mediapipe.{folder}.mediapipe_{name.lower()}_detector")
+        f"skellytracker.core.legacy.detectors.keypoint_detectors.mediapipe.{folder}.mediapipe_{name.lower()}_detector")
     native_tasks = []
 
     def create_task(options):

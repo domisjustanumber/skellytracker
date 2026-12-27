@@ -2,35 +2,35 @@
 
 Usage::
 
-    uv run python -m skellytracker.core.detectors.keypoint_detectors.rtmpose.body.run_demo
-    uv run python -m skellytracker.core.detectors.keypoint_detectors.rtmpose.body.run_demo --camera 1
-    uv run python -m skellytracker.core.detectors.keypoint_detectors.rtmpose.body.run_demo --model rtmpose-s_256x192
-    uv run python -m skellytracker.core.detectors.keypoint_detectors.rtmpose.body.run_demo --provider cpu
-    uv run python -m skellytracker.core.detectors.keypoint_detectors.rtmpose.body.run_demo --no-detector
+    uv run python -m skellytracker.core.legacy.detectors.keypoint_detectors.rtmpose.body.run_demo
+    uv run python -m skellytracker.core.legacy.detectors.keypoint_detectors.rtmpose.body.run_demo --camera 1
+    uv run python -m skellytracker.core.legacy.detectors.keypoint_detectors.rtmpose.body.run_demo --model rtmpose-s_256x192
+    uv run python -m skellytracker.core.legacy.detectors.keypoint_detectors.rtmpose.body.run_demo --provider cpu
+    uv run python -m skellytracker.core.legacy.detectors.keypoint_detectors.rtmpose.body.run_demo --no-detector
 """
 from __future__ import annotations
 
 import argparse
 
-from skellytracker.core.annotation.keypoint_annotator import (
+from skellytracker.core.legacy.annotation.keypoint_annotator import (
     KeypointAnnotator,
     KeypointAnnotatorConfig,
     StageAnnotationSchema,
 )
-from skellytracker.core.config.detection_stage_config import DetectionStageConfig
-from skellytracker.core.config.tracker_config import TrackerConfig
-from skellytracker.core.io.demo_manager import DemoManager
-from skellytracker.core.detectors.keypoint_detectors.rtmpose.body.rtmpose_body_detector import (
+from skellytracker.core.legacy.config.detection_stage_config import DetectionStageConfig
+from skellytracker.core.legacy.config.tracker_config import TrackerConfig
+from skellytracker.core.legacy.io.demo_manager import DemoManager
+from skellytracker.core.legacy.detectors.keypoint_detectors.rtmpose.body.rtmpose_body_detector import (
     RTMPoseBodyDetector,
     RTMPoseBodyDetectorConfig,
 )
-from skellytracker.core.detectors.object_detectors.yolox.yolox_person_detector import (
+from skellytracker.core.legacy.detectors.object_detectors.yolox.yolox_person_detector import (
     YoloxPersonDetector,
     YoloxPersonDetectorConfig,
 )
-from skellytracker.core.sessions.execution_provider_name import ExecutionProviderName
-from skellytracker.core.sessions.onnx_session import OnnxSession, OnnxSessionConfig
-from skellytracker.core.tracker.tracker import Tracker
+from skellytracker.core.legacy.sessions.execution_provider_name import ExecutionProviderName
+from skellytracker.core.legacy.sessions.onnx_session import OnnxSession, OnnxSessionConfig
+from skellytracker.core.legacy.tracker.tracker import Tracker
 
 
 def build_body_demo(

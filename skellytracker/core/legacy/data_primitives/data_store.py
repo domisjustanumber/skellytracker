@@ -8,7 +8,7 @@ from typing import Literal
 import numpy as np
 from numpy.typing import NDArray
 
-from skellytracker.core.data_primitives.multi_person_observation import MultiPersonObservation
+from skellytracker.core.legacy.data_primitives.multi_person_observation import MultiPersonObservation
 from skellytracker.core.data_primitives.observation import Observation
 
 

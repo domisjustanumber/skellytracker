@@ -12,7 +12,7 @@ import numpy as np
 from numpy.typing import NDArray
 
 from skellytracker.core.pipelines._runtime.context import FrameContext
-from skellytracker.core.pipelines.params import GateParams
+from skellytracker.core.pipelines.nodes.params import GateParams
 from skellytracker.core.pipelines.values import (
     InstanceBoxes,
     InstanceKeypoints,

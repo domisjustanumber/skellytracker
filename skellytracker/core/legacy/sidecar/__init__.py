@@ -1,4 +1,4 @@
-from skellytracker.core.sidecar.errors import (
+from skellytracker.core.legacy.sidecar.errors import (
     SidecarBaseError,
     SidecarError,
     SidecarParseError,
@@ -6,8 +6,8 @@ from skellytracker.core.sidecar.errors import (
     SidecarSchemaVersionError,
     SidecarValidationError,
 )
-from skellytracker.core.sidecar.loader import load_sidecar
-from skellytracker.core.sidecar.model import SidecarModel, SizeSpec
+from skellytracker.core.legacy.sidecar.loader import load_sidecar
+from skellytracker.core.legacy.sidecar.model import SidecarModel, SizeSpec
 
 __all__ = [
     "SidecarBaseError",

@@ -6,8 +6,8 @@ from pathlib import Path
 
 import pytest
 
-from skellytracker.core.sessions.model_registry import DEFAULT_CACHE_DIR, ModelSource
-from skellytracker.core.sessions.onnx_model_spec import OnnxModelSpec
+from skellytracker.core.legacy.sessions.model_registry import DEFAULT_CACHE_DIR, ModelSource
+from skellytracker.core.legacy.sessions.onnx_model_spec import OnnxModelSpec
 
 
 def cached_model_spec(spec: OnnxModelSpec) -> OnnxModelSpec:
@@ -31,7 +31,7 @@ def assert_original_pose_processing(detector, image, native_names):
     while keeping inference configuration and the raw-score contract explicit.
     """
     import numpy as np
-    from skellytracker.core.detectors.keypoint_detectors.rtmpose.rtmpose_preprocessing import (
+    from skellytracker.core.legacy.detectors.keypoint_detectors.rtmpose.rtmpose_preprocessing import (
         rtmpose_letterbox_preprocess,
         rtmpose_letterbox_postprocess,
     )

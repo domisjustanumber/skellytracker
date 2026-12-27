@@ -31,7 +31,7 @@ def check_onnx(
     provider_options = {}
     if provider == "CUDAExecutionProvider":
         if tracker_runtime and sys.platform == "win32":
-            from skellytracker.core.sessions.onnx_session import (
+            from skellytracker.core.legacy.sessions.onnx_session import (
                 _load_nvidia_dlls_on_windows,
             )
 

@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from skellytracker.core.temporal_processing.temporal_processing_config import (
+from skellytracker.core.legacy.temporal_processing.temporal_processing_config import (
     KeypointResetPolicyConfig,
 )
 

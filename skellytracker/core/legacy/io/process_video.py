@@ -26,10 +26,10 @@ import numpy as np
 from tqdm import tqdm
 
 from skellytracker.core.annotation.annotator import Annotator
-from skellytracker.core.data_primitives.data_store import DataStore
 from skellytracker.core.io.processing_timer import ProcessingTimer
-from skellytracker.core.tracker.tracker import Tracker
-from skellytracker.core.tracker.tracker_state import TrackerState
+from skellytracker.core.legacy.data_primitives.data_store import DataStore
+from skellytracker.core.legacy.tracker.tracker import Tracker
+from skellytracker.core.legacy.tracker.tracker_state import TrackerState
 
 logger = logging.getLogger(__name__)
 

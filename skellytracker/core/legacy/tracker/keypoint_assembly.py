@@ -3,9 +3,11 @@ from dataclasses import dataclass
 
 import numpy as np
 
-from skellytracker.core.config.keypoint_assembly_config import KeypointAssemblyConfig
 from skellytracker.core.data_primitives.keypoints import Keypoints
 from skellytracker.core.data_primitives.observation import Observation, StageObservation
+from skellytracker.core.legacy.config.keypoint_assembly_config import (
+    KeypointAssemblyConfig,
+)
 
 
 @dataclass(frozen=True)

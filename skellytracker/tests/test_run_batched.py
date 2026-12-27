@@ -24,18 +24,18 @@ import pytest
 # must happen before those imports to avoid a collection-time ImportError.
 pytest.importorskip("onnxruntime", reason="onnxruntime not installed")
 
-from skellytracker.core.detectors.object_detectors.yolox.yolox_person_detector import (  # noqa: E402
+from skellytracker.core.legacy.detectors.object_detectors.yolox.yolox_person_detector import (  # noqa: E402
     YoloxPersonDetector,
     YoloxPersonDetectorConfig,
 )
-from skellytracker.core.detectors.keypoint_detectors.rtmpose.wholebody.rtmpose_wholebody_detector import (  # noqa: E402
+from skellytracker.core.legacy.detectors.keypoint_detectors.rtmpose.wholebody.rtmpose_wholebody_detector import (  # noqa: E402
     RTMPoseKeypointDetector,
     RTMPoseDetectorConfig,
 )
 from skellytracker.core.detectors.metadata import YoloxMetadata, RTMPoseMetadata  # noqa: E402
 
-import skellytracker.core.detectors.object_detectors.yolox  # noqa: F401, E402 — registry
-import skellytracker.core.detectors.keypoint_detectors.rtmpose  # noqa: F401, E402 — registry
+import skellytracker.core.legacy.detectors.object_detectors.yolox  # noqa: F401, E402 — registry
+import skellytracker.core.legacy.detectors.keypoint_detectors.rtmpose  # noqa: F401, E402 — registry
 
 
 def _two_cam(image: np.ndarray) -> dict[str, np.ndarray]:
@@ -46,7 +46,7 @@ class TestYoloxPreprocess:
     @pytest.fixture(scope="class")
     @classmethod
     def detector(cls):
-        from skellytracker.core.sessions.onnx_session import (
+        from skellytracker.core.legacy.sessions.onnx_session import (
             OnnxSession,
             OnnxSessionConfig,
         )
@@ -97,7 +97,7 @@ class TestRTMPosePreprocess:
     @pytest.fixture(scope="class")
     @classmethod
     def detector(cls):
-        from skellytracker.core.sessions.onnx_session import (
+        from skellytracker.core.legacy.sessions.onnx_session import (
             OnnxSession,
             OnnxSessionConfig,
         )
@@ -141,7 +141,7 @@ class TestRTMPosePreprocess:
 
 @pytest.fixture(scope="module")
 def yolox_session_n1():
-    from skellytracker.core.sessions.onnx_session import OnnxSession, OnnxSessionConfig
+    from skellytracker.core.legacy.sessions.onnx_session import OnnxSession, OnnxSessionConfig
 
     cfg = OnnxSessionConfig(
         execution_provider="cpu",
@@ -155,7 +155,7 @@ def yolox_session_n1():
 
 @pytest.fixture(scope="module")
 def yolox_session_n2():
-    from skellytracker.core.sessions.onnx_session import OnnxSession, OnnxSessionConfig
+    from skellytracker.core.legacy.sessions.onnx_session import OnnxSession, OnnxSessionConfig
 
     cfg = OnnxSessionConfig(
         execution_provider="cpu",
@@ -169,7 +169,7 @@ def yolox_session_n2():
 
 @pytest.fixture(scope="module")
 def rtmpose_session_n2():
-    from skellytracker.core.sessions.onnx_session import OnnxSession, OnnxSessionConfig
+    from skellytracker.core.legacy.sessions.onnx_session import OnnxSession, OnnxSessionConfig
 
     cfg = OnnxSessionConfig(
         execution_provider="cpu",
@@ -184,7 +184,7 @@ def rtmpose_session_n2():
 @pytest.fixture(scope="module")
 def combined_session_n2():
     """Single session holding both YOLOX and RTMPose at batch_size=2."""
-    from skellytracker.core.sessions.onnx_session import OnnxSession, OnnxSessionConfig
+    from skellytracker.core.legacy.sessions.onnx_session import OnnxSession, OnnxSessionConfig
 
     cfg = OnnxSessionConfig(
         execution_provider="cpu",
@@ -269,7 +269,7 @@ class TestRunBatchedYolox:
 class TestRunBatchedRTMPose:
     @pytest.mark.skipif(sys.platform != "darwin", reason="Requires macOS CoreML")
     def test_coreml_partial_batches_match_full_batch(self, test_image):
-        from skellytracker.core.sessions.onnx_session import OnnxSession, OnnxSessionConfig
+        from skellytracker.core.legacy.sessions.onnx_session import OnnxSession, OnnxSessionConfig
 
         spec = RTMPoseKeypointDetector.model_spec("rtmw-x-l_256x192")
         session = OnnxSession.create(OnnxSessionConfig(
@@ -338,8 +338,8 @@ class TestDetectionStageBatch:
     @pytest.fixture(scope="class")
     @classmethod
     def stage_and_session(cls, combined_session_n2):
-        from skellytracker.core.tracker.detection_stage import DetectionStage
-        from skellytracker.core.config.detection_stage_config import DetectionStageConfig as StageConfig
+        from skellytracker.core.legacy.tracker.detection_stage import DetectionStage
+        from skellytracker.core.legacy.config.detection_stage_config import DetectionStageConfig as StageConfig
 
         stage = DetectionStage.create(
             StageConfig(
@@ -352,7 +352,7 @@ class TestDetectionStageBatch:
         return stage, combined_session_n2
 
     def test_run_batch_returns_obs_per_camera(self, stage_and_session, test_image):
-        from skellytracker.core.tracker.tracker_state import StageState
+        from skellytracker.core.legacy.tracker.tracker_state import StageState
         from skellytracker.core.detectors.detection_context import DetectionContext
 
         stage, _ = stage_and_session
@@ -365,7 +365,7 @@ class TestDetectionStageBatch:
         assert set(states_batch.keys()) == {"cam0", "cam1"}
 
     def test_run_batch_keypoints_133_per_camera(self, stage_and_session, test_image):
-        from skellytracker.core.tracker.tracker_state import StageState
+        from skellytracker.core.legacy.tracker.tracker_state import StageState
         from skellytracker.core.detectors.detection_context import DetectionContext
 
         stage, _ = stage_and_session
@@ -380,7 +380,7 @@ class TestDetectionStageBatch:
             assert kpts.xyz.shape == (133, 3), f"{cam_id}: expected (133, 3)"
 
     def test_run_batch_states_are_independent(self, stage_and_session, test_image):
-        from skellytracker.core.tracker.tracker_state import StageState
+        from skellytracker.core.legacy.tracker.tracker_state import StageState
         from skellytracker.core.detectors.detection_context import DetectionContext
 
         stage, _ = stage_and_session
@@ -394,7 +394,7 @@ class TestDetectionStageBatch:
     def test_run_batch_reuses_persistent_executor_across_calls(self, stage_and_session, test_image):
         """The stage's thread pool should be created once and reused, not
         recreated per call — repeated calls must keep working correctly."""
-        from skellytracker.core.tracker.tracker_state import StageState
+        from skellytracker.core.legacy.tracker.tracker_state import StageState
         from skellytracker.core.detectors.detection_context import DetectionContext
 
         stage, _ = stage_and_session
@@ -417,9 +417,9 @@ class TestDetectionStageBatch:
         # Build a stage of its own (rather than reusing the class-scoped
         # `stage_and_session` fixture) since close() tears down its detectors
         # and would break the other tests sharing that fixture.
-        from skellytracker.core.tracker.tracker_state import StageState
-        from skellytracker.core.tracker.detection_stage import DetectionStage
-        from skellytracker.core.config.detection_stage_config import DetectionStageConfig as StageConfig
+        from skellytracker.core.legacy.tracker.tracker_state import StageState
+        from skellytracker.core.legacy.tracker.detection_stage import DetectionStage
+        from skellytracker.core.legacy.config.detection_stage_config import DetectionStageConfig as StageConfig
         from skellytracker.core.detectors.detection_context import DetectionContext
 
         stage = DetectionStage.create(

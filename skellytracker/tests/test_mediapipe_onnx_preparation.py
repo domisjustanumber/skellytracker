@@ -6,7 +6,7 @@ import os
 import numpy as np
 import pytest
 
-from skellytracker.core.detectors.keypoint_detectors.mediapipe_onnx.model_preparation import (
+from skellytracker.core.legacy.detectors.keypoint_detectors.mediapipe_onnx.model_preparation import (
     CANDIDATE_HASHES,
     prepare_candidate_model,
 )

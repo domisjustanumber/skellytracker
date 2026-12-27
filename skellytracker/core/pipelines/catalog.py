@@ -26,8 +26,8 @@ from typing import Any
 
 from packaging.version import InvalidVersion, Version
 
-from skellytracker.core.detectors import sources
-from skellytracker.core.detectors.catalog import (
+from skellytracker.core.detectors.models import sources
+from skellytracker.core.detectors.models.catalog import (
     DEFAULT_CHANNELS,
     RESERVED_SOURCE,
     DetectorNotFoundError,

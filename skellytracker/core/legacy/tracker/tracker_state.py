@@ -7,7 +7,9 @@ from numpy.typing import NDArray
 
 from skellytracker.core.data_primitives.bounding_box import BoundingBox
 from skellytracker.core.data_primitives.keypoints import Keypoints
-from skellytracker.core.temporal_processing.one_euro_array import OneEuroWorkspace
+from skellytracker.core.legacy.temporal_processing.one_euro_array import (
+    OneEuroWorkspace,
+)
 
 
 @dataclass

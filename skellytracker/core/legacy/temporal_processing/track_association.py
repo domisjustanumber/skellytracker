@@ -8,7 +8,7 @@ from scipy.optimize import linear_sum_assignment
 
 from skellytracker.core.data_primitives.bounding_box import BoundingBox
 from skellytracker.core.data_primitives.keypoints import Keypoints
-from skellytracker.core.temporal_processing.multi_person_config import (
+from skellytracker.core.legacy.temporal_processing.multi_person_config import (
     MultiPersonTrackingConfig,
 )
 

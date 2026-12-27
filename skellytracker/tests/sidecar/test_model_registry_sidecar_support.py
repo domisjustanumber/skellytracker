@@ -12,7 +12,7 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 
-from skellytracker.core.sessions.model_registry import (
+from skellytracker.core.legacy.sessions.model_registry import (
     ModelIntegrityError,
     ModelSource,
     resolve_model_path,
@@ -31,7 +31,7 @@ class TestExpectedFilename:
     def test_onnx_download_uses_expected_filename_not_url_tail(self, tmp_path: Path):
         body = b"fake-onnx-bytes"
         with patch(
-            "skellytracker.core.sessions.model_registry.requests.get",
+            "skellytracker.core.legacy.sessions.model_registry.requests.get",
             return_value=_fake_response(body),
         ):
             path = resolve_model_path(
@@ -52,7 +52,7 @@ class TestExpectedFilename:
         zip_bytes = buf.getvalue()
 
         with patch(
-            "skellytracker.core.sessions.model_registry.requests.get",
+            "skellytracker.core.legacy.sessions.model_registry.requests.get",
             return_value=_fake_response(zip_bytes),
         ):
             path = resolve_model_path(
@@ -69,7 +69,7 @@ class TestExpectedSha256:
         body = b"fake-onnx-bytes"
         digest = hashlib.sha256(body).hexdigest()
         with patch(
-            "skellytracker.core.sessions.model_registry.requests.get",
+            "skellytracker.core.legacy.sessions.model_registry.requests.get",
             return_value=_fake_response(body),
         ):
             path = resolve_model_path(
@@ -83,7 +83,7 @@ class TestExpectedSha256:
         body = b"fake-onnx-bytes"
         wrong_digest = "0" * 64
         with patch(
-            "skellytracker.core.sessions.model_registry.requests.get",
+            "skellytracker.core.legacy.sessions.model_registry.requests.get",
             return_value=_fake_response(body),
         ):
             with pytest.raises(ModelIntegrityError):
@@ -97,7 +97,7 @@ class TestExpectedSha256:
     def test_sha256_check_skipped_when_not_provided(self, tmp_path: Path):
         body = b"fake-onnx-bytes"
         with patch(
-            "skellytracker.core.sessions.model_registry.requests.get",
+            "skellytracker.core.legacy.sessions.model_registry.requests.get",
             return_value=_fake_response(body),
         ):
             path = resolve_model_path(

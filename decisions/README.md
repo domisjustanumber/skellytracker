@@ -11,7 +11,7 @@ The decisions about the format of a sidecar or of a pipeline file are in the log
 [spec log](https://github.com/domisjustanumber/skellyspecs/blob/1e971bf9a5eb1920d55557f20016cc67285690be/model-sidecars/decisions/README.md) and the
 [pipeline spec log](https://github.com/domisjustanumber/skellyspecs/blob/1e971bf9a5eb1920d55557f20016cc67285690be/tracker-pipelines/decisions/README.md). Code that
 cites one of them names it `skellyspecs ADR-XXXX`. The one exception is ADR-HB6X in
-`core/pipelines/params.py`: that text is also in the pipeline schema of skellyspecs.
+`core/pipelines/nodes/params.py`: that text is also in the pipeline schema of skellyspecs.
 
 ## Index
 

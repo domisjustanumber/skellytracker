@@ -5,9 +5,9 @@ from dataclasses import dataclass, field
 from threading import get_ident
 
 from skellytracker.core.config.session_config import SessionConfig
-from skellytracker.core.config.tracker_config import TrackerConfig
+from skellytracker.core.legacy.config.tracker_config import TrackerConfig
+from skellytracker.core.legacy.tracker.tracker import Tracker
 from skellytracker.core.sessions.session import Session
-from skellytracker.core.tracker.tracker import Tracker
 
 
 @dataclass(frozen=True, slots=True)

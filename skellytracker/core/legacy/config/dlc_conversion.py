@@ -31,14 +31,14 @@ def converter_python(python_executable: str | None = None) -> str:
         if not configured.is_absolute() or not configured.is_file():
             raise ValueError(f'Configured converter Python no longer exists: {configured}. Update {setting}.')
         return str(configured)
-    tools = Path(__file__).resolve().parents[3] / 'tools' / 'dlc_inference'
+    tools = Path(__file__).resolve().parents[4] / 'tools' / 'dlc_inference'
     adjacent = tools / '.venv' / ('Scripts/python.exe' if os.name == 'nt' else 'bin/python')
     return str(adjacent) if adjacent.is_file() else sys.executable
 
 
 def dlc_conversion_readiness(*, python_executable: str | None = None) -> dict:
     """Inspect optional conversion dependencies without importing them in Core."""
-    default_script = Path(__file__).resolve().parents[3] / "tools/dlc_inference/export_model.py"
+    default_script = Path(__file__).resolve().parents[4] / "tools/dlc_inference/export_model.py"
     script = Path(os.environ.get("SKELLYTRACKER_DLC_EXPORT_SCRIPT", str(default_script)))
     status = {"available": False, "supported_model": "DLC PyTorch single-subject ResNet50 GroupNorm",
               "missing_packages": [], "detail": ""}
@@ -72,14 +72,14 @@ def convert_dlc_model(request: DlcConversionRequest, output_directory: Path, *,
     configure SKELLYTRACKER_DLC_EXPORT_SCRIPT to its separately installed location.
     """
     if request.checkpoint_path is None or request.pose_config_path is None or request.image_height is None or request.image_width is None:
-        from skellytracker.core.config.dlc_import import resolve_dlc_request
+        from skellytracker.core.legacy.config.dlc_import import resolve_dlc_request
         request = resolve_dlc_request(request)
     for path in (request.pose_config_path, request.checkpoint_path, request.project_config_path):
         if path is not None and not path.is_file():
             raise ValueError(f"DLC input file does not exist: {path}")
     if output_directory.exists():
         raise ValueError("DLC conversion output already exists; choose a new model directory")
-    default_script = Path(__file__).resolve().parents[3] / "tools/dlc_inference/export_model.py"
+    default_script = Path(__file__).resolve().parents[4] / "tools/dlc_inference/export_model.py"
     script = Path(os.environ.get("SKELLYTRACKER_DLC_EXPORT_SCRIPT", str(default_script)))
     if not script.is_file():
         raise ValueError("DLC conversion tools are unavailable; configure SKELLYTRACKER_DLC_EXPORT_SCRIPT or import a converted model sidecar")
@@ -99,7 +99,7 @@ def convert_dlc_model(request: DlcConversionRequest, output_directory: Path, *,
         raise ValueError("DLC conversion failed. Only the verified ResNet50 GroupNorm single-subject model is supported; "
                          "conversion requires the optional Torch/timm/ONNX export environment "
                          "(SKELLYTRACKER_DLC_CONVERTER_PYTHON).\n" + detail)
-    from skellytracker.core.tracker.tracker_presets import dlc_tracker_metadata
+    from skellytracker.core.legacy.tracker.tracker_presets import dlc_tracker_metadata
     sidecar_path = output_directory / "dlc_resnet50_gn.yaml"
     dlc_tracker_metadata(sidecar_path=sidecar_path)
     return sidecar_path.resolve()
@@ -108,5 +108,5 @@ def convert_dlc_model(request: DlcConversionRequest, output_directory: Path, *,
 def prepare_dlc_model(request: DlcConversionRequest, cache_directory: Path, *, on_progress=None,
                       python_executable: str | None = None) -> Path:
     """Resolve, reuse or convert a project/checkpoint through Tracker's import cache."""
-    from skellytracker.core.config.dlc_import import prepare_model
+    from skellytracker.core.legacy.config.dlc_import import prepare_model
     return prepare_model(request, cache_directory, on_progress=on_progress, python_executable=python_executable)

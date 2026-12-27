@@ -4,7 +4,7 @@ from dataclasses import dataclass, field
 
 from skellytracker.core.data_primitives.bounding_box import BoundingBox
 from skellytracker.core.data_primitives.keypoints import Keypoints
-from skellytracker.core.tracker.tracker_state import StageState
+from skellytracker.core.legacy.tracker.tracker_state import StageState
 
 
 @dataclass

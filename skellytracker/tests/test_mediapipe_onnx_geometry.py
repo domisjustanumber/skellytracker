@@ -1,13 +1,13 @@
 import numpy as np
 import pytest
-from skellytracker.core.detectors.keypoint_detectors.mediapipe_onnx.hand_geometry import (
+from skellytracker.core.legacy.detectors.keypoint_detectors.mediapipe_onnx.hand_geometry import (
     PalmDetection,
     palm_anchor_centers,
     decode_single_palm,
     prepare_aligned_hand,
 )
 from skellytracker.core.detectors.metadata import ImageTransform
-from skellytracker.core.sidecar.model import InputSpec, ResizeSpec, CustomNormalization
+from skellytracker.core.legacy.sidecar.model import InputSpec, ResizeSpec, CustomNormalization
 
 
 def input_spec():

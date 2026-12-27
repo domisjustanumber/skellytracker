@@ -1,15 +1,15 @@
 """The opt-in experiment preserves existing crop/schema/assembly ownership."""
 
-from skellytracker.core.detectors.keypoint_detectors.mediapipe_onnx.experimental_recipe import (
+from skellytracker.core.legacy.detectors.keypoint_detectors.mediapipe_onnx.experimental_recipe import (
     experimental_tracker_config,
 )
-from skellytracker.core.tracker.tracker_presets import combined_tracker_config
-from skellytracker.core.config.tracker_config import TrackerConfig
+from skellytracker.core.legacy.tracker.tracker_presets import combined_tracker_config
+from skellytracker.core.legacy.config.tracker_config import TrackerConfig
 from skellytracker.core.io.tracker_profiles import tracker_profile
 
 
 def test_experimental_app_preset_resolves_without_replacing_cpu_hybrid(monkeypatch, tmp_path):
-    from skellytracker.core.tracker.tracker_presets import human_tracker_config
+    from skellytracker.core.legacy.tracker.tracker_presets import human_tracker_config
     monkeypatch.setenv("SKELLYTRACKER_HAND_CANDIDATE_DIR", str(tmp_path))
     candidate = human_tracker_config(preset="rtmw_onnx_hands", presence_confidence=0.7)
     baseline = human_tracker_config(preset="rtmw_mediapipe_hands")
@@ -26,7 +26,7 @@ def test_experimental_app_preset_resolves_without_replacing_cpu_hybrid(monkeypat
 
 def test_experimental_app_session_selection_requires_cpu_or_cuda(monkeypatch):
     import pytest
-    from skellytracker.core.tracker.tracker_factory import tracker_session_requests
+    from skellytracker.core.legacy.tracker.tracker_factory import tracker_session_requests
     candidate = experimental_tracker_config()
     for provider in (None, "trt", "coreml"):
         with pytest.raises(ValueError, match="explicit CPU or CUDA"):

@@ -31,20 +31,20 @@ from skellytracker.core.detectors.detector_base_classes import (
     ObjectDetector,
 )
 from skellytracker.core.detectors.metadata import YoloxMetadata
-from skellytracker.core.detectors.object_detectors.yolox._yolox_dynamic_batch import prepare_yolox_onnx
-from skellytracker.core.detectors.object_detectors.yolox.yolox_preprocessing import multiclass_nms, yolox_letterbox_preprocess
-from skellytracker.core.sessions.onnx_model_spec import OnnxModelSpec
+from skellytracker.core.legacy.detectors.object_detectors.yolox._yolox_dynamic_batch import prepare_yolox_onnx
+from skellytracker.core.legacy.detectors.object_detectors.yolox.yolox_preprocessing import multiclass_nms, yolox_letterbox_preprocess
+from skellytracker.core.legacy.sessions.onnx_model_spec import OnnxModelSpec
 from skellytracker.core.sessions.session import Session
 
 logger = logging.getLogger(__name__)
 
-from skellytracker.core.sidecar.loader import load_sidecar
-from skellytracker.core.sidecar.runtime import sidecar_model_spec
-from skellytracker.core.detectors.processing.image_preprocessing import (
+from skellytracker.core.legacy.sidecar.loader import load_sidecar
+from skellytracker.core.legacy.sidecar.runtime import sidecar_model_spec
+from skellytracker.core.legacy.detectors.processing.image_preprocessing import (
     preprocess_image,
     build_normalization_fn,
 )
-from skellytracker.core.detectors.object_detectors.yolox.yolox_decode import (
+from skellytracker.core.legacy.detectors.object_detectors.yolox.yolox_decode import (
     yolox_detection_decode,
 )
 
@@ -158,7 +158,7 @@ class YoloxPersonDetector(ObjectDetector):
 
     @classmethod
     def create(cls, config: ObjectDetectorConfig, session: Session) -> YoloxPersonDetector:
-        from skellytracker.core.sessions.onnx_session import OnnxSession  # noqa: PLC0415 — heavy; deferred
+        from skellytracker.core.legacy.sessions.onnx_session import OnnxSession  # noqa: PLC0415 — heavy; deferred
         if not isinstance(session, OnnxSession):
             raise TypeError(f"Expected OnnxSession, got {type(session).__name__}")
         if not isinstance(config, YoloxPersonDetectorConfig):

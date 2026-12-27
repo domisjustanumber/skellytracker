@@ -12,14 +12,14 @@ import pytest
 from skellytracker.core.data_primitives.bounding_box import BoundingBox
 from skellytracker.core.data_primitives.keypoints import Keypoints
 from skellytracker.core.detectors.detector_base_classes import KeypointDetector, ObjectDetector
-from skellytracker.core.sessions.onnx_session import OnnxSession
-from skellytracker.core.sessions.session_errors import InferencePipelineError
-from skellytracker.core.tracker.detection_stage import DetectionStage
+from skellytracker.core.legacy.sessions.onnx_session import OnnxSession
+from skellytracker.core.legacy.sessions.session_errors import InferencePipelineError
+from skellytracker.core.legacy.tracker.detection_stage import DetectionStage
 from skellytracker.core.detectors.detection_context import DetectionContext
-from skellytracker.core.tracker.tracker_state import StageState
-from skellytracker.core.tracker.tracker_presets import skeleton_tracker_config
-from skellytracker.core.temporal_processing.bbox_policy import BBoxPolicy
-from skellytracker.core.temporal_processing.keypoint_filtering import OneEuroFilter
+from skellytracker.core.legacy.tracker.tracker_state import StageState
+from skellytracker.core.legacy.tracker.tracker_presets import skeleton_tracker_config
+from skellytracker.core.legacy.temporal_processing.bbox_policy import BBoxPolicy
+from skellytracker.core.legacy.temporal_processing.keypoint_filtering import OneEuroFilter
 
 
 def make_session(batch_dimension="batch"):

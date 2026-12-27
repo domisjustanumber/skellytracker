@@ -24,7 +24,7 @@ import numpy as np
 from numpy.typing import NDArray
 from skellytracker.core.detectors.metadata import ImageTransform
 
-from skellytracker.core.sidecar.model import DetectionDecodeSpec
+from skellytracker.core.legacy.sidecar.model import DetectionDecodeSpec
 
 def nms(
     boxes: NDArray,

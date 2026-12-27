@@ -1,9 +1,9 @@
 """Run a live ArUco marker detection demo from a webcam.
 
 Usage:
-    uv run python -m skellytracker.core.detectors.keypoint_detectors.aruco.run_demo
-    uv run python -m skellytracker.core.detectors.keypoint_detectors.aruco.run_demo --camera 1
-    uv run python -m skellytracker.core.detectors.keypoint_detectors.aruco.run_demo --ids 0 1 2 3
+    uv run python -m skellytracker.core.legacy.detectors.marker_detectors.aruco.run_demo
+    uv run python -m skellytracker.core.legacy.detectors.marker_detectors.aruco.run_demo --camera 1
+    uv run python -m skellytracker.core.legacy.detectors.marker_detectors.aruco.run_demo --ids 0 1 2 3
 """
 from __future__ import annotations
 
@@ -11,20 +11,20 @@ import argparse
 
 import cv2
 
-from skellytracker.core.config.detection_stage_config import DetectionStageConfig
-from skellytracker.core.config.tracker_config import TrackerConfig
-from skellytracker.core.io.demo_manager import DemoManager
-from skellytracker.core.detectors.keypoint_detectors.aruco.aruco_annotator import (
+from skellytracker.core.legacy.config.detection_stage_config import DetectionStageConfig
+from skellytracker.core.legacy.config.tracker_config import TrackerConfig
+from skellytracker.core.legacy.io.demo_manager import DemoManager
+from skellytracker.core.detectors.marker_detectors.aruco.aruco_annotator import (
     ArucoAnnotatorConfig,
 )
-from skellytracker.core.detectors.keypoint_detectors.aruco.aruco_detector_config import (
+from skellytracker.core.detectors.marker_detectors.aruco.aruco_detector_config import (
     ArucoDetectorConfig,
 )
-from skellytracker.core.detectors.keypoint_detectors.aruco.aruco_observation_annotator import (
+from skellytracker.core.detectors.marker_detectors.aruco.aruco_observation_annotator import (
     ArucoObservationAnnotator,
     _ArucoObservationAnnotatorConfig,
 )
-from skellytracker.core.tracker.tracker_factory import build_tracker
+from skellytracker.core.legacy.tracker.tracker_factory import build_tracker
 
 _STAGE_NAME = "aruco"
 

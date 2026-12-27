@@ -7,7 +7,7 @@ from __future__ import annotations
 
 import re
 
-from skellytracker.core.sidecar.errors import SidecarSchemaVersionError
+from skellytracker.core.legacy.sidecar.errors import SidecarSchemaVersionError
 
 _VERSION_RE = re.compile(r"^v(\d{4})\.(\d{2})\.(\d+)(?:-([A-Za-z0-9.]+))?$")
 

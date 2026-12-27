@@ -6,7 +6,7 @@ import cv2
 import numpy as np
 from numpy.typing import NDArray
 
-from skellytracker.core.detectors.keypoint_detectors.charuco.charuco_board_definition import CharucoBoardDefinition
+from skellytracker.core.detectors.marker_detectors.charuco.charuco_board_definition import CharucoBoardDefinition
 
 
 class StandardCharucoBoard(StrEnum):

@@ -22,8 +22,8 @@ from typing import Annotated, Any, get_args, get_origin
 from pydantic import BaseModel
 from pydantic_core import to_jsonable_python
 
-from skellytracker.core.pipelines.node_types import NODE_TYPES
-from skellytracker.core.pipelines.params import VARIADIC
+from skellytracker.core.pipelines.nodes.params import VARIADIC
+from skellytracker.core.pipelines.nodes.types import NODE_TYPES
 
 # The constraint attributes of the metadata of a field, and their text in the column "Range".
 _BOUNDS = (

@@ -24,12 +24,12 @@ estimation, and vice versa.
 
 | Kind | Backend | Location |
 |------|---------|----------|
-| Object detector | YOLOX (person) | `core/detectors/object_detectors/yolox` |
-| Object detector | Precomputed (supply your own boxes) | `core/detectors/object_detectors/precomputed` |
+| Object detector | YOLOX (person) | `core/legacy/detectors/object_detectors/yolox` |
+| Object detector | Precomputed (supply your own boxes) | `core/legacy/detectors/object_detectors/precomputed` |
 | Keypoint detector | MediaPipe — pose / hands / face | `core/detectors/keypoint_detectors/mediapipe` |
-| Keypoint detector | RTMPose — body / face / hand / wholebody | `core/detectors/keypoint_detectors/rtmpose` |
-| Keypoint detector | Aruco markers | `core/detectors/keypoint_detectors/aruco` |
-| Keypoint detector | Charuco board | `core/detectors/keypoint_detectors/charuco` |
+| Keypoint detector | RTMPose — body / face / hand / wholebody | `core/legacy/detectors/keypoint_detectors/rtmpose` |
+| Keypoint detector | Aruco markers | `core/detectors/marker_detectors/aruco` |
+| Keypoint detector | Charuco board | `core/detectors/marker_detectors/charuco` |
 
 {/* TODO(prose): confirm this table against core/detectors/ before finalizing; note
     which need which install extras; link each backend's config class. */}

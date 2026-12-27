@@ -11,17 +11,17 @@ from dataclasses import dataclass, field
 from typing import Any
 from collections.abc import Callable
 
-from skellytracker.core.config.tracker_config import TrackerConfig
+from skellytracker.core.legacy.config.tracker_config import TrackerConfig
 from skellytracker.core.detectors.detector_base_classes import (
     KEYPOINT_DETECTOR_REGISTRY,
     OBJECT_DETECTOR_REGISTRY,
 )
-from skellytracker.core.sessions.onnx_model_spec import OnnxModelSpec
+from skellytracker.core.legacy.sessions.onnx_model_spec import OnnxModelSpec
 from skellytracker.core.sessions.session import Session
-from skellytracker.core.sessions.shared_sessions import SessionRequest
-from skellytracker.core.tracker.tracker import Tracker
-from skellytracker.core.tracker.multi_person_tracker import MultiPersonTracker
-from skellytracker.core.temporal_processing.multi_person_config import (
+from skellytracker.core.legacy.sessions.shared_sessions import SessionRequest
+from skellytracker.core.legacy.tracker.tracker import Tracker
+from skellytracker.core.legacy.tracker.multi_person_tracker import MultiPersonTracker
+from skellytracker.core.legacy.temporal_processing.multi_person_config import (
     MultiPersonTrackingConfig,
 )
 
@@ -125,7 +125,7 @@ def tracker_session_requests(
                 )
             )
         elif backend == "mediapipe":
-            from skellytracker.core.sessions.mediapipe_session import (
+            from skellytracker.core.legacy.sessions.mediapipe_session import (
                 MediaPipeSession,
                 MediaPipeSessionConfig,
             )
@@ -137,8 +137,8 @@ def tracker_session_requests(
                 )
             )
         else:
-            from skellytracker.core.sessions.onnx_session import OnnxSession
-            from skellytracker.core.sessions.onnx_model_spec import OnnxSessionConfig
+            from skellytracker.core.legacy.sessions.onnx_session import OnnxSession
+            from skellytracker.core.legacy.sessions.onnx_model_spec import OnnxSessionConfig
 
             overrides = dict(onnx_overrides or {})
             if "models" in overrides:

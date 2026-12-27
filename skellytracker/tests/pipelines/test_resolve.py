@@ -10,11 +10,9 @@ from typing import Any
 
 import pytest
 
-from skellytracker.core.detectors.catalog import load_detector_sidecar
+from skellytracker.core.detectors.models.catalog import load_detector_sidecar
 from skellytracker.core.model_spec.landmark_schemas import load_landmark_schema_registry
-from skellytracker.core.pipelines._runtime import mediapipe_tasks
 from skellytracker.core.pipelines._runtime import resolve as resolve_module
-from skellytracker.core.pipelines._runtime.node import keypoint_port_info
 from skellytracker.core.pipelines._runtime.resolve import resolve
 from skellytracker.core.pipelines.catalog import (
     PACKAGE_PIPELINE_ROOT,
@@ -28,6 +26,8 @@ from skellytracker.core.pipelines.loading import (
     load_pipeline,
     load_pipeline_file,
 )
+from skellytracker.core.pipelines.nodes.detectors import mediapipe_tasks
+from skellytracker.core.pipelines.nodes.registry import keypoint_port_info
 from skellytracker.core.pipelines.values import PortInfo
 from skellytracker.tests.model_spec.sidecars import BASES, MISSING, changed
 from skellytracker.tests.pipelines.pipeline_models import (

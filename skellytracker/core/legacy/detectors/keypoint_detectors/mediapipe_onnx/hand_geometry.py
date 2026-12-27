@@ -17,8 +17,10 @@ from numpy.typing import NDArray
 from scipy.special import expit
 
 from skellytracker.core.detectors.metadata import ImageTransform
-from skellytracker.core.detectors.processing.image_preprocessing import preprocess_image
-from skellytracker.core.sidecar.model import InputSpec
+from skellytracker.core.legacy.detectors.processing.image_preprocessing import (
+    preprocess_image,
+)
+from skellytracker.core.legacy.sidecar.model import InputSpec
 
 PALM_KEYPOINT_NAMES = (
     "wrist",

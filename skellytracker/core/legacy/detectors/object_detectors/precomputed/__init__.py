@@ -1,4 +1,4 @@
-from skellytracker.core.detectors.object_detectors.precomputed.precomputed_object_detector import (
+from skellytracker.core.legacy.detectors.object_detectors.precomputed.precomputed_object_detector import (
     PrecomputedObjectDetector,
     PrecomputedObjectDetectorConfig,
 )

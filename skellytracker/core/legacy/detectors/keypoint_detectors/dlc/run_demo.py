@@ -5,12 +5,12 @@ import argparse
 from pathlib import Path
 from typing import Literal
 
-from skellytracker.core.annotation.keypoint_annotator import (
+from skellytracker.core.legacy.annotation.keypoint_annotator import (
     KeypointAnnotator, KeypointAnnotatorConfig, StageAnnotationSchema,
 )
-from skellytracker.core.io.demo_manager import DemoManager
-from skellytracker.core.tracker.tracker_factory import build_tracker
-from skellytracker.core.tracker.tracker_presets import dlc_tracker_config, dlc_tracker_metadata
+from skellytracker.core.legacy.io.demo_manager import DemoManager
+from skellytracker.core.legacy.tracker.tracker_factory import build_tracker
+from skellytracker.core.legacy.tracker.tracker_presets import dlc_tracker_config, dlc_tracker_metadata
 
 
 def build_dlc_demo(

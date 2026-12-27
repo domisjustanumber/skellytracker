@@ -7,8 +7,8 @@
 
 `create_detector` uses the `category` of the catalog entry:
 
-- `onnx`: it calls `skellytracker.core.detectors.generic.create_onnx_detector` with the same arguments,
-  and it returns the same generic detector.
+- `onnx`: it calls `create_onnx_detector` with the same arguments,
+  and it returns its detector.
 - `calibration`: it makes the calibration detector with its options. The options are plain values.
   The result has `detect(image)` and `close()`. `detect` takes one BGR or grey `uint8` image and
   returns a `Keypoints` (`names`, `xyz`, `visibility`). The names of charuco are the names
@@ -41,14 +41,19 @@ methods `detect(image)` and `close()` stay when the calibration classes change.
 """
 from __future__ import annotations
 
+from collections.abc import Mapping
+from pathlib import Path
 from typing import Any
 
-from skellytracker.core.detectors.catalog import (
+from skellytracker.core.detectors.models.catalog import (
     DetectorUnavailableError,
+    get_detector,
+    load_detector_sidecar,
     select_entry,
     split_key,
     static_entries,
 )
+from skellytracker.core.model_spec.model import ObjectDecodeSpec
 
 CALIBRATION_OPTIONS: dict[str, tuple[str, ...]] = {
     "charuco@skellytracker": ("board",),
@@ -60,10 +65,6 @@ def create_detector(key: str, **options: Any) -> Any:
     """Return the detector of the catalog entry `<key>` or `<key>==<version>`. The module docstring gives the options."""
     static = static_entries()
     if split_key(key)[0] not in {entry.key for entry in static}:
-        from skellytracker.core.detectors.generic.session import (
-            create_onnx_detector,
-        )
-
         return create_onnx_detector(key, **options)
     entry = select_entry(key, static)
     if not entry.available:
@@ -79,19 +80,70 @@ def create_detector(key: str, **options: Any) -> Any:
     from skellytracker.core.sessions.cpu_session import CpuSession
 
     if entry.key == "charuco@skellytracker":
-        from skellytracker.core.detectors.keypoint_detectors.charuco.charuco_detector import (
+        from skellytracker.core.detectors.marker_detectors.charuco.charuco_detector import (
             CharucoDetector,
         )
-        from skellytracker.core.detectors.keypoint_detectors.charuco.charuco_detector_config import (
+        from skellytracker.core.detectors.marker_detectors.charuco.charuco_detector_config import (
             CharucoDetectorConfig,
         )
 
         return CharucoDetector.create(CharucoDetectorConfig(**options), CpuSession())
-    from skellytracker.core.detectors.keypoint_detectors.aruco.aruco_detector import (
+    from skellytracker.core.detectors.marker_detectors.aruco.aruco_detector import (
         ArucoDetector,
     )
-    from skellytracker.core.detectors.keypoint_detectors.aruco.aruco_detector_config import (
+    from skellytracker.core.detectors.marker_detectors.aruco.aruco_detector_config import (
         ArucoDetectorConfig,
     )
 
     return ArucoDetector.create(ArucoDetectorConfig(**options), CpuSession())
+
+
+def create_onnx_detector(
+    key: str,
+    *,
+    execution_provider: str,
+    size: str | None = None,
+    precision: str = "fp32",
+    batch: int | None = None,
+    ep_options: Mapping[str, str] | None = None,
+    device_key: str | None = None,
+    object_decode: ObjectDecodeSpec | None = None,
+    user_root: Path | str | None = None,
+    cpu_threads: int | None = None,
+) -> Any:  # `OnnxObjectDetector` or `OnnxKeypointDetector`: a named type would import both here
+    """Return the detector of the catalog entry `<key>` or `<key>==<version>`, with its session.
+
+    Implements: format.versioning
+
+    The `role` of the entry selects the detector. The capability check of the catalog refuses a
+    sidecar that uses a spec section that the package does not run: `DetectorUnavailableError`
+    names the sections. With no `size`, the size is the first size of the sidecar. `batch`,
+    `ep_options` and `device_key` are the arguments of `open_session`. `cpu_threads` is the
+    intra-op thread count of a session on the CPU EP `cpu`, with the default and the checks of
+    `eps.build_session`: with None, half of the physical cores, at least 1. `object_decode` replaces
+    `object.decode` of an object detector. A `detect` call raises `VRAMExhaustionError` when the
+    session runs out of memory. The detector does not retry the call.
+    """
+    from skellytracker.core.detectors.keypoint_detectors.onnx_keypoint_detector import (
+        OnnxKeypointDetector,
+    )
+    from skellytracker.core.detectors.models.session import open_session
+    from skellytracker.core.detectors.object_detectors.onnx_object_detector import (
+        OnnxObjectDetector,
+    )
+
+    sidecar = load_detector_sidecar(key, user_root)
+    entry = get_detector(key, user_root)
+    size = sidecar.default_size if size is None else size
+    if entry.role == ("object_detector",):
+        make: Any = lambda session: OnnxObjectDetector(sidecar, size, precision, session, object_decode)
+    elif entry.role == ("keypoint_detector",):
+        make = lambda session: OnnxKeypointDetector(sidecar, size, precision, session)
+    else:
+        raise DetectorUnavailableError(f"{entry.key} is unavailable: this release has no generic detector for the role {list(entry.role)}")
+    make(None)  # the checks of the detector, before the download and the session
+    session, _ = open_session(
+        entry, sidecar, size, precision,
+        execution_provider=execution_provider, batch=batch, ep_options=ep_options, device_key=device_key, cpu_threads=cpu_threads,
+    )
+    return make(session)

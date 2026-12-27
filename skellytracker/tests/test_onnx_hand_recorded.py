@@ -14,14 +14,14 @@ import cv2
 import numpy as np
 import pytest
 
-from skellytracker.core.config.tracker_config import TrackerConfig
-from skellytracker.core.detectors.keypoint_detectors.mediapipe_onnx.hand_detector import (
+from skellytracker.core.legacy.config.tracker_config import TrackerConfig
+from skellytracker.core.legacy.detectors.keypoint_detectors.mediapipe_onnx.hand_detector import (
     OnnxHandDetectorConfig,
 )
-from skellytracker.core.tracker.tracker import Tracker
-from skellytracker.core.tracker.tracker_factory import build_tracker
-from skellytracker.core.tracker.tracker_presets import mediapipe_hand_stage
-from skellytracker.core.tracker.tracker_state import TrackerState
+from skellytracker.core.legacy.tracker.tracker import Tracker
+from skellytracker.core.legacy.tracker.tracker_factory import build_tracker
+from skellytracker.core.legacy.tracker.tracker_presets import mediapipe_hand_stage
+from skellytracker.core.legacy.tracker.tracker_state import TrackerState
 
 
 @pytest.fixture(params=("freemocap_test_data", "freemocap_sample_data"))

@@ -1,29 +1,29 @@
 """Run a live mediapipe pose/hand/face demo from a webcam.
 
 Usage:
-    uv run python -m skellytracker.core.detectors.keypoint_detectors.mediapipe.run_demo
-    uv run python -m skellytracker.core.detectors.keypoint_detectors.mediapipe.run_demo --camera 1
-    uv run python -m skellytracker.core.detectors.keypoint_detectors.mediapipe.run_demo --no-hands --no-face
+    uv run python -m skellytracker.core.legacy.detectors.keypoint_detectors.mediapipe.run_demo
+    uv run python -m skellytracker.core.legacy.detectors.keypoint_detectors.mediapipe.run_demo --camera 1
+    uv run python -m skellytracker.core.legacy.detectors.keypoint_detectors.mediapipe.run_demo --no-hands --no-face
 """
 from __future__ import annotations
 
 import argparse
 
-from skellytracker.core.config.detection_stage_config import DetectionStageConfig
-from skellytracker.core.config.tracker_config import TrackerConfig
-from skellytracker.core.io.demo_manager import DemoManager
-from skellytracker.core.annotation.keypoint_annotator import (
+from skellytracker.core.legacy.config.detection_stage_config import DetectionStageConfig
+from skellytracker.core.legacy.config.tracker_config import TrackerConfig
+from skellytracker.core.legacy.io.demo_manager import DemoManager
+from skellytracker.core.legacy.annotation.keypoint_annotator import (
     ConnectionGroupSchema,
     KeypointAnnotator,
     KeypointAnnotatorConfig,
     StageAnnotationSchema,
 )
-from skellytracker.core.tracker.tracker_factory import build_tracker
-from skellytracker.core.detectors.keypoint_detectors.mediapipe.face.mediapipe_face_detector import MediapipeFaceDetectorConfig, MediapipeFaceKeypointDetector
-from skellytracker.core.detectors.keypoint_detectors.mediapipe.hands.mediapipe_hand_detector import MediapipeHandDetectorConfig, MediapipeHandKeypointDetector
+from skellytracker.core.legacy.tracker.tracker_factory import build_tracker
+from skellytracker.core.legacy.detectors.keypoint_detectors.mediapipe.face.mediapipe_face_detector import MediapipeFaceDetectorConfig, MediapipeFaceKeypointDetector
+from skellytracker.core.legacy.detectors.keypoint_detectors.mediapipe.hands.mediapipe_hand_detector import MediapipeHandDetectorConfig, MediapipeHandKeypointDetector
 from skellytracker.core.detectors.keypoint_detectors.mediapipe.mediapipe_model_manager import MediapipePoseModelComplexity
-from skellytracker.core.detectors.keypoint_detectors.mediapipe.body.mediapipe_pose_detector import MediapipePoseDetectorConfig, MediapipePoseKeypointDetector
-from skellytracker.core.tracker.tracker_presets import mediapipe_hand_stage
+from skellytracker.core.legacy.detectors.keypoint_detectors.mediapipe.body.mediapipe_pose_detector import MediapipePoseDetectorConfig, MediapipePoseKeypointDetector
+from skellytracker.core.legacy.tracker.tracker_presets import mediapipe_hand_stage
 
 
 def build_mediapipe_demo(

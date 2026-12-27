@@ -1,8 +1,8 @@
-"""Tests for skellytracker.core.sidecar.runtime — OnnxModelSpec construction
+"""Tests for skellytracker.core.legacy.sidecar.runtime — OnnxModelSpec construction
 from a resolved sidecar artifact.
 
 Normalization dispatch (`build_normalization_fn`/`resolve_normalization_mode`)
-moved to `skellytracker.core.detectors.processing.image_preprocessing` — see
+moved to `skellytracker.core.legacy.detectors.processing.image_preprocessing` — see
 `tests/test_image_preprocessing.py`.
 """
 
@@ -13,9 +13,9 @@ from unittest.mock import patch
 
 import pytest
 
-from skellytracker.core.sessions.model_registry import resolve_model_path
-from skellytracker.core.sidecar.model import SidecarModel
-from skellytracker.core.sidecar.runtime import sidecar_model_spec
+from skellytracker.core.legacy.sessions.model_registry import resolve_model_path
+from skellytracker.core.legacy.sidecar.model import SidecarModel
+from skellytracker.core.legacy.sidecar.runtime import sidecar_model_spec
 
 
 def _detector_sidecar_dict(**input_overrides) -> dict:
@@ -114,7 +114,7 @@ class TestSidecarModelSpec:
     def test_url_artifact_performs_no_network_io(self, tmp_path: Path):
         sidecar = SidecarModel.model_validate(_detector_sidecar_dict_with_url())
         with patch(
-            "skellytracker.core.sessions.model_registry.requests.get"
+            "skellytracker.core.legacy.sessions.model_registry.requests.get"
         ) as mock_get:
             spec = sidecar_model_spec(
                 sidecar,

@@ -17,11 +17,13 @@ from skellytracker.core import (
     TrackerConfig,
     TrackerState,
 )
-from skellytracker.core.detectors.keypoint_detectors.mediapipe import (
+from skellytracker.core.legacy.detectors.keypoint_detectors.mediapipe import (
     MediapipePoseDetectorConfig,
-    MediapipePoseModelComplexity,
     MediaPipeSession,
     MediaPipeSessionConfig,
+)
+from skellytracker.core.detectors.keypoint_detectors.mediapipe.mediapipe_model_manager import (
+    MediapipePoseModelComplexity,
 )
 
 

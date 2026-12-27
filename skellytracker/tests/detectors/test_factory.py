@@ -13,9 +13,9 @@ from pydantic import ValidationError
 from skellytracker.core.detectors import (
     DetectorNotFoundError,
     DetectorUnavailableError,
-    catalog,
     create_detector,
 )
+from skellytracker.core.detectors.models import catalog
 from skellytracker.core.model_spec import artifacts
 
 BOARD_7X5 = {"squares_x": 7, "squares_y": 5, "square_length_mm": 58.0}
@@ -25,7 +25,7 @@ def test_the_import_of_the_entry_point_loads_no_detector_module() -> None:
     code = (
         "import sys, skellytracker.core.detectors as d; assert callable(d.create_detector); "
         "bad = [m for m in sys.modules if m.split('.')[0] in ('onnxruntime', 'mediapipe') "
-        "or m.startswith(('skellytracker.core.detectors.calibration', 'skellytracker.core.detectors.generic'))]; "
+        "or m.startswith(('skellytracker.core.detectors.calibration', 'skellytracker.core.detectors.object_detectors', 'skellytracker.core.detectors.keypoint_detectors'))]; "
         "print(bad); sys.exit(1 if bad else 0)"
     )
     assert subprocess.run([sys.executable, "-c", code], check=False).returncode == 0  # noqa: S603
@@ -92,7 +92,9 @@ def test_an_entry_that_is_not_available_gives_its_reason(monkeypatch: pytest.Mon
 
 
 def test_an_onnx_key_goes_to_the_generic_factory(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    from skellytracker.core.detectors.generic import GenericObjectDetector
+    from skellytracker.core.detectors.object_detectors.onnx_object_detector import (
+        OnnxObjectDetector,
+    )
     from skellytracker.tests.detectors.onnx_models import object_model
     from skellytracker.tests.detectors.test_generic_detectors import (
         OBJECT_KEY,
@@ -106,5 +108,5 @@ def test_an_onnx_key_goes_to_the_generic_factory(tmp_path: Path, monkeypatch: py
     monkeypatch.delenv(catalog.USER_ROOT_VARIABLE, raising=False)
     put(tmp_path / "user", object_sidecar(), object_model())
     detector = create_detector(OBJECT_KEY, execution_provider="cpu", user_root=tmp_path / "user")
-    assert isinstance(detector, GenericObjectDetector)
+    assert isinstance(detector, OnnxObjectDetector)
     np.testing.assert_allclose(detector.detect([frame(1)])[0].boxes, [[2, 2, 10, 10], [20, 20, 30, 30]])

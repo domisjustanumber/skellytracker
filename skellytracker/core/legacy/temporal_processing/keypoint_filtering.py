@@ -6,12 +6,12 @@ import numpy as np
 from numpy.typing import NDArray
 
 from skellytracker.core.data_primitives.keypoints import Keypoints
-from skellytracker.core.temporal_processing.one_euro_array import one_euro_step
-from skellytracker.core.temporal_processing.temporal_processing_config import (
+from skellytracker.core.legacy.temporal_processing.one_euro_array import one_euro_step
+from skellytracker.core.legacy.temporal_processing.temporal_processing_config import (
     KalmanKeypointSmoothingConfig,
     KeypointSmoothingConfig,
 )
-from skellytracker.core.tracker.tracker_state import KeypointSmoothingState
+from skellytracker.core.legacy.tracker.tracker_state import KeypointSmoothingState
 
 
 def apply_one_euro_filter(

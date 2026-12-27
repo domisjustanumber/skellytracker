@@ -19,8 +19,8 @@ import onnx
 import onnxruntime as ort
 from numpy.typing import NDArray
 
-from skellytracker.core.sessions import cuda_pack
-from skellytracker.core.sessions.cuda_pack import is_active as cuda_is_a_pack
+from skellytracker.core.legacy.sessions import cuda_pack
+from skellytracker.core.legacy.sessions.cuda_pack import is_active as cuda_is_a_pack
 
 logger = logging.getLogger(__name__)
 
@@ -258,7 +258,7 @@ def cuda_device_total_bytes(device_id: int) -> int | None:
 
 # Re-exported from a backend-free module so consumers (configs, etc.) can import
 # the type without pulling onnxruntime into their import graph.
-from skellytracker.core.sessions.execution_provider_name import ExecutionProviderName  # noqa: E402
+from skellytracker.core.legacy.sessions.execution_provider_name import ExecutionProviderName  # noqa: E402
 
 
 _PROVIDER_EP_NAME: dict[str, str] = {
@@ -353,7 +353,7 @@ def require_provider(requested: ExecutionProviderName) -> None:
     SessionCreationError
         If the requested provider is not in ``ort.get_available_providers()``.
     """
-    from skellytracker.core.sessions.session_errors import SessionCreationError
+    from skellytracker.core.legacy.sessions.session_errors import SessionCreationError
 
     available = set(ort.get_available_providers())
     ep_name = _PROVIDER_EP_NAME.get(requested)
@@ -790,7 +790,7 @@ def ensure_cuda_dlls_loaded() -> None:
     """
     if sys.platform == "win32":
         # Imported here because onnx_session imports this module at load time.
-        from skellytracker.core.sessions.onnx_session import _load_nvidia_dlls_on_windows
+        from skellytracker.core.legacy.sessions.onnx_session import _load_nvidia_dlls_on_windows
 
         _load_nvidia_dlls_on_windows()
     ort.preload_dlls()

@@ -32,7 +32,7 @@ from skellytracker.core.detectors.keypoint_detectors.mediapipe.mediapipe_model_m
     get_holistic_model_path,
 )
 
-_ASSETS = Path(__file__).parent / "keypoint_detectors" / "mediapipe"
+_ASSETS = Path(__file__).parent
 _BODY = load_point_names(_ASSETS / "body" / "mediapipe_body.yaml")
 _HAND = load_point_names(_ASSETS / "hands" / "mediapipe_hand.yaml")
 _FACE = tuple(f"face_{i:04d}" for i in range(478))

@@ -16,17 +16,17 @@ from skellytracker.core.detectors.detector_base_classes import (
     build_keypoint_detector,
     build_object_detector,
 )
-from skellytracker.core.detectors.keypoint_detectors.aruco.aruco_detector_config import (
+from skellytracker.core.detectors.marker_detectors.aruco.aruco_detector_config import (
     ArucoDetectorConfig,
 )
-from skellytracker.core.detectors.object_detectors.keypoint_bbox import (
+from skellytracker.core.legacy.detectors.object_detectors.keypoint_bbox import (
     KeypointBoundingBoxDetector,
     KeypointBoundingBoxDetectorConfig,
 )
 from skellytracker.core.sessions.cpu_session import CpuSession
 from skellytracker.core.sessions.session import Session
-from skellytracker.core.tracker.detection_stage import DetectionStage
-from skellytracker.core.tracker.tracker_state import StageState
+from skellytracker.core.legacy.tracker.detection_stage import DetectionStage
+from skellytracker.core.legacy.tracker.tracker_state import StageState
 
 
 class _FakeKeypointDetectorConfig(KeypointDetectorConfig):

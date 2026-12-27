@@ -18,9 +18,9 @@ from typing import Any
 
 import numpy as np
 
-from skellytracker.core.pipelines._runtime import mediapipe_tasks
 from skellytracker.core.pipelines._runtime.context import FrameContext
-from skellytracker.core.pipelines.params import (
+from skellytracker.core.pipelines.nodes.detectors import mediapipe_tasks
+from skellytracker.core.pipelines.nodes.params import (
     MERGE_PARTS,
     MediapipeTasksParams,
     MergeParams,

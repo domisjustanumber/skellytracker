@@ -10,9 +10,9 @@ import onnx
 import pytest
 from onnx import TensorProto, helper
 
-from skellytracker.core.sessions import onnx_session, ort_session_utils
-from skellytracker.core.sessions.model_registry import ModelSource
-from skellytracker.core.sessions.onnx_model_spec import OnnxModelSpec, OnnxSessionConfig
+from skellytracker.core.legacy.sessions import onnx_session, ort_session_utils
+from skellytracker.core.legacy.sessions.model_registry import ModelSource
+from skellytracker.core.legacy.sessions.onnx_model_spec import OnnxModelSpec, OnnxSessionConfig
 
 
 @pytest.mark.parametrize("provider", ["trt", "cuda", "cpu"])

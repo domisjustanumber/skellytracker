@@ -7,15 +7,15 @@ from skellytracker.core.data_primitives.bounding_box import BoundingBox
 from skellytracker.core.data_primitives.observation import Observation, StageObservation
 from skellytracker.core.io.mapping_paths import RTMPOSE_BODY_MAPPING, MEDIAPIPE_HAND_MAPPING
 from skellytracker.core.io.tracker_profiles import tracker_profile
-from skellytracker.core.tracker.keypoint_assembly import PreparedKeypointAssembly
-from skellytracker.core.tracker.tracker_presets import combined_tracker_config
-from skellytracker.core.tracker.tracker_factory import tracker_session_requests
+from skellytracker.core.legacy.tracker.keypoint_assembly import PreparedKeypointAssembly
+from skellytracker.core.legacy.tracker.tracker_presets import combined_tracker_config
+from skellytracker.core.legacy.tracker.tracker_factory import tracker_session_requests
 
 
 @pytest.mark.parametrize("preset", ["rtmpose", "mediapipe", "mediapipe_hands", "rtmw_mediapipe_hands"])
 def test_serialized_recipe_preserves_concrete_detector_settings(preset):
-    from skellytracker.core.config.tracker_config import TrackerConfig
-    from skellytracker.core.tracker.tracker_presets import human_tracker_config
+    from skellytracker.core.legacy.config.tracker_config import TrackerConfig
+    from skellytracker.core.legacy.tracker.tracker_presets import human_tracker_config
     original = human_tracker_config(preset=preset, detection_confidence=0.73,
                                     confidence_threshold=0.31)
     restored = TrackerConfig.model_validate_json(original.model_dump_json(round_trip=True))
@@ -25,7 +25,7 @@ def test_serialized_recipe_preserves_concrete_detector_settings(preset):
 
 @pytest.mark.parametrize("hand_count", [1, 3, 4])
 def test_human_preset_rejects_unsupported_hand_count(hand_count):
-    from skellytracker.core.tracker.tracker_presets import mediapipe_tracker_config
+    from skellytracker.core.legacy.tracker.tracker_presets import mediapipe_tracker_config
     from skellytracker.core.detectors.keypoint_detectors.mediapipe.mediapipe_model_manager import MediapipePoseModelComplexity
     with pytest.raises(ValueError, match="two hands"):
         mediapipe_tracker_config(model_complexity=MediapipePoseModelComplexity.LITE,
@@ -121,9 +121,9 @@ def test_prepared_keypoints_validate_values_without_rebuilding_metadata():
 
 def test_tracker_single_and_batch_apply_identical_assembly():
     from unittest.mock import MagicMock, patch
-    from skellytracker.core.tracker.tracker import Tracker
-    from skellytracker.core.tracker.tracker_state import StageState, TrackerState
-    from skellytracker.core.tracker.detection_stage import DetectionStage
+    from skellytracker.core.legacy.tracker.tracker import Tracker
+    from skellytracker.core.legacy.tracker.tracker_state import StageState, TrackerState
+    from skellytracker.core.legacy.tracker.detection_stage import DetectionStage
 
     config = combined_tracker_config()
     stage = MagicMock(spec=DetectionStage, name="body_stage")
@@ -145,7 +145,7 @@ def test_tracker_single_and_batch_apply_identical_assembly():
 
 
 def test_mediapipe_recipe_assembles_its_declared_schema_standalone():
-    from skellytracker.core.tracker.tracker_presets import build_mediapipe_tracker_config
+    from skellytracker.core.legacy.tracker.tracker_presets import build_mediapipe_tracker_config
     config = build_mediapipe_tracker_config()
     assembly = PreparedKeypointAssembly.prepare(config.keypoint_assembly)
     observation = observation_for(config, missing="right_hand")
@@ -157,7 +157,7 @@ def test_mediapipe_recipe_assembles_its_declared_schema_standalone():
 
 
 def test_assembly_requires_declared_source_stages():
-    from skellytracker.core.config.tracker_config import TrackerConfig
+    from skellytracker.core.legacy.config.tracker_config import TrackerConfig
     config = combined_tracker_config()
     config.stages[0].children.clear()
     with pytest.raises(ValueError, match="stage path"):
@@ -165,7 +165,7 @@ def test_assembly_requires_declared_source_stages():
 
 
 def test_existing_rtmw_recipe_preserves_public_schema():
-    from skellytracker.core.detectors.keypoint_detectors.rtmw.wholebody.rtmw_wholebody_detector import RTMWWholebodyDetector
+    from skellytracker.core.legacy.detectors.keypoint_detectors.rtmw.wholebody.rtmw_wholebody_detector import RTMWWholebodyDetector
     assert tracker_profile("rtmpose").keypoint_names == RTMWWholebodyDetector.keypoint_names()
     assert tracker_profile("rtmpose").connections == RTMWWholebodyDetector.connections()
 def test_presets_register_detectors_without_consumer_imports():
@@ -175,8 +175,8 @@ def test_presets_register_detectors_without_consumer_imports():
 
     subprocess.run([
         sys.executable, "-B", "-c",
-        "from skellytracker.core.tracker.tracker_presets import human_tracker_config\n"
-        "from skellytracker.core.tracker.tracker_factory import collect_required_sessions\n"
+        "from skellytracker.core.legacy.tracker.tracker_presets import human_tracker_config\n"
+        "from skellytracker.core.legacy.tracker.tracker_factory import collect_required_sessions\n"
         "import sys\n"
         "for preset in ('rtmpose', 'mediapipe', 'mediapipe_hands', 'rtmw_mediapipe_hands'):\n"
         "    assert collect_required_sessions(human_tracker_config(preset=preset)).backends\n"

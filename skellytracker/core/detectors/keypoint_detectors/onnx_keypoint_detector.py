@@ -7,8 +7,7 @@ from typing import Any
 
 import numpy as np
 
-from skellytracker.core.detectors.generic.inference import GenericDetector
-from skellytracker.core.detectors.generic.overlay import OverlayGroup, overlay_groups
+from skellytracker.core.detectors.models.inference import GenericDetector
 from skellytracker.core.detectors.processing.post.keypoint_decode_simcc import (
     decode_simcc,
 )
@@ -23,6 +22,7 @@ from skellytracker.core.detectors.processing.pre.resize_affine_crop import (
     crop_size,
     roi_values,
 )
+from skellytracker.core.model_spec.skeleton_lines import OverlayGroup, overlay_groups
 
 
 @dataclass(frozen=True)
@@ -44,7 +44,7 @@ class KeypointDetections:
     raw_scores: np.ndarray
 
 
-class GenericKeypointDetector(GenericDetector):
+class OnnxKeypointDetector(GenericDetector):
     """One keypoint model: the sidecar preprocessing, the inference and the sidecar decode (`GenericDetector`).
 
     The detector has no score threshold: it applies only the rule of a missing keypoint.

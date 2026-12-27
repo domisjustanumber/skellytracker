@@ -12,9 +12,9 @@ import cv2
 import numpy as np
 
 from project_store import TrainingProject, atomic_json, file_digest
-from skellytracker.core.detectors.keypoint_detectors.dlc import DlcDetector, DlcDetectorConfig
-from skellytracker.core.sessions.onnx_model_spec import OnnxSessionConfig
-from skellytracker.core.sessions.onnx_session import OnnxSession
+from skellytracker.core.legacy.detectors.keypoint_detectors.dlc import DlcDetector, DlcDetectorConfig
+from skellytracker.core.legacy.sessions.onnx_model_spec import OnnxSessionConfig
+from skellytracker.core.legacy.sessions.onnx_session import OnnxSession
 
 
 def register(project, recovery, recording, calibration):

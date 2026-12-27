@@ -1,22 +1,22 @@
-from skellytracker.core.detectors.keypoint_detectors.mediapipe.face import mediapipe_face_detector
-from skellytracker.core.detectors.keypoint_detectors.mediapipe.hands import mediapipe_hand_detector
-from skellytracker.core.detectors.keypoint_detectors.mediapipe.body import mediapipe_pose_detector
-from skellytracker.core.detectors.keypoint_detectors.mediapipe.face.mediapipe_face_detector import (
+from skellytracker.core.legacy.detectors.keypoint_detectors.mediapipe.face import mediapipe_face_detector
+from skellytracker.core.legacy.detectors.keypoint_detectors.mediapipe.hands import mediapipe_hand_detector
+from skellytracker.core.legacy.detectors.keypoint_detectors.mediapipe.body import mediapipe_pose_detector
+from skellytracker.core.legacy.detectors.keypoint_detectors.mediapipe.face.mediapipe_face_detector import (
     MediapipeFaceDetectorConfig,
     MediapipeFaceKeypointDetector,
 )
-from skellytracker.core.detectors.keypoint_detectors.mediapipe.hands.mediapipe_hand_detector import (
+from skellytracker.core.legacy.detectors.keypoint_detectors.mediapipe.hands.mediapipe_hand_detector import (
     MediapipeHandDetectorConfig,
     MediapipeHandKeypointDetector,
 )
 from skellytracker.core.detectors.keypoint_detectors.mediapipe.mediapipe_model_manager import (
     MediapipePoseModelComplexity,
 )
-from skellytracker.core.detectors.keypoint_detectors.mediapipe.body.mediapipe_pose_detector import (
+from skellytracker.core.legacy.detectors.keypoint_detectors.mediapipe.body.mediapipe_pose_detector import (
     MediapipePoseDetectorConfig,
     MediapipePoseKeypointDetector,
 )
-from skellytracker.core.sessions.mediapipe_session import (
+from skellytracker.core.legacy.sessions.mediapipe_session import (
     MediaPipeSession,
     MediaPipeSessionConfig,
 )

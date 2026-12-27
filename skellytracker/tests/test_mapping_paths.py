@@ -44,22 +44,22 @@ def test_module_imports_without_detector_machinery() -> None:
     ("detector_module", "detector_class", "constant_name"),
     [
         (
-            "skellytracker.core.detectors.keypoint_detectors.rtmpose.body.rtmpose_body_detector",
+            "skellytracker.core.legacy.detectors.keypoint_detectors.rtmpose.body.rtmpose_body_detector",
             "RTMPoseBodyDetector",
             "RTMPOSE_BODY17_MAPPING",
         ),
         (
-            "skellytracker.core.detectors.keypoint_detectors.rtmpose.hand.rtmpose_hand_detector",
+            "skellytracker.core.legacy.detectors.keypoint_detectors.rtmpose.hand.rtmpose_hand_detector",
             "RTMPoseHandDetector",
             "RTMPOSE_HAND_MAPPING",
         ),
         (
-            "skellytracker.core.detectors.keypoint_detectors.mediapipe.body.mediapipe_pose_detector",
+            "skellytracker.core.legacy.detectors.keypoint_detectors.mediapipe.body.mediapipe_pose_detector",
             "MediapipePoseKeypointDetector",
             "MEDIAPIPE_BODY_MAPPING",
         ),
         (
-            "skellytracker.core.detectors.keypoint_detectors.mediapipe.hands.mediapipe_hand_detector",
+            "skellytracker.core.legacy.detectors.keypoint_detectors.mediapipe.hands.mediapipe_hand_detector",
             "MediapipeHandKeypointDetector",
             "MEDIAPIPE_HAND_MAPPING",
         ),

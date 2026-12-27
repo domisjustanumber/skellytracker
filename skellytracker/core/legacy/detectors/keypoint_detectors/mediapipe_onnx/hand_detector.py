@@ -20,15 +20,15 @@ from skellytracker.core.detectors.detector_base_classes import (
     KEYPOINT_DETECTOR_REGISTRY,
 )
 from skellytracker.core.detectors.metadata import ImageTransform
-from skellytracker.core.detectors.processing.image_preprocessing import (
+from skellytracker.core.legacy.detectors.processing.image_preprocessing import (
     build_normalization_fn,
     preprocess_image,
 )
-from skellytracker.core.sessions.model_registry import ModelSource
-from skellytracker.core.sessions.onnx_model_spec import OnnxModelSpec, OnnxSessionConfig
-from skellytracker.core.sessions.onnx_session import OnnxSession
+from skellytracker.core.legacy.sessions.model_registry import ModelSource
+from skellytracker.core.legacy.sessions.onnx_model_spec import OnnxModelSpec, OnnxSessionConfig
+from skellytracker.core.legacy.sessions.onnx_session import OnnxSession
 from skellytracker.core.sessions.session import Session
-from skellytracker.core.sidecar.runtime import sidecar_model_spec
+from skellytracker.core.legacy.sidecar.runtime import sidecar_model_spec
 from .candidate_models import candidate_sidecar, HAND_FIELDS
 from .hand_geometry import HandAlignment, decode_single_palm, prepare_aligned_hand
 from .model_preparation import prepare_detector_model

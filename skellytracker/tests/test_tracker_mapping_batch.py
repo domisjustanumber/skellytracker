@@ -10,7 +10,7 @@ from skellytracker.core.io.tracker_mapping import TrackerMapping
 from skellytracker.core.io.tracker_mapping_batch import map_tracker_batch
 
 MAPPINGS = sorted(
-    Path("skellytracker/core/detectors/keypoint_detectors").rglob(
+    Path("skellytracker/core").rglob(
         "*_to_standard_human_mapping.yaml"
     )
 )
@@ -153,27 +153,18 @@ def test_wholebody_schema_and_composed_mapping(detector):
     )
 
     root = Path("skellytracker/core/detectors/keypoint_detectors")
-    hand_folder = "hand" if detector == "rtmpose" else "hands"
+    schema = Path("skellytracker/core/io/rtmpose_schema")
+    body, hands = (schema, schema) if detector == "rtmpose" else (root / detector / "body", root / detector / "hands")
     mapping = CompositeTrackerMapping(
         (
-            TrackerMapping.from_yaml(
-                root
-                / detector
-                / "body"
-                / f"{detector}_body_to_standard_human_mapping.yaml"
-            ),
-            TrackerMapping.from_yaml(
-                root
-                / detector
-                / hand_folder
-                / f"{detector}_hand_to_standard_human_mapping.yaml"
-            ),
+            TrackerMapping.from_yaml(body / f"{detector}_body_to_standard_human_mapping.yaml"),
+            TrackerMapping.from_yaml(hands / f"{detector}_hand_to_standard_human_mapping.yaml"),
         )
     )
     if detector == "rtmpose":
         names = tuple(
             sorted(
-                load_point_names(root / detector / "wholebody/rtmpose_wholebody.yaml")
+                load_point_names(schema / "rtmpose_wholebody.yaml")
             )
         )
     else:

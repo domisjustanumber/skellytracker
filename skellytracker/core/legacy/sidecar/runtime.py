@@ -20,9 +20,9 @@ from pathlib import Path
 
 from beartype.typing import Callable
 
-from skellytracker.core.sessions.model_registry import ModelSource
-from skellytracker.core.sessions.onnx_model_spec import OnnxModelSpec
-from skellytracker.core.sidecar.model import Precision, SidecarModel
+from skellytracker.core.legacy.sessions.model_registry import ModelSource
+from skellytracker.core.legacy.sessions.onnx_model_spec import OnnxModelSpec
+from skellytracker.core.legacy.sidecar.model import Precision, SidecarModel
 
 
 def sidecar_model_spec(

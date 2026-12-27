@@ -35,10 +35,10 @@ import numpy as np
 import onnxruntime as ort
 from numpy.typing import NDArray
 
-from skellytracker.core.sessions import cuda_pack
-from skellytracker.core.sessions.execution_provider_name import ExecutionProviderName
-from skellytracker.core.sessions.model_registry import resolve_model_path
-from skellytracker.core.sessions.ort_session_utils import (
+from skellytracker.core.legacy.sessions import cuda_pack
+from skellytracker.core.legacy.sessions.execution_provider_name import ExecutionProviderName
+from skellytracker.core.legacy.sessions.model_registry import resolve_model_path
+from skellytracker.core.legacy.sessions.ort_session_utils import (
     auto_detect_provider,
     ensure_cuda_dlls_loaded,
     build_tuned_ort_session,
@@ -47,14 +47,14 @@ from skellytracker.core.sessions.ort_session_utils import (
     select_best_cuda_device,
 )
 from skellytracker.core.sessions.session import Session
-from skellytracker.core.sessions.session_errors import SessionCreationError
+from skellytracker.core.legacy.sessions.session_errors import SessionCreationError
 
 logger = logging.getLogger(__name__)
 
 _ARENA_VRAM_FRACTION = 0.85
 
 
-from skellytracker.core.sessions.onnx_model_spec import (
+from skellytracker.core.legacy.sessions.onnx_model_spec import (
     OnnxModelSpec,
     OnnxSessionConfig,
 )
@@ -218,7 +218,7 @@ class OnnxSession(Session):
         InferencePipelineError
             If the ONNX Runtime raises any other error during ``session.run()``.
         """
-        from skellytracker.core.sessions.session_errors import (
+        from skellytracker.core.legacy.sessions.session_errors import (
             InferencePipelineError,
             VRAMExhaustionError,
         )

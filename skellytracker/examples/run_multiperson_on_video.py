@@ -18,16 +18,16 @@ from pathlib import Path
 import cv2
 from tqdm import tqdm
 
-import skellytracker.core.detectors.keypoint_detectors.rtmpose  # noqa: F401
-import skellytracker.core.detectors.object_detectors.yolox  # noqa: F401
-from skellytracker.core.config.detection_stage_config import DetectionStageConfig
-from skellytracker.core.config.tracker_config import TrackerConfig
-from skellytracker.core.data_primitives import MultiPersonDataStore
-from skellytracker.core.detectors.keypoint_detectors.rtmpose import RTMPoseDetectorConfig
-from skellytracker.core.detectors.object_detectors.yolox import YoloxPersonDetectorConfig
-from skellytracker.core.temporal_processing.multi_person_config import MultiPersonTrackingConfig
-from skellytracker.core.tracker.tracker_factory import build_multi_person_tracker
-from skellytracker.core.tracker.person_track import PersonTrackState
+import skellytracker.core.legacy.detectors.keypoint_detectors.rtmpose  # noqa: F401
+import skellytracker.core.legacy.detectors.object_detectors.yolox  # noqa: F401
+from skellytracker.core.legacy.config.detection_stage_config import DetectionStageConfig
+from skellytracker.core.legacy.config.tracker_config import TrackerConfig
+from skellytracker.core.legacy.data_primitives import MultiPersonDataStore
+from skellytracker.core.legacy.detectors.keypoint_detectors.rtmpose import RTMPoseDetectorConfig
+from skellytracker.core.legacy.detectors.object_detectors.yolox import YoloxPersonDetectorConfig
+from skellytracker.core.legacy.temporal_processing.multi_person_config import MultiPersonTrackingConfig
+from skellytracker.core.legacy.tracker.tracker_factory import build_multi_person_tracker
+from skellytracker.core.legacy.tracker.person_track import PersonTrackState
 
 _TRACK_COLORS = [
     (66, 135, 245), (245, 96, 66), (66, 245, 132), (245, 215, 66),

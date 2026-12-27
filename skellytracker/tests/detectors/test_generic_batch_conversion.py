@@ -6,7 +6,7 @@ from pathlib import Path
 import onnx
 import pytest
 
-from skellytracker.core.detectors.generic.batch_conversion import (
+from skellytracker.core.detectors.models.batch_conversion import (
     model_batch_convert,
 )
 from skellytracker.tests.detectors.onnx_models import object_model

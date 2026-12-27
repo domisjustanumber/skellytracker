@@ -73,7 +73,7 @@ def tracker_profile(preset: str) -> TrackerProfile:
         return TrackerProfile(preset, hand_names, hand_edges, (MEDIAPIPE_HAND_MAPPING,))
     if preset in ("rtmpose", "rtmw_mediapipe_hands"):
         # Same authored public schema consumed by RTMW's native-order permutation.
-        schema_path = _DETECTORS / "rtmpose/wholebody/rtmpose_wholebody.yaml"
+        schema_path = Path(__file__).parent / "rtmpose_schema/rtmpose_wholebody.yaml"
         names, edges = load_point_names(schema_path), load_connections(schema_path)
         if preset == "rtmpose":
             return TrackerProfile(preset, names, edges, (RTMPOSE_BODY_MAPPING, RTMPOSE_HAND_MAPPING), (('body',),))

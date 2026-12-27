@@ -6,13 +6,13 @@ from pathlib import Path
 
 from skellytracker.core.data_primitives.observation import Observation
 from skellytracker.core.data_primitives.keypoints import Keypoints
-from skellytracker.core.config.tracker_config import TrackerConfig
-from skellytracker.core.config.detection_stage_config import DetectionStageConfig
-from skellytracker.core.detectors.keypoint_detectors.rtmw.wholebody.rtmw_wholebody_detector import RTMWWholebodyDetectorConfig
+from skellytracker.core.legacy.config.tracker_config import TrackerConfig
+from skellytracker.core.legacy.config.detection_stage_config import DetectionStageConfig
+from skellytracker.core.legacy.detectors.keypoint_detectors.rtmw.wholebody.rtmw_wholebody_detector import RTMWWholebodyDetectorConfig
 from skellytracker.core.detectors.keypoint_detectors.mediapipe.mediapipe_model_manager import MediapipePoseModelComplexity
 from skellytracker.core.data_primitives.tracked_hand import HandCount
-from skellytracker.core.detectors.object_detectors.keypoint_bbox import KeypointBoundingBoxDetectorConfig
-from skellytracker.core.temporal_processing.temporal_processing_config import BBoxPolicyConfig, BBoxSmoothingConfig, KeypointResetPolicyConfig
+from skellytracker.core.legacy.detectors.object_detectors.keypoint_bbox import KeypointBoundingBoxDetectorConfig
+from skellytracker.core.legacy.temporal_processing.temporal_processing_config import BBoxPolicyConfig, BBoxSmoothingConfig, KeypointResetPolicyConfig
 
 _REDETECT_SECONDS = 5.0
 _DLC_STAGE_PATH = ("dlc_keypoints",)
@@ -38,8 +38,8 @@ def dlc_tracker_metadata(*, sidecar_path: str | Path) -> DlcTrackerMetadata:
     ``input_size`` is (height, width); output coordinates belong to the supplied
     source image. Connections and keypoint order come directly from the sidecar.
     """
-    from skellytracker.core.detectors.keypoint_detectors.dlc.dlc_detector import _model_contract
-    from skellytracker.core.sessions.model_registry import resolve_model_path
+    from skellytracker.core.legacy.detectors.keypoint_detectors.dlc.dlc_detector import _model_contract
+    from skellytracker.core.legacy.sessions.model_registry import resolve_model_path
 
     model_name = str(Path(sidecar_path).expanduser().resolve())
     sidecar, resolved, descriptor = _model_contract(model_name)
@@ -63,7 +63,7 @@ def dlc_tracker_config(
     Supply explicit CPU/CUDA FP32 ``onnx_overrides`` to the existing factory.
     Image resizing is authorized only by the artifact's declared input policy.
     """
-    from skellytracker.core.detectors.keypoint_detectors.dlc import DlcDetectorConfig
+    from skellytracker.core.legacy.detectors.keypoint_detectors.dlc import DlcDetectorConfig
 
     metadata = dlc_tracker_metadata(sidecar_path=sidecar_path)
     return TrackerConfig(preset_name="dlc", stages=[DetectionStageConfig(
@@ -74,13 +74,13 @@ def dlc_tracker_config(
 
 
 def skeleton_model_specs(*, model_name: str, yolox_model_name: str):
-    from skellytracker.core.detectors.object_detectors.yolox import YoloxPersonDetector
-    from skellytracker.core.detectors.keypoint_detectors.rtmw.wholebody.rtmw_wholebody_detector import RTMWWholebodyDetector
+    from skellytracker.core.legacy.detectors.object_detectors.yolox import YoloxPersonDetector
+    from skellytracker.core.legacy.detectors.keypoint_detectors.rtmw.wholebody.rtmw_wholebody_detector import RTMWWholebodyDetector
     return [YoloxPersonDetector.model_spec(yolox_model_name), RTMWWholebodyDetector.model_spec(model_name)]
 
 
 def charuco_tracker_config(board) -> TrackerConfig:
-    from skellytracker.core.detectors.keypoint_detectors.charuco import CharucoDetectorConfig
+    from skellytracker.core.detectors.marker_detectors.charuco import CharucoDetectorConfig
     return TrackerConfig(stages=[DetectionStageConfig(name="charuco",
                          keypoint_detectors=[CharucoDetectorConfig(board=board)])])
 
@@ -103,7 +103,7 @@ def human_tracker_config(
 ) -> TrackerConfig:
     """Select a complete Tracker-owned recipe using application-supplied settings."""
     if preset == "mediapipe_hands":
-        from skellytracker.core.detectors.keypoint_detectors.mediapipe.hands.mediapipe_hand_detector import (
+        from skellytracker.core.legacy.detectors.keypoint_detectors.mediapipe.hands.mediapipe_hand_detector import (
             MediapipeHandDetectorConfig,
         )
         hands = MediapipeHandDetectorConfig(
@@ -117,7 +117,7 @@ def human_tracker_config(
     if preset == "rtmw_onnx_hands":
         import os
         from pathlib import Path
-        from skellytracker.core.detectors.keypoint_detectors.mediapipe_onnx.experimental_recipe import experimental_tracker_config
+        from skellytracker.core.legacy.detectors.keypoint_detectors.mediapipe_onnx.experimental_recipe import experimental_tracker_config
         directory = os.environ.get("SKELLYTRACKER_HAND_CANDIDATE_DIR")
         return experimental_tracker_config(
             model_directory=Path(directory) if directory else None,
@@ -148,7 +148,7 @@ def combined_tracker_config(
     tracking_confidence: float = 0.5,
 ) -> TrackerConfig:
     """RTMW body/face with independently cropped MediaPipe hands."""
-    from skellytracker.core.config.keypoint_assembly_config import KeypointAssemblyConfig, KeypointSourceConfig
+    from skellytracker.core.legacy.config.keypoint_assembly_config import KeypointAssemblyConfig, KeypointSourceConfig
     from skellytracker.core.io.tracker_profiles import tracker_profile, mediapipe_hand_names
 
     config = skeleton_tracker_config(model_name=model_name, confidence_threshold=confidence_threshold,
@@ -173,7 +173,7 @@ def combined_tracker_config(
 def skeleton_tracker_config(
     *, model_name: str, confidence_threshold: float, video_fps: float, keypoint_bbox_expansion: float,
 ) -> TrackerConfig:
-    from skellytracker.core.detectors.object_detectors.yolox import YoloxPersonDetectorConfig
+    from skellytracker.core.legacy.detectors.object_detectors.yolox import YoloxPersonDetectorConfig
     redetect_interval = max(1, round(_REDETECT_SECONDS * video_fps))
     return TrackerConfig(
         preset_name="rtmpose",
@@ -230,7 +230,7 @@ def mediapipe_hand_stage(
     RTMW's existing finger estimates guide cropping only; assembled hand output
     still comes exclusively from MediaPipe. Missing tips suppress that crop.
     """
-    from skellytracker.core.detectors.keypoint_detectors.mediapipe.hands.mediapipe_hand_detector import (
+    from skellytracker.core.legacy.detectors.keypoint_detectors.mediapipe.hands.mediapipe_hand_detector import (
         MediapipeHandDetectorConfig,
     )
 
@@ -284,10 +284,10 @@ def build_mediapipe_tracker_config(
     and MediaPipe's palm detector struggles to find them at that scale.
     The face child uses the pose detector's facial keypoints in source pixels.
     """
-    from skellytracker.core.detectors.keypoint_detectors.mediapipe.body.mediapipe_pose_detector import (
+    from skellytracker.core.legacy.detectors.keypoint_detectors.mediapipe.body.mediapipe_pose_detector import (
         MediapipePoseDetectorConfig,
     )
-    from skellytracker.core.detectors.keypoint_detectors.mediapipe.face.mediapipe_face_detector import (
+    from skellytracker.core.legacy.detectors.keypoint_detectors.mediapipe.face.mediapipe_face_detector import (
         MediapipeFaceDetectorConfig,
     )
     from skellytracker.core.detectors.keypoint_detectors.mediapipe.mediapipe_model_manager import (
@@ -297,7 +297,7 @@ def build_mediapipe_tracker_config(
     if model_complexity is None:
         model_complexity = MediapipePoseModelComplexity.HEAVY
 
-    from skellytracker.core.config.keypoint_assembly_config import KeypointAssemblyConfig, KeypointSourceConfig
+    from skellytracker.core.legacy.config.keypoint_assembly_config import KeypointAssemblyConfig, KeypointSourceConfig
     from skellytracker.core.io.tracker_profiles import tracker_profile
     names = tracker_profile("mediapipe").keypoint_names
     selections = (

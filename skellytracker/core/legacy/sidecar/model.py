@@ -19,7 +19,7 @@ from typing import Annotated, Any, Literal, Union
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from skellytracker.core.io.canonical_mapping_expansion import expand_prefixed_mapping
-from skellytracker.core.sidecar.resolution import _deep_merge
+from skellytracker.core.legacy.sidecar.resolution import _deep_merge
 
 Precision = Literal["fp32", "fp16", "int8"]
 OnnxDtype = Literal["float32", "float16", "uint8", "int8"]
@@ -521,8 +521,8 @@ class SidecarModel(_StrictModel):
 
     @model_validator(mode="after")
     def _check_schema_version_pattern(self) -> "SidecarModel":
-        from skellytracker.core.sidecar.errors import SidecarError
-        from skellytracker.core.sidecar.versioning import (
+        from skellytracker.core.legacy.sidecar.errors import SidecarError
+        from skellytracker.core.legacy.sidecar.versioning import (
             parse_skellytracker_version,
             require_stable_version,
         )

@@ -2,7 +2,7 @@ import numpy as np
 
 from skellytracker.core.data_primitives.keypoints import Keypoints
 from skellytracker.core.io.tracker_profiles import tracker_profile, mediapipe_hand_names
-from skellytracker.core.tracker.hand_tracking_stage import HandTracks
+from skellytracker.core.legacy.tracker.hand_tracking_stage import HandTracks
 
 
 def detection(x, side):

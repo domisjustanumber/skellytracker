@@ -25,8 +25,8 @@ import yaml
 from packaging.version import InvalidVersion, Version
 from pydantic import ValidationError
 
-from skellytracker.core.detectors import sources
-from skellytracker.core.detectors.catalog import (
+from skellytracker.core.detectors.models import sources
+from skellytracker.core.detectors.models.catalog import (
     DEFAULT_CHANNELS,
     RESERVED_SOURCE,
     list_detectors,
@@ -47,8 +47,7 @@ from skellytracker.core.pipelines.loading import (
     load_pipeline,
     read_pipeline_file,
 )
-from skellytracker.core.pipelines.node_types import BY_TYPE
-from skellytracker.core.pipelines.params import (
+from skellytracker.core.pipelines.nodes.params import (
     FRAME,
     FRAME_PORTS,
     INSTANCE_TYPES,
@@ -58,6 +57,7 @@ from skellytracker.core.pipelines.params import (
     SOURCE_NAME,
     VARIADIC,
 )
+from skellytracker.core.pipelines.nodes.types import BY_TYPE
 from skellytracker.core.pipelines.structure import PipelineProblem, structure_problems
 
 FIRST_VERSION = "0.1.0"

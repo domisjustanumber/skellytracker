@@ -1,14 +1,14 @@
-from skellytracker.core.detectors.keypoint_detectors.aruco.aruco_annotator import (
+from skellytracker.core.detectors.marker_detectors.aruco.aruco_annotator import (
     ArucoAnnotator,
     ArucoAnnotatorConfig,
 )
-from skellytracker.core.detectors.keypoint_detectors.aruco.aruco_detector import (
+from skellytracker.core.detectors.marker_detectors.aruco.aruco_detector import (
     ArucoDetector,
 )
-from skellytracker.core.detectors.keypoint_detectors.aruco.aruco_detector_config import (
+from skellytracker.core.detectors.marker_detectors.aruco.aruco_detector_config import (
     ArucoDetectorConfig,
 )
-from skellytracker.core.detectors.keypoint_detectors.aruco.aruco_observation_annotator import (
+from skellytracker.core.detectors.marker_detectors.aruco.aruco_observation_annotator import (
     ArucoObservationAnnotator,
 )
 

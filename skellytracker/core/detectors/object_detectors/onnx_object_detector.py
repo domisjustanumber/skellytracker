@@ -7,7 +7,7 @@ from typing import Any  # noqa: F401 - beartype reads the inherited hints here
 
 import numpy as np
 
-from skellytracker.core.detectors.generic.inference import GenericDetector
+from skellytracker.core.detectors.models.inference import GenericDetector
 from skellytracker.core.detectors.processing.post.object_selection_nms import decode_nms
 from skellytracker.core.detectors.processing.post.object_selection_top_k import (
     decode_top_k,
@@ -99,7 +99,7 @@ def decode_objects(
 
 
 @dataclass
-class GenericObjectDetector(GenericDetector):
+class OnnxObjectDetector(GenericDetector):
     """One object model: the sidecar preprocessing, the inference and the sidecar decode (`GenericDetector`).
 
     `decode` replaces `object.decode` of the sidecar when the caller changes fields of it.

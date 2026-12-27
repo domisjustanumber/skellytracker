@@ -17,8 +17,10 @@ from beartype.typing import Callable
 from pydantic import ConfigDict, Field, field_validator
 
 from skellytracker.core.config.session_config import SessionConfig
-from skellytracker.core.sessions.execution_provider_name import ExecutionProviderName
-from skellytracker.core.sessions.model_registry import ModelSource
+from skellytracker.core.legacy.sessions.execution_provider_name import (
+    ExecutionProviderName,
+)
+from skellytracker.core.legacy.sessions.model_registry import ModelSource
 
 
 @dataclass

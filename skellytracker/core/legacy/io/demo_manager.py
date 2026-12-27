@@ -12,8 +12,8 @@ import numpy as np
 from numpy.typing import NDArray
 
 from skellytracker.core.annotation.annotator import Annotator
-from skellytracker.core.tracker.tracker import Tracker
-from skellytracker.core.tracker.tracker_state import TrackerState
+from skellytracker.core.legacy.tracker.tracker import Tracker
+from skellytracker.core.legacy.tracker.tracker_state import TrackerState
 
 logger = logging.getLogger(__name__)
 

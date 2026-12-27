@@ -17,9 +17,9 @@ from uuid import uuid4
 from filelock import FileLock
 import yaml
 
-from skellytracker.core.config.dlc_conversion import DlcConversionRequest, convert_dlc_model, dlc_conversion_readiness
-from skellytracker.core.tracker.tracker_presets import dlc_tracker_metadata
-from skellytracker.core.sidecar.errors import SidecarError
+from skellytracker.core.legacy.config.dlc_conversion import DlcConversionRequest, convert_dlc_model, dlc_conversion_readiness
+from skellytracker.core.legacy.tracker.tracker_presets import dlc_tracker_metadata
+from skellytracker.core.legacy.sidecar.errors import SidecarError
 
 
 class DlcInputRequired(ValueError):
@@ -128,7 +128,7 @@ def _hash(path: Path) -> str:
 
 
 def conversion_identity(request: DlcConversionRequest) -> dict:
-    default = Path(__file__).resolve().parents[3] / 'tools/dlc_inference/export_model.py'
+    default = Path(__file__).resolve().parents[4] / 'tools/dlc_inference/export_model.py'
     script = Path(os.environ.get('SKELLYTRACKER_DLC_EXPORT_SCRIPT', str(default)))
     return dict(version=1, checkpoint_sha256=_hash(request.checkpoint_path), config_sha256=_hash(request.pose_config_path),
                 project_sha256=_hash(request.project_config_path) if request.project_config_path else None,

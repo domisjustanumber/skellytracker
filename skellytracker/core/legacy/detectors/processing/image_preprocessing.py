@@ -19,11 +19,11 @@ from beartype.typing import Callable
 from numpy.typing import NDArray
 from skellytracker.core.detectors.metadata import ImageTransform
 
-from skellytracker.core.detectors.processing.affine_crop import (
+from skellytracker.core.legacy.detectors.processing.affine_crop import (
     bbox_xyxy2cs,
     top_down_affine,
 )
-from skellytracker.core.sidecar.model import (
+from skellytracker.core.legacy.sidecar.model import (
     CropPolicySpec,
     CustomNormalization,
     InputSpec,

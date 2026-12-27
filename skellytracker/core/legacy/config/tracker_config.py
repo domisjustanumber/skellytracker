@@ -2,8 +2,10 @@ from __future__ import annotations
 
 from pydantic import BaseModel, model_validator
 
-from skellytracker.core.config.detection_stage_config import DetectionStageConfig
-from skellytracker.core.config.keypoint_assembly_config import KeypointAssemblyConfig
+from skellytracker.core.legacy.config.detection_stage_config import DetectionStageConfig
+from skellytracker.core.legacy.config.keypoint_assembly_config import (
+    KeypointAssemblyConfig,
+)
 
 
 class TrackerConfig(BaseModel):

@@ -4,22 +4,28 @@ from unittest.mock import Mock, patch
 import onnxruntime as ort
 import pytest
 
-from skellytracker.core.config.detection_stage_config import DetectionStageConfig
-from skellytracker.core.config.tracker_config import TrackerConfig
-from skellytracker.core.detectors.keypoint_detectors.dlc import (
+from skellytracker.core.legacy.config.detection_stage_config import DetectionStageConfig
+from skellytracker.core.legacy.config.tracker_config import TrackerConfig
+from skellytracker.core.legacy.detectors.keypoint_detectors.dlc import (
     DlcDetector,
     DlcDetectorConfig,
 )
-from skellytracker.core.sessions.model_registry import ModelSource, resolve_model_path
-from skellytracker.core.sessions.onnx_model_spec import OnnxModelSpec, OnnxSessionConfig
-from skellytracker.core.sessions.onnx_session import OnnxSession
-from skellytracker.core.sessions.ort_session_utils import cuda_provider_options
-from skellytracker.core.sessions.shared_sessions import (
+from skellytracker.core.legacy.sessions.model_registry import (
+    ModelSource,
+    resolve_model_path,
+)
+from skellytracker.core.legacy.sessions.onnx_model_spec import (
+    OnnxModelSpec,
+    OnnxSessionConfig,
+)
+from skellytracker.core.legacy.sessions.onnx_session import OnnxSession
+from skellytracker.core.legacy.sessions.ort_session_utils import cuda_provider_options
+from skellytracker.core.legacy.sessions.shared_sessions import (
     SessionRequest,
     SharedSessionPool,
 )
-from skellytracker.core.sidecar.model import PrecisionArtifact
-from skellytracker.core.tracker.tracker_factory import tracker_session_requests
+from skellytracker.core.legacy.sidecar.model import PrecisionArtifact
+from skellytracker.core.legacy.tracker.tracker_factory import tracker_session_requests
 
 
 def model_spec(tmp_path, precision=False):
@@ -60,10 +66,10 @@ def test_local_model_hash_checked_before_runtime_allocation(tmp_path):
     assert resolve_model_path(spec.source).exists()
     spec.expected_sha256 = "0" * 64
     with (
-        patch("skellytracker.core.sessions.onnx_session._verify_ort_install"),
-        patch("skellytracker.core.sessions.onnx_session.require_provider"),
+        patch("skellytracker.core.legacy.sessions.onnx_session._verify_ort_install"),
+        patch("skellytracker.core.legacy.sessions.onnx_session.require_provider"),
         patch(
-            "skellytracker.core.sessions.onnx_session.build_tuned_ort_session"
+            "skellytracker.core.legacy.sessions.onnx_session.build_tuned_ort_session"
         ) as allocate,
     ):
         with pytest.raises(ValueError, match="SHA-256 mismatch"):
@@ -83,13 +89,13 @@ def test_creation_config_is_defensively_owned(tmp_path):
         fp16=False,
     )
     with (
-        patch("skellytracker.core.sessions.onnx_session._verify_ort_install"),
-        patch("skellytracker.core.sessions.onnx_session.require_provider"),
+        patch("skellytracker.core.legacy.sessions.onnx_session._verify_ort_install"),
+        patch("skellytracker.core.legacy.sessions.onnx_session.require_provider"),
         patch(
-            "skellytracker.core.sessions.onnx_session.build_tuned_ort_session",
+            "skellytracker.core.legacy.sessions.onnx_session.build_tuned_ort_session",
             return_value=Mock(spec=ort.InferenceSession),
         ),
-        patch("skellytracker.core.sessions.onnx_session._warmup"),
+        patch("skellytracker.core.legacy.sessions.onnx_session._warmup"),
     ):
         session = OnnxSession.create(config)
     config.models[0].cuda_use_tf32 = True
@@ -188,7 +194,7 @@ def test_supplied_session_rejects_unverifiable_or_uncertified_model(tmp_path, fa
 
 
 def test_factory_validates_dlc_before_allocation_and_preserves_other_defaults(tmp_path):
-    from skellytracker.core.detectors.keypoint_detectors.rtmw.wholebody.rtmw_wholebody_detector import (
+    from skellytracker.core.legacy.detectors.keypoint_detectors.rtmw.wholebody.rtmw_wholebody_detector import (
         RTMWWholebodyDetectorConfig,
     )
 

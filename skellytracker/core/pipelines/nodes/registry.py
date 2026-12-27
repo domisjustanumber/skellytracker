@@ -14,21 +14,25 @@ from skellytracker.core.model_spec.landmark_schemas import (
     has_bad_point_character,
 )
 from skellytracker.core.model_spec.model import KeypointSpec
-from skellytracker.core.pipelines._runtime import (
-    mediapipe_tasks,
-    node_assign_keypoints,
-    node_associate,
-    node_boxes_from_points,
-    node_first_of,
-    node_flag_when,
-    node_gate,
-    node_hold_boxes,
-    node_merge,
-    node_redetect_trigger,
-    node_smooth_boxes,
-    node_smooth_keypoints,
-)
 from skellytracker.core.pipelines._runtime.context import FrameContext
+from skellytracker.core.pipelines.nodes.boxes import (
+    boxes_from_points,
+    hold_boxes,
+    smooth_boxes,
+)
+from skellytracker.core.pipelines.nodes.detectors import mediapipe_tasks
+from skellytracker.core.pipelines.nodes.flow import (
+    first_of,
+    flag_when,
+    gate,
+    redetect_trigger,
+)
+from skellytracker.core.pipelines.nodes.keypoints import (
+    assign_keypoints,
+    associate,
+    merge,
+    smooth_keypoints,
+)
 from skellytracker.core.pipelines.values import Group, PortInfo
 
 RUNNING_MODES = ("image", "video", "live")
@@ -43,7 +47,7 @@ def keypoint_port_info(node_id: str, keypoint: KeypointSpec, schema: LandmarkSch
     A schema with one group gives the group the id of the node. The rows and the instance source
     come from the `boxes` input. An edge with a derived point name is not in `edges`.
     """
-    from skellytracker.core.detectors.generic.overlay import (
+    from skellytracker.core.model_spec.skeleton_lines import (
         overlay_edges,  # the package `generic` imports the detectors
     )
 
@@ -207,16 +211,16 @@ class OnnxModelNode(NodeKind):
 NODE_KINDS: dict[str, NodeKind] = {
     "onnx_model": OnnxModelNode(),
     "mediapipe_tasks": MediapipeNode(mediapipe_tasks, temporal_in=mediapipe_tasks.TEMPORAL_IN),
-    "boxes_from_points": PreparedNode(node_boxes_from_points),
-    "hold_boxes": NodeKind(node_hold_boxes),
-    "gate": PreparedNode(node_gate),
-    "first_of": PreparedNode(node_first_of),
-    "assign_keypoints": AssignKeypointsNode(node_assign_keypoints),
-    "merge": MergeNode(node_merge),
-    "flag_when": PreparedNode(node_flag_when),
-    "smooth_keypoints": NodeKind(node_smooth_keypoints, temporal_in=RUNNING_MODES, one_row=True),
-    "smooth_boxes": NodeKind(node_smooth_boxes, temporal_in=RUNNING_MODES, one_row=True),
-    "redetect_trigger": NodeKind(node_redetect_trigger, temporal_in=RUNNING_MODES, one_row=True),
+    "boxes_from_points": PreparedNode(boxes_from_points),
+    "hold_boxes": NodeKind(hold_boxes),
+    "gate": PreparedNode(gate),
+    "first_of": PreparedNode(first_of),
+    "assign_keypoints": AssignKeypointsNode(assign_keypoints),
+    "merge": MergeNode(merge),
+    "flag_when": PreparedNode(flag_when),
+    "smooth_keypoints": NodeKind(smooth_keypoints, temporal_in=RUNNING_MODES, one_row=True),
+    "smooth_boxes": NodeKind(smooth_boxes, temporal_in=RUNNING_MODES, one_row=True),
+    "redetect_trigger": NodeKind(redetect_trigger, temporal_in=RUNNING_MODES, one_row=True),
     # `associate` keeps a state, but its input can have I > 1 (V-pipeline.graph-11).
-    "associate": NodeKind(node_associate, temporal_in=RUNNING_MODES),
+    "associate": NodeKind(associate, temporal_in=RUNNING_MODES),
 }

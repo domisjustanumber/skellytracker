@@ -7,12 +7,12 @@ import numpy as np
 from skellytracker.core.data_primitives.bounding_box import BoundingBox
 from skellytracker.core.data_primitives.observation import StageObservation
 from skellytracker.core.data_primitives.tracked_hand import HandSide, TrackedHand
-from skellytracker.core.temporal_processing.bbox_policy import predict_bbox_from_keypoints
-from skellytracker.core.temporal_processing.multi_person_config import MultiPersonTrackingConfig
-from skellytracker.core.temporal_processing.track_association import associate
-from skellytracker.core.tracker.detection_stage import DetectionStage
-from skellytracker.core.tracker.person_track import PersonTrackState
-from skellytracker.core.tracker.tracker_state import StageState
+from skellytracker.core.legacy.temporal_processing.bbox_policy import predict_bbox_from_keypoints
+from skellytracker.core.legacy.temporal_processing.multi_person_config import MultiPersonTrackingConfig
+from skellytracker.core.legacy.temporal_processing.track_association import associate
+from skellytracker.core.legacy.tracker.detection_stage import DetectionStage
+from skellytracker.core.legacy.tracker.person_track import PersonTrackState
+from skellytracker.core.legacy.tracker.tracker_state import StageState
 
 
 @dataclass

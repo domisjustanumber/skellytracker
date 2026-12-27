@@ -6,7 +6,7 @@ import pytest
 
 from skellytracker.core.eps import catalog as catalog_module
 from skellytracker.core.eps import recommendation, registration, state, store
-from skellytracker.core.sessions import cuda_pack, ort_session_utils
+from skellytracker.core.legacy.sessions import cuda_pack, ort_session_utils
 from skellytracker.tests.hw_fakes import fake_pack, gpu, host
 
 

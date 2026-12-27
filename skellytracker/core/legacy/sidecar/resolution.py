@@ -18,7 +18,7 @@ from typing import Any
 
 import yaml
 
-from skellytracker.core.sidecar.errors import (
+from skellytracker.core.legacy.sidecar.errors import (
     SidecarBaseError,
     SidecarParseError,
     SidecarRefError,

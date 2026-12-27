@@ -21,8 +21,8 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-from skellytracker.core.detectors import sources
-from skellytracker.core.detectors.catalog import (
+from skellytracker.core.detectors.models import sources
+from skellytracker.core.detectors.models.catalog import (
     DetectorEntry,
     get_detector,
     load_detector_sidecar,
@@ -156,7 +156,7 @@ def download_models(
     stays. A file that an other process downloaded is not downloaded again. `plan.items` is the
     only part of the plan that it reads: a copy of a plan with some of its items downloads those.
     """
-    from skellytracker.core.detectors.generic.download import (
+    from skellytracker.core.detectors.models.artifact_download import (
         download_artifact,
         download_lock,
     )

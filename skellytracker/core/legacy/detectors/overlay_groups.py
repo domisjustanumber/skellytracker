@@ -8,7 +8,7 @@ sidecar-driven pose detector with `overlay.groups` can use this.
 
 from __future__ import annotations
 
-from skellytracker.core.sidecar.model import OverlaySpec
+from skellytracker.core.legacy.sidecar.model import OverlaySpec
 
 
 def resolve_overlay_groups(

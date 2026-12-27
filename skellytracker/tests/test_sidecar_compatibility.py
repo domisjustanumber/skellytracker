@@ -9,14 +9,14 @@ import pytest
 from skellytracker.core.detectors.keypoint_detectors._schema_loader import (
     load_point_names,
 )
-from skellytracker.core.detectors.keypoint_detectors.rtmw.wholebody.rtmw_wholebody_detector import (
+from skellytracker.core.legacy.detectors.keypoint_detectors.rtmw.wholebody.rtmw_wholebody_detector import (
     RTMWWholebodyDetectorConfig as RTMPoseDetectorConfig,
     RTMWWholebodyDetector as RTMPoseKeypointDetector,
     _SIDECAR,
     _SIDECAR_PATH,
     _YAML,
 )
-from skellytracker.core.detectors.keypoint_detectors.rtmpose.rtmpose_preprocessing import (
+from skellytracker.core.legacy.detectors.keypoint_detectors.rtmpose.rtmpose_preprocessing import (
     rtmpose_letterbox_preprocess,
 )
 from skellytracker.core.detectors.metadata import RTMPoseMetadata
@@ -63,7 +63,7 @@ def test_sidecar_preprocessing_matches_existing_rtmw_affine_and_normalization():
     image = np.random.default_rng(123).integers(0, 256, (121, 203, 3), dtype=np.uint8)
     detector = RTMPoseKeypointDetector(RTMPoseDetectorConfig(), CpuSession())
     with patch(
-        "skellytracker.core.detectors.processing.image_preprocessing.build_normalization_fn",
+        "skellytracker.core.legacy.detectors.processing.image_preprocessing.build_normalization_fn",
         side_effect=AssertionError(
             "must prepare normalization before frame processing"
         ),

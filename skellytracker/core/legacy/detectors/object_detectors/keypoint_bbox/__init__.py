@@ -1,4 +1,4 @@
-from skellytracker.core.detectors.object_detectors.keypoint_bbox.keypoint_bbox_detector import (
+from skellytracker.core.legacy.detectors.object_detectors.keypoint_bbox.keypoint_bbox_detector import (
     KeypointBoundingBoxDetector,
     KeypointBoundingBoxDetectorConfig,
 )

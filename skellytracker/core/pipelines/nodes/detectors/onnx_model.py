@@ -28,11 +28,11 @@ class OnnxModelRunner:
     """One `onnx_model` node of a run. `sessions` holds one session for each device of the run."""
 
     def __init__(self, node: ResolvedNode, precision: str, sessions: Sequence[Any]) -> None:
-        from skellytracker.core.detectors.generic.keypoint_detector import (
-            GenericKeypointDetector,
+        from skellytracker.core.detectors.keypoint_detectors.onnx_keypoint_detector import (
+            OnnxKeypointDetector,
         )
-        from skellytracker.core.detectors.generic.object_detector import (
-            GenericObjectDetector,
+        from skellytracker.core.detectors.object_detectors.onnx_object_detector import (
+            OnnxObjectDetector,
         )
 
         check_runs(node)
@@ -41,9 +41,9 @@ class OnnxModelRunner:
         self.kind = model.kind
         self.outputs_info = node.outputs_info
         if self.kind == "object":
-            self.detectors: list[Any] = [GenericObjectDetector(model.sidecar, model.size, precision, session, model.decode) for session in sessions]
+            self.detectors: list[Any] = [OnnxObjectDetector(model.sidecar, model.size, precision, session, model.decode) for session in sessions]
         else:
-            self.detectors = [GenericKeypointDetector(model.sidecar, model.size, precision, session) for session in sessions]
+            self.detectors = [OnnxKeypointDetector(model.sidecar, model.size, precision, session) for session in sessions]
 
     def run(
         self, device: int, images: Sequence[Any], boxes: Sequence[InstanceBoxes] | None = None, timer: Timer | None = None,

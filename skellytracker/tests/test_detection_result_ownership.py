@@ -1,8 +1,8 @@
 import numpy as np
 import pytest
 from skellytracker.core.data_primitives.keypoints import Keypoints
-from skellytracker.core.tracker.detection_stage import DetectionStage
-from skellytracker.core.tracker.tracker_state import StageState
+from skellytracker.core.legacy.tracker.detection_stage import DetectionStage
+from skellytracker.core.legacy.tracker.tracker_state import StageState
 
 
 def test_single_detector_result_is_not_concatenated(monkeypatch):

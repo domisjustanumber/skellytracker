@@ -26,21 +26,21 @@ from skellytracker.core.detectors.keypoint_detectors._schema_loader import (
     load_point_names,
 )
 from skellytracker.core.detectors.metadata import RTMPoseMetadata
-from skellytracker.core.detectors.overlay_groups import resolve_overlay_groups
-from skellytracker.core.sessions.onnx_model_spec import OnnxModelSpec
+from skellytracker.core.legacy.detectors.overlay_groups import resolve_overlay_groups
+from skellytracker.core.legacy.sessions.onnx_model_spec import OnnxModelSpec
 from skellytracker.core.sessions.session import Session
 
 logger = logging.getLogger(__name__)
 
-_YAML = Path(__file__).parents[2] / "rtmpose" / "wholebody" / "rtmpose_wholebody.yaml"
+_YAML = Path(__file__).parents[5] / "io" / "rtmpose_schema" / "rtmpose_wholebody.yaml"
 
-from skellytracker.core.sidecar.loader import load_sidecar
-from skellytracker.core.sidecar.runtime import sidecar_model_spec
-from skellytracker.core.detectors.processing.image_preprocessing import (
+from skellytracker.core.legacy.sidecar.loader import load_sidecar
+from skellytracker.core.legacy.sidecar.runtime import sidecar_model_spec
+from skellytracker.core.legacy.detectors.processing.image_preprocessing import (
     preprocess_image,
     build_normalization_fn,
 )
-from skellytracker.core.detectors.processing.simcc_decode import simcc_pose_decode
+from skellytracker.core.legacy.detectors.processing.simcc_decode import simcc_pose_decode
 
 _SIDECAR_PATH = Path(__file__).parent / "rtmw-wholebody.yaml"
 _SIDECAR = load_sidecar(_SIDECAR_PATH)
@@ -163,7 +163,7 @@ class RTMWWholebodyDetector(KeypointDetector):
     def create(
         cls, config: KeypointDetectorConfig, session: Session
     ) -> RTMWWholebodyDetector:
-        from skellytracker.core.sessions.onnx_session import OnnxSession  # noqa: PLC0415 — heavy; deferred
+        from skellytracker.core.legacy.sessions.onnx_session import OnnxSession  # noqa: PLC0415 — heavy; deferred
 
         if not isinstance(session, OnnxSession):
             raise TypeError(f"Expected OnnxSession, got {type(session).__name__}")

@@ -5,35 +5,35 @@ Models are downloaded automatically on first run (~100–200 MB).
 
 Usage::
 
-    uv run python -m skellytracker.core.detectors.keypoint_detectors.rtmpose.run_demo
-    uv run python -m skellytracker.core.detectors.keypoint_detectors.rtmpose.run_demo --camera 1
-    uv run python -m skellytracker.core.detectors.keypoint_detectors.rtmpose.run_demo --model rtmw-x-l_384x288
-    uv run python -m skellytracker.core.detectors.keypoint_detectors.rtmpose.run_demo --provider cpu
-    uv run python -m skellytracker.core.detectors.keypoint_detectors.rtmpose.run_demo --no-detector
+    uv run python -m skellytracker.core.legacy.detectors.keypoint_detectors.rtmpose.run_demo
+    uv run python -m skellytracker.core.legacy.detectors.keypoint_detectors.rtmpose.run_demo --camera 1
+    uv run python -m skellytracker.core.legacy.detectors.keypoint_detectors.rtmpose.run_demo --model rtmw-x-l_384x288
+    uv run python -m skellytracker.core.legacy.detectors.keypoint_detectors.rtmpose.run_demo --provider cpu
+    uv run python -m skellytracker.core.legacy.detectors.keypoint_detectors.rtmpose.run_demo --no-detector
 """
 from __future__ import annotations
 
 import argparse
 
-from skellytracker.core.annotation.keypoint_annotator import (
+from skellytracker.core.legacy.annotation.keypoint_annotator import (
     ConnectionGroupSchema,
     KeypointAnnotator,
     KeypointAnnotatorConfig,
     StageAnnotationSchema,
 )
-from skellytracker.core.config.detection_stage_config import DetectionStageConfig
-from skellytracker.core.config.tracker_config import TrackerConfig
-from skellytracker.core.io.demo_manager import DemoManager
-from skellytracker.core.detectors.keypoint_detectors.rtmpose.rtmpose_keypoint_detector import (
+from skellytracker.core.legacy.config.detection_stage_config import DetectionStageConfig
+from skellytracker.core.legacy.config.tracker_config import TrackerConfig
+from skellytracker.core.legacy.io.demo_manager import DemoManager
+from skellytracker.core.legacy.detectors.keypoint_detectors.rtmpose.rtmpose_keypoint_detector import (
     RTMPoseDetectorConfig,
     RTMPoseKeypointDetector,
 )
-from skellytracker.core.detectors.object_detectors.yolox.yolox_person_detector import (
+from skellytracker.core.legacy.detectors.object_detectors.yolox.yolox_person_detector import (
     YoloxPersonDetectorConfig,
 )
-from skellytracker.core.tracker.tracker_factory import build_tracker
-from skellytracker.core.sessions.execution_provider_name import ExecutionProviderName
-from skellytracker.core.temporal_processing.temporal_processing_config import BBoxPolicyConfig
+from skellytracker.core.legacy.tracker.tracker_factory import build_tracker
+from skellytracker.core.legacy.sessions.execution_provider_name import ExecutionProviderName
+from skellytracker.core.legacy.temporal_processing.temporal_processing_config import BBoxPolicyConfig
 
 
 def build_rtmpose_demo(

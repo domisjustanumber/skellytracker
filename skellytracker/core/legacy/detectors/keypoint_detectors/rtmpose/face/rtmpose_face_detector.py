@@ -22,16 +22,16 @@ from skellytracker.core.detectors.detector_base_classes import (
     KEYPOINT_DETECTOR_REGISTRY,
     KeypointDetector,
 )
-from skellytracker.core.detectors.processing.image_preprocessing import (
+from skellytracker.core.legacy.detectors.processing.image_preprocessing import (
     preprocess_image,
     build_normalization_fn,
 )
-from skellytracker.core.detectors.processing.simcc_decode import simcc_pose_decode
+from skellytracker.core.legacy.detectors.processing.simcc_decode import simcc_pose_decode
 from skellytracker.core.detectors.metadata import RTMPoseMetadata
-from skellytracker.core.sessions.onnx_model_spec import OnnxModelSpec
+from skellytracker.core.legacy.sessions.onnx_model_spec import OnnxModelSpec
 from skellytracker.core.sessions.session import Session
-from skellytracker.core.sidecar.loader import load_sidecar
-from skellytracker.core.sidecar.runtime import sidecar_model_spec
+from skellytracker.core.legacy.sidecar.loader import load_sidecar
+from skellytracker.core.legacy.sidecar.runtime import sidecar_model_spec
 
 logger = logging.getLogger(__name__)
 
@@ -145,7 +145,7 @@ class RTMPoseFaceDetector(KeypointDetector):
     def create(
         cls, config: KeypointDetectorConfig, session: Session
     ) -> RTMPoseFaceDetector:
-        from skellytracker.core.sessions.onnx_session import OnnxSession  # noqa: PLC0415 — heavy; deferred
+        from skellytracker.core.legacy.sessions.onnx_session import OnnxSession  # noqa: PLC0415 — heavy; deferred
 
         if not isinstance(session, OnnxSession):
             raise TypeError(f"Expected OnnxSession, got {type(session).__name__}")

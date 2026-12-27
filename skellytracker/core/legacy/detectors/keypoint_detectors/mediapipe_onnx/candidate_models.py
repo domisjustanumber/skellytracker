@@ -15,11 +15,11 @@ from skellytracker.core.detectors.keypoint_detectors._schema_loader import (
     load_point_names,
     load_connections,
 )
-from skellytracker.core.sidecar.model import SidecarModel
+from skellytracker.core.legacy.sidecar.model import SidecarModel
 from .hand_geometry import PALM_KEYPOINT_NAMES
 from .model_preparation import CANDIDATE_HASHES
 
-HAND_SCHEMA = Path(__file__).parents[1] / "mediapipe/hands/mediapipe_hand.yaml"
+HAND_SCHEMA = Path(__file__).parents[4] / "detectors/keypoint_detectors/mediapipe/hands/mediapipe_hand.yaml"
 SOURCE_REVISION = "48b10fa505aeb51fbd127fc60a5c660040e823b7"
 HAND_FIELDS = (
     "x",

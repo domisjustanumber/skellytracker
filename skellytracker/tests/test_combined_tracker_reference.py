@@ -11,9 +11,9 @@ import numpy as np
 import pytest
 
 from skellytracker.core.io.tracker_profiles import tracker_profile
-from skellytracker.core.tracker.tracker_factory import build_tracker
-from skellytracker.core.tracker.tracker_presets import human_tracker_config
-from skellytracker.core.tracker.tracker_state import TrackerState
+from skellytracker.core.legacy.tracker.tracker_factory import build_tracker
+from skellytracker.core.legacy.tracker.tracker_presets import human_tracker_config
+from skellytracker.core.legacy.tracker.tracker_state import TrackerState
 
 
 @pytest.mark.video

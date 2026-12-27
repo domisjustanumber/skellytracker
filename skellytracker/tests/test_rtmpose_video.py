@@ -18,8 +18,8 @@ from skellytracker.tests.onnx_provider_checks import requested_providers, verify
 
 ort = pytest.importorskip("onnxruntime", reason="onnxruntime not installed")
 
-import skellytracker.core.detectors.keypoint_detectors.rtmpose  # noqa: F401, E402
-import skellytracker.core.detectors.object_detectors.yolox  # noqa: F401, E402
+import skellytracker.core.legacy.detectors.keypoint_detectors.rtmpose  # noqa: F401, E402
+import skellytracker.core.legacy.detectors.object_detectors.yolox  # noqa: F401, E402
 
 from skellytracker.core import (  # noqa: E402
     DetectionStageConfig,
@@ -27,15 +27,15 @@ from skellytracker.core import (  # noqa: E402
     TrackerConfig,
     TrackerState,
 )
-from skellytracker.core.detectors.keypoint_detectors.rtmpose import (  # noqa: E402
+from skellytracker.core.legacy.detectors.keypoint_detectors.rtmpose import (  # noqa: E402
     RTMPoseDetectorConfig,
     RTMPoseKeypointDetector,
 )
-from skellytracker.core.detectors.object_detectors.yolox import (  # noqa: E402
+from skellytracker.core.legacy.detectors.object_detectors.yolox import (  # noqa: E402
     YoloxPersonDetector,
     YoloxPersonDetectorConfig,
 )
-from skellytracker.core.sessions.onnx_session import OnnxSession, OnnxSessionConfig  # noqa: E402
+from skellytracker.core.legacy.sessions.onnx_session import OnnxSession, OnnxSessionConfig  # noqa: E402
 
 pytestmark = pytest.mark.video
 

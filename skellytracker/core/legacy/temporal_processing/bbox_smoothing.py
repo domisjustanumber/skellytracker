@@ -2,11 +2,11 @@ from __future__ import annotations
 
 from dataclasses import replace
 import numpy as np
-from skellytracker.core.temporal_processing.one_euro_array import OneEuroWorkspace, one_euro_step
-from skellytracker.core.temporal_processing.temporal_processing_config import BBoxSmoothingConfig
+from skellytracker.core.legacy.temporal_processing.one_euro_array import OneEuroWorkspace, one_euro_step
+from skellytracker.core.legacy.temporal_processing.temporal_processing_config import BBoxSmoothingConfig
 
 from skellytracker.core.data_primitives.bounding_box import BoundingBox
-from skellytracker.core.tracker.tracker_state import BBoxSmoothingState
+from skellytracker.core.legacy.tracker.tracker_state import BBoxSmoothingState
 
 
 def apply_bbox_ema(

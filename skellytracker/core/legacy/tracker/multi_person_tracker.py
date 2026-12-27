@@ -7,18 +7,18 @@ from dataclasses import dataclass, field
 from numpy.typing import NDArray
 import numpy as np
 
-from skellytracker.core.config.tracker_config import TrackerConfig
+from skellytracker.core.legacy.config.tracker_config import TrackerConfig
 from skellytracker.core.data_primitives.bounding_box import BoundingBox
 from skellytracker.core.data_primitives.keypoints import Keypoints
-from skellytracker.core.data_primitives.multi_person_observation import MultiPersonObservation
+from skellytracker.core.legacy.data_primitives.multi_person_observation import MultiPersonObservation
 from skellytracker.core.data_primitives.observation import Observation, StageObservation
 from skellytracker.core.detectors.detection_context import DetectionContext
 from skellytracker.core.sessions.session import Session
-from skellytracker.core.temporal_processing.multi_person_config import MultiPersonTrackingConfig
-from skellytracker.core.temporal_processing.track_association import associate
-from skellytracker.core.tracker.detection_stage import DetectionStage, RawStageDetection
-from skellytracker.core.tracker.person_track import PersonTrackState
-from skellytracker.core.tracker.tracker_state import StageState
+from skellytracker.core.legacy.temporal_processing.multi_person_config import MultiPersonTrackingConfig
+from skellytracker.core.legacy.temporal_processing.track_association import associate
+from skellytracker.core.legacy.tracker.detection_stage import DetectionStage, RawStageDetection
+from skellytracker.core.legacy.tracker.person_track import PersonTrackState
+from skellytracker.core.legacy.tracker.tracker_state import StageState
 
 
 @dataclass

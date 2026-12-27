@@ -121,7 +121,9 @@ def pytest_configure(config: pytest.Config) -> None:
     if os.environ.get("SKELLYTRACKER_TEST_PROVIDERS") is not None:
         from skellytracker.tests.onnx_provider_checks import requested_providers
         try:
-            from skellytracker.core.sessions.ort_session_utils import provider_loads
+            from skellytracker.core.legacy.sessions.ort_session_utils import (
+                provider_loads,
+            )
             providers = requested_providers()
         except (ImportError, ValueError) as error:
             raise pytest.UsageError(f"Cannot run explicit provider matrix: {error}") from error

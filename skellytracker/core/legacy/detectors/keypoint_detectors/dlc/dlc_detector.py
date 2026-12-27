@@ -14,15 +14,20 @@ from skellytracker.core.detectors.detector_base_classes import (
     KeypointDetector,
 )
 from skellytracker.core.detectors.metadata import ImageTransform
-from skellytracker.core.detectors.processing.coordinate_decode import decode_coordinates
-from skellytracker.core.detectors.processing.image_preprocessing import (
+from skellytracker.core.legacy.detectors.processing.coordinate_decode import (
+    decode_coordinates,
+)
+from skellytracker.core.legacy.detectors.processing.image_preprocessing import (
     build_normalization_fn,
     preprocess_image,
 )
-from skellytracker.core.sessions.onnx_model_spec import OnnxModelSpec, OnnxSessionConfig
+from skellytracker.core.legacy.sessions.onnx_model_spec import (
+    OnnxModelSpec,
+    OnnxSessionConfig,
+)
+from skellytracker.core.legacy.sidecar.loader import load_sidecar
+from skellytracker.core.legacy.sidecar.runtime import sidecar_model_spec
 from skellytracker.core.sessions.session import Session
-from skellytracker.core.sidecar.loader import load_sidecar
-from skellytracker.core.sidecar.runtime import sidecar_model_spec
 
 
 class DlcDetectorConfig(KeypointDetectorConfig):
@@ -150,7 +155,7 @@ class DlcDetector(KeypointDetector):
 
     @classmethod
     def create(cls, config: KeypointDetectorConfig, session):
-        from skellytracker.core.sessions.onnx_session import OnnxSession
+        from skellytracker.core.legacy.sessions.onnx_session import OnnxSession
 
         if not isinstance(config, DlcDetectorConfig) or not isinstance(
             session, OnnxSession

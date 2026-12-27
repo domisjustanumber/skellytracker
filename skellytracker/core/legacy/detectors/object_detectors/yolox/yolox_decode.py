@@ -16,13 +16,13 @@ import numpy as np
 from numpy.typing import NDArray
 from skellytracker.core.detectors.metadata import ImageTransform
 
-from skellytracker.core.detectors.processing.object_detection_decode import (
+from skellytracker.core.legacy.detectors.processing.object_detection_decode import (
     decode_nms_baked_in,
     restore_image_boxes,
     decode_prenms,
     multiclass_nms,
 )
-from skellytracker.core.sidecar.model import DetectionDecodeSpec
+from skellytracker.core.legacy.sidecar.model import DetectionDecodeSpec
 
 
 def _decode_yolox_raw_anchor_grid(

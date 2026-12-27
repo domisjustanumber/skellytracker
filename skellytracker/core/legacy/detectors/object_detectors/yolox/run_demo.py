@@ -5,29 +5,29 @@ Models are downloaded automatically on first run (~200 MB).
 
 Usage::
 
-    uv run python -m skellytracker.core.detectors.object_detectors.yolox.run_demo
-    uv run python -m skellytracker.core.detectors.object_detectors.yolox.run_demo --camera 1
-    uv run python -m skellytracker.core.detectors.object_detectors.yolox.run_demo --model yolox-tiny
-    uv run python -m skellytracker.core.detectors.object_detectors.yolox.run_demo --provider cpu
-    uv run python -m skellytracker.core.detectors.object_detectors.yolox.run_demo --max-detections 5
+    uv run python -m skellytracker.core.legacy.detectors.object_detectors.yolox.run_demo
+    uv run python -m skellytracker.core.legacy.detectors.object_detectors.yolox.run_demo --camera 1
+    uv run python -m skellytracker.core.legacy.detectors.object_detectors.yolox.run_demo --model yolox-tiny
+    uv run python -m skellytracker.core.legacy.detectors.object_detectors.yolox.run_demo --provider cpu
+    uv run python -m skellytracker.core.legacy.detectors.object_detectors.yolox.run_demo --max-detections 5
 """
 from __future__ import annotations
 
 import argparse
 
-from skellytracker.core.annotation.keypoint_annotator import (
+from skellytracker.core.legacy.annotation.keypoint_annotator import (
     KeypointAnnotator,
     KeypointAnnotatorConfig,
     StageAnnotationSchema,
 )
-from skellytracker.core.config.detection_stage_config import DetectionStageConfig
-from skellytracker.core.config.tracker_config import TrackerConfig
-from skellytracker.core.io.demo_manager import DemoManager
-from skellytracker.core.detectors.object_detectors.yolox.yolox_person_detector import (
+from skellytracker.core.legacy.config.detection_stage_config import DetectionStageConfig
+from skellytracker.core.legacy.config.tracker_config import TrackerConfig
+from skellytracker.core.legacy.io.demo_manager import DemoManager
+from skellytracker.core.legacy.detectors.object_detectors.yolox.yolox_person_detector import (
     YoloxPersonDetectorConfig,
 )
-from skellytracker.core.tracker.tracker_factory import build_tracker
-from skellytracker.core.sessions.execution_provider_name import ExecutionProviderName
+from skellytracker.core.legacy.tracker.tracker_factory import build_tracker
+from skellytracker.core.legacy.sessions.execution_provider_name import ExecutionProviderName
 
 
 def build_yolox_demo(

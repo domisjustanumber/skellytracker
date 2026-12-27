@@ -23,10 +23,10 @@ from skellytracker.core.detectors.keypoint_detectors.mediapipe.mediapipe_model_m
     MediapipePoseModelComplexity,
     get_pose_model_path,
 )
-from skellytracker.core.sessions.mediapipe_session import MediaPipeSession
-from skellytracker.core.detectors.keypoint_detectors.mediapipe.mediapipe_task import MediaPipeTask
+from skellytracker.core.legacy.sessions.mediapipe_session import MediaPipeSession
+from skellytracker.core.legacy.detectors.keypoint_detectors.mediapipe.mediapipe_task import MediaPipeTask
 
-_POINT_NAMES: tuple[str, ...] = load_point_names(Path(__file__).parent / "mediapipe_body.yaml")
+_POINT_NAMES: tuple[str, ...] = load_point_names(Path(__file__).parents[5] / "detectors/keypoint_detectors/mediapipe/body/mediapipe_body.yaml")
 
 
 class MediapipePoseDetectorConfig(KeypointDetectorConfig):
@@ -136,7 +136,7 @@ class MediapipePoseKeypointDetector(KeypointDetector):
     @classmethod
     def connections(cls) -> tuple[tuple[str, str], ...]:
         from skellytracker.core.detectors.keypoint_detectors._schema_loader import load_connections
-        return load_connections(Path(__file__).parent / "mediapipe_body.yaml")
+        return load_connections(Path(__file__).parents[5] / "detectors/keypoint_detectors/mediapipe/body/mediapipe_body.yaml")
 
     @classmethod
     def standard_human_mapping_path(cls) -> Path:
@@ -183,11 +183,11 @@ def _to_rgb(image: NDArray[np.uint8]) -> NDArray[np.uint8]:
 
 
 def run_demo(config: MediapipePoseDetectorConfig | None = None, camera_index: int = 0) -> None:
-    from skellytracker.core.config.detection_stage_config import DetectionStageConfig
-    from skellytracker.core.config.tracker_config import TrackerConfig
-    from skellytracker.core.io.demo_manager import DemoManager
+    from skellytracker.core.legacy.config.detection_stage_config import DetectionStageConfig
+    from skellytracker.core.legacy.config.tracker_config import TrackerConfig
+    from skellytracker.core.legacy.io.demo_manager import DemoManager
     from skellytracker.core.keypoint_annotator import KeypointAnnotator, KeypointAnnotatorConfig, StageAnnotationSchema
-    from skellytracker.core.tracker.tracker import Tracker
+    from skellytracker.core.legacy.tracker.tracker import Tracker
     if config is None:
         config = MediapipePoseDetectorConfig()
     session = MediaPipeSession.create()
