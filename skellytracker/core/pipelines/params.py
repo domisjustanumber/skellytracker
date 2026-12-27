@@ -418,18 +418,18 @@ class UnionBoxesParams(Strict):
         description="The candidates that stay. `first`: each candidate of the first input, and each later candidate that overlaps "
         "no candidate that stays. `last`: each candidate that no later candidate overlaps.",
         set_during_run=False,
-        source="ADR-2JKJ; MediaPipe HandAssociationCalculator; MediaPipe AssociationNormRectCalculator",
+        source="ADR-2JKJ; MediaPipe HandAssociationCalculator (`first`) and AssociationCalculator (`last`)",
     )
     iou_threshold: float = param(
         0.5, description="Two candidates overlap when the IoU of their upright boxes is greater than this value.",
         set_during_run=True, source="ADR-2JKJ; MediaPipe hand landmarker, min_tracking_confidence", ge=0.0, le=1.0,
     )
-    image_overlap_test: bool = param(
-        description="`true`: the overlap test in each running mode. `false`: no overlap test in the running mode `image`, where each candidate stays.",
-        set_during_run=False, source="ADR-2JKJ",
-    )
     max_instances: int = param(
         description="The number of instance rows `I` of the output.", set_during_run=False, source="ADR-2JKJ", ge=1,
+    )
+    image_overlap_test: bool = param(
+        description="`true`: the overlap test in each running mode. `false`: no overlap test in the running mode `image`, where each candidate stays.",
+        set_during_run=False, source="ADR-2JKJ; MediaPipe hand, face and pose landmarkers, stream mode",
     )
 
 

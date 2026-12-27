@@ -1795,7 +1795,7 @@
         "image_overlap_test": {
           "description": "`true`: the overlap test in each running mode. `false`: no overlap test in the running mode `image`, where each candidate stays.",
           "set_during_run": false,
-          "source": "ADR-2JKJ",
+          "source": "ADR-2JKJ; MediaPipe hand, face and pose landmarkers, stream mode",
           "title": "Image Overlap Test",
           "type": "boolean"
         },
@@ -1816,7 +1816,7 @@
             "last"
           ],
           "set_during_run": false,
-          "source": "ADR-2JKJ; MediaPipe HandAssociationCalculator; MediaPipe AssociationNormRectCalculator",
+          "source": "ADR-2JKJ; MediaPipe HandAssociationCalculator (`first`) and AssociationCalculator (`last`)",
           "title": "Keep",
           "type": "string"
         },
@@ -1831,8 +1831,8 @@
       },
       "required": [
         "keep",
-        "image_overlap_test",
-        "max_instances"
+        "max_instances",
+        "image_overlap_test"
       ],
       "title": "UnionBoxesParams",
       "type": "object"

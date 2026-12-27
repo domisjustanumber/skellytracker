@@ -631,10 +631,15 @@ def first_of_runner(function: Any, case: dict[str, Any]) -> dict[str, Any]:
 def union_boxes_runner(function: Any, case: dict[str, Any]) -> dict[str, Any]:
     from dataclasses import replace
 
+    from pydantic import ValidationError
+
     from skellytracker.core.pipelines.params import UnionBoxesParams
     from skellytracker.core.pipelines.values import InstanceBoxes
 
-    params = UnionBoxesParams(**case["params"])
+    try:
+        params = UnionBoxesParams(**case["params"])
+    except ValidationError as error:  # the params model is the check of V-pipeline.graph-7, and its error names no rule
+        raise ValueError(f"V-pipeline.graph-7: {error}") from error
     if case.get("function") == "output_schema":
         inputs = [replace(boxes_info(params.max_instances, f"source_{i}"), tracked=tracked) for i, tracked in enumerate(case["input"]["tracked"])]
         return {"tracked": sibling(function, "output_info")("node", params, inputs)[0]["boxes"].tracked}
