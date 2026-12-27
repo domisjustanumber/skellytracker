@@ -11,9 +11,9 @@ Each other part of that entry stays.
    `execution_providers/`, the model files to `models/`, and the pipeline files of the user to `pipelines/`. `sources.yaml` and
    `sources/` of the model sources are beside them. With no such folder, each part stays in its place. The bundled folders of
    [ADR-S4T7](S4T7-minimal-and-offline-installers.md) stay read only and go first.
-2. **MediaPipe.** `mediapipe` of `model_sources.yaml` gives the address, the size, the SHA-256 and the license of each task file
-   that a pipeline can use. A download of one checks the hash, and the download plan of a pipeline holds it. The task files that
-   only the `Tracker` uses download as before.
+2. **MediaPipe.** `mediapipe` of `model_sources.yaml` gives the address, the size, the SHA-256 and the license of each task file.
+   A download of one checks the hash, and the download plan of a pipeline holds it. The `Tracker` still downloads an absent task
+   file at its first use.
 3. **Sources of the user.** Each one has `experimental` and `enabled`. `experimental` is only a label: the channel stays `user`.
    `online: false` in `sources.yaml` stops each online check. A source of the user with the name of a source of the project is
    skipped with a warning, and the other sources stay.

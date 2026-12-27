@@ -1,4 +1,4 @@
-"""The download of ONNX files for an application: the plan, then the download (decision T0C1 items 8 and 9).
+"""The download of model files for an application: the plan, then the download (decision T0C1 items 8 and 9).
 
     plan = plan_model_download(["yolox-person@openmmlab-exporter"])   # no network
     ...the application shows `plan.items`, `plan.total_bytes`, `plan.hosts` and `plan.licenses`...
@@ -27,6 +27,7 @@ from skellytracker.core.detectors.catalog import (
     get_detector,
     load_detector_sidecar,
 )
+from skellytracker.core.detectors.mediapipe_files import TaskFile, task_path
 
 
 class ArtifactDownloadError(RuntimeError):
@@ -51,7 +52,10 @@ ModelRequest = str | tuple[str, str | None, str | None]
 
 @dataclass(frozen=True)
 class ModelDownloadItem:
-    """One ONNX file to download. `bytes` is None when no list gives the size. `path` is the file that the download writes."""
+    """One model file to download. `bytes` is None when no list gives the size. `path` is the file that the download writes.
+
+    `version`, `size` and `precision` are empty for a task file of MediaPipe.
+    """
 
     key: str
     version: str
@@ -98,8 +102,10 @@ def _place(entry: DetectorEntry, found: dict[str, sources.ModelSourceEntry]) -> 
     return f"{sources.HUGGING_FACE}{source.repository}/resolve/{source.commit}/", sizes if isinstance(sizes, dict) else {}
 
 
-def plan_model_download(models: Iterable[ModelRequest], user_root: Path | str | None = None) -> ModelDownloadPlan:
-    """Return the plan for the ONNX files of `models` that are not on this system. It uses no network.
+def plan_model_download(
+    models: Iterable[ModelRequest], user_root: Path | str | None = None, *, task_files: Iterable[TaskFile] = ()
+) -> ModelDownloadPlan:
+    """Return the plan for the ONNX files of `models` and the MediaPipe `task_files` that are not on this system. It uses no network.
 
     Raise `DetectorNotFoundError` for an unknown key and `DetectorUnavailableError` for a sidecar
     that does not load. A file beside its sidecar with a wrong hash is in no list: the catalog
@@ -132,6 +138,10 @@ def plan_model_download(models: Iterable[ModelRequest], user_root: Path | str | 
                 artifact.sha256, known if isinstance(known, int) else None, artifact.path,
             )
             licenses[entry.key] = sidecar.license.model.id
+    for task in task_files:
+        if not (path := task_path(task)).is_file():
+            items[path] = ModelDownloadItem(task.key, "", "", "", task.filename, task.url, task.sha256, task.sha256, task.bytes, path)
+            licenses[task.key] = task.license
     rows = tuple(items.values())
     total = None if any(item.bytes is None for item in rows) else sum(item.bytes for item in rows)
     hosts = tuple(sorted({urllib.parse.urlsplit(item.url).hostname or "" for item in rows}))

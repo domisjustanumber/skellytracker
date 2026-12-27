@@ -34,8 +34,8 @@ The rules of the sources (decision T0C1):
   download plan. The sidecars hold their hashes (decision 6NEN).
 - The landmark schema registry does not read the root of a source. For now, a sidecar of a source
   can use only a landmark schema of the package. A sidecar with an other schema is not usable.
-- The model manager of MediaPipe downloads a task file as before, with no hash check, no prompt and
-  no row in `model_sources.yaml`.
+- `mediapipe` of `model_sources.yaml` gives the task files of MediaPipe, with their hashes
+  (`mediapipe_files.py`, decision 7QKD).
 """
 from __future__ import annotations
 

@@ -125,7 +125,7 @@ def load_pipeline(source: str | Path | Mapping[str, Any], *, user_root: Path | s
 
 
 def plan_pipeline_download(pipeline: str | Path | Mapping[str, Any] | PipelineConfig, *, user_root: Path | str | None = None) -> Any:
-    """Return the download plan for the ONNX files of the `onnx_model` nodes of a pipeline. It uses no network.
+    """Return the download plan for the absent model files of a pipeline: ONNX files, and task files of MediaPipe. It uses no network.
 
     `pipeline` is a config, or a source of `load_pipeline`. The result is the `ModelDownloadPlan` of
     `skellytracker.core.detectors.plan_model_download`: the file of the `size` of each node, with
@@ -134,6 +134,7 @@ def plan_pipeline_download(pipeline: str | Path | Mapping[str, Any] | PipelineCo
     shows the plan, and calls `download_models` after its user accepts it (decision T0C1 item 8).
     """
     from skellytracker.core.detectors.catalog import scan_sidecar_roots, select_entry
+    from skellytracker.core.detectors.mediapipe_files import node_task_file
     from skellytracker.core.detectors.model_download import plan_model_download
 
     config = pipeline if isinstance(pipeline, PipelineConfig) else load_pipeline(pipeline, user_root=user_root)
@@ -141,7 +142,8 @@ def plan_pipeline_download(pipeline: str | Path | Mapping[str, Any] | PipelineCo
     for params in (node.params for node in config.nodes if node.type == "onnx_model"):
         found = select_entry(params.key, sidecars, params.sidecar_sha256)  # the sidecar of the node: `sidecar_sha256` first (format.file_layout, Selection)
         requests += [(f"{found.key}=={found.version}", params.size, params.precision)]
-    return plan_model_download(requests, user_root)
+    tasks = [node_task_file(node.params) for node in config.nodes if node.type == "mediapipe_tasks"]
+    return plan_model_download(requests, user_root, task_files=tasks)
 
 
 @dataclass(frozen=True)

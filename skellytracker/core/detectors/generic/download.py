@@ -1,4 +1,4 @@
-"""The download of a `url` artifact to the download folder (section `common.sizes_and_artifacts`)."""
+"""The download of a model file to the download folder (section `common.sizes_and_artifacts`)."""
 from __future__ import annotations
 
 import contextlib
@@ -68,7 +68,7 @@ def download_artifact(artifact: ArtifactSpec, destination: Path, *, opener: Any 
         raise ArtifactDownloadError(f"the download of {artifact.filename} failed ({exc.code}): {exc}", exc.code) from exc
     extracted = destination.with_name(destination.name + ".tmp")
     try:
-        if zipfile.is_zipfile(part):
+        if destination.suffix != ".task" and zipfile.is_zipfile(part):  # a task file of MediaPipe is a zip archive itself
             onnx_file, found = extracted, _extract_onnx(part, extracted)
         else:
             onnx_file, found = part, artifact.url_sha256  # `fetch` checked this hash on the bytes of the file
@@ -81,7 +81,8 @@ def download_artifact(artifact: ArtifactSpec, destination: Path, *, opener: Any 
     finally:
         part.unlink(missing_ok=True)
         extracted.unlink(missing_ok=True)
-    cache = artifacts.HashCache()
-    cache.record(destination, artifacts.download_root(), found)
-    cache.save()
+    if destination.is_relative_to(artifacts.download_root()):
+        cache = artifacts.HashCache()
+        cache.record(destination, artifacts.download_root(), found)
+        cache.save()
     return destination
