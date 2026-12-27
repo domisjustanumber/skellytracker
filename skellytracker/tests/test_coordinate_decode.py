@@ -2,7 +2,9 @@ import numpy as np
 import pytest
 
 from skellytracker.core.detectors.metadata import ImageTransform
-from skellytracker.core.detectors.processing.coordinate_decode import decode_coordinates
+from skellytracker.core.legacy.detectors.processing.coordinate_decode import (
+    decode_coordinates,
+)
 
 
 @pytest.mark.parametrize("count", [1, 4, 17])

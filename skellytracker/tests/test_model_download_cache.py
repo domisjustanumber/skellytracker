@@ -6,7 +6,7 @@ from zipfile import ZipFile
 
 import pytest
 
-from skellytracker.core.sessions import model_registry
+from skellytracker.core.legacy.sessions import model_registry
 
 
 class _Response:

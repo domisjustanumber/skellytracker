@@ -9,7 +9,7 @@ from typing import Any
 import pytest
 from packaging.version import Version
 
-from skellytracker.core.detectors.sources import add_model_source
+from skellytracker.core.detectors.models.sources import add_model_source
 from skellytracker.core.pipelines import (
     PipelineExistsError,
     PipelineInvalidError,

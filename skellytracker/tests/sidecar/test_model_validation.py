@@ -1,4 +1,4 @@
-"""Tests for skellytracker.core.sidecar.model.SidecarModel against the spec's
+"""Tests for skellytracker.core.legacy.sidecar.model.SidecarModel against the spec's
 "Validation rules" checklist (specs/sidecar-spec.md). Each test is commented
 with the rule it exercises.
 """
@@ -10,7 +10,7 @@ import copy
 import pytest
 from pydantic import ValidationError
 
-from skellytracker.core.sidecar.model import SidecarModel
+from skellytracker.core.legacy.sidecar.model import SidecarModel
 
 
 def _minimal_detector() -> dict:

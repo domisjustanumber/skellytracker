@@ -7,7 +7,7 @@ from unittest.mock import Mock, patch
 
 import pytest
 
-from skellytracker.core.sessions.mediapipe_session import MediaPipeSession, MediaPipeSessionConfig
+from skellytracker.core.legacy.sessions.mediapipe_session import MediaPipeSession, MediaPipeSessionConfig
 
 
 @pytest.mark.parametrize('disable_gpu', [None, True])
@@ -32,7 +32,7 @@ def test_explicit_cpu_matches_previous_default_on_reference_video(dataset):
     import mediapipe as mp
     from mediapipe.tasks.python import BaseOptions, vision
     from skellytracker.core.detectors.keypoint_detectors.mediapipe import mediapipe_model_manager as assets
-    from skellytracker.core.detectors.keypoint_detectors.mediapipe.hands.mediapipe_hand_detector import (
+    from skellytracker.core.legacy.detectors.keypoint_detectors.mediapipe.hands.mediapipe_hand_detector import (
         MediapipeHandDetectorConfig, MediapipeHandKeypointDetector,
     )
 
@@ -81,7 +81,7 @@ def test_explicit_unsupported_gpu_request_fails():
 def test_each_native_task_explicitly_uses_cpu(folder, name, task, mode, monkeypatch):
     from mediapipe.tasks.python import BaseOptions, vision
     module = importlib.import_module(
-        f'skellytracker.core.detectors.keypoint_detectors.mediapipe.{folder}.mediapipe_{name.lower()}_detector')
+        f'skellytracker.core.legacy.detectors.keypoint_detectors.mediapipe.{folder}.mediapipe_{name.lower()}_detector')
     monkeypatch.setattr(module, f'get_{name.lower()}_model_path', lambda *args: Path('unused.task'))
     create_task = Mock()
     monkeypatch.setattr(getattr(vision, task), 'create_from_options', create_task)

@@ -9,8 +9,8 @@ from typing import Any
 
 import pytest
 
-from skellytracker.core.detectors.generic import download
-from skellytracker.core.detectors.generic.download import (
+from skellytracker.core.detectors.models import artifact_download as download
+from skellytracker.core.detectors.models.artifact_download import (
     ArtifactDownloadError,
     download_artifact,
 )

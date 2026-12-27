@@ -8,12 +8,12 @@ from onnx import TensorProto, helper
 import pytest
 import yaml
 
-from skellytracker.core.sessions.onnx_session import OnnxSession, OnnxSessionConfig
-from skellytracker.core.sessions.session_errors import SessionCreationError
-from skellytracker.core.sidecar.loader import load_sidecar
-from skellytracker.core.sidecar.runtime import sidecar_model_spec
-from skellytracker.core.sidecar.model import PoseDecodeSpec
-from skellytracker.core.detectors.processing.simcc_decode import simcc_pose_decode
+from skellytracker.core.legacy.sessions.onnx_session import OnnxSession, OnnxSessionConfig
+from skellytracker.core.legacy.sessions.session_errors import SessionCreationError
+from skellytracker.core.legacy.sidecar.loader import load_sidecar
+from skellytracker.core.legacy.sidecar.runtime import sidecar_model_spec
+from skellytracker.core.legacy.sidecar.model import PoseDecodeSpec
+from skellytracker.core.legacy.detectors.processing.simcc_decode import simcc_pose_decode
 
 
 def local_coordinate_fixture(tmp_path, layout="NCHW"):
@@ -103,7 +103,7 @@ def test_local_sidecar_model_loads_and_executes_without_download(tmp_path, batch
         sidecar_dir=tmp_path,
     )
     with patch(
-        "skellytracker.core.sessions.model_registry.requests.get",
+        "skellytracker.core.legacy.sessions.model_registry.requests.get",
         side_effect=AssertionError("Unexpected network access"),
     ):
         session = OnnxSession.create(

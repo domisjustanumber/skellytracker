@@ -7,31 +7,33 @@ import numpy as np
 import pytest
 
 import skellytracker.core.detectors.keypoint_detectors.mediapipe  # noqa: F401 — triggers registry side-effects
-from skellytracker.core.config.detection_stage_config import DetectionStageConfig
+from skellytracker.core.legacy.config.detection_stage_config import DetectionStageConfig
 from skellytracker.core.config.detector_configs import ObjectDetectorConfig
-from skellytracker.core.config.tracker_config import TrackerConfig
+from skellytracker.core.legacy.config.tracker_config import TrackerConfig
 from skellytracker.core.detectors.detector_base_classes import OBJECT_DETECTOR_REGISTRY
-from skellytracker.core.detectors.keypoint_detectors.aruco.aruco_detector_config import (
+from skellytracker.core.detectors.marker_detectors.aruco.aruco_detector_config import (
     ArucoDetectorConfig,
 )
-from skellytracker.core.detectors.keypoint_detectors.mediapipe import (
+from skellytracker.core.legacy.detectors.keypoint_detectors.mediapipe import (
     MediapipeHandDetectorConfig,
     MediapipePoseDetectorConfig,
+)
+from skellytracker.core.detectors.keypoint_detectors.mediapipe.mediapipe_model_manager import (
     MediapipePoseModelComplexity,
 )
-from skellytracker.core.detectors.object_detectors.keypoint_bbox import (
+from skellytracker.core.legacy.detectors.object_detectors.keypoint_bbox import (
     KeypointBoundingBoxDetectorConfig,
 )
-from skellytracker.core.detectors.object_detectors.yolox.yolox_person_detector import (
+from skellytracker.core.legacy.detectors.object_detectors.yolox.yolox_person_detector import (
     YoloxPersonDetectorConfig,
 )
-from skellytracker.core.tracker.tracker_factory import (
+from skellytracker.core.legacy.tracker.tracker_factory import (
     collect_required_sessions,
     build_multi_person_tracker,
     build_sessions,
     build_tracker,
 )
-from skellytracker.core.tracker.tracker_state import TrackerState
+from skellytracker.core.legacy.tracker.tracker_state import TrackerState
 
 
 class TestCollectRequiredSessions:
@@ -91,7 +93,7 @@ class TestCollectRequiredSessions:
 class TestBuildSessionsOnnxOverrides:
     def test_batch_size_override_does_not_raise_duplicate_kwarg(self, monkeypatch):
         from skellytracker.core.sessions.cpu_session import CpuSession
-        from skellytracker.core.sessions.onnx_session import (
+        from skellytracker.core.legacy.sessions.onnx_session import (
             OnnxSession,
             OnnxSessionConfig,
         )

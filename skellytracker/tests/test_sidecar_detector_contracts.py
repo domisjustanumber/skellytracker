@@ -11,13 +11,13 @@ from skellytracker.core.io.tracker_mapping import TrackerMapping
 @pytest.mark.parametrize("part", ["body", "hand", "face"])
 def test_standalone_pose_contract_and_precomputed_normalization(part):
     module = import_module(
-        f"skellytracker.core.detectors.keypoint_detectors.rtmpose.{part}.rtmpose_{part}_detector"
+        f"skellytracker.core.legacy.detectors.keypoint_detectors.rtmpose.{part}.rtmpose_{part}_detector"
     )
     detector_class = getattr(module, f"RTMPose{part.title()}Detector")
     config_class = getattr(module, f"RTMPose{part.title()}DetectorConfig")
     detector = detector_class(config_class(), CpuSession())
     with patch(
-        "skellytracker.core.detectors.processing.image_preprocessing.build_normalization_fn",
+        "skellytracker.core.legacy.detectors.processing.image_preprocessing.build_normalization_fn",
         side_effect=AssertionError("normalization must be prepared before processing"),
     ):
         tensor, metadata = detector.preprocess(np.zeros((80, 120, 3), dtype=np.uint8))
@@ -37,7 +37,7 @@ def test_standalone_pose_contract_and_precomputed_normalization(part):
 
 
 def test_standalone_body_mapping_only_references_its_declared_points():
-    from skellytracker.core.detectors.keypoint_detectors.rtmpose.body.rtmpose_body_detector import (
+    from skellytracker.core.legacy.detectors.keypoint_detectors.rtmpose.body.rtmpose_body_detector import (
         RTMPoseBodyDetector,
         RTMPoseBodyDetectorConfig,
     )
@@ -50,11 +50,11 @@ def test_standalone_body_mapping_only_references_its_declared_points():
 
 
 def test_old_and_new_wholebody_imports_share_one_detector_registration():
-    from skellytracker.core.detectors.keypoint_detectors.rtmpose import (
+    from skellytracker.core.legacy.detectors.keypoint_detectors.rtmpose import (
         RTMPoseKeypointDetector,
         RTMPoseDetectorConfig,
     )
-    from skellytracker.core.detectors.keypoint_detectors.rtmw.wholebody.rtmw_wholebody_detector import (
+    from skellytracker.core.legacy.detectors.keypoint_detectors.rtmw.wholebody.rtmw_wholebody_detector import (
         RTMWWholebodyDetector,
         RTMWWholebodyDetectorConfig,
     )

@@ -8,14 +8,14 @@ import numpy as np
 import pytest
 import yaml
 
-from skellytracker.core.config.tracker_config import TrackerConfig
-from skellytracker.core.detectors.keypoint_detectors.dlc import (
+from skellytracker.core.legacy.config.tracker_config import TrackerConfig
+from skellytracker.core.legacy.detectors.keypoint_detectors.dlc import (
     DlcDetector,
     DlcDetectorConfig,
 )
-from skellytracker.core.sessions.onnx_session import OnnxSession
-from skellytracker.core.tracker.tracker_factory import tracker_session_requests
-from skellytracker.core.tracker.tracker_presets import (
+from skellytracker.core.legacy.sessions.onnx_session import OnnxSession
+from skellytracker.core.legacy.tracker.tracker_factory import tracker_session_requests
+from skellytracker.core.legacy.tracker.tracker_presets import (
     dlc_tracker_config,
     dlc_tracker_metadata,
 )

@@ -3,7 +3,7 @@ import argparse
 from pathlib import Path
 import cv2
 from project_store import atomic_json
-from skellytracker.core.detectors.processing.image_preprocessing import fit_preprocess
+from skellytracker.core.legacy.detectors.processing.image_preprocessing import fit_preprocess
 
 
 def main(project,output):

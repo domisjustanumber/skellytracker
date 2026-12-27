@@ -7,8 +7,8 @@ from types import SimpleNamespace
 import pytest
 import yaml
 
-from skellytracker.core.config.dlc_conversion import DlcConversionRequest, prepare_dlc_model, converter_python
-from skellytracker.core.config import dlc_import as imports
+from skellytracker.core.legacy.config.dlc_conversion import DlcConversionRequest, prepare_dlc_model, converter_python
+from skellytracker.core.legacy.config import dlc_import as imports
 
 
 @pytest.fixture

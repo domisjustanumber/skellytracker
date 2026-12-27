@@ -11,12 +11,14 @@ SkellyTracker owns standalone 2D detection, detector recipes, crop rules, keypoi
 
 ## Architecture (`skellytracker/core/`)
 
+[skellytracker/core/README.md](skellytracker/core/README.md) says what each folder and each node does. `core/legacy/` holds what only the older `Tracker` uses: current code does not import it (`tests/test_layout.py`).
+
 `beartype` runtime type-checking is enabled package-wide via `beartype_this_package()`.
 
-- **Pipeline:** `Tracker` (`core/tracker/tracker.py`, stateless between calls; `process_image` / `process_batch`) → `DetectionStage` (`core/tracker/detection_stage.py`, optional `ObjectDetector` crop + `KeypointDetector`s + child stages) → `ObjectDetector` / `KeypointDetector` (`core/detectors/`, registry-built from Pydantic configs) + shared backend `Session` (`core/sessions/`: `OnnxSession`, `MediaPipeSession`, `CpuSession`).
+- **Pipeline:** `Tracker` (`core/legacy/tracker/tracker.py`, stateless between calls; `process_image` / `process_batch`) → `DetectionStage` (`core/legacy/tracker/detection_stage.py`, optional `ObjectDetector` crop + `KeypointDetector`s + child stages) → `ObjectDetector` / `KeypointDetector` (`core/detectors/`, registry-built from Pydantic configs) + shared backend `Session` (`core/legacy/sessions/`: `OnnxSession`, `MediaPipeSession`, `CpuSession`).
 - **Data primitives (`core/data_primitives/`):** `Keypoints` (`.xyz (N, 3)`, `.names`, `.visibility`), `BoundingBox`, `Observation` (stable downstream contract via `observation.stages["name"].keypoints`), `TrackerState` (all cross-frame temporal state lives here, never on `Tracker`), `DataStore`.
 - **Detectors:** MediaPipe (pose/hands/face), RTMPose (ONNX body/face/hand/wholebody), YOLOX (person bbox), Aruco, Charuco, Precomputed. Schemas/connections load via `core/detectors/keypoint_detectors/_schema_loader.py`.
-- **Execution providers (`core/sessions/`):** the `Tracker` runs on `cuda`, `directml`, `coreml` or `cpu`. `cuda` uses the `cuda` EP pack (see below). Check a provider with `provider_loads()`: ONNX Runtime also lists providers that cannot load on this PC.
+- **Execution providers (`core/legacy/sessions/`):** the `Tracker` runs on `cuda`, `directml`, `coreml` or `cpu`. `cuda` uses the `cuda` EP pack (see below). Check a provider with `provider_loads()`: ONNX Runtime also lists providers that cannot load on this PC.
 - **Composition:** Read [TRACKER_COMPOSITION.md](TRACKER_COMPOSITION.md) before changing combined RTMW/MediaPipe presets, crop rules, output schemas, or mapping selection.
 
 ## Pipelines and EP packs (`core/pipelines/`, `core/eps/`)

@@ -6,7 +6,7 @@ import dataclasses
 import json
 from typing import Any
 
-from skellytracker.core.detectors.catalog import (
+from skellytracker.core.detectors.models.catalog import (
     DetectorEntry,
     DetectorNotFoundError,
     describe_detector,

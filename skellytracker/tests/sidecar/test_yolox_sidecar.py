@@ -12,11 +12,12 @@ import numpy as np
 import pytest
 from skellytracker.tests.sidecar.model_fixtures import cached_model_spec
 
-from skellytracker.core.sidecar.loader import load_sidecar
+from skellytracker.core.legacy.sidecar.loader import load_sidecar
 
 _YOLOX_DIR = (
     Path(__file__).resolve().parents[2]
     / "core"
+    / "legacy"
     / "detectors"
     / "object_detectors"
     / "yolox"
@@ -54,12 +55,12 @@ class TestYoloxSidecarValidation:
 class TestYoloxParityAgainstExistingProcessing:
     def test_detect_matches_existing_processing(self, model_name, test_image):
         pytest.importorskip("onnxruntime", reason="onnxruntime not installed")
-        from skellytracker.core.detectors.object_detectors.yolox.yolox_person_detector import (
+        from skellytracker.core.legacy.detectors.object_detectors.yolox.yolox_person_detector import (
             YoloxPersonDetector,
             YoloxPersonDetectorConfig,
             _detect_yolox,
         )
-        from skellytracker.core.sessions.onnx_session import (
+        from skellytracker.core.legacy.sessions.onnx_session import (
             OnnxSession,
             OnnxSessionConfig,
         )
@@ -117,19 +118,19 @@ class TestYoloxModelSpecVerification:
     """
 
     def test_model_spec_performs_no_network_io(self):
-        from skellytracker.core.detectors.object_detectors.yolox.yolox_person_detector import (
+        from skellytracker.core.legacy.detectors.object_detectors.yolox.yolox_person_detector import (
             YoloxPersonDetector,
         )
 
         with patch(
-            "skellytracker.core.sessions.model_registry.requests.get"
+            "skellytracker.core.legacy.sessions.model_registry.requests.get"
         ) as mock_get:
             YoloxPersonDetector.model_spec("yolox-m")
             YoloxPersonDetector.model_spec("yolox-tiny")
         mock_get.assert_not_called()
 
     def test_model_spec_populates_expected_filename_and_sha256(self):
-        from skellytracker.core.detectors.object_detectors.yolox.yolox_person_detector import (
+        from skellytracker.core.legacy.detectors.object_detectors.yolox.yolox_person_detector import (
             YoloxPersonDetector,
         )
 
@@ -150,10 +151,10 @@ class TestYoloxModelSpecVerification:
         import io
         import zipfile
 
-        from skellytracker.core.detectors.object_detectors.yolox.yolox_person_detector import (
+        from skellytracker.core.legacy.detectors.object_detectors.yolox.yolox_person_detector import (
             YoloxPersonDetector,
         )
-        from skellytracker.core.sessions.model_registry import resolve_model_path
+        from skellytracker.core.legacy.sessions.model_registry import resolve_model_path
 
         spec = YoloxPersonDetector.model_spec("yolox-tiny")
         onnx_bytes = b"fake-onnx-inside-zip"
@@ -166,7 +167,7 @@ class TestYoloxModelSpecVerification:
         digest = hashlib.sha256(zip_bytes).hexdigest()
 
         with patch(
-            "skellytracker.core.sessions.model_registry.requests.get",
+            "skellytracker.core.legacy.sessions.model_registry.requests.get",
             return_value=_fake_response(zip_bytes),
         ):
             path = resolve_model_path(
@@ -179,10 +180,10 @@ class TestYoloxModelSpecVerification:
         assert path.read_bytes() == onnx_bytes
 
     def test_resolve_model_path_rejects_mismatched_sha256(self, tmp_path):
-        from skellytracker.core.detectors.object_detectors.yolox.yolox_person_detector import (
+        from skellytracker.core.legacy.detectors.object_detectors.yolox.yolox_person_detector import (
             YoloxPersonDetector,
         )
-        from skellytracker.core.sessions.model_registry import (
+        from skellytracker.core.legacy.sessions.model_registry import (
             ModelIntegrityError,
             resolve_model_path,
         )
@@ -191,7 +192,7 @@ class TestYoloxModelSpecVerification:
         body = b"fake-zip-bytes-for-yolox-tiny"
 
         with patch(
-            "skellytracker.core.sessions.model_registry.requests.get",
+            "skellytracker.core.legacy.sessions.model_registry.requests.get",
             return_value=_fake_response(body),
         ):
             with pytest.raises(ModelIntegrityError):
@@ -209,8 +210,8 @@ class TestOnnxSessionThreadsVerificationFields:
         pytest.importorskip("onnxruntime", reason="onnxruntime not installed")
         import onnxruntime as ort
 
-        from skellytracker.core.sessions.model_registry import ModelSource
-        from skellytracker.core.sessions.onnx_session import (
+        from skellytracker.core.legacy.sessions.model_registry import ModelSource
+        from skellytracker.core.legacy.sessions.onnx_session import (
             OnnxModelSpec,
             OnnxSession,
             OnnxSessionConfig,
@@ -230,11 +231,11 @@ class TestOnnxSessionThreadsVerificationFields:
         fake_ort_session = MagicMock(spec=ort.InferenceSession)
 
         with patch(
-            "skellytracker.core.sessions.onnx_session.resolve_model_path",
+            "skellytracker.core.legacy.sessions.onnx_session.resolve_model_path",
             return_value=local_file,
         ) as mock_resolve:
             with patch(
-                "skellytracker.core.sessions.onnx_session.build_tuned_ort_session",
+                "skellytracker.core.legacy.sessions.onnx_session.build_tuned_ort_session",
                 return_value=fake_ort_session,
             ):
                 OnnxSession.create(config)

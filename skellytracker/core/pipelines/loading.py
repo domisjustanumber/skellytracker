@@ -133,8 +133,11 @@ def plan_pipeline_download(pipeline: str | Path | Mapping[str, Any] | PipelineCo
     node is the one that the run uses: `sidecar_sha256` selects it when the node has one. An application
     shows the plan, and calls `download_models` after its user accepts it (decision T0C1 item 8).
     """
-    from skellytracker.core.detectors.catalog import scan_sidecar_roots, select_entry
-    from skellytracker.core.detectors.model_download import plan_model_download
+    from skellytracker.core.detectors.models.catalog import (
+        scan_sidecar_roots,
+        select_entry,
+    )
+    from skellytracker.core.detectors.models.model_download import plan_model_download
 
     config = pipeline if isinstance(pipeline, PipelineConfig) else load_pipeline(pipeline, user_root=user_root)
     sidecars, requests = scan_sidecar_roots(user_root), []

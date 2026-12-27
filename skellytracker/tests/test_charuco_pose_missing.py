@@ -5,8 +5,8 @@ from unittest.mock import patch
 import numpy as np
 
 from skellytracker.core.data_primitives import Keypoints
-from skellytracker.core.detectors.keypoint_detectors.charuco import CharucoBoardDefinition
-from skellytracker.core.detectors.keypoint_detectors.charuco.charuco_board_pose import compute_board_pose
+from skellytracker.core.detectors.marker_detectors.charuco import CharucoBoardDefinition
+from skellytracker.core.detectors.marker_detectors.charuco.charuco_board_pose import compute_board_pose
 
 
 class MissingBoardPoseTests(TestCase):

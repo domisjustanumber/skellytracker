@@ -3,15 +3,15 @@ import numpy as np
 import pytest
 
 from skellytracker.core.detectors.metadata import ImageTransform
-from skellytracker.core.detectors.processing.image_preprocessing import (
+from skellytracker.core.legacy.detectors.processing.image_preprocessing import (
     preprocess_image,
     fit_preprocess,
 )
-from skellytracker.core.detectors.processing.object_detection_decode import (
+from skellytracker.core.legacy.detectors.processing.object_detection_decode import (
     decode_nms_baked_in,
     decode_prenms,
 )
-from skellytracker.core.sidecar.model import InputSpec, DetectionDecodeSpec
+from skellytracker.core.legacy.sidecar.model import InputSpec, DetectionDecodeSpec
 
 
 def input_spec(**resize):

@@ -5,7 +5,7 @@ import pytest
 
 from skellytracker.core.data_primitives.bounding_box import BoundingBox
 from skellytracker.core.detectors.detection_context import DetectionContext
-from skellytracker.core.detectors.object_detectors.precomputed import (
+from skellytracker.core.legacy.detectors.object_detectors.precomputed import (
     PrecomputedObjectDetector,
     PrecomputedObjectDetectorConfig,
 )

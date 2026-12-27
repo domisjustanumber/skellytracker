@@ -73,13 +73,13 @@ def output_agreement(cpu, cuda):
 def run_provider(provider, videos, repeats, warmup):
     # Import only when running, so --help and report-helper tests need no runtime.
     from skellytracker.core import DetectionStageConfig, Tracker, TrackerConfig, TrackerState
-    from skellytracker.core.detectors.keypoint_detectors.rtmpose import (
+    from skellytracker.core.legacy.detectors.keypoint_detectors.rtmpose import (
         RTMPoseDetectorConfig, RTMPoseKeypointDetector,
     )
-    from skellytracker.core.detectors.object_detectors.yolox import (
+    from skellytracker.core.legacy.detectors.object_detectors.yolox import (
         YoloxPersonDetector, YoloxPersonDetectorConfig,
     )
-    from skellytracker.core.sessions.onnx_session import OnnxSession, OnnxSessionConfig
+    from skellytracker.core.legacy.sessions.onnx_session import OnnxSession, OnnxSessionConfig
 
     specs = [YoloxPersonDetector.model_spec("yolox-m"),
              RTMPoseKeypointDetector.model_spec("rtmw-x-l_256x192")]
@@ -180,7 +180,7 @@ def main():
     if len(set(args.providers)) != len(args.providers):
         parser.error("Providers must be unique")
     import onnxruntime as ort
-    from skellytracker.core.sessions.ort_session_utils import provider_loads
+    from skellytracker.core.legacy.sessions.ort_session_utils import provider_loads
     for provider in args.providers:
         if not provider_loads(provider):
             raise RuntimeError(f"Requested {provider} is unavailable; refusing a partial comparison")

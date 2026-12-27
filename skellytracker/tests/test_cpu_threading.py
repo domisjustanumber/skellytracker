@@ -5,9 +5,9 @@ import pytest
 onnx = pytest.importorskip("onnx")
 pytest.importorskip("onnxruntime")
 
-from skellytracker.core.sessions.model_registry import ModelSource
-from skellytracker.core.sessions.onnx_session import OnnxSession, OnnxSessionConfig
-from skellytracker.core.sessions.onnx_model_spec import OnnxModelSpec
+from skellytracker.core.legacy.sessions.model_registry import ModelSource
+from skellytracker.core.legacy.sessions.onnx_session import OnnxSession, OnnxSessionConfig
+from skellytracker.core.legacy.sessions.onnx_model_spec import OnnxModelSpec
 
 
 @pytest.mark.parametrize("threads, expected", [(None, 0), (0, 0), (2, 2)])

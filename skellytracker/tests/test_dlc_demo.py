@@ -9,11 +9,11 @@ import pytest
 import yaml
 from onnx import TensorProto, helper, numpy_helper
 
-from skellytracker.core.detectors.keypoint_detectors.dlc.run_demo import build_dlc_demo, main
-from skellytracker.core.io.demo_manager import DemoManager
+from skellytracker.core.legacy.detectors.keypoint_detectors.dlc.run_demo import build_dlc_demo, main
+from skellytracker.core.legacy.io.demo_manager import DemoManager
 from skellytracker.core.annotation.annotator import Annotator
-from skellytracker.core.tracker.tracker import Tracker
-from skellytracker.core.tracker.tracker_state import TrackerState
+from skellytracker.core.legacy.tracker.tracker import Tracker
+from skellytracker.core.legacy.tracker.tracker_state import TrackerState
 from skellytracker.tests.test_dlc_tracker_recipe import write_sidecar
 
 

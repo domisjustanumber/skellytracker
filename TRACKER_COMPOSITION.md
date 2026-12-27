@@ -62,7 +62,7 @@ hand availability separately from human assessment of tracking quality.
 
 ## Tracker implementation and integration handoff
 
-`core/tracker/tracker_presets.py` provides `combined_tracker_config` and the
+`core/legacy/tracker/tracker_presets.py` provides `combined_tracker_config` and the
 existing RTMW/MediaPipe recipes for consumer migration. `core/io/tracker_profiles.py`
 provides names, connections, and mapping selection. `TrackerConfig.keypoint_assembly`
 describes source schemas and selected keypoints; Tracker prepares indices once and

@@ -12,7 +12,7 @@ for live tracking.
 
 ## Decision
 
-1. `CharucoBoardTracker` in `core/detectors/keypoint_detectors/charuco/` decides when a board is detected. An
+1. `CharucoBoardTracker` in `core/detectors/marker_detectors/charuco/` decides when a board is detected. An
    application gives it each frame set and decides nothing.
 2. It uses OpenCV on the CPU only. It is not a node of a pipeline and not a parameter of `start_pipeline`: the
    pipeline spec does not change. `start()` runs a call on a thread of the tracker, so that an application can

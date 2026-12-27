@@ -10,25 +10,26 @@ import numpy as np
 import onnx
 import pytest
 
-from skellytracker.core.detectors import catalog
-from skellytracker.core.detectors.catalog import (
+from skellytracker.core.detectors.factory import create_onnx_detector
+from skellytracker.core.detectors.keypoint_detectors.onnx_keypoint_detector import (
+    OnnxKeypointDetector,
+)
+from skellytracker.core.detectors.models import artifact_download as download
+from skellytracker.core.detectors.models import catalog
+from skellytracker.core.detectors.models.catalog import (
     DetectorUnavailableError,
     get_detector,
     load_detector_sidecar,
 )
-from skellytracker.core.detectors.generic import (
-    GenericKeypointDetector,
-    GenericObjectDetector,
-    create_onnx_detector,
-    download,
-    open_session,
-    overlay_edges,
-    overlay_groups,
+from skellytracker.core.detectors.models.inference import session_batch
+from skellytracker.core.detectors.models.session import open_session
+from skellytracker.core.detectors.object_detectors.onnx_object_detector import (
+    OnnxObjectDetector,
 )
-from skellytracker.core.detectors.generic.inference import session_batch
 from skellytracker.core.errors import VRAMExhaustionError
 from skellytracker.core.model_spec import artifacts
 from skellytracker.core.model_spec.model import BatchingSpec, ResizeSpec
+from skellytracker.core.model_spec.skeleton_lines import overlay_edges, overlay_groups
 from skellytracker.tests.detectors.onnx_models import (
     BOXES,
     keypoint_model,
@@ -107,7 +108,7 @@ def test_the_object_detector_runs_a_catalog_entry_on_a_batch_of_images(root: Pat
     put(root, object_sidecar(), object_model())
     assert get_detector(OBJECT_KEY, root).available
     detector = create_onnx_detector(OBJECT_KEY, execution_provider="cpu", user_root=root)
-    assert isinstance(detector, GenericObjectDetector) and detector.size == "n" and session_batch(detector.session) == 3
+    assert isinstance(detector, OnnxObjectDetector) and detector.size == "n" and session_batch(detector.session) == 3
     # Four images through a batch-3 session: two groups, and zero tensors fill the second group.
     ones, twos, large, dark = detector.detect([frame(1), frame(2), frame(1, 64, 64), frame(0)])
     np.testing.assert_allclose(ones.boxes, [[2, 2, 10, 10], [20, 20, 30, 30]])
@@ -123,15 +124,15 @@ def test_the_decode_fields_of_the_sidecar_and_the_caller_control_the_decode(root
     put(root, object_sidecar(), object_model())
     sidecar = load_detector_sidecar(OBJECT_KEY, root)
     session = create_onnx_detector(OBJECT_KEY, execution_provider="cpu", user_root=root).session
-    (strict,) = GenericObjectDetector(sidecar, "n", "fp32", session).detect([frame(1)], min_score=0.8)
+    (strict,) = OnnxObjectDetector(sidecar, "n", "fp32", session).detect([frame(1)], min_score=0.8)
     np.testing.assert_allclose(strict.scores, [0.9], rtol=1e-6)
     no_nms = sidecar.object.decode.model_copy(update={"nms": sidecar.object.decode.nms.model_copy(update={"iou_threshold": 0.9})})
-    (loose,) = GenericObjectDetector(sidecar, "n", "fp32", session, no_nms).detect([frame(1)])
+    (loose,) = OnnxObjectDetector(sidecar, "n", "fp32", session, no_nms).detect([frame(1)])
     np.testing.assert_allclose(loose.scores, [0.9, 0.8, 0.75], rtol=1e-6)
     with pytest.raises(ValueError, match="no size 'xl'"):
-        GenericObjectDetector(sidecar, "xl", "fp32", session)
+        OnnxObjectDetector(sidecar, "xl", "fp32", session)
     with pytest.raises(ValueError, match="selection: none"):
-        GenericObjectDetector(sidecar, "n", "fp32", session, sidecar.object.decode.model_copy(update={"selection": "none"}))
+        OnnxObjectDetector(sidecar, "n", "fp32", session, sidecar.object.decode.model_copy(update={"selection": "none"}))
 
 
 @pytest.mark.parametrize("class_axis", [-1, 1])
@@ -181,7 +182,7 @@ def test_the_session_report_names_the_execution_provider_and_the_artifact(root: 
 def test_the_keypoint_detector_runs_a_top_down_model_on_a_batch_of_crops(root: Path) -> None:
     put(root, keypoint_sidecar(), keypoint_model())
     detector = create_onnx_detector(KEYPOINT_KEY, execution_provider="cpu", user_root=root)
-    assert isinstance(detector, GenericKeypointDetector) and detector.takes_crops
+    assert isinstance(detector, OnnxKeypointDetector) and detector.takes_crops
     assert (detector.point_names, detector.derived_names) == (["a", "b", "c"], ["mid"])
     image = np.random.default_rng(0).integers(0, 256, (120, 100, 3), dtype=np.uint8)
     # The ROI 30 x 40 with expand_ratio 1.25 is a crop of 37.5 x 50, which has the aspect of the 12 x 16 input.
@@ -213,7 +214,7 @@ def test_a_bottom_up_model_takes_the_full_image(root: Path) -> None:
         "keypoint": top_down.keypoint.model_copy(update={"estimator_type": "bottom_up"}),
         "input": top_down.input.model_copy(update={"resize": ResizeSpec(method="stretch")}),
     })
-    detector = GenericKeypointDetector(model, "m", "fp32", session)
+    detector = OnnxKeypointDetector(model, "m", "fp32", session)
     assert not detector.takes_crops
     found = detector.detect([frame(7, 160, 120)])
     np.testing.assert_allclose(found.keypoints[0, :2], [[60, 80], [0, 0]])  # the stretch 12 x 16 to 120 x 160
@@ -316,7 +317,7 @@ def echo_model() -> bytes:
 
 def test_an_output_of_the_batch_loop_does_not_change_when_the_next_call_writes_the_batch() -> None:
     """The batch of `BatchPreprocessor` is the array of its next call: no output of `run_batches` can share its memory."""
-    from skellytracker.core.detectors.generic.inference import run_batches
+    from skellytracker.core.detectors.models.inference import run_batches
     from skellytracker.core.detectors.processing.pre.preprocess import BatchPreprocessor
     from skellytracker.core.eps import build_session
     from skellytracker.core.model_spec.model import SidecarSpec

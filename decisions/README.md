@@ -11,7 +11,7 @@ The decisions about the format of a sidecar or of a pipeline file are in the log
 [spec log](https://github.com/domisjustanumber/skellyspecs/blob/1e971bf9a5eb1920d55557f20016cc67285690be/model-sidecars/decisions/README.md) and the
 [pipeline spec log](https://github.com/domisjustanumber/skellyspecs/blob/1e971bf9a5eb1920d55557f20016cc67285690be/tracker-pipelines/decisions/README.md). Code that
 cites one of them names it `skellyspecs ADR-XXXX`. The one exception is ADR-HB6X in
-`core/pipelines/params.py`: that text is also in the pipeline schema of skellyspecs.
+`core/pipelines/nodes/params.py`: that text is also in the pipeline schema of skellyspecs.
 
 ## Index
 
@@ -22,6 +22,7 @@ These entries are `accepted`.
 | # | Decision | Status |
 |---|----------|--------|
 | [C7BT](entries/C7BT-board-tracker-detects-only-while-a-board-is-in-view.md) | `CharucoBoardTracker` detects each frame while a marker is in view and searches with waits of up to 1 s, by frame time; it finds a standard board; `every_frame` checks each call | accepted |
+| [5CMF](entries/5CMF-core-ml-sessions-use-the-ml-program-format.md) | Each `coreml` session uses `ModelFormat=MLProgram`; a caller cannot change it | accepted |
 | [W3DM](entries/W3DM-directml-leaves-the-field-test.md) | `directml` is `ready` with no opt-in and no certify report; Auto never selects it | accepted |
 | [H2VD](entries/H2VD-offers-editing-and-ep-choice-for-an-application.md) | What an application needs: pipeline offers, a safe save for the user, all problems of a config, the facts of the format, the EP choice with its texts | accepted |
 | [P3Y5](entries/P3Y5-first-upstream-release-of-the-pipelines.md) | First upstream release of the pipelines: beside the old tracker, `cuda` pack for both, decoded frames only, no certify, check rule off by default | accepted |

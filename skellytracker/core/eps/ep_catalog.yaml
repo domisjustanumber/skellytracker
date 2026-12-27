@@ -18,6 +18,7 @@ platforms: [win_amd64, manylinux_x86_64]
 # with the GPU floors of `requires` of the EP row. Windows installs that package. The EP has no pack there (ADR-XSE7).
 # An option value is a list of the allowed strings, or `positive-int`.
 # Each other option name is refused, also `device_id`: the device comes from the device map.
+# `fixed` holds the options that each session of the EP gets. A caller cannot change them.
 # `short_name` is the label of a chip in an application: one or two words, at most 12 characters. `display_name` is the long name.
 # `description` is one sentence for a user, at most 120 characters: what the EP runs on and what it needs.
 # `status` of a pack, of a built-in EP or of a `windows_ml` EP row is `ready` (the default), `test` (a test pack) or
@@ -95,6 +96,8 @@ eps:
     options:
       allowed: {MLComputeUnits: [ALL, CPUAndGPU, CPUAndNeuralEngine, CPUOnly]}
       defaults: {}
+      # The ONNX Runtime default, `NeuralNetwork`, runs almost all fp16 nodes on the CPU and fails on YOLOX in fp32 (ADR-5CMF).
+      fixed: {ModelFormat: MLProgram}
       cache_path_option: ModelCacheDirectory
   amdgpu:
     kind: plugin

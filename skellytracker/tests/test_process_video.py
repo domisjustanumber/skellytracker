@@ -19,9 +19,11 @@ from skellytracker.core import (
     process_folder,
     process_video,
 )
-from skellytracker.core.detectors.keypoint_detectors.mediapipe import (
-    MediapipePoseDetectorConfig,
+from skellytracker.core.detectors.keypoint_detectors.mediapipe.mediapipe_model_manager import (
     MediapipePoseModelComplexity,
+)
+from skellytracker.core.legacy.detectors.keypoint_detectors.mediapipe import (
+    MediapipePoseDetectorConfig,
     MediaPipeSession,
     MediaPipeSessionConfig,
 )

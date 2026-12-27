@@ -5,13 +5,13 @@ from unittest.mock import Mock
 import numpy as np
 import pytest
 
-from skellytracker.core.config.tracker_config import TrackerConfig
-from skellytracker.core.config.detection_stage_config import DetectionStageConfig
-from skellytracker.core.detectors.keypoint_detectors.mediapipe_onnx.hand_detector import OnnxHandDetectorConfig
-from skellytracker.core.detectors.keypoint_detectors.mediapipe_onnx.model_preparation import CANDIDATE_HASHES
-from skellytracker.core.detectors.keypoint_detectors.mediapipe_onnx.candidate_models import candidate_sidecar
-from skellytracker.core.tracker.tracker_factory import build_tracker, collect_required_sessions
-from skellytracker.core.tracker.tracker_state import TrackerState
+from skellytracker.core.legacy.config.tracker_config import TrackerConfig
+from skellytracker.core.legacy.config.detection_stage_config import DetectionStageConfig
+from skellytracker.core.legacy.detectors.keypoint_detectors.mediapipe_onnx.hand_detector import OnnxHandDetectorConfig
+from skellytracker.core.legacy.detectors.keypoint_detectors.mediapipe_onnx.model_preparation import CANDIDATE_HASHES
+from skellytracker.core.legacy.detectors.keypoint_detectors.mediapipe_onnx.candidate_models import candidate_sidecar
+from skellytracker.core.legacy.tracker.tracker_factory import build_tracker, collect_required_sessions
+from skellytracker.core.legacy.tracker.tracker_state import TrackerState
 
 @pytest.fixture
 def cpu_tracker():
@@ -77,7 +77,7 @@ def test_prepared_sidecars_describe_actual_input_and_named_outputs():
 
 
 def test_coordinate_sidecar_does_not_enable_generic_simcc_runtime():
-    from skellytracker.core.detectors.processing.simcc_decode import simcc_pose_decode
+    from skellytracker.core.legacy.detectors.processing.simcc_decode import simcc_pose_decode
     with pytest.raises(NotImplementedError, match="coordinate"):
         simcc_pose_decode(
             raw=[], center=np.zeros(2), scale=np.ones(2), model_input_size=(224, 224),

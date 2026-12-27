@@ -7,7 +7,10 @@ from pathlib import Path
 import pytest
 import yaml
 
-from skellytracker.core.detectors.catalog import USER_ROOT_VARIABLE, scan_sidecar_roots
+from skellytracker.core.detectors.models.catalog import (
+    USER_ROOT_VARIABLE,
+    scan_sidecar_roots,
+)
 from skellytracker.core.pipelines import config as config_module
 from skellytracker.core.pipelines.catalog import PACKAGE_PIPELINE_ROOT, list_pipelines
 from skellytracker.core.pipelines.config import PipelineConfig

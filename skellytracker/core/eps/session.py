@@ -110,7 +110,7 @@ def open_session(model, catalog: EpCatalog, key: str, options: Mapping[str, str]
     session_options.log_severity_level = 3
     session_options.graph_optimization_level = onnxruntime.GraphOptimizationLevel.ORT_ENABLE_ALL
     session_options.add_session_config_entry("session.record_ep_graph_assignment_info", "1")
-    options = dict(options)
+    options = {**options, **catalog.ep(key)["options"].get("fixed", {})}
     cache, cache_option = None, catalog.ep(key)["options"].get("cache_path_option")
     if cache_option:
         cache = model_cache(catalog, key, model, gpu)

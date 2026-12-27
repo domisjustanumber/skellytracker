@@ -22,15 +22,15 @@ from typing import Any, Literal
 
 from pydantic import Field, model_validator
 
-from skellytracker.core.pipelines.node_types import (
-    NodeConfig,
-)
-from skellytracker.core.pipelines.params import (
+from skellytracker.core.pipelines.nodes.params import (
     NAME,
     OUTPUT_TYPES,
     SEMVER,
     SOURCE_NAME,
     Strict,
+)
+from skellytracker.core.pipelines.nodes.types import (
+    NodeConfig,
 )
 from skellytracker.core.pipelines.structure import check_structure
 

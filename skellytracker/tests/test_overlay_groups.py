@@ -2,8 +2,8 @@
 
 from __future__ import annotations
 
-from skellytracker.core.detectors.overlay_groups import resolve_overlay_groups
-from skellytracker.core.sidecar.model import OverlaySpec
+from skellytracker.core.legacy.detectors.overlay_groups import resolve_overlay_groups
+from skellytracker.core.legacy.sidecar.model import OverlaySpec
 
 
 def _overlay(**groups) -> OverlaySpec:

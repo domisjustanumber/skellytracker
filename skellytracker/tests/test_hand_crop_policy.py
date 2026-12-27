@@ -3,9 +3,9 @@ import numpy as np
 import pytest
 
 from skellytracker.core.data_primitives.keypoints import Keypoints
-from skellytracker.core.detectors.object_detectors.keypoint_bbox import KeypointBoundingBoxDetector
+from skellytracker.core.legacy.detectors.object_detectors.keypoint_bbox import KeypointBoundingBoxDetector
 from skellytracker.core.io.tracker_profiles import tracker_profile
-from skellytracker.core.tracker.tracker_presets import human_tracker_config
+from skellytracker.core.legacy.tracker.tracker_presets import human_tracker_config
 
 
 @pytest.mark.parametrize("preset", ["mediapipe", "rtmw_mediapipe_hands"])
@@ -46,8 +46,8 @@ def test_presets_center_and_cover_equivalent_hand_geometry(preset, side, angle):
 
 
 def test_standalone_demo_uses_the_same_hand_stages(monkeypatch):
-    from skellytracker.core.detectors.keypoint_detectors.mediapipe import run_demo
-    from skellytracker.core.tracker.tracker_presets import mediapipe_hand_stage
+    from skellytracker.core.legacy.detectors.keypoint_detectors.mediapipe import run_demo
+    from skellytracker.core.legacy.tracker.tracker_presets import mediapipe_hand_stage
 
     captured_configs = []
     monkeypatch.setattr(run_demo, "build_tracker", lambda config: captured_configs.append(config))
@@ -61,6 +61,6 @@ def test_standalone_demo_uses_the_same_hand_stages(monkeypatch):
 
 @pytest.mark.parametrize("kwargs", [{"side": "unknown"}, {"side": "left", "parent_preset": "unknown"}])
 def test_unknown_hand_schema_is_rejected(kwargs):
-    from skellytracker.core.tracker.tracker_presets import mediapipe_hand_stage
+    from skellytracker.core.legacy.tracker.tracker_presets import mediapipe_hand_stage
     with pytest.raises(ValueError):
         mediapipe_hand_stage(**kwargs)

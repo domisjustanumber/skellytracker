@@ -13,9 +13,9 @@ import pytest
 
 import skellytracker.__main__ as entry
 from skellytracker.core import eps, errors
-from skellytracker.core.detectors import catalog
+from skellytracker.core.detectors.models import catalog
 from skellytracker.core.pipelines import cli, timing
-from skellytracker.core.pipelines.node_types import NODE_TYPES
+from skellytracker.core.pipelines.nodes.types import NODE_TYPES
 from skellytracker.tests.pipelines.pipeline_models import (
     detector_pipeline,
     image,
@@ -331,7 +331,7 @@ def test_nodes_lists_the_13_node_types_as_text_and_as_json(capsys: pytest.Captur
     assert cli.main(["nodes", "--json"]) == 0
     nodes = json.loads(capsys.readouterr().out)
     assert [node["type"] for node in nodes] == names
-    assert set(nodes[0]) == {"type", "section", "inputs", "outputs", "any_from", "timing_spans", "params", "params_schema",
+    assert set(nodes[0]) == {"type", "family", "name", "model_names", "section", "inputs", "outputs", "any_from", "timing_spans", "params", "params_schema",
                              "model_param", "model_size_param", "model_dependent_params"}
     for node in nodes:
         assert list(node["params_schema"]["properties"]) == [param["name"] for param in node["params"] if "." not in param["name"]]

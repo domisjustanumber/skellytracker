@@ -9,9 +9,12 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from skellytracker.core.detectors import catalog
-from skellytracker.core.detectors.catalog import get_detector, load_detector_sidecar
-from skellytracker.core.detectors.generic import create_onnx_detector
+from skellytracker.core.detectors.factory import create_onnx_detector
+from skellytracker.core.detectors.models import catalog
+from skellytracker.core.detectors.models.catalog import (
+    get_detector,
+    load_detector_sidecar,
+)
 from skellytracker.core.model_spec import artifacts
 from skellytracker.core.model_spec.landmark_schemas import PACKAGE_SIDECAR_ROOT
 

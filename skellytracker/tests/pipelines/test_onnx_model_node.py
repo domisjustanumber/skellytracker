@@ -6,17 +6,17 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from skellytracker.core.detectors.generic import create_onnx_detector
+from skellytracker.core.detectors.factory import create_onnx_detector
 from skellytracker.core.pipelines import (
     Frame,
     load_pipeline,
     start_pipeline,
 )
-from skellytracker.core.pipelines._runtime.onnx_model import (
-    OnnxModelRunner,
-)
 from skellytracker.core.pipelines._runtime.resolve import resolve
 from skellytracker.core.pipelines.config import PipelineConfig
+from skellytracker.core.pipelines.nodes.detectors.onnx_model import (
+    OnnxModelRunner,
+)
 from skellytracker.core.pipelines.values import InstanceBoxes
 from skellytracker.tests.pipelines.pipeline_models import (
     KEYPOINT_KEY,

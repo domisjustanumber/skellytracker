@@ -7,7 +7,7 @@ from typing import Any
 
 import pytest
 
-from skellytracker.core.detectors.catalog import USER_ROOT_VARIABLE
+from skellytracker.core.detectors.models.catalog import USER_ROOT_VARIABLE
 from skellytracker.core.pipelines import catalog
 from skellytracker.core.pipelines.catalog import (
     PipelineEntry,

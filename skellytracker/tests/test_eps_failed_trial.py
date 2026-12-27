@@ -25,7 +25,7 @@ from skellytracker.core.errors import (
     EpUnavailableError,
     SessionCreationError,
 )
-from skellytracker.core.sessions import cuda_pack, ort_session_utils
+from skellytracker.core.legacy.sessions import cuda_pack, ort_session_utils
 from skellytracker.tests.hw_fakes import (
     fake_pack,
     gpu,

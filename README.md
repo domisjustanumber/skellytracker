@@ -68,7 +68,7 @@ checks continue. Set `--redetect-frames` to another positive interval or use
 ```python
 import cv2
 from skellytracker.core import Tracker, TrackerConfig, DetectionStageConfig, TrackerState
-from skellytracker.core.detectors.keypoint_detectors.mediapipe import (
+from skellytracker.core.legacy.detectors.keypoint_detectors.mediapipe import (
     MediaPipeSession, MediaPipeSessionConfig,
     MediapipePoseDetectorConfig,
     MediapipeHandDetectorConfig,
@@ -96,11 +96,11 @@ tracker.close()
 ```python
 import cv2
 from skellytracker.core import Tracker, TrackerConfig, DetectionStageConfig, TrackerState
-from skellytracker.core.detectors.object_detectors.yolox import YoloxPersonDetectorConfig
-from skellytracker.core.detectors.keypoint_detectors.rtmpose import RTMPoseDetectorConfig
-from skellytracker.core.sessions.onnx_session import OnnxSession, OnnxSessionConfig
-from skellytracker.core.detectors.object_detectors.yolox import YoloxPersonDetector
-from skellytracker.core.detectors.keypoint_detectors.rtmpose import RTMPoseKeypointDetector
+from skellytracker.core.legacy.detectors.object_detectors.yolox import YoloxPersonDetectorConfig
+from skellytracker.core.legacy.detectors.keypoint_detectors.rtmpose import RTMPoseDetectorConfig
+from skellytracker.core.legacy.sessions.onnx_session import OnnxSession, OnnxSessionConfig
+from skellytracker.core.legacy.detectors.object_detectors.yolox import YoloxPersonDetector
+from skellytracker.core.legacy.detectors.keypoint_detectors.rtmpose import RTMPoseKeypointDetector
 
 session = OnnxSession.create(OnnxSessionConfig(
     batch_size=1,
@@ -152,17 +152,17 @@ For tracker-specific options beyond `--camera` (model choice, execution provider
 
 ```bash
 # MediaPipe: toggle pose/hands/face
-uv run python -m skellytracker.core.detectors.keypoint_detectors.mediapipe.run_demo --no-hands --no-face
+uv run python -m skellytracker.core.legacy.detectors.keypoint_detectors.mediapipe.run_demo --no-hands --no-face
 
 # RTMPose: choose model/provider, or skip the YOLOX person detector
-uv run python -m skellytracker.core.detectors.keypoint_detectors.rtmpose.run_demo --model rtmw-x-l_384x288 --provider cpu
-uv run python -m skellytracker.core.detectors.keypoint_detectors.rtmpose.run_demo --no-detector
+uv run python -m skellytracker.core.legacy.detectors.keypoint_detectors.rtmpose.run_demo --model rtmw-x-l_384x288 --provider cpu
+uv run python -m skellytracker.core.legacy.detectors.keypoint_detectors.rtmpose.run_demo --no-detector
 
 # Aruco: choose which marker IDs to look for
-uv run python -m skellytracker.core.detectors.keypoint_detectors.aruco.run_demo --ids 0 1 2 3
+uv run python -m skellytracker.core.legacy.detectors.marker_detectors.aruco.run_demo --ids 0 1 2 3
 
 # Charuco: set board geometry
-uv run python -m skellytracker.core.detectors.keypoint_detectors.charuco.run_demo --squares-x 7 --squares-y 5 --square-mm 58
+uv run python -m skellytracker.core.legacy.detectors.marker_detectors.charuco.run_demo --squares-x 7 --squares-y 5 --square-mm 58
 ```
 
 ## API overview
