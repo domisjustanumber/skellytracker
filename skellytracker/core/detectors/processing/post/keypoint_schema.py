@@ -32,8 +32,9 @@ def mark_missing(keypoints: np.ndarray, scores: np.ndarray) -> tuple[np.ndarray,
 
 def crop_instances(
     keypoints: np.ndarray, crop_scores: Any = None, min_crop_score: float | None = None, class_values: Any = None,
+    scores: np.ndarray | None = None,
 ) -> tuple[np.ndarray, np.ndarray, NDArray[np.bool_], NDArray[np.int8]]:
-    """Return the keypoints, their scores, the presence and the class of N instances of a top-down model with no keypoint score source.
+    """Return the keypoints, their scores, the presence and the class of N instances of a top-down model.
 
     Implements: post.keypoint.schema
 
@@ -42,8 +43,10 @@ def crop_instances(
     such output. An instance is present when its crop score is `> min_crop_score`, in float32: a
     NaN is not present. With no crop score, each instance is present. The class is 1 (`high`) for
     a value `> 0.5`, 0 (`low`) for each other number, and -1 for a NaN and for an instance that
-    is not present. A keypoint of a present instance has the score 1.0. Each keypoint of an
-    instance that is not present is missing, as a keypoint with a coordinate that is not finite.
+    is not present. `scores` (N, P) holds the decode scores, or None for a decode with no keypoint
+    score source: a keypoint of a present instance then has the score 1.0. A present instance keeps
+    its decode scores. Each keypoint of an instance that is not present is missing, as a keypoint
+    with a score `<= 0` or with a coordinate that is not finite.
     """
     count = len(keypoints)
     present = np.ones(count, dtype=bool)
@@ -54,7 +57,9 @@ def crop_instances(
         values = np.asarray(class_values, dtype=np.float32).reshape(count)
         known = present & ~np.isnan(values)
         classes[known] = values[known] > np.float32(0.5)
-    points, scores = mark_missing(keypoints, np.repeat(present[:, None], keypoints.shape[1], axis=1).astype(np.float32))
+    if scores is None:
+        scores = np.ones(keypoints.shape[:2], dtype=np.float32)
+    points, scores = mark_missing(keypoints, np.where(present[:, None], scores, scores.dtype.type(0)))
     return points, scores, present, classes
 
 

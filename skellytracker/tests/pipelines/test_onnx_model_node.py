@@ -19,14 +19,23 @@ from skellytracker.core.pipelines._runtime.onnx_model import (
 from skellytracker.core.pipelines._runtime.resolve import resolve
 from skellytracker.core.pipelines.config import PipelineConfig
 from skellytracker.core.pipelines.values import InstanceBoxes
-from skellytracker.tests.detectors.onnx_models import coordinate_model, tiny_model
+from skellytracker.tests.detectors.onnx_models import (
+    coordinate_model,
+    keypoint_model,
+    tiny_model,
+)
 from skellytracker.tests.detectors.test_generic_detectors import (
     PACKED_ROWS,
     POSE_ROWS,
     none_sidecar,
     pose_sidecar,
 )
-from skellytracker.tests.model_spec.sidecars import BASES, _size, write_yaml
+from skellytracker.tests.model_spec.sidecars import (
+    BASES,
+    _size,
+    with_crop_outputs,
+    write_yaml,
+)
 from skellytracker.tests.pipelines.pipeline_models import (
     KEYPOINT_KEY,
     KEYPOINT_RAW_SCORES,
@@ -35,6 +44,7 @@ from skellytracker.tests.pipelines.pipeline_models import (
     detector_pipeline,
     image,
     isolate,
+    keypoint_sidecar,
     port_values,
     pose_pipeline,
     write_models,
@@ -168,6 +178,37 @@ def test_a_top_down_model_with_a_crop_score_and_a_class_gives_a_padding_row_the_
         run.process(Frame(image(51), 0))
         low = port_values(run)["body.keypoints"]
     assert low.present.tolist() == [True, True] and low.side.tolist() == [0, 0]
+
+
+@pytest.mark.parametrize(("crop_score", "class_value", "keypoint_decode", "present", "side"), [
+    (0.9, 0.6, {}, True, 1),  # the class `high` is `right`
+    (0.9, 0.4, {}, True, 0),
+    (0.9, np.nan, {}, True, -1),  # a NaN class value gives no class
+    (0.5, 0.6, {}, False, -1),  # equal to `min_crop_score` is not present
+    (0.5, 0.6, {"min_crop_score": 0.25}, True, 1),
+    (np.nan, 0.6, {"min_crop_score": 0.0}, False, -1),
+])
+def test_a_simcc_model_with_a_crop_score_and_a_class_gives_a_padding_row_and_the_side_and_keeps_its_decode_scores(
+    root: Path, crop_score: float, class_value: float, keypoint_decode: dict, present: bool, side: int,
+) -> None:
+    plain = one_frame(root, max_instances=2)["body.keypoints"]  # the same SimCC outputs, with no crop score and no class
+    more = {"presence": np.full((1, 1), crop_score, np.float32), "side": np.full((1, 1), class_value, np.float32)}
+    write_sidecar(root, with_crop_outputs(keypoint_sidecar(), "m"), keypoint_model(more))
+    data = detector_pipeline(max_instances=2)
+    data["nodes"][1]["params"].update(side_from_class={"left": "left", "right": "right"}, keypoint_decode=keypoint_decode)
+    data["outputs"] = {"hands": "body.keypoints"}
+    with start_pipeline(load_pipeline(data, user_root=root), camera_ids=[0], running_mode="image", user_root=root) as run:
+        assert run.output_schema["hands"]["sided"]
+        result = run.process(Frame(image(1), 0))
+        found = port_values(run)["body.keypoints"]
+    assert plain.present.tolist() == [True, True] and result["node_ran"] == {"person": True, "body": True}
+    assert found.present.tolist() == [present] * 2 and found.side.tolist() == result["hands"].side.tolist() == [side] * 2
+    if present:
+        for name in ("xy", "score", "raw_score", "instance_score"):
+            np.testing.assert_array_equal(getattr(found, name), getattr(plain, name))
+        assert found.raw_score[0].tolist() == KEYPOINT_RAW_SCORES
+    else:
+        assert np.isnan(found.xy).all() and not found.score.any() and not found.raw_score.any() and not found.instance_score.any()
 
 
 @pytest.mark.parametrize("loop", [True, False])

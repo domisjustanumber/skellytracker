@@ -161,8 +161,8 @@ def _check_crop_outputs(view: SidecarView) -> None:
     for semantic, outputs in found.items():
         if len(outputs) > 1:
             view.fail(rule + "14", f"a sidecar must not have more than one {semantic} output")
-        if outputs and not (keypoint.get("estimator_type") == "top_down" and decode.get("method") == "coordinate"):
-            view.fail(rule + "14", f"a {semantic} output needs keypoint.estimator_type: top_down and keypoint.decode.method: coordinate")
+        if outputs and keypoint.get("estimator_type") != "top_down":
+            view.fail(rule + "14", f"a {semantic} output needs keypoint.estimator_type: top_down")
         for output in outputs:
             shape = output.get("shape")
             if "shape" in output and not (isinstance(shape, list) and (len(shape) == 1 or (len(shape) == 2 and shape[1] == 1))):

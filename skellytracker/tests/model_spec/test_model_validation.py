@@ -20,6 +20,7 @@ from skellytracker.tests.model_spec.sidecars import (
     MISSING,
     SCHEMAS,
     changed,
+    with_crop_outputs,
     write_yaml,
 )
 
@@ -337,6 +338,14 @@ def test_each_depth_unit_of_the_spec_passes_the_depth_rule(unit: str) -> None:
     sidecar = changed(BASES["packed"](), {"keypoint.geometry": "3d", "keypoint.decode.depth_unit": unit})
     assert "V-post.keypoint.schema-9" not in failed(sidecar)
     assert KeypointDecodeSpec(method="coordinate", depth_unit=unit).depth_unit == unit
+
+
+def test_a_crop_score_and_a_binary_class_are_valid_with_each_decode_of_a_top_down_model() -> None:
+    sidecar = with_crop_outputs(BASES["simcc"](), "m")
+    assert check_sidecar(sidecar, relative_path=RELATIVE_PATHS["simcc"], landmark_schemas=SCHEMAS) == []
+    assert SidecarSpec.model_validate(sidecar).keypoint.decode.min_crop_score == 0.5
+    assert check_sidecar(BASES["coordinate"](), relative_path=RELATIVE_PATHS["coordinate"], landmark_schemas=SCHEMAS) == []
+    assert "V-post.keypoint.schema-14" in failed(changed(sidecar, {"keypoint.estimator_type": "bottom_up"}), relative_path=RELATIVE_PATHS["simcc"])
 
 
 def test_the_placeholder_hash_is_valid_only_in_the_examples() -> None:

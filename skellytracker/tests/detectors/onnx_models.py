@@ -40,11 +40,12 @@ def object_model() -> bytes:
     return tiny_model([3, 3, 32, 32], {"boxes": BOXES, "scores": SCORES}, scaled=("scores",))
 
 
-def keypoint_model() -> bytes:
+def keypoint_model(more: dict[str, np.ndarray] | None = None) -> bytes:
+    """The SimCC graph of `pipeline_models.keypoint_sidecar`. `more` gives more outputs: each is its constant for each crop."""
     simcc_x, simcc_y = np.full((1, 3, 24), -1, np.float32), np.full((1, 3, 32), -1, np.float32)
     simcc_x[0, 0, 12], simcc_y[0, 0, 16] = 5, 3  # point a: the centre of the crop, score 3
     simcc_x[0, 1, 0], simcc_y[0, 1, 0] = 2, 4  # point b: the top-left corner of the crop, score 2
-    return tiny_model([3, 3, 16, 12], {"simcc_x": simcc_x, "simcc_y": simcc_y})  # point c: score -1, missing
+    return tiny_model([3, 3, 16, 12], {"simcc_x": simcc_x, "simcc_y": simcc_y, **(more or {})})  # point c: score -1, missing
 
 
 def coordinate_model(more: dict[str, np.ndarray] | None = None) -> bytes:

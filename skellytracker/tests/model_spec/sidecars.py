@@ -195,6 +195,18 @@ def coordinate_keypoint_detector() -> dict[str, Any]:
     return sidecar
 
 
+def with_crop_outputs(sidecar: dict[str, Any], size: str) -> dict[str, Any]:
+    """Add the outputs `crop_score` and `binary_class` to a top-down `sidecar`, with the field that each needs. Return `sidecar`."""
+    sidecar["outputs"] += [
+        {"name": "presence", "dtype": {"fp32": "float32"}, "semantic": "crop_score"},
+        {"name": "side", "dtype": {"fp32": "float32"}, "semantic": "binary_class"},
+    ]
+    sidecar["keypoint"]["binary_class"] = {"high": "right", "low": "left"}
+    sidecar["keypoint"]["decode"]["min_crop_score"] = 0.5
+    sidecar["sizes"][size]["onnx"]["output_shapes"] += [[3, 1], [3, 1]]
+    return sidecar
+
+
 BASES = {
     "nms": nms_detector,
     "top_k": top_k_detector,

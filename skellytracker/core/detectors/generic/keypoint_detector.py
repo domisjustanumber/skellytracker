@@ -16,7 +16,6 @@ from skellytracker.core.detectors.processing.post.keypoint_schema import (
     crop_instances,
     depth_scale,
     derived_points,
-    mark_missing,
 )
 from skellytracker.core.detectors.processing.post.keypoint_score_map import map_scores
 from skellytracker.core.detectors.processing.post.object_decode import clamp
@@ -29,7 +28,8 @@ from skellytracker.core.detectors.processing.pre.resize_affine_crop import (
     crop_size,
     roi_values,
 )
-from skellytracker.core.model_spec.model import SidecarSpec  # noqa: F401 - beartype reads the inherited hints here
+from skellytracker.core.model_spec.model import SidecarSpec
+from skellytracker.core.model_spec.rules.values import CROP_SEMANTICS
 
 
 @dataclass(frozen=True)
@@ -58,6 +58,19 @@ class KeypointDetections:
     z: np.ndarray | None = None
     present: np.ndarray | None = None
     classes: np.ndarray | None = None
+
+
+def _instances(
+    sidecar: SidecarSpec, outputs: Mapping[str, np.ndarray] | None, keypoints: np.ndarray, scores: np.ndarray | None = None,
+) -> tuple[np.ndarray, np.ndarray, np.ndarray | None, np.ndarray | None]:
+    """Return the keypoints and the scores after the rule of a missing keypoint, and `present` and `classes` of `KeypointDetections`.
+
+    The one step of the two decodes that reads the outputs `crop_score` and `binary_class`. `scores` is None for a decode with no score source.
+    """
+    names = {spec.semantic: spec.name for spec in sidecar.outputs}
+    crop_scores, class_values = (outputs[names[semantic]] if outputs is not None and semantic in names else None for semantic in CROP_SEMANTICS)
+    points, scores, present, classes = crop_instances(keypoints, crop_scores, sidecar.keypoint.decode.min_crop_score, class_values, scores)
+    return points, scores, present if "crop_score" in names else None, classes if "binary_class" in names else None
 
 
 @dataclass
@@ -137,7 +150,7 @@ class GenericKeypointDetector(GenericDetector):
             return self._decode_coordinates(outputs, geometries)
         count = len(keypoint.point_names)
         if not geometries:
-            points, scores = np.zeros((0, count, 2)), np.zeros((0, count), np.float32)
+            source, decoded_scores = np.zeros((0, count, 2)), np.zeros((0, count), np.float32)
         else:
             simcc = {
                 spec.semantic: np.moveaxis(outputs[spec.name], spec.keypoint_axis, 1)
@@ -147,11 +160,11 @@ class GenericKeypointDetector(GenericDetector):
             source = np.stack([resize_inverse(decoded["keypoints"][index], geometry) for index, geometry in enumerate(geometries)])
             if keypoint.decode.clamp_keypoints:
                 source = np.stack([clamp(points, geometry.src_w, geometry.src_h) for points, geometry in zip(source, geometries, strict=True)])
-            points, scores = mark_missing(source, decoded["scores"])
-        raw_scores = scores
+            decoded_scores = decoded["scores"]
+        points, raw_scores, present, classes = _instances(self.sidecar, outputs, source, decoded_scores)
         scores = map_scores(raw_scores, self.sidecar.sizes[self.size].score_map, self.sidecar.point_groups)
         derived, derived_scores = derived_points(points, scores, keypoint.point_names, keypoint.derived_points, present=raw_scores > 0)
-        return KeypointDetections(points, scores, derived, derived_scores, raw_scores)
+        return KeypointDetections(points, scores, derived, derived_scores, raw_scores, present=present, classes=classes)
 
     def _decode_coordinates(self, outputs: Mapping[str, np.ndarray] | None, geometries: Sequence[ResizeGeometry]) -> KeypointDetections:
         """Decode the output `keypoint_coordinates` of N crops: the single-person form of `post.keypoint.decode.coordinate`.
@@ -161,11 +174,9 @@ class GenericKeypointDetector(GenericDetector):
         A keypoint has no score source: its score and its raw score are 1.0, or 0 for a missing keypoint.
         """
         keypoint, decode = self.sidecar.keypoint, self.sidecar.keypoint.decode
-        names = {spec.semantic: spec.name for spec in self.sidecar.outputs}
         axes = 3 if keypoint.geometry == "3d" else 2
         space = decode.coordinate_space or "pixel"
         coordinates = np.zeros((len(geometries), len(keypoint.point_names), axes))
-        crop_scores = class_values = None
         if geometries:
             spec = next(spec for spec in self.sidecar.outputs if spec.semantic == "keypoint_coordinates")
             raw = np.moveaxis(outputs[spec.name], spec.keypoint_axis, 1)
@@ -175,11 +186,8 @@ class GenericKeypointDetector(GenericDetector):
                     coordinates[index, :, :2] = clamp(coordinates[index, :, :2], geometry.src_w, geometry.src_h)
                 if axes == 3:
                     coordinates[index, :, 2] = raw[index, :, 2].astype(np.float64) * depth_scale(decode.depth_unit, space, geometry)
-            crop_scores = outputs[names["crop_score"]] if "crop_score" in names else None
-            class_values = outputs[names["binary_class"]] if "binary_class" in names else None
-        points, scores, present, classes = crop_instances(coordinates, crop_scores, decode.min_crop_score, class_values)
+        points, scores, present, classes = _instances(self.sidecar, outputs, coordinates)
         derived, derived_scores = derived_points(points[..., :2], scores, keypoint.point_names, keypoint.derived_points, present=scores > 0)
         return KeypointDetections(
-            points[..., :2], scores, derived, derived_scores, scores, z=points[..., 2] if axes == 3 else None,
-            present=present if "crop_score" in names else None, classes=classes if "binary_class" in names else None,
+            points[..., :2], scores, derived, derived_scores, scores, z=points[..., 2] if axes == 3 else None, present=present, classes=classes,
         )
