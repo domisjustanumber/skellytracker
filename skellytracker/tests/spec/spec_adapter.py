@@ -633,8 +633,6 @@ def union_boxes_runner(function: Any, case: dict[str, Any]) -> dict[str, Any]:
     from skellytracker.core.pipelines.params import UnionBoxesParams
     from skellytracker.core.pipelines.values import InstanceBoxes
 
-    if case.get("function") == "depends_on_previous_frame":
-        return {"depends": sibling(function, "depends_on_previous_frame")(case["input"]["inputs"], case["input"]["nodes"])}
     params = UnionBoxesParams(**case["params"])
     if case.get("function") == "output_schema":
         inputs = [replace(boxes_info(params.max_instances, f"source_{i}"), tracked=tracked) for i, tracked in enumerate(case["input"]["tracked"])]
@@ -654,7 +652,7 @@ def union_boxes_runner(function: Any, case: dict[str, Any]) -> dict[str, Any]:
     assert (info.max_instances, info.instance_source) == (params.max_instances, "node")
     assert not executor_stops(function, values)
     frame = node_frame(running_mode=case["input"].get("running_mode", "video"))
-    out = function(params, values, None, frame, case["input"].get("depends_on_previous_frame", False))[0]["boxes"]
+    out = function(params, values, None, frame)[0]["boxes"]
     if not out.present.any():
         return {"boxes": None}
     return {"boxes": [

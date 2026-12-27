@@ -1,2 +1,37 @@
 # The tests of the suite `tracker-pipelines` of skellyspecs that this package does not pass, each with its reason.
 # A test with no row must pass. The first row that matches applies. `*` matches any text.
+
+[[result]]
+test = "test_the_config_model_has_the_schema_of_the_spec"
+outcome = "fail"
+reason = "`union_boxes` has the param `image_overlap_test`, and `base_points` of `unique_keypoints` takes two or more names. The spec commit with this rule is after the pin. Remove this row when the pin moves to it."
+
+[[result]]
+test = "test_the_shipped_schema_file_is_a_copy"
+outcome = "fail"
+reason = "`union_boxes` has the param `image_overlap_test`, and `base_points` of `unique_keypoints` takes two or more names. The spec commit with this rule is after the pin. Remove this row when the pin moves to it."
+
+[[result]]
+test = "test_vector[node.union_boxes:image-mode-does-no-overlap-test]"
+outcome = "fail"
+reason = "`union_boxes` no longer finds a dependence on the previous frame: the param `image_overlap_test` gives the rule of the running mode `image`. The spec commit with this rule is after the pin. Remove this row when the pin moves to it."
+
+[[result]]
+test = "test_vector[node.union_boxes:item-with-prev-depends-on-the-previous-frame]"
+outcome = "fail"
+reason = "`union_boxes` no longer finds a dependence on the previous frame: the param `image_overlap_test` gives the rule of the running mode `image`. The spec commit with this rule is after the pin. Remove this row when the pin moves to it."
+
+[[result]]
+test = "test_vector[node.union_boxes:item-depends-on-the-previous-frame-through-a-node]"
+outcome = "fail"
+reason = "`union_boxes` no longer finds a dependence on the previous frame: the param `image_overlap_test` gives the rule of the running mode `image`. The spec commit with this rule is after the pin. Remove this row when the pin moves to it."
+
+[[result]]
+test = "test_vector[node.union_boxes:item-depends-on-the-previous-frame-through-run-if]"
+outcome = "fail"
+reason = "`union_boxes` no longer finds a dependence on the previous frame: the param `image_overlap_test` gives the rule of the running mode `image`. The spec commit with this rule is after the pin. Remove this row when the pin moves to it."
+
+[[result]]
+test = "test_vector[node.union_boxes:two-detectors-do-not-depend-on-the-previous-frame]"
+outcome = "fail"
+reason = "`union_boxes` no longer finds a dependence on the previous frame: the param `image_overlap_test` gives the rule of the running mode `image`. The spec commit with this rule is after the pin. Remove this row when the pin moves to it."

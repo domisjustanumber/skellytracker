@@ -446,9 +446,11 @@ def test_union_boxes_copies_each_row_value_and_changes_no_input() -> None:
     # The new row overlaps row 0 of the old value, so it goes, and the two old rows stay.
     assert out.boxes[:2].tolist() == [[100, 100, 100, 100, 0.25], [400, 100, 100, 100, 0]] and is_padding(out, 2)
     assert (out.instance_score[:2].tolist(), out.class_index[:2].tolist(), out.track_ids[:2].tolist()) == ([0.6, 0.7], [-1, -1], [3, 5])
-    # A single image has no previous frame: with an input that depends on it, each candidate stays. With no such input the test runs.
-    assert node_union_boxes.run(params, [old, new], None, frame(mode="image"), True)[0]["boxes"].present.tolist() == [True] * 3
-    assert node_union_boxes.run(params, [old, new], None, frame(mode="image"), False)[0]["boxes"].present.tolist() == [True, True, False]
+    assert params.image_overlap_test and node_union_boxes.run(params, [old, new], None, frame(mode="image"))[0]["boxes"].present.tolist() == [True, True, False]
+    # `image_overlap_test: false`: on a single image each candidate stays. In the running mode `video` the test runs.
+    loose = UnionBoxesParams(keep="first", max_instances=3, image_overlap_test=False)
+    assert node_union_boxes.run(loose, [old, new], None, frame(mode="image"))[0]["boxes"].present.tolist() == [True] * 3
+    assert same(node_union_boxes.run(loose, [old, new], None, frame())[0]["boxes"], out)
     assert same(node_union_boxes.run(UnionBoxesParams(keep="first", max_instances=2), [InstanceBoxes.empty(1), None], None, frame())[0]["boxes"], InstanceBoxes.empty(2))
 
 
@@ -465,6 +467,27 @@ def test_v_node_unique_keypoints_1_and_2_need_the_points_of_the_input() -> None:
     refuses("V-node.unique_keypoints-2", node_unique_keypoints.output_info, "n", UniqueKeypointsParams(**{**params, "min_points": 4}), info)
     with pytest.raises(ValueError, match="V-node.unique_keypoints-1"):
         UniqueKeypointsParams(**{**params, "base_points": [BODY[0], BODY[1], BODY[0]]})
+    with pytest.raises(ValueError, match="base_points"):
+        UniqueKeypointsParams(**{**params, "base_points": [BODY[0]]})
+    node_unique_keypoints.output_info("n", UniqueKeypointsParams(**{**params, "base_points": list(BODY[:2])}), info)
+
+
+@pytest.mark.parametrize(("base", "stays"), [
+    ("ab", [True, True, False]),  # the base length 100: the row 62 px away is not near, and the row 5 px away is a duplicate
+    ("ad", [True, True, False]),  # 300, so the limit is 60
+    ("bd", [True, False, False]),  # 316.2: the limit is 63.2, and the row 62 px away is a duplicate
+    ("abcd", [True, False, True]),  # the largest distance is b-d, which are not neighbours in the list; row 2 has no `c`, so no base length
+])
+def test_unique_keypoints_takes_the_largest_distance_between_two_of_its_base_points(base: str, stays: list[bool]) -> None:
+    names = ("body/a", "body/b", "body/c", "body/d")
+    first = [[0.0, 0], [100, 0], [0, 50], [0, 300]]
+    near = [[x + 5, y] for x, y in first]
+    value = kp(names, [first, [[x + 62, y] for x, y in first], near], scores=[0.9, 0.8, 0.7])
+    value.xy[2, 2] = np.nan  # `c` is inside the point box, so the box of row 2 does not change
+    params = UniqueKeypointsParams(base_points=[f"body/{name}" for name in base], distance_ratio=0.2, min_points=3, iou_threshold=0.2)
+    info = {"keypoints": kp_info(names, rows=3)}
+    plan = node_unique_keypoints.prepare("n", params, info, info)
+    assert node_unique_keypoints.run(params, {"keypoints": value}, None, frame(), plan)[0]["keypoints"].present.tolist() == stays
 
 
 def test_unique_keypoints_makes_a_duplicate_row_of_a_3d_value_a_padding_row_at_its_index() -> None:

@@ -25,7 +25,7 @@ def output_info(
 
     Implements: node.unique_keypoints
 
-    The params model checks that the three names of -1 differ.
+    The params model checks that the names of -1 differ.
     """
     info = inputs["keypoints"]
     if unknown := sorted(set(params.base_points) - set(info.point_names)):
@@ -36,9 +36,10 @@ def output_info(
 
 
 def prepare(node_id: str, params: UniqueKeypointsParams, inputs_info: dict[str, PortInfo], outputs_info: dict[str, PortInfo]) -> NDArray[np.intp]:
-    """Return the columns of the three base points."""
+    """Return the columns of the two points of each pair of base points: shape ``(2, pairs)``."""
     names = inputs_info["keypoints"].point_names
-    return np.array([names.index(name) for name in params.base_points], dtype=np.intp)
+    columns = np.array([names.index(name) for name in params.base_points], dtype=np.intp)
+    return columns[np.array(np.triu_indices(len(columns), 1))]
 
 
 def run(
@@ -53,8 +54,7 @@ def run(
     """
     value = inputs["keypoints"]
     xy = value.xy
-    base = xy[:, infos]
-    lengths = np.linalg.norm(base - np.roll(base, 1, axis=1), axis=2).max(axis=1)
+    lengths = np.linalg.norm(xy[:, infos[0]] - xy[:, infos[1]], axis=2).max(axis=1)
     limits = params.distance_ratio * np.maximum(lengths[:, None], lengths)
     near = (np.linalg.norm(xy[:, None] - xy, axis=3) < limits[:, :, None]).sum(axis=2)
     there = np.isfinite(xy).all(axis=2, keepdims=True)

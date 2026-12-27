@@ -6,7 +6,6 @@ executor ask the kind, and they do not test the name of a type.
 """
 from __future__ import annotations
 
-from collections.abc import Mapping, Sequence
 from types import ModuleType
 from typing import Any
 
@@ -119,11 +118,8 @@ class NodeKind:
         """Do the load checks of the node that need the ports. `model` is the `ResolvedModel` of an `onnx_model` node."""
         return self.module.output_info(node.id, node.params, inputs)
 
-    def prepare(self, node: Any, inputs: Any, outputs: dict[str, PortInfo], registry: Registry, refs: Mapping[str, Sequence[str]]) -> Any:
-        """Return what `run` gets as `infos`: the facts that need no work for each frame.
-
-        `refs` gives, for each node id of the pipeline, the port reference of each of its inputs, `run_if` included.
-        """
+    def prepare(self, node: Any, inputs: Any, outputs: dict[str, PortInfo], registry: Registry) -> Any:
+        """Return what `run` gets as `infos`: the facts that need no work for each frame."""
         return None
 
     def made_groups(self, node: Any, inputs: Any, outputs: dict[str, PortInfo]) -> list[str]:
@@ -145,7 +141,7 @@ class NodeKind:
 class PreparedNode(NodeKind):
     """A glue node with a `prepare` function."""
 
-    def prepare(self, node: Any, inputs: Any, outputs: dict[str, PortInfo], registry: Registry, refs: Mapping[str, Sequence[str]]) -> Any:
+    def prepare(self, node: Any, inputs: Any, outputs: dict[str, PortInfo], registry: Registry) -> Any:
         return self.module.prepare(node.id, node.params, inputs, outputs)
 
 
@@ -155,7 +151,7 @@ class AssignKeypointsNode(NodeKind):
     def output_info(self, node: Any, inputs: Any, registry: Registry, model: Any) -> Facts:
         return self.module.output_info(node.id, node.params, inputs, canonical_point_names(list(inputs.values()), registry))
 
-    def prepare(self, node: Any, inputs: Any, outputs: dict[str, PortInfo], registry: Registry, refs: Mapping[str, Sequence[str]]) -> Any:
+    def prepare(self, node: Any, inputs: Any, outputs: dict[str, PortInfo], registry: Registry) -> Any:
         return self.module.prepare(node.id, node.params, inputs, outputs, canonical_point_names(list(inputs.values()), registry))
 
     def made_groups(self, node: Any, inputs: Any, outputs: dict[str, PortInfo]) -> list[str]:
@@ -181,9 +177,6 @@ class UnionBoxesNode(NodeKind):
     """`union_boxes`: it makes its own instance rows from the rows of its inputs."""
 
     joins_sources = True
-
-    def prepare(self, node: Any, inputs: Any, outputs: dict[str, PortInfo], registry: Registry, refs: Mapping[str, Sequence[str]]) -> bool:
-        return self.module.depends_on_previous_frame(node.inputs, refs)
 
 
 class MediapipeNode(NodeKind):
