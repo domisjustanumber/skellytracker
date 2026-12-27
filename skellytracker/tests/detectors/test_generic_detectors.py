@@ -245,6 +245,27 @@ def test_a_model_with_both_roles_gives_the_boxes_and_the_keypoints_of_each_kept_
     assert detector.detect([]) == []
 
 
+@pytest.mark.parametrize("rows", [0, 4])
+@pytest.mark.parametrize("selection", ["none", "hard", "weighted"])
+def test_a_model_with_packed_keypoints_gives_an_empty_result_with_no_row_and_with_no_candidate_above_the_threshold(root: Path, rows: int, selection: str) -> None:
+    """With 0 rows the model has a dynamic row count and no detection. With 4 rows each candidate goes at the score threshold 0.95."""
+    sidecar = pose_sidecar()
+    sidecar["outputs"][0].update(shape=[-1, -1, 12], packed_keypoints={"offset": 6, "components": ["x", "y"]})  # the weighted merge takes x and y only
+    sidecar["sizes"] = {"n": _size("demo-body", "n", 32, 32, [[3, -1, 12]])}
+    decode = sidecar["object"]["decode"]
+    del decode["max_detections"]
+    if selection == "none":
+        decode["min_score"] = 0.95
+    else:
+        decode.update(selection="nms", nms={"iou_threshold": 0.5, "score_threshold": 0.95, "method": selection})
+    put(root, sidecar, tiny_model([3, 3, 32, 32], {"output0": POSE_ROWS[:, :rows, [0, 1, 2, 3, 4, 5, 6, 7, 9, 10, 12, 13]]}))
+    (found,) = create_onnx_detector(KEYPOINT_KEY, execution_provider="cpu", user_root=root).detect([frame(1, 64, 64)])
+    assert (found.boxes.shape, found.scores.shape, found.class_indices.shape) == ((0, 4), (0,), (0,))
+    points = found.keypoints
+    assert (points.keypoints.shape, points.scores.shape, points.raw_scores.shape) == ((0, 3, 2), (0, 3), (0, 3))
+    assert (points.derived_keypoints.shape, points.derived_scores.shape) == ((0, 1, 2), (0, 1))
+
+
 def test_the_packed_keypoints_use_the_box_space_and_a_packed_row_with_no_score_has_the_score_1() -> None:
     sidecar = pose_sidecar()
     sidecar["outputs"][0].update(shape=[-1, 4, 12], packed_keypoints={"offset": 6, "components": ["y", "x"]})

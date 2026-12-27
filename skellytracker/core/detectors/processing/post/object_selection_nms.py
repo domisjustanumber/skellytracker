@@ -196,7 +196,10 @@ def decode_nms(
         class_indices = np.zeros(score.size, np.int64)
     else:
         class_indices = filter_classes(np.asarray(class_indexes).reshape(-1), classes, decode.keep_classes)
-    points = None if keypoints is None else np.asarray(keypoints).reshape(score.size, -1, 2)
+    points = None if keypoints is None else np.asarray(keypoints)
+    if points is not None:
+        # `-1` has no value with no row: the keypoint count then comes from the shape of the input.
+        points = points.reshape(score.size, -1 if score.size else points.shape[1] if points.ndim == 3 else 0, 2)
     if decode.nms.method == "weighted":
         members, starts = select_weighted(model, score, class_indices, decode.nms)
         rows = members[starts]

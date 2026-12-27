@@ -88,7 +88,9 @@ def read_packed_keypoints(outputs: Mapping[str, np.ndarray], sidecar: SidecarSpe
         return None
     components = primary.packed_keypoints.components
     rows = outputs[primary.name]
-    points = rows[..., primary.packed_keypoints.offset :].reshape(*rows.shape[:-1], -1, len(components))
+    packed = rows[..., primary.packed_keypoints.offset :]
+    # The count is explicit: `-1` has no value for an output with no row.
+    points = packed.reshape(*rows.shape[:-1], packed.shape[-1] // len(components), len(components))
     xy = points[..., [components.index("x"), components.index("y")]]
     if "score" in components:
         return xy, points[..., components.index("score")]
