@@ -60,6 +60,7 @@ class PipelineOffer:
     problem: str | None
     """Why the pipeline cannot track, as a sentence for the user. None also when only its model files are absent."""
     needs_download: bool
+    """True when no precision has each of its model files. `plan_run_download` gives what one choice of the user needs."""
     needs_execution_provider: bool
     """False for a pipeline that runs only on the CPU."""
     layout: ObservationLayout | None
@@ -130,9 +131,12 @@ def _offer(entry: PipelineEntry, user_root: Path | str | None) -> PipelineOffer:
     try:
         entry = get_pipeline(f"{entry.key}=={entry.version}", user_root)
         config = load_pipeline(entry.path, user_root=user_root)
-        needs_ep = check_pipeline(config, user_root=user_root).needs_execution_provider
+        check = check_pipeline(config, user_root=user_root)
+        needs_ep = check.needs_execution_provider
         layout = pipeline_layout(config, user_root)
-        needs_download = bool(plan_pipeline_download(config, user_root=user_root).items)
+        plans = (plan_pipeline_download(config, user_root=user_root, select=lambda *_, precision=precision: precision)
+                 for precision in check.precisions or (None,))
+        needs_download = all(plan.items for plan in plans)
         missing = [warning.message for warning in entry.warnings if warning.code == MISSING_DEPENDENCY]
         if missing and not needs_download:
             problem = "; ".join(missing)

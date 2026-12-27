@@ -21,7 +21,7 @@ is also a `ValueError`.
 from __future__ import annotations
 
 import json
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -124,7 +124,10 @@ def load_pipeline(source: str | Path | Mapping[str, Any], *, user_root: Path | s
     return config
 
 
-def plan_pipeline_download(pipeline: str | Path | Mapping[str, Any] | PipelineConfig, *, user_root: Path | str | None = None) -> Any:
+def plan_pipeline_download(
+    pipeline: str | Path | Mapping[str, Any] | PipelineConfig, *, user_root: Path | str | None = None,
+    select: Callable[[Any, tuple[str, ...]], str | None] | None = None,
+) -> Any:
     """Return the download plan for the absent model files of a pipeline: ONNX files, and task files of MediaPipe. It uses no network.
 
     `pipeline` is a config, or a source of `load_pipeline`. The result is the `ModelDownloadPlan` of
@@ -132,6 +135,7 @@ def plan_pipeline_download(pipeline: str | Path | Mapping[str, Any] | PipelineCo
     its `precision`, or with each precision of the size when the node gives none. The sidecar of a
     node is the one that the run uses: `sidecar_sha256` selects it when the node has one. An application
     shows the plan, and calls `download_models` after its user accepts it (decision T0C1 item 8).
+    `select(params, precisions)` gives the precision of a node with no `precision`: `plan_run_download` uses it.
     """
     from skellytracker.core.detectors.catalog import scan_sidecar_roots, select_entry
     from skellytracker.core.detectors.mediapipe_files import node_task_file
@@ -141,9 +145,40 @@ def plan_pipeline_download(pipeline: str | Path | Mapping[str, Any] | PipelineCo
     sidecars, requests = scan_sidecar_roots(user_root), []
     for params in (node.params for node in config.nodes if node.type == "onnx_model"):
         found = select_entry(params.key, sidecars, params.sidecar_sha256)  # the sidecar of the node: `sidecar_sha256` first (format.file_layout, Selection)
-        requests += [(f"{found.key}=={found.version}", params.size, params.precision)]
+        precision = params.precision
+        if precision is None and select is not None and found.model is not None:
+            precision = select(params, tuple(found.model.sizes[params.size].onnx.precision_artifacts))
+        requests += [(f"{found.key}=={found.version}", params.size, precision)]
     tasks = [node_task_file(node.params) for node in config.nodes if node.type == "mediapipe_tasks"]
     return plan_model_download(requests, user_root, task_files=tasks)
+
+
+def plan_run_download(
+    pipeline: str | Path | Mapping[str, Any] | PipelineConfig, *, execution_provider: str | None = None, device: str | None = None,
+    precision: str | None = None, user_root: Path | str | None = None,
+) -> Any:
+    """Return the download plan for only the files that a run with this choice needs (decision 7QKD item 7). It uses no network.
+
+    The choice is that of `start_pipeline`. `None` for the EP is the EP that Auto selects. Thus a user can delete the files of a
+    precision that the computer does not use, and the pipeline still starts.
+    """
+    from skellytracker.core.eps.catalog import load_catalog
+    from skellytracker.core.eps.recommendation import (
+        precision_gpus,
+        recommend,
+        select_precision,
+    )
+
+    def select(params: Any, precisions: tuple[str, ...]) -> str | None:
+        if precision is not None:
+            return precision
+        key = params.execution_provider or execution_provider or recommend("performance").chosen.ep_key
+        catalog = load_catalog()
+        if key not in catalog.keys():  # the start gives the error of an unknown key
+            return None
+        return select_precision(key, precisions, precision_gpus(key, device) if catalog.device_row(key) is not None else ())
+
+    return plan_pipeline_download(pipeline, user_root=user_root, select=select)
 
 
 @dataclass(frozen=True)
@@ -200,5 +235,6 @@ __all__ = [
     "load_pipeline",
     "load_pipeline_file",
     "plan_pipeline_download",
+    "plan_run_download",
     "read_pipeline_file",
 ]
