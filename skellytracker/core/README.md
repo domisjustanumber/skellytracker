@@ -36,7 +36,7 @@ The package has two ways to track. The **pipelines** are the current way. The ol
 | | `first_of` | Takes the first input that is not empty. |
 
 To add a node, add its class to `pipelines/nodes/types.py`, its settings to `params.py`, its code to the folder of its family,
-and its line to `NODE_KINDS` in `registry.py`.
+and its line to `NODE_KINDS` in `registry.py`. An editor reads its name and its family from `types.py`.
 
 ## Before `legacy/` can go
 

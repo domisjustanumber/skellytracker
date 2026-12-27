@@ -38,6 +38,9 @@ class NodeType:
     """The fixed facts of one node type."""
 
     type: ClassVar[str]
+    # The folder of its code, and its name for people.
+    family: ClassVar[str]
+    name: ClassVar[str]
     section: ClassVar[str]
     Params: ClassVar[type[BaseModel]]
     # Port name -> the port types that an input accepts, or that an output can give.
@@ -49,12 +52,16 @@ class NodeType:
     timing_spans: ClassVar[tuple[str, ...]] = ("run",)
     # The param that names a model of the detector catalog, the param that names its size, and the params that belong to that one model.
     model_param: ClassVar[str | None] = None
+    # Output -> the name for people of the node when its model gives that output.
+    model_names: ClassVar[dict[str, str]] = {}
     model_size_param: ClassVar[str | None] = None
     model_dependent_params: ClassVar[tuple[str, ...]] = ()
 
 
 class OnnxModel(NodeType):
     type = "onnx_model"
+    family = "detectors"
+    name = "ONNX model"
     section = "node.onnx_model"
     Params = OnnxModelParams
     # `boxes` is for a top-down keypoint model only; the role of the sidecar decides the ports that it uses.
@@ -64,12 +71,15 @@ class OnnxModel(NodeType):
     required_inputs = ("image",)
     timing_spans = ("preprocess", "inference", "postprocess")
     model_param = "key"
+    model_names = {"boxes": "ONNX object detector", "keypoints": "ONNX keypoint detector"}
     model_size_param = "size"
     model_dependent_params = ("sidecar_sha256", "size", "precision", "object_decode")
 
 
 class MediapipeTasks(NodeType):
     type = "mediapipe_tasks"
+    family = "detectors"
+    name = "MediaPipe task"
     section = "node.mediapipe_tasks"
     Params = MediapipeTasksParams
     # `run_if` is optional, and not for the variant `holistic` (V-node.mediapipe_tasks-3).
@@ -80,6 +90,8 @@ class MediapipeTasks(NodeType):
 
 class BoxesFromPoints(NodeType):
     type = "boxes_from_points"
+    family = "boxes"
+    name = "Boxes from points"
     section = "node.boxes_from_points"
     Params = BoxesFromPointsParams
     # `previous_boxes` and `reference_boxes` are optional: they give the sizes of two size floors.
@@ -90,6 +102,8 @@ class BoxesFromPoints(NodeType):
 
 class HoldBoxes(NodeType):
     type = "hold_boxes"
+    family = "boxes"
+    name = "Hold boxes"
     section = "node.hold_boxes"
     Params = HoldBoxesParams
     inputs = {"previous": ("boxes",), "current": ("boxes",), "previous_keypoints": ("keypoints",)}
@@ -99,6 +113,8 @@ class HoldBoxes(NodeType):
 
 class Gate(NodeType):
     type = "gate"
+    family = "flow"
+    name = "Gate"
     section = "node.gate"
     Params = GateParams
     inputs = {"value": INSTANCE_TYPES, "condition": (*INSTANCE_TYPES, "flag")}
@@ -109,6 +125,8 @@ class Gate(NodeType):
 
 class FirstOf(NodeType):
     type = "first_of"
+    family = "flow"
+    name = "First available"
     section = "node.first_of"
     Params = NoParams
     inputs = {VARIADIC: INSTANCE_TYPES}
@@ -118,6 +136,8 @@ class FirstOf(NodeType):
 
 class AssignKeypoints(NodeType):
     type = "assign_keypoints"
+    family = "keypoints"
+    name = "Assign keypoints"
     section = "node.assign_keypoints"
     Params = AssignKeypointsParams
     inputs = {"target": ("keypoints",), "source": ("keypoints",)}
@@ -127,6 +147,8 @@ class AssignKeypoints(NodeType):
 
 class Associate(NodeType):
     type = "associate"
+    family = "keypoints"
+    name = "Track people and hands"
     section = "node.associate"
     Params = AssociateParams
     # The input can have `I` > 1: the node is not in the list of V-pipeline.graph-11.
@@ -137,6 +159,8 @@ class Associate(NodeType):
 
 class Merge(NodeType):
     type = "merge"
+    family = "keypoints"
+    name = "Merge"
     section = "node.merge"
     Params = MergeParams
     # `body` is required. Each part is optional and joins `body` row for row (ADR-9HTX item 11).
@@ -147,6 +171,8 @@ class Merge(NodeType):
 
 class FlagWhen(NodeType):
     type = "flag_when"
+    family = "flow"
+    name = "Flag when"
     section = "node.flag_when"
     Params = FlagWhenParams
     # The node runs on each frame: an empty `value` does not stop it. The output is true or false.
@@ -157,6 +183,8 @@ class FlagWhen(NodeType):
 
 class SmoothKeypoints(NodeType):
     type = "smooth_keypoints"
+    family = "keypoints"
+    name = "Smooth keypoints"
     section = "node.smooth_keypoints"
     Params = SmoothKeypointsParams
     inputs = {"keypoints": ("keypoints",)}
@@ -166,6 +194,8 @@ class SmoothKeypoints(NodeType):
 
 class SmoothBoxes(NodeType):
     type = "smooth_boxes"
+    family = "boxes"
+    name = "Smooth boxes"
     section = "node.smooth_boxes"
     Params = SmoothBoxesParams
     inputs = {"boxes": ("boxes",)}
@@ -175,6 +205,8 @@ class SmoothBoxes(NodeType):
 
 class RedetectTrigger(NodeType):
     type = "redetect_trigger"
+    family = "flow"
+    name = "Detect again?"
     section = "node.redetect_trigger"
     Params = RedetectTriggerParams
     # The output is true when a new detection is needed, else false. Both inputs are optional, so the node runs on each frame.

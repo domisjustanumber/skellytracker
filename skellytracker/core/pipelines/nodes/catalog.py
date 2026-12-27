@@ -15,7 +15,7 @@ inputs that give an output with two or more port types its type (ADR-4WR9).
 """
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field as dataclass_field
 from types import UnionType
 from typing import Annotated, Any, get_args, get_origin
 
@@ -79,9 +79,14 @@ class NodeTypeInfo:
     its param fields from it (ADR-4WR9). `model_param` names the param that takes a key of `list_pipeline_models`, and
     `model_size_param` the one that takes a size of that model. `model_dependent_params` are the params that an editor removes
     when the model changes. They are empty for a node type with no such model.
+
+    `family` groups the node types for an editor: `detectors`, `boxes`, `keypoints` or `flow`. `name` is the name for people.
+    When the model decides what the node gives, `model_names` has the name for each output.
     """
 
     type: str
+    family: str
+    name: str
     section: str
     inputs: tuple[NodePort, ...]
     outputs: tuple[NodePort, ...]
@@ -92,6 +97,7 @@ class NodeTypeInfo:
     model_param: str | None = None
     model_size_param: str | None = None
     model_dependent_params: tuple[str, ...] = ()
+    model_names: dict[str, str] = dataclass_field(default_factory=dict)
 
 
 def _type_text(annotation: Any, module: str) -> str:
@@ -142,6 +148,8 @@ def list_node_types() -> list[NodeTypeInfo]:
     return [
         NodeTypeInfo(
             type=node.type,
+            family=node.family,
+            name=node.name,
             section=node.section,
             inputs=tuple(
                 NodePort(name, "input", kind, name == VARIADIC or name in node.required_inputs) for name, kind in node.inputs.items()
@@ -154,6 +162,7 @@ def list_node_types() -> list[NodeTypeInfo]:
             model_param=node.model_param,
             model_size_param=node.model_size_param,
             model_dependent_params=node.model_dependent_params,
+            model_names=dict(node.model_names),
         )
         for node in NODE_TYPES
     ]

@@ -69,6 +69,7 @@ VERSION_PATTERN = r"^[0-9]+(\.[0-9]+)*(-?(a|b|rc|alpha|beta)\.?[0-9]+)?$"
 _RULE = re.compile(r"(V-[a-z_.]+-\d+): (.*)", re.DOTALL)
 _NODE = re.compile(r"([a-z][a-z0-9_-]*)[:.]")
 _SAVE_LOCK = threading.Lock()
+_ROLE_OUTPUTS = {"object_detector": "boxes", "keypoint_detector": "keypoints"}
 
 
 @dataclass(frozen=True)
@@ -95,18 +96,23 @@ def pipeline_format() -> PipelineFormat:
 
 @dataclass(frozen=True)
 class PipelineModel:
-    """A model that a node can use. `key` has a version pin when a key with no pin does not select the model."""
+    """A model that a node can use. `key` has a version pin when a key with no pin does not select the model.
+
+    `outputs` are the outputs that an `onnx_model` node of this model gives.
+    """
 
     key: str
     name: str
     sizes: tuple[str, ...]
+    outputs: tuple[str, ...]
 
 
 def list_pipeline_models(user_root: Path | str | None = None) -> list[PipelineModel]:
     """Return the models for the `model_param` of a node type (`NodeTypeInfo`), also those that a run must download first."""
     return [
         PipelineModel(entry.key if entry.channel in DEFAULT_CHANNELS else f"{entry.key}=={entry.version}", entry.display_name,
-                      tuple(dict.fromkeys(artifact.size for artifact in entry.artifacts)))
+                      tuple(dict.fromkeys(artifact.size for artifact in entry.artifacts)),
+                      tuple(output for role, output in _ROLE_OUTPUTS.items() if role in entry.role))
         for entry in list_detectors(user_root) if entry.artifacts and not entry.superseded
     ]
 
