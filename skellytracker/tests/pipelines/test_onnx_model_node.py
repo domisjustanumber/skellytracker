@@ -231,7 +231,7 @@ def test_the_two_hand_pipeline_forms_of_adr_w7yw_load_and_run_on_a_palm_model_an
         {"id": "palm_roi", "type": "boxes_from_points", "inputs": {"keypoints": "palm.keypoints", "boxes": "palm.boxes"},
          "params": {"size_rule": "box", "alignment_start": "palm/a", "alignment_end": "palm/b", "target_rotation_deg": 90, "shift_y": -0.5,
                     "square_long": True, "expand_ratio": 2.6}},
-        {"id": "roi", "type": "union_boxes", "inputs": ["palm_roi.boxes"], "params": {"keep": "first", "iou_threshold": 0.5, "max_instances": rows}},
+        {"id": "roi", "type": "union_boxes", "inputs": ["palm_roi.boxes"], "params": {"keep": "first", "iou_threshold": 0.5, "image_overlap_test": True, "max_instances": rows}},
         {"id": "hands", "type": "onnx_model", "inputs": {"image": "frame.image", "boxes": "roi.boxes"},
          "params": {"key": KEYPOINT_KEY, "size": "m", "side_from_class": {"left": "left", "right": "right"}, "execution_provider": "cpu"}},
         {"id": "tracked", "type": "associate", "inputs": {"keypoints": "hands.keypoints"}},

@@ -47,8 +47,8 @@ class InstanceKeypoints:
     """``(I, P)``, only for a ``3d`` output: the root-relative depth of each point in ``depth_unit``.
     A missing point is NaN. ``None`` for a ``2d`` output."""
     side: NDArray[np.int64] | None = None
-    """``(I,)``: the side of each row: 0 for a left hand, 1 for a right hand, -1 for a row that is not
-    one hand, has no side label or is a padding row. A value that is made with no ``side`` gets -1 for each row."""
+    """``(I,)``: the side of each row: 0 for a left instance, 1 for a right instance, -1 for a row that
+    has no side label or is a padding row. A value that is made with no ``side`` gets -1 for each row."""
 
     def __post_init__(self) -> None:
         if self.side is None:

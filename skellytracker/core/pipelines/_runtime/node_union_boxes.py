@@ -1,4 +1,4 @@
-"""The node ``union_boxes``: the present rows of its inputs, without each later row that overlaps a row that stays.
+"""The node ``union_boxes``: the present rows of its inputs, without the rows that overlap, by the param ``keep``.
 
 Implements: node.union_boxes
 """
@@ -37,7 +37,10 @@ def output_info(node_id: str, params: UnionBoxesParams, inputs: list[PortInfo]) 
 def run(
     params: UnionBoxesParams, inputs: list[Any], state: Any, frame: FrameContext, infos: Any = None
 ) -> tuple[dict[str, InstanceBoxes], None]:
-    """Give each candidate of the first input and each later candidate that overlaps no candidate that stays.
+    """Give the candidates that stay, in candidate order.
+
+    ``first``: each candidate of the first input and each later candidate that overlaps no candidate that stays.
+    ``last``: each candidate that no later candidate overlaps, also inside the first input.
 
     Implements: node.union_boxes
 
@@ -54,9 +57,12 @@ def run(
     stays = np.ones(len(boxes), dtype=bool)
     if params.image_overlap_test or frame.running_mode != "image":
         overlaps = box_iou(corners.T[:, :, None], corners) > params.iou_threshold  # row i, column j: the candidates i and j
-        first = 0 if is_empty(inputs[0]) else int(inputs[0].present.sum())
-        for i in range(first, len(boxes)):  # a candidate that goes removes none, so each one needs the result of the ones before it
-            stays[i] = not (overlaps[i, :i] & stays[:i]).any()
+        if params.keep == "last":
+            stays = ~np.triu(overlaps, 1).any(axis=1)
+        else:
+            first = 0 if is_empty(inputs[0]) else int(inputs[0].present.sum())
+            for i in range(first, len(boxes)):  # a candidate that goes removes none, so each one needs the result of the ones before it
+                stays[i] = not (overlaps[i, :i] & stays[:i]).any()
     rows = np.flatnonzero(stays)[: params.max_instances]
     for name in ROW_VALUES:
         getattr(out, name)[: len(rows)] = np.concatenate([getattr(value, name) for value in values])[present][rows]

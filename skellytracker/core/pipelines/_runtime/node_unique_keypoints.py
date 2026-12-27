@@ -50,11 +50,13 @@ def run(
     Implements: node.unique_keypoints
 
     `infos` is the result of `prepare`. A missing point has NaN, and a comparison with NaN is false:
-    thus a missing point is never near, and a row with a missing base point is no duplicate and has none.
+    thus a missing point is never near, and a row with fewer than two base points has no base length,
+    is no duplicate and has none.
     """
     value = inputs["keypoints"]
     xy = value.xy
-    lengths = np.linalg.norm(xy[:, infos[0]] - xy[:, infos[1]], axis=2).max(axis=1)
+    # `fmax` passes over the NaN of a pair with a missing point, and gives NaN only when each pair has one.
+    lengths = np.fmax.reduce(np.linalg.norm(xy[:, infos[0]] - xy[:, infos[1]], axis=2), axis=1)
     limits = params.distance_ratio * np.maximum(lengths[:, None], lengths)
     near = (np.linalg.norm(xy[:, None] - xy, axis=3) < limits[:, :, None]).sum(axis=2)
     there = np.isfinite(xy).all(axis=2, keepdims=True)
