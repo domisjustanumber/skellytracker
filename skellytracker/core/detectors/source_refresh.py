@@ -1,6 +1,7 @@
 """The refresh of a repository source: the list and the YAML files of a Hugging Face repository (decision T0C1 items 3 and 4).
 
-    refresh_model_source("prod")    # the one call of this module, and the only one that uses the network
+    refresh_model_source("prod")    # one repository, at once
+    refresh_model_sources()         # each enabled repository with no check in the last day
 
 A refresh reads the head commit of the repository and the file list of that commit. It downloads
 each `.yaml` file that the root of the source does not hold with the same content: the sidecars,
@@ -9,26 +10,30 @@ blob id, or the SHA-256 of a file in LFS. It deletes a `.yaml` file of the root 
 longer has, and the folders that are then empty. It downloads no ONNX file. It writes the commit, the time and the size of each `.onnx`
 file of the list (`files`, for the download plan) to `source.json` of the root: a repository source with no such file is "not fetched" (`ModelSourceEntry.commit` is None).
 
-An application calls it only after its user accepts the refresh. Nothing else in the package calls
-it. The addresses are https only, and the module uses the standard library only.
+Only an application starts a refresh, and its user can stop each one (`set_online`). `refresh_model_sources`
+obeys that choice, and `refresh_pipeline_offers` calls it. The addresses are https only, and the module uses the standard library only.
 """
 from __future__ import annotations
 
 import hashlib
 import json
+import logging
 import os
 import re
 import tempfile
 import urllib.parse
 from collections.abc import Callable
 from dataclasses import dataclass
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from pathlib import Path, PurePosixPath
 
 from skellytracker.core.detectors import sources
 from skellytracker.core.detectors.sources import ModelSourceEntry, ModelSourceError
 from skellytracker.core.eps._download import DownloadError, https_opener
 
+logger = logging.getLogger(__name__)
+
+REFRESH_AFTER = timedelta(days=1)
 MAX_FILE_BYTES = 1 << 20
 """A `.yaml` file of a repository that is larger is refused: no sidecar and no pipeline file is that large."""
 MAX_FILES = 5000
@@ -164,4 +169,41 @@ def refresh_model_source(name: str, user_root: Path | str | None = None, *, get:
     return SourceRefreshResult(name, commit, tuple(sorted(new)), tuple(stale), unchanged)
 
 
-__all__ = ["SourceRefreshResult", "refresh_model_source"]
+@dataclass(frozen=True)
+class SourceCheck:
+    """What `refresh_model_sources` did with one repository. `error` is None when its list is up to date."""
+
+    source: str
+    repository: str
+    error: str | None = None
+
+
+def refresh_model_sources(user_root: Path | str | None = None, *, force: bool = False, get: Get | None = None) -> list[SourceCheck]:
+    """Refresh each enabled repository that had no refresh in the last day, or each one with `force`.
+
+    It does nothing after `set_online(False)`, also with `force`. A repository that fails keeps its files, and the next one runs.
+    """
+    if not sources.online(user_root):
+        return []
+    checks = []
+    for source in sources.list_model_sources(user_root):
+        if source.repository is None or not source.enabled or (not force and _is_recent(source)):
+            continue
+        error = None
+        try:
+            refresh_model_source(source.name, user_root, get=get or http_get)
+        except Exception as exc:  # noqa: BLE001 - a computer with no network still tracks, and the user sees the reason
+            logger.warning("could not check %s: %s", source.repository, exc)
+            error = str(exc) or type(exc).__name__
+        checks.append(SourceCheck(source.name, source.repository, error))
+    return checks
+
+
+def _is_recent(source: ModelSourceEntry) -> bool:
+    try:
+        return source.fetched_at is not None and datetime.now(UTC) - datetime.fromisoformat(source.fetched_at) < REFRESH_AFTER
+    except (ValueError, TypeError):  # a time that this does not read is no recent refresh
+        return False
+
+
+__all__ = ["SourceCheck", "SourceRefreshResult", "refresh_model_source", "refresh_model_sources"]
