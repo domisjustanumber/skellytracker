@@ -9,6 +9,7 @@ from collections.abc import Iterator
 from pathlib import Path
 from typing import Any
 
+from skellytracker.core.detectors.download_record import record_download
 from skellytracker.core.detectors.model_download import ArtifactDownloadError
 from skellytracker.core.eps._download import DownloadError, fetch, file_lock
 from skellytracker.core.model_spec import artifacts
@@ -81,6 +82,7 @@ def download_artifact(artifact: ArtifactSpec, destination: Path, *, opener: Any 
     finally:
         part.unlink(missing_ok=True)
         extracted.unlink(missing_ok=True)
+    record_download(destination)
     if destination.is_relative_to(artifacts.download_root()):
         cache = artifacts.HashCache()
         cache.record(destination, artifacts.download_root(), found)
