@@ -134,7 +134,7 @@ def _class_count(view: SidecarView) -> int | None:
 
 
 def _check_weighted_merge(view: SidecarView) -> None:
-    """The weighted merge has means of x and y only (ADR-AWT7)."""
+    """The weighted merge has means of x and y only (ADR-AWT7). It can have a class source (ADR-4F2N)."""
     rule = "V-post.object.selection.nms-2"
     if "keypoint_detector" in view.roles:
         packed = [as_dict(output["packed_keypoints"]) for output in view.outputs if "packed_keypoints" in output]

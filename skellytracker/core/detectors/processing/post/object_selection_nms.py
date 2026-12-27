@@ -142,7 +142,7 @@ def select_weighted(boxes: Any, scores: Any, class_indices: Any, nms: NmsSpec) -
     Implements: post.object.selection.nms
 
     The arguments are those of `select_nms`, and the merge runs for the same groups: each class, or
-    all candidates when `class_agnostic` is true. The clusters of all groups are in the output order
+    all candidates when `class_agnostic` is true (skellyspecs ADR-4F2N). The clusters of all groups are in the output order
     of `select_nms`, by their first rows. `post_nms_top_k` keeps the first clusters: it limits the
     survivors, not the candidates of a cluster.
     """
