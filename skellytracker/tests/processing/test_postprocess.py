@@ -127,6 +127,32 @@ def test_decode_nms_gives_source_boxes_in_score_order() -> None:
     assert no_source["rows"].tolist() == [2, 1] and no_source["class_indices"].tolist() == [0, 0]
 
 
+def test_the_weighted_merge_runs_for_each_class_and_gives_the_survivors_of_all_classes_in_the_order_of_hard_nms() -> None:
+    # Rows 0, 1 and 5 overlap, and so do rows 2 and 3. Rows 1 and 2 have one score, in two classes.
+    boxes = np.array([[0, 0, 10, 10], [1, 0, 11, 10], [50, 50, 60, 60], [50, 51, 60, 61], [100, 100, 110, 110], [0, 1, 10, 11]], np.float64)
+    scores, classes = np.array([0.9, 0.8, 0.8, 0.6, 0.7, 0.3]), np.array([0, 1, 0, 1, 1, 0])
+
+    def decode(keep_classes: list[str] | None = None, **nms: object) -> dict[str, np.ndarray]:
+        spec = ObjectDecodeSpec(selection="nms", min_score=0.0, keep_classes=keep_classes, nms={"iou_threshold": 0.5, "score_threshold": 0.1, **nms})
+        return decode_nms(boxes, scores, classes, spec, ["a", "b"], (200, 200), None)
+
+    each = decode(method="weighted")
+    # Each class merges by itself: rows 0 and 1 overlap and both stay. The tie of rows 1 and 2 goes to the lower row.
+    assert (each["rows"].tolist(), each["class_indices"].tolist()) == ([0, 1, 2, 4, 3], [0, 1, 0, 1, 1])
+    assert each["scores"].tolist() == [0.9, 0.8, 0.8, 0.7, 0.6]
+    np.testing.assert_allclose(each["boxes"][:2], [[0, 0.25, 10, 10.25], [1, 0, 11, 10]])  # row 5 is in the cluster of row 0, and row 1 is not
+    assert decode(method="weighted", post_nms_top_k=3)["rows"].tolist() == [0, 1, 2]  # the limit is over the survivors of all classes
+    assert decode()["rows"].tolist() == each["rows"].tolist()  # the first rows are the rows that hard NMS keeps here
+    # One list: a cluster holds rows of two classes, and its survivor has the class, the score and the row of its first row.
+    one = decode(method="weighted", class_agnostic=True)
+    assert (one["rows"].tolist(), one["class_indices"].tolist(), one["scores"].tolist()) == ([0, 2, 4], [0, 0, 1], [0.9, 0.8, 0.7])
+    np.testing.assert_allclose(one["boxes"][0], [0.4, 0.15, 10.4, 10.15])
+    # `keep_classes` filters before the merge: no row of the class `b` is in a cluster.
+    kept = decode(["a"], method="weighted", class_agnostic=True)
+    assert (kept["rows"].tolist(), kept["class_indices"].tolist()) == ([0, 2], [0, 0])
+    np.testing.assert_allclose(kept["boxes"], [[0, 0.25, 10, 10.25], [50, 50, 60, 60]])
+
+
 def test_decode_top_k_gives_source_boxes_of_the_best_pairs() -> None:
     decode = ObjectDecodeSpec(
         selection="top_k", box_format="cxcywh", box_space="normalized_01", min_score=0.5, score_activation="sigmoid", top_k=4,

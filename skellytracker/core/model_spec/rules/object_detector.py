@@ -134,10 +134,8 @@ def _class_count(view: SidecarView) -> int | None:
 
 
 def _check_weighted_merge(view: SidecarView) -> None:
-    """The weighted merge has one class and means of x and y only (ADR-AWT7)."""
+    """The weighted merge has means of x and y only (ADR-AWT7)."""
     rule = "V-post.object.selection.nms-2"
-    if "class_field" in view.object_decode:
-        view.fail(rule, "a sidecar with nms.method: weighted must not have class_field")
     if "keypoint_detector" in view.roles:
         packed = [as_dict(output["packed_keypoints"]) for output in view.outputs if "packed_keypoints" in output]
         if len(packed) != 1 or sorted(as_texts(packed[0].get("components"))) != ["x", "y"]:

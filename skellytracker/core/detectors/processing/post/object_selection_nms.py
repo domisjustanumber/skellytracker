@@ -97,14 +97,26 @@ def weighted_mean(values: np.ndarray, scores: np.ndarray, starts: np.ndarray) ->
     return np.add.reduceat(value * weight.reshape(shape), starts, axis=0) / np.add.reduceat(weight, starts).reshape(shape)
 
 
-def _candidates(boxes: Any, scores: Any, class_indices: Any, nms: NmsSpec) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
-    """Return the boxes and the scores in float64, and the rows that stay after step 1 and the class filter."""
+def _candidates(boxes: Any, scores: Any, class_indices: Any, nms: NmsSpec) -> tuple[np.ndarray, np.ndarray, list[np.ndarray]]:
+    """Return the boxes and the scores in float64, and the rows of each group that stay after step 1 and the class filter.
+
+    The groups are the candidates of each class, or one group of all candidates when `class_agnostic` is true. A group has one row or more.
+    """
     box = np.asarray(boxes, dtype=np.float64).reshape(-1, 4)
     score = np.asarray(scores, dtype=np.float64).reshape(-1)
     classes = np.asarray(class_indices, np.int64).reshape(-1)
     if not box.shape[0] == score.size == classes.size:
         raise ValueError(f"boxes, scores and class_indices need one row count: {box.shape[0]}, {score.size}, {classes.size}")
-    return box, score, np.flatnonzero((score.astype(np.float32) > np.float32(nms.score_threshold)) & (classes >= 0))
+    rows = np.flatnonzero((score.astype(np.float32) > np.float32(nms.score_threshold)) & (classes >= 0))
+    if nms.class_agnostic:
+        return box, score, [rows] if rows.size else []
+    return box, score, [rows[classes[rows] == c] for c in np.unique(classes[rows])]
+
+
+def _output_order(rows: np.ndarray, score: np.ndarray, nms: NmsSpec) -> np.ndarray:
+    """Return the positions of the survivor rows `rows` in output order: descending score, a tie to the lower row, then `post_nms_top_k`."""
+    order = np.lexsort((rows, -score[rows]))
+    return order if nms.post_nms_top_k is None else order[: nms.post_nms_top_k]
 
 
 def select_nms(boxes: Any, scores: Any, class_indices: Any, nms: NmsSpec) -> np.ndarray:
@@ -115,18 +127,13 @@ def select_nms(boxes: Any, scores: Any, class_indices: Any, nms: NmsSpec) -> np.
     `boxes` are `(Q, 4)` xyxy in model-input pixels. `class_indices` are the `(Q,)` class indexes
     after the class filter: -1 marks a candidate to drop. A candidate stays only when
     `score > nms.score_threshold`. The NMS runs for each class, or over all candidates when
-    `class_agnostic` is true. The survivors are in descending score order. A tie goes to the lower
-    row. `post_nms_top_k` keeps the first survivors.
+    `class_agnostic` is true. The survivors of all classes are in descending score order. A tie
+    goes to the lower row. `post_nms_top_k` keeps the first survivors.
     """
-    box, score, rows = _candidates(boxes, scores, class_indices, nms)
-    classes = np.asarray(class_indices, np.int64).reshape(-1)
-    groups = [rows] if nms.class_agnostic else [rows[classes[rows] == c] for c in np.unique(classes[rows])]
+    box, score, groups = _candidates(boxes, scores, class_indices, nms)
     survivors = [group[hard_nms(box[group], score[group], nms.iou_threshold)] for group in groups]
     found = np.concatenate([np.zeros(0, np.int64), *survivors])
-    found = found[np.lexsort((found, -score[found]))]
-    if nms.post_nms_top_k is not None:
-        found = found[: nms.post_nms_top_k]
-    return found.astype(np.int64)
+    return found[_output_order(found, score, nms)].astype(np.int64)
 
 
 def select_weighted(boxes: Any, scores: Any, class_indices: Any, nms: NmsSpec) -> tuple[np.ndarray, np.ndarray]:
@@ -134,15 +141,20 @@ def select_weighted(boxes: Any, scores: Any, class_indices: Any, nms: NmsSpec) -
 
     Implements: post.object.selection.nms
 
-    The arguments are those of `select_nms`. The clusters are in descending score order of their
-    first rows, which is the output order. `post_nms_top_k` keeps the first clusters: it limits the
+    The arguments are those of `select_nms`, and the merge runs for the same groups: each class, or
+    all candidates when `class_agnostic` is true. The clusters of all groups are in the output order
+    of `select_nms`, by their first rows. `post_nms_top_k` keeps the first clusters: it limits the
     survivors, not the candidates of a cluster.
     """
-    box, score, rows = _candidates(boxes, scores, class_indices, nms)
-    members, starts = weighted_clusters(box[rows], score[rows], nms.iou_threshold)
-    if nms.post_nms_top_k is not None and starts.size > nms.post_nms_top_k:
-        members, starts = members[: starts[nms.post_nms_top_k]], starts[: nms.post_nms_top_k]
-    return rows[members], starts
+    box, score, groups = _candidates(boxes, scores, class_indices, nms)
+    clusters: list[np.ndarray] = []
+    for group in groups:
+        members, starts = weighted_clusters(box[group], score[group], nms.iou_threshold)
+        clusters += np.split(group[members], starts[1:])
+    first_rows = np.array([cluster[0] for cluster in clusters], np.int64)
+    clusters = [clusters[position] for position in _output_order(first_rows, score, nms)]
+    starts = np.cumsum([0, *(len(cluster) for cluster in clusters[:-1])], dtype=np.int64)[: len(clusters)]
+    return np.concatenate([np.zeros(0, np.int64), *clusters]), starts
 
 
 def decode_nms(
@@ -173,7 +185,8 @@ def decode_nms(
     `keypoints` are the `(Q, P, 2)` keypoint rows of a model with both roles, in the coordinates of
     the given boxes. The result then also has `keypoints`: the keypoint rows of the output rows, in
     the same coordinates. With `nms.method: weighted`, a box and a keypoint row are the means of
-    their cluster, a box has its corners in order, and `rows` holds the first row of each cluster.
+    their cluster, a box has its corners in order, and `rows` holds the first row of each cluster:
+    a survivor has the score and the class of that row.
     """
     if decode.nms is None:
         raise ValueError("the decode of selection: nms needs object.decode.nms")

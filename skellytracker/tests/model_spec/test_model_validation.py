@@ -348,6 +348,13 @@ def test_a_crop_score_and_a_binary_class_are_valid_with_each_decode_of_a_top_dow
     assert "V-post.keypoint.schema-14" in failed(changed(sidecar, {"keypoint.estimator_type": "bottom_up"}), relative_path=RELATIVE_PATHS["simcc"])
 
 
+def test_the_weighted_merge_takes_a_class_field_and_only_keypoints_with_x_and_y() -> None:
+    weighted = {"selection": "nms", "score_field": "score", "class_field": "class_index", "nms": {"iou_threshold": 0.3, "score_threshold": 0.5, "method": "weighted"}}
+    sidecar = changed(BASES["packed"](), {"object.decode": weighted})
+    assert "V-post.object.selection.nms-2" in failed(sidecar)  # the base has the keypoint components x, y and score
+    assert "V-post.object.selection.nms-2" not in failed(changed(sidecar, {"outputs.0.packed_keypoints.components": ["x", "y"]}))
+
+
 def test_the_placeholder_hash_is_valid_only_in_the_examples() -> None:
     sidecar = changed(BASES["nms"](), {"sizes.n.onnx.precision_artifacts.fp32.sha256": PLACEHOLDER_SHA256})
     assert "V-common.sizes_and_artifacts-11" in failed(sidecar)
