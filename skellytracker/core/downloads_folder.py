@@ -7,6 +7,7 @@
     <downloads>/pipelines/             the pipeline files of the user
     <downloads>/sources/<name>/        the `.yaml` files of each online repository
     <downloads>/sources.yaml           the sources of the user (`detectors/sources.py`)
+    <downloads>/deeplabcut_converter/  the converter for DeepLabCut projects (`library/deeplabcut_converter.py`)
 
 With no such folder, each part stays in its own place in the data folder and the cache folder of the user. The
 variable of one part, for example `SKELLYTRACKER_EP_STORE`, goes before this folder. The caches stay in the cache

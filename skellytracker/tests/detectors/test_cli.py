@@ -11,7 +11,7 @@ import pytest
 from skellytracker.core.detectors.cli import main
 from skellytracker.core.model_spec import artifacts
 from skellytracker.tests.detectors.test_catalog import KEY, put
-from skellytracker.tests.model_spec.sidecars import BASES, changed, write_yaml
+from skellytracker.tests.model_spec.sidecars import BASES, write_yaml
 
 
 @pytest.fixture(autouse=True)

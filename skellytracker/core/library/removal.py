@@ -7,7 +7,6 @@ from __future__ import annotations
 
 import contextlib
 from collections.abc import Iterable
-from dataclasses import dataclass
 from pathlib import Path
 
 from skellytracker.core.detectors import mediapipe_files
@@ -21,24 +20,18 @@ from skellytracker.core.detectors.model_download import (
     plan_model_download,
 )
 from skellytracker.core.eps import installer
+from skellytracker.core.library.deeplabcut_converter import (
+    converter_folder,
+    remove_converter,
+)
 from skellytracker.core.library.inventory import LibraryProvider, read_library
+from skellytracker.core.library.results import (
+    IN_USE,
+    NOT_REMOVED,
+    LibraryError,
+    RemovalResult,
+)
 from skellytracker.core.model_spec import artifacts
-
-IN_USE = "in-use"
-NOT_REMOVED = "not-removed"
-
-
-class LibraryError(ValueError):
-    """The change is not possible. The message is a sentence for the user."""
-
-
-@dataclass(frozen=True)
-class RemovalResult:
-    removed: tuple[str, ...]
-    """The names of the files and the keys of the EPs that are gone."""
-    freed_bytes: int
-    failed: tuple[tuple[str, str], ...] = ()
-    """The name of each one that stays, with `in-use` when an open application uses it, else `not-removed`."""
 
 
 def plan_file_download(files: Iterable[str], user_root: Path | str | None = None) -> ModelDownloadPlan:
@@ -94,7 +87,7 @@ def _delete_provider(provider: LibraryProvider) -> RemovalResult:
 
 
 def delete_all_downloads(user_root: Path | str | None = None) -> RemovalResult:
-    """Delete each model file and each EP that skellytracker downloaded, and each partial download.
+    """Delete each model file, each EP and the DeepLabCut converter that skellytracker downloaded, and each partial download.
 
     The files of the user, the saved pipelines, `sources.yaml` and the bundled files stay.
     """
@@ -108,6 +101,11 @@ def delete_all_downloads(user_root: Path | str | None = None) -> RemovalResult:
         if provider.place != "downloaded":
             continue
         one = _delete_provider(provider)
+        removed += one.removed
+        failed += one.failed
+        freed += one.freed_bytes
+    if converter_folder().exists():
+        one = remove_converter()
         removed += one.removed
         failed += one.failed
         freed += one.freed_bytes
@@ -135,4 +133,4 @@ def _delete(files: Iterable[tuple[str, Path]]) -> RemovalResult:
     return RemovalResult(tuple(removed), freed, tuple(failed))
 
 
-__all__ = ["LibraryError", "RemovalResult", "delete_all_downloads", "plan_file_download", "remove_files", "remove_pipeline", "remove_provider"]
+__all__ = ["delete_all_downloads", "plan_file_download", "remove_files", "remove_pipeline", "remove_provider"]
