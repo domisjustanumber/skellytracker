@@ -63,6 +63,7 @@ from skellytracker.core.pipelines.loading import (
     export_pipeline,
     load_pipeline,
     plan_pipeline_download,
+    plan_run_download,
 )
 from skellytracker.core.pipelines.nodes import list_node_types
 from skellytracker.core.pipelines.offers import (
@@ -130,6 +131,7 @@ __all__ = [
     "pipeline_layout",
     "pipeline_problems",
     "plan_pipeline_download",
+    "plan_run_download",
     "precision_texts",
     "refresh_pipeline_offers",
     "save_pipeline",

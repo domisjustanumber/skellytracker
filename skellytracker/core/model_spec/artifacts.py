@@ -22,6 +22,7 @@ from typing import Any
 
 import platformdirs
 
+from skellytracker.core.downloads_folder import MODELS, downloads_folder
 from skellytracker.core.model_spec.errors import Failure
 
 logger = logging.getLogger(__name__)
@@ -48,7 +49,13 @@ def default_hash_cache_path() -> Path:
 
 
 def download_root() -> Path:
-    """Return the folder of the downloaded `url` artifacts. It is not a sidecar root. `SKELLYTRACKER_MODEL_CACHE` moves it."""
+    """Return the folder of the downloaded files. `SKELLYTRACKER_MODEL_CACHE` moves it.
+
+    It is `models/` of the downloads folder of an application (`use_downloads_folder()`), which is also the
+    user root of the sidecars. Else it is in the user cache folder, and then it is not a sidecar root.
+    """
+    if not os.environ.get(CACHE_VARIABLE) and (folder := downloads_folder(MODELS)) is not None:
+        return folder
     return _cache_folder() / "models"
 
 

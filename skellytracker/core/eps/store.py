@@ -1,7 +1,7 @@
 """The EP store: its root, its layout, its lock, the verdict file and the state of each pack.
 
-The store is `platformdirs.user_data_dir("skellytracker", appauthor=False)/eps`, or the folder of
-`SKELLYTRACKER_EP_STORE`. The EP caches (`cache_root()`) are in the user cache folder, or in the
+The store is `platformdirs.user_data_dir("skellytracker", appauthor=False)/eps`, or `execution_providers/` of the
+downloads folder of an application (`use_downloads_folder()`), or the folder of `SKELLYTRACKER_EP_STORE`. The EP caches (`cache_root()`) are in the user cache folder, or in the
 folder of `SKELLYTRACKER_EP_CACHE`. One store serves each checkout and each application of the user. A pack
 folder `<pack_id>/<pack_ver>/` does not change after its install.
 
@@ -48,6 +48,7 @@ from pathlib import Path
 import platformdirs
 from filelock import BaseFileLock, FileLock
 
+from skellytracker.core.downloads_folder import EXECUTION_PROVIDERS, downloads_folder
 from skellytracker.core.eps.catalog import EpCatalog
 from skellytracker.core.eps.records import PackState, ReasonCode
 
@@ -61,7 +62,9 @@ _warned: set[str] = set()
 
 def store_root() -> Path:
     override = os.environ.get(STORE_VARIABLE)
-    return Path(override) if override else Path(platformdirs.user_data_dir("skellytracker", appauthor=False)) / "eps"
+    if override:
+        return Path(override)
+    return downloads_folder(EXECUTION_PROVIDERS) or Path(platformdirs.user_data_dir("skellytracker", appauthor=False)) / "eps"
 
 
 def cache_root() -> Path:

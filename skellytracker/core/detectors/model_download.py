@@ -1,4 +1,4 @@
-"""The download of ONNX files for an application: the plan, then the download (decision T0C1 items 8 and 9).
+"""The download of model files for an application: the plan, then the download (decision T0C1 items 8 and 9).
 
     plan = plan_model_download(["yolox-person@openmmlab-exporter"])   # no network
     ...the application shows `plan.items`, `plan.total_bytes`, `plan.hosts` and `plan.licenses`...
@@ -23,10 +23,13 @@ from typing import Any
 
 from skellytracker.core.detectors import sources
 from skellytracker.core.detectors.catalog import (
+    ArtifactEntry,
     DetectorEntry,
     get_detector,
     load_detector_sidecar,
 )
+from skellytracker.core.detectors.mediapipe_files import TaskFile, task_path
+from skellytracker.core.model_spec.model import SidecarSpec
 
 
 class ArtifactDownloadError(RuntimeError):
@@ -51,7 +54,10 @@ ModelRequest = str | tuple[str, str | None, str | None]
 
 @dataclass(frozen=True)
 class ModelDownloadItem:
-    """One ONNX file to download. `bytes` is None when no list gives the size. `path` is the file that the download writes."""
+    """One model file to download. `bytes` is None when no list gives the size. `path` is the file that the download writes.
+
+    `version`, `size` and `precision` are empty for a task file of MediaPipe.
+    """
 
     key: str
     version: str
@@ -98,8 +104,24 @@ def _place(entry: DetectorEntry, found: dict[str, sources.ModelSourceEntry]) -> 
     return f"{sources.HUGGING_FACE}{source.repository}/resolve/{source.commit}/", sizes if isinstance(sizes, dict) else {}
 
 
-def plan_model_download(models: Iterable[ModelRequest], user_root: Path | str | None = None) -> ModelDownloadPlan:
-    """Return the plan for the ONNX files of `models` that are not on this system. It uses no network.
+def download_item(entry: DetectorEntry, artifact: ArtifactEntry, sidecar: SidecarSpec, place: tuple[str, dict[str, Any]] | None) -> ModelDownloadItem | None:
+    """The download of one ONNX file, or None when it has no address. `place` is the `_place` of its sidecar."""
+    spec = sidecar.sizes[artifact.size].onnx.precision_artifacts[artifact.precision]
+    if spec.url is not None and spec.url_sha256 is not None:
+        url, url_sha256, known = spec.url, spec.url_sha256, None
+    elif place is not None and artifact.path.parent != entry.sidecar_path.parent:  # not a bad file beside the sidecar
+        relative = (entry.sidecar_path.parent / artifact.filename).relative_to(entry.sidecar_root).as_posix()
+        url, url_sha256, known = place[0] + urllib.parse.quote(relative), artifact.sha256, place[1].get(relative)
+    else:
+        return None
+    return ModelDownloadItem(entry.key, entry.version, artifact.size, artifact.precision, artifact.filename, url, url_sha256,
+                             artifact.sha256, known if isinstance(known, int) else None, artifact.path)
+
+
+def plan_model_download(
+    models: Iterable[ModelRequest], user_root: Path | str | None = None, *, task_files: Iterable[TaskFile] = ()
+) -> ModelDownloadPlan:
+    """Return the plan for the ONNX files of `models` and the MediaPipe `task_files` that are not on this system. It uses no network.
 
     Raise `DetectorNotFoundError` for an unknown key and `DetectorUnavailableError` for a sidecar
     that does not load. A file beside its sidecar with a wrong hash is in no list: the catalog
@@ -117,21 +139,16 @@ def plan_model_download(models: Iterable[ModelRequest], user_root: Path | str | 
         for artifact in entry.artifacts:
             if artifact.downloaded or size not in (None, artifact.size) or precision not in (None, artifact.precision):
                 continue
-            spec = sidecar.sizes[artifact.size].onnx.precision_artifacts[artifact.precision]
-            if spec.url is not None and spec.url_sha256 is not None:
-                url, url_sha256, known = spec.url, spec.url_sha256, None
-            elif place is not None and artifact.path.parent != entry.sidecar_path.parent:  # not a bad file beside the sidecar
-                relative = (entry.sidecar_path.parent / artifact.filename).relative_to(entry.sidecar_root).as_posix()
-                url, url_sha256, known = place[0] + urllib.parse.quote(relative), artifact.sha256, place[1].get(relative)
-            else:
-                if artifact.path.parent != entry.sidecar_path.parent:
-                    no_address.append(f"{entry.key}:{artifact.filename}")
-                continue
-            items[artifact.path] = ModelDownloadItem(
-                entry.key, entry.version, artifact.size, artifact.precision, artifact.filename, url, url_sha256,
-                artifact.sha256, known if isinstance(known, int) else None, artifact.path,
-            )
-            licenses[entry.key] = sidecar.license.model.id
+            item = download_item(entry, artifact, sidecar, place)
+            if item is not None:
+                items[artifact.path] = item
+                licenses[entry.key] = sidecar.license.model.id
+            elif artifact.path.parent != entry.sidecar_path.parent:
+                no_address.append(f"{entry.key}:{artifact.filename}")
+    for task in task_files:
+        if not (path := task_path(task)).is_file():
+            items[path] = ModelDownloadItem(task.key, "", "", "", task.filename, task.url, task.sha256, task.sha256, task.bytes, path)
+            licenses[task.key] = task.license
     rows = tuple(items.values())
     total = None if any(item.bytes is None for item in rows) else sum(item.bytes for item in rows)
     hosts = tuple(sorted({urllib.parse.urlsplit(item.url).hostname or "" for item in rows}))

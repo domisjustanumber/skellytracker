@@ -31,7 +31,7 @@ def test_explicit_cpu_matches_previous_default_on_reference_video(dataset):
     import cv2
     import mediapipe as mp
     from mediapipe.tasks.python import BaseOptions, vision
-    from skellytracker.core.detectors.keypoint_detectors.mediapipe import mediapipe_model_manager as assets
+    from skellytracker.core.detectors import mediapipe_files
     from skellytracker.core.detectors.keypoint_detectors.mediapipe.hands.mediapipe_hand_detector import (
         MediapipeHandDetectorConfig, MediapipeHandKeypointDetector,
     )
@@ -39,7 +39,7 @@ def test_explicit_cpu_matches_previous_default_on_reference_video(dataset):
     root = Path(os.environ.get('SKELLYTRACKER_REFERENCE_ROOT',
                                str(Path.home() / 'freemocap_data/testing/prepared')))
     paths = sorted((root / dataset / 'current/recordings' / dataset / 'synchronized_videos').glob('*.mp4'))
-    cached_model = assets.CACHE_DIR / assets._filename_from_url(assets.HAND_MODEL_URL)
+    cached_model = mediapipe_files.task_path(mediapipe_files.task_files()['mediapipe-hand'])
     if not paths or not cached_model.exists():
         pytest.skip('Requires prepared reference recording and already cached hand model; never downloads')
     session = MediaPipeSession.create()

@@ -21,6 +21,7 @@ These entries are `accepted`.
 
 | # | Decision | Status |
 |---|----------|--------|
+| [7QKD](entries/7QKD-one-downloads-folder-with-a-list-and-removal.md) | One downloads folder for an application; MediaPipe task files with a hash; experimental and enabled sources of the user; one list with sizes and licenses; removal of only downloaded files | accepted |
 | [F5K4](entries/F5K4-directml-takes-no-intel-integrated-gpu-by-default.md) | `directml` takes no Intel integrated GPU unless a caller names its device key (`default_exclusions`) | accepted |
 | [FZ7Y](entries/FZ7Y-fp32-default-on-directml.md) | fp32 is the default precision on `directml`; the published fp16 files stay | accepted |
 | [5CMF](entries/5CMF-core-ml-sessions-use-the-ml-program-format.md) | Each `coreml` session uses `ModelFormat=MLProgram`; a caller cannot change it | accepted |
