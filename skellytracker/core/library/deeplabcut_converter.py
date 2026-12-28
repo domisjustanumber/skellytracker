@@ -10,10 +10,8 @@ import os
 import shutil
 import subprocess
 import sys
-import tarfile
 import tempfile
-import zipfile
-from collections.abc import Callable, Mapping
+from collections.abc import Callable, Iterator, Mapping
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -64,12 +62,17 @@ def _python() -> Path:
 
 
 def _marker() -> Path:
-    """The file with the commit of the installed converter. The install writes it last."""
+    """The file that tells that the install is complete. The install writes it last."""
     return converter_folder() / "installed.txt"
 
 
+def _installed_text() -> str:
+    """The commit, and the folder: the Python environment does not run after its folder moves."""
+    return f"{CONVERTER_COMMIT}\n{converter_folder().absolute()}\n"
+
+
 def _is_installed() -> bool:
-    return _python().is_file() and _marker().is_file() and _marker().read_text(encoding="utf-8") == CONVERTER_COMMIT
+    return _python().is_file() and _marker().is_file() and _marker().read_text(encoding="utf-8") == _installed_text()
 
 
 def converter_status() -> ConverterStatus:
@@ -89,40 +92,32 @@ def install_converter(*, progress: Callable[[str], None] = lambda phase: None, c
         progress("download")
         _delete_folder(folder)  # an older converter, or an install that stopped
         folder.mkdir()
-        with tempfile.TemporaryDirectory(dir=folder, prefix="setup-", ignore_cleanup_errors=True) as temporary:
-            setup = Path(temporary)
+        setup = folder / "setup"
+        setup.mkdir()
+        try:
             for name, sha256 in _CONVERTER_FILES.items():
                 fetch(_CONVERTER_URL + name, sha256, folder / name, cancel=cancel)
             archive_name, sha256 = _UV_ARCHIVES[platform_tag()]
-            uv = _extract_uv(fetch(_UV_URL + archive_name, sha256, setup / archive_name, cancel=cancel), setup)
+            shutil.unpack_archive(fetch(_UV_URL + archive_name, sha256, setup / archive_name, cancel=cancel), setup)
+            uv = next(path for path in setup.rglob("uv*") if path.name in ("uv", "uv.exe"))
             progress("install")
             _run([str(uv), "sync", "--frozen", "--no-dev"], cancel, {
                 "UV_CACHE_DIR": str(setup / "cache"), "UV_PYTHON_INSTALL_DIR": str(folder / "python"), "UV_PYTHON_PREFERENCE": "only-managed",
                 "UV_PYTHON_INSTALL_BIN": "0", "UV_PYTHON_INSTALL_REGISTRY": "0", "UV_NO_CONFIG": "1"})
-        _marker().write_text(CONVERTER_COMMIT, encoding="utf-8")
+        finally:
+            with contextlib.suppress(OSError):
+                _delete_folder(setup)
+        _marker().write_text(_installed_text(), encoding="utf-8")
 
 
 def _lock_path() -> Path:
     return converter_folder().with_name(CONVERTER_FOLDER + ".lock")
 
 
-def _extract_uv(archive: Path, folder: Path) -> Path:
-    """Write only the program of the archive."""
-    name = "uv.exe" if archive.suffix == ".zip" else "uv"
-    target = folder / name
-    if archive.suffix == ".zip":
-        with zipfile.ZipFile(archive) as opened:
-            target.write_bytes(opened.read(name))
-    else:
-        with tarfile.open(archive) as opened:
-            target.write_bytes(opened.extractfile(f"{archive.name.removesuffix('.tar.gz')}/{name}").read())
-        target.chmod(0o755)
-    return target
-
-
 def _delete_folder(folder: Path) -> None:
     if folder.exists():
-        shutil.rmtree(folder)
+        # The packages have long paths, and this prefix lifts the limit of Windows.
+        shutil.rmtree(f"\\\\?\\{folder.absolute()}" if os.name == "nt" else folder)
 
 
 def remove_converter() -> RemovalResult:
@@ -143,12 +138,31 @@ def run_converter(script: str, *arguments: str, cancel: Any = None) -> str:
     """Run a script of the converter and return its output. Its errors for the user are a `LibraryError`."""
     if not _is_installed():
         raise LibraryError("Download the DeepLabCut converter first.")
-    return _run([str(_python()), script, *arguments], cancel)
+    with file_lock(_lock_path(), cancel):  # no removal during the run
+        return _run([str(_python()), script, *arguments], cancel)
+
+
+@contextlib.contextmanager
+def _system_dll_search() -> Iterator[None]:
+    """On Windows, a program that a frozen application starts also searches the DLL folder of the application. Not in this block."""
+    folder = getattr(sys, "_MEIPASS", None) if sys.platform == "win32" else None
+    if folder is None:
+        yield
+        return
+    import ctypes
+
+    ctypes.windll.kernel32.SetDllDirectoryW(None)
+    try:
+        yield
+    finally:
+        ctypes.windll.kernel32.SetDllDirectoryW(str(folder))
 
 
 def _run(command: list[str], cancel: Any, environment: Mapping[str, str] | None = None) -> str:
     """Run a program of the converter and return its output. An error of the converter is a `LibraryError` with its sentence."""
-    clean = {name: value for name, value in os.environ.items() if name not in ("PYTHONHOME", "PYTHONPATH", "VIRTUAL_ENV")}
+    # A setting of the user for another program can break this one: with UV_PROJECT_ENVIRONMENT, `uv sync` changes that environment.
+    clean = {name: value for name, value in os.environ.items()
+             if not name.upper().startswith(("UV_", "PYTHON")) and name.upper() not in ("VIRTUAL_ENV", "MPLBACKEND")}
     clean |= {"PYTHONUTF8": "1", "PYTHONIOENCODING": "utf-8", "PYTHONNOUSERSITE": "1", **(environment or {})}
     if sys.platform == "linux":  # a frozen application puts its own libraries first
         original = clean.pop("LD_LIBRARY_PATH_ORIG", None)
@@ -158,9 +172,10 @@ def _run(command: list[str], cancel: Any, environment: Mapping[str, str] | None 
             clean.pop("LD_LIBRARY_PATH", None)
     # Files, not pipes: a full pipe stops the program, and this loop reads nothing until the end.
     with tempfile.TemporaryFile() as output, tempfile.TemporaryFile() as errors:
-        process = subprocess.Popen(  # noqa: S603 - the program of the converter, with no shell
-            command, cwd=converter_folder(), env=clean, stdin=subprocess.DEVNULL, stdout=output, stderr=errors,
-            creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+        with _system_dll_search():
+            process = subprocess.Popen(  # noqa: S603 - the program of the converter, with no shell
+                command, cwd=converter_folder(), env=clean, stdin=subprocess.DEVNULL, stdout=output, stderr=errors,
+                creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
         try:
             while process.poll() is None:
                 if cancel is not None and cancel.is_set():

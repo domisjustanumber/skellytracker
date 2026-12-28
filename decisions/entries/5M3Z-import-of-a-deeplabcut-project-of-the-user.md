@@ -13,7 +13,9 @@
 3. **Folder.** The environment is in `deeplabcut_converter/` of the downloads folder. The list of
    [ADR-7QKD](7QKD-one-downloads-folder-with-a-list-and-removal.md) shows it, and "delete all" deletes it. The imported models stay.
 4. **All or nothing.** An import writes in a temporary folder beside the user root and loads the result there with each check of the
-   sidecar and of the pipeline. Only then it goes to its place.
+   sidecar and of the pipeline. Only then it goes to its place. An error on the way
+   moves the old files back. A replace deletes the whole folder of the old model, also a file that the user put there. The question
+   before it names each other pipeline that uses the old model, because a pipeline holds the hash of its model.
 5. **License.** The import does no license research. Each license value is `unknown`, and the reason says that the user gave none.
 
 ## Reason

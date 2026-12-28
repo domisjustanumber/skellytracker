@@ -61,14 +61,14 @@ class OnnxModelRunner:
         if self.kind == "object":
             return [self._object_rows(found) for found in detector.detect(images, timer=timer)]
         if self.kind == "one_subject":
-            pairs = [(index, 0) for index in range(len(images))]
+            pairs = {(index, 0): 1.0 for index in range(len(images))}
             found = detector.detect(images, timer=timer)
         else:
             rois = {(index, int(row)): value.boxes[row].tolist() for index, value in enumerate(boxes or ()) for row in np.flatnonzero(value.present)}
-            pairs = [pair for pair, roi in rois.items() if detector.has_crop(roi)]
+            pairs = {(index, row): boxes[index].instance_score[row] for (index, row), roi in rois.items() if detector.has_crop(roi)}
             found = detector.detect([images[index] for index, _ in pairs], [rois[pair] for pair in pairs], timer=timer)
         values = [self.outputs_info["keypoints"].empty() for _ in images]
-        for position, (index, row) in enumerate(pairs):
+        for position, ((index, row), instance_score) in enumerate(pairs.items()):
             if found.present is not None and not found.present[position]:
                 continue
             value = values[index]
@@ -79,7 +79,7 @@ class OnnxModelRunner:
                 value.side[row] = self.sides[found.classes[position]]
             value.score[row] = found.scores[position]
             value.raw_score[row] = found.raw_scores[position]
-            value.instance_score[row] = 1.0 if self.kind == "one_subject" else boxes[index].instance_score[row]
+            value.instance_score[row] = instance_score
             value.present[row] = True
         return [{"keypoints": value} for value in values]
 

@@ -8,10 +8,12 @@ The project folder is only read.
 """
 from __future__ import annotations
 
+import contextlib
 import json
 import re
+import shutil
 import tempfile
-from collections.abc import Mapping
+from collections.abc import Iterator, Mapping
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -19,18 +21,22 @@ from typing import Any
 import yaml
 
 from skellytracker.core.detectors.catalog import resolve_user_root
-from skellytracker.core.eps._download import CancelledError, sha256_of
+from skellytracker.core.eps._download import CancelledError, file_lock
 from skellytracker.core.library.deeplabcut_converter import run_converter
+from skellytracker.core.library.inventory import read_library
 from skellytracker.core.library.results import LibraryError
 from skellytracker.core.model_spec import IMPLEMENTED_SCHEMA_VERSIONS
 from skellytracker.core.pipelines.catalog import user_pipelines_folder
 from skellytracker.core.pipelines.editing import save_pipeline
-from skellytracker.core.pipelines.loading import IMPLEMENTED_VERSIONS, load_pipeline
+from skellytracker.core.pipelines.loading import IMPLEMENTED_VERSIONS
 
 SOURCE = "deeplabcut"
 """`source.name` of each imported model and pipeline."""
 VERSION = "1.0.0"
 """A new import with the same name replaces the old one, so there is no second version."""
+
+MAX_NAME = 50
+STAGE, OLD = ".dlc-import", "old"
 
 LICENSE_REASON = "The user imported this model and gave no license."
 _UNKNOWN_LICENSE = {
@@ -65,6 +71,10 @@ def inspect_project(folder: Path | str) -> DeepLabCutProject:
 def import_id(name: str) -> str:
     """The id of the model and of the pipeline for a name of the user. A pipeline id starts with a letter."""
     words = re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-")
+    if len(words) > MAX_NAME:  # the id is two times in the path of a model file, and Windows limits a path
+        raise LibraryError(f"Give a name with {MAX_NAME} characters or fewer.")
+    if re.fullmatch("con|prn|aux|nul|(com|lpt)[0-9]", words):
+        raise LibraryError("Windows does not allow this name for a file. Give another name.")
     if not words:
         raise LibraryError("Give a name with a letter from a to z or a number.")
     return words if words[0].isalpha() else f"dlc-{words}"
@@ -80,7 +90,10 @@ def check_new_name(name: str, user_root: Path | str | None = None) -> None:
     model_id = import_id(name)
     pipeline_file, model_folder = _places(model_id, user_root)
     if pipeline_file.exists() or (model_folder / f"{model_id}.yaml").exists():
-        raise ProjectExistsError(f"{name} is on this computer already.")
+        others = [pipeline for model in read_library(user_root).models if model.id.partition("==")[0] == f"{model_id}@{SOURCE}"
+                  for pipeline in model.used_by if pipeline != f"{model_id}@{SOURCE}"]
+        broken = f" These other pipelines use it and stop working when you replace it: {', '.join(others)}." if others else ""
+        raise ProjectExistsError(f"{name} is on this computer already.{broken}")
 
 
 def import_project(
@@ -90,7 +103,7 @@ def import_project(
     """Convert the project, and save its model and a pipeline with the name `name`. Return the key of the pipeline.
 
     `run` and `size` (width, height) are necessary when `inspect_project` found no one value. Raise `ProjectExistsError`
-    when the name is in use, unless `replace` is true. Nothing changes on the computer before all checks passed.
+    when the name is in use, unless `replace` is true. An error leaves each file as it was.
     """
     if not replace:
         check_new_name(name, user_root)
@@ -98,7 +111,7 @@ def import_project(
     pipeline_file, model_folder = _places(model_id, user_root)
     root.mkdir(parents=True, exist_ok=True)
     # Beside the user root: a rename to its place needs the same disk, and the catalog must not read it before.
-    with tempfile.TemporaryDirectory(dir=root.parent, prefix=".dlc-import-", ignore_cleanup_errors=True) as temporary:
+    with file_lock(root.parent / f"{STAGE}.lock", cancel), _stage(root.parent) as temporary:
         stage = Path(temporary)
         converted = stage / SOURCE / model_id
         options = ["--model-id", model_id]
@@ -113,22 +126,43 @@ def import_project(
         schema_file = Path("landmark_schemas") / f"{schema['name']}.yaml"
         _write_yaml(stage / schema_file, schema)
         _write_yaml(converted / f"{model_id}.yaml", sidecar)
-        load_pipeline(pipeline, user_root=stage)  # each check of the model and of the pipeline
+        saved = save_pipeline(pipeline, user_root=stage)  # with each check of the model and of the pipeline
         if cancel is not None and cancel.is_set():
             raise CancelledError(name)
-
-        old = stage / "old"
+        if not replace:
+            check_new_name(name, user_root)  # again: the conversion took minutes
         try:
-            if model_folder.exists():
-                model_folder.rename(old)
+            _move_all([(converted, model_folder), (stage / schema_file, root / schema_file), (saved.path, pipeline_file)], stage / OLD)
         except OSError as error:
-            raise LibraryError(f"{name} is in use. Stop tracking first, then import it again.") from error
-        model_folder.parent.mkdir(exist_ok=True)
-        converted.rename(model_folder)
-        (root / schema_file).parent.mkdir(exist_ok=True)
-        (stage / schema_file).replace(root / schema_file)
-        current = sha256_of(pipeline_file) if pipeline_file.exists() else None
-        return save_pipeline(pipeline, replaces=current, user_root=user_root).key
+            raise LibraryError(f"The files of {name} could not be replaced. Stop tracking first, then import it again.") from error
+        return saved.key
+
+
+@contextlib.contextmanager
+def _stage(parent: Path) -> Iterator[str]:
+    """A temporary folder for one import. It first deletes what a killed import left, but never a folder that can hold the old files of the user."""
+    for left in parent.glob(f"{STAGE}-*"):
+        if not (left / OLD).exists():
+            shutil.rmtree(left, ignore_errors=True)
+    with tempfile.TemporaryDirectory(dir=parent, prefix=f"{STAGE}-", ignore_cleanup_errors=True) as temporary:
+        yield temporary
+
+
+def _move_all(moves: list[tuple[Path, Path]], old: Path) -> None:
+    """Move each new file or folder to its place, and what was there to `old`. An error moves everything back."""
+    old.mkdir()
+    done: list[tuple[Path, Path]] = []
+    try:
+        for index, (new, place) in enumerate(moves):
+            place.parent.mkdir(parents=True, exist_ok=True)
+            for source, target in ((place, old / str(index)), (new, place)):
+                if source.exists():
+                    source.rename(target)
+                    done.append((source, target))
+    except OSError:
+        for source, target in reversed(done):
+            target.rename(source)
+        raise
 
 
 def _write_yaml(path: Path, data: Mapping[str, Any]) -> None:
@@ -140,7 +174,8 @@ def _describe(record: Mapping[str, Any], name: str) -> tuple[dict[str, Any], dic
     """The landmark schema, the sidecar and the pipeline for `export.json` of the converter."""
     model_id, (width, height) = record["model_id"], record["input"]["size_wh"]
     # A point name of a pipeline has no `/` and no whitespace.
-    points = {point: re.sub(r"[\s/]+", "_", point.strip()) for point in record["keypoints"]}
+    points = {str(point): re.sub(r"[\s/]+", "_", str(point).strip()) for point in record["keypoints"]}
+    edges = [[points[str(point)] for point in line] for line in record["skeleton"] if len(line) == 2]  # DLC does not check its skeleton
     if len(set(points.values())) != len(points):
         raise LibraryError("Two points of the project have the same name when spaces become underscores. Rename one in DeepLabCut.")
     schema = {"name": "DLC_" + model_id.replace("-", "_"), "source": f"The DeepLabCut project of the user: {name}",
@@ -160,7 +195,7 @@ def _describe(record: Mapping[str, Any], name: str) -> tuple[dict[str, Any], dic
                     for output, shape in record["outputs"].items()],
         "keypoint": {
             "estimator_type": "bottom_up", "geometry": "2d", "landmark_schema": schema["name"], "point_names": list(points.values()),
-            "skeletons": [{"name": "project", "edges": [[points[a], points[b]] for a, b in record["skeleton"]]}],
+            "skeletons": [{"name": "project", "edges": edges}],
             "decode": record["decode"],
         },
         "sizes": {size: {

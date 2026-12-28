@@ -2,6 +2,7 @@
 import hashlib
 import io
 import json
+import shutil
 import sys
 import tarfile
 import threading
@@ -26,6 +27,7 @@ from skellytracker.core.library import (
     remove_converter,
 )
 from skellytracker.core.pipelines import load_offered_pipeline
+from skellytracker.core.pipelines.editing import save_pipeline
 from skellytracker.core.tracker.tracker_presets import pipeline_point_metadata
 
 KEYPOINTS = ("nose", "left ear", "tail/base")
@@ -43,7 +45,7 @@ def record(folder: Path, model_id: str, keypoints=KEYPOINTS, data: bytes = b"mod
     count = len(keypoints)
     (folder / "raw_reference.npz").write_bytes(b"")
     (folder / "export.json").write_text(json.dumps({
-        "model_id": model_id, "keypoints": keypoints, "skeleton": [keypoints[:2]],
+        "model_id": model_id, "keypoints": keypoints, "skeleton": [keypoints[:2], keypoints],
         "input": {"size_wh": [640, 480], "color_order": "rgb", "normalization": "imagenet"},
         "decode": {"method": "heatmap", "score_activation": "sigmoid", "stride": 8, "cell_offset": 0.5, "refinement": "offsets", "offset_scale": 7.2801},
         "outputs": {"heatmap": [count, 60, 80], "locref": [2 * count, 60, 80]}, "files": files}), encoding="utf-8")
@@ -94,9 +96,69 @@ def test_an_import_with_the_same_name_asks_first_and_then_replaces_everything(do
     assert model.files[0].path.read_bytes().startswith(b"other")
 
 
+def files_of(downloads: Path) -> list[tuple[Path, bytes]]:
+    return sorted((path, path.read_bytes()) for path in downloads.rglob("*.*") if path.suffix in (".yaml", ".onnx"))
+
+
+@pytest.mark.parametrize("last", ["mouse", "DLC_mouse.yaml", "mouse.pipeline.yaml"])
+def test_a_replace_that_fails_moves_the_old_files_back(downloads, converter, tmp_path, monkeypatch, last):
+    key = import_project(tmp_path, "Mouse")
+    before, rename = files_of(downloads), Path.rename
+
+    def locked(path, target):
+        if Path(target).name == last and ".dlc-import-" in str(path) and path.parent.name != "old":
+            raise PermissionError("another program holds the file")
+        return rename(path, target)
+
+    converter.data = b"other"
+    with monkeypatch.context() as patch, pytest.raises(LibraryError, match="Stop tracking first"):
+        patch.setattr(Path, "rename", locked)
+        import_project(tmp_path, "Mouse", replace=True)
+    assert files_of(downloads) == before
+    assert next(item for item in read_library().pipelines if item.key == key).ready
+
+
+def test_the_question_before_a_replace_names_the_copies_of_the_pipeline(downloads, converter, tmp_path):
+    key = import_project(tmp_path, "Mouse")
+    copy = load_offered_pipeline(key).model_dump(mode="json", exclude_unset=True)
+    copy |= {"pipeline_id": "my-copy", "source": {"name": "user", "version": "1.0.0"}}
+    save_pipeline(copy)
+    with pytest.raises(ProjectExistsError, match="stop working when you replace it: my-copy@user"):
+        import_project(tmp_path, "Mouse")
+
+
+def test_a_pipeline_that_appears_during_the_conversion_is_not_replaced(downloads, converter, tmp_path, monkeypatch):
+    place = downloads / "pipelines" / "mouse.pipeline.yaml"
+
+    def convert(*arguments, cancel=None):
+        place.parent.mkdir(parents=True, exist_ok=True)
+        place.write_text("of the user", encoding="utf-8")
+        return converter(*arguments, cancel=cancel)
+
+    monkeypatch.setattr(deeplabcut, "run_converter", convert)
+    with pytest.raises(ProjectExistsError):
+        import_project(tmp_path, "Mouse")
+    assert place.read_text(encoding="utf-8") == "of the user" and not list(downloads.rglob("*.onnx"))
+
+
+@pytest.mark.parametrize("name", ["!!!", "aux", "COM1", "m" * 51])
+def test_a_name_that_cannot_be_a_file_is_refused_before_the_conversion(downloads, converter, tmp_path, name):
+    with pytest.raises(LibraryError, match="name"):
+        import_project(tmp_path, name)
+    assert not converter.calls
+
+
+def test_an_import_deletes_the_folder_that_a_killed_import_left(downloads, converter, tmp_path):
+    for name in ("killed", "with-old-files"):
+        (downloads / f".dlc-import-{name}").mkdir(parents=True)
+    (downloads / ".dlc-import-with-old-files" / "old").mkdir()
+    import_project(tmp_path, "Mouse")
+    assert [path.name for path in downloads.glob(".dlc-import-*")] == [".dlc-import-with-old-files"]
+
+
 def test_a_problem_changes_nothing(downloads, converter, tmp_path):
     import_project(tmp_path, "Mouse")
-    before = sorted((path, path.read_bytes()) for path in downloads.rglob("*.*") if path.is_file() and path.suffix in (".yaml", ".onnx"))
+    before = files_of(downloads)
     converter.keypoints = ("left ear", "left_ear")
     with pytest.raises(LibraryError, match="same name"):
         import_project(tmp_path, "Mouse", replace=True)
@@ -104,9 +166,7 @@ def test_a_problem_changes_nothing(downloads, converter, tmp_path):
     cancel.set()
     with pytest.raises(CancelledError):
         import_project(tmp_path, "Mouse", replace=True, cancel=cancel)
-    with pytest.raises(LibraryError, match="letter"):
-        import_project(tmp_path, "!!!")
-    assert before == sorted((path, path.read_bytes()) for path in downloads.rglob("*.*") if path.is_file() and path.suffix in (".yaml", ".onnx"))
+    assert files_of(downloads) == before
 
 
 # ---------- the converter ----------
@@ -117,6 +177,7 @@ def test_an_install_is_complete_only_after_its_last_step(downloads, monkeypatch,
     def fetch(url, sha256, target, cancel=None):
         if target.name == archive and archive.endswith(".zip"):
             with zipfile.ZipFile(target, "w") as opened:
+                opened.writestr("uvx.exe", b"other")
                 opened.writestr("uv.exe", b"uv")
         elif target.name == archive:
             with tarfile.open(target, "w:gz") as opened:
@@ -149,7 +210,13 @@ def test_an_install_is_complete_only_after_its_last_step(downloads, monkeypatch,
     install_converter(progress=phases.append)
     folder = downloads / "deeplabcut_converter"
     assert converter_status().installed and phases == ["download", "install"]
-    assert not list(folder.glob("setup-*"))
+    assert not (folder / "setup").exists()
+    moved = downloads.with_name("moved")
+    monkeypatch.setattr(deeplabcut_converter, "converter_folder", lambda: moved / "deeplabcut_converter")
+    shutil.copytree(downloads, moved)
+    assert not converter_status().installed  # its Python holds the old path
+    monkeypatch.setattr(deeplabcut_converter, "converter_folder", lambda: folder)
+    assert converter_status().installed
     monkeypatch.setattr(deeplabcut_converter, "CONVERTER_COMMIT", "a newer one")
     assert not converter_status().installed
     assert remove_converter().removed == ("deeplabcut_converter",) and not folder.exists()
@@ -165,12 +232,14 @@ def test_delete_all_downloads_also_deletes_the_converter(downloads):
 
 def test_the_converter_gives_its_sentence_and_stops_at_a_cancel(downloads, monkeypatch):
     (downloads / "deeplabcut_converter").mkdir(parents=True)
-    monkeypatch.setenv("PYTHONPATH", "of the application")
+    # `uv sync` would change the environment of the user, and Matplotlib would not start.
+    for name in ("PYTHONPATH", "PYTHONSAFEPATH", "UV_PROJECT_ENVIRONMENT", "MPLBACKEND", "VIRTUAL_ENV"):
+        monkeypatch.setenv(name, "of the user")
 
     def python(code, cancel=None):
         return deeplabcut_converter._run([sys.executable, "-c", code], cancel)
 
-    assert python("import os; print(os.environ.get('PYTHONPATH'), 'é')") == "None é"
+    assert python("import os; print([name for name, value in os.environ.items() if value == 'of the user'], 'é')") == "[] é"
     with pytest.raises(LibraryError, match="^No model here.$"):
         python("import sys; print('a warning', file=sys.stderr); sys.exit('error: No model here.')")
     with pytest.raises(RuntimeError, match="ZeroDivisionError"):

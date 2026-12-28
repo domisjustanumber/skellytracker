@@ -26,7 +26,8 @@ def decode_heatmap(heatmap: np.ndarray, offsets: np.ndarray | None, decode: Keyp
     # The sigmoid does not change the order of the values, but it can make two high values equal in float32.
     values = heatmap.astype(np.float32, copy=False).reshape(batch, points, height * width)
     if decode.score_activation == "sigmoid":
-        values = (1 / (1 + np.exp(-values))).astype(np.float32)
+        with np.errstate(over="ignore"):  # a very low value gives the score 0
+            values = (1 / (1 + np.exp(-values))).astype(np.float32)
     flat = np.argmax(values, axis=-1)
     scores = np.clip(np.take_along_axis(values, flat[..., None], axis=-1)[..., 0], 0, 1)
     cells = np.stack([flat % width, flat // width], axis=-1)

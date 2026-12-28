@@ -261,6 +261,9 @@ CASES: list[tuple[str, str, dict[str, Any]]] = [
     ("V-post.keypoint.decode.heatmap-4", "heatmap", {"keypoint.geometry": "3d", "keypoint.decode.depth_unit": "mm"}),
     ("V-post.keypoint.decode.heatmap-5", "heatmap", {"outputs.1.shape": [-1, 3, -1, -1]}),
     ("V-post.keypoint.decode.heatmap-5", "heatmap", {"outputs.0.shape": [-1, 3, -1]}),
+    ("V-post.keypoint.decode.heatmap-5", "heatmap", {"outputs.0.shape": [-1, 9, -1, -1]}),
+    ("V-post.keypoint.decode.heatmap-5", "heatmap", {"outputs.0.keypoint_axis": 3}),
+    ("V-post.keypoint.bottom_up-4", "heatmap", {"keypoint.decode.method": "simcc"}),
     ("V-post.keypoint.decode.heatmap-6", "heatmap", {"role": ["object_detector", "keypoint_detector"]}),
     # post.keypoint.score_map
     ("V-post.keypoint.score_map-1", "simcc", {"sizes.m.score_map": MISSING}),

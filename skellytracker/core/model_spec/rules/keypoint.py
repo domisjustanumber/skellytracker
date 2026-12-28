@@ -140,6 +140,8 @@ def check_keypoint_outputs(view: SidecarView) -> None:
     _check_heatmap(view)
     if bottom_up and view.object_decode.get("selection") == "top_k":
         view.fail("V-post.keypoint.bottom_up-3", "a bottom-up model must not have object.decode.selection: top_k")
+    if bottom_up and (view.keypoint_decode.get("method") not in ("coordinate", "heatmap") or view.resize.get("method") == "affine_crop"):
+        view.fail("V-post.keypoint.bottom_up-4", "a bottom-up model must have keypoint.decode.method: coordinate or heatmap, and takes no crop")
 
     _check_crop_outputs(view)
     points = view.point_names or []
@@ -189,16 +191,18 @@ def _check_heatmap(view: SidecarView) -> None:
         view.fail(rule + "4", "a heatmap decoder must declare exactly one heatmap output, and one keypoint_offsets output only with refinement: offsets")
     if view.keypoint.get("geometry") != "2d":
         view.fail(rule + "4", "a heatmap decoder must have keypoint.geometry: 2d")
-    channels = {-1, 2 * len(view.point_names or [])}
-    for semantic, outputs in found.items():
+    points = len(view.point_names or [])
+    for (semantic, outputs), channels in zip(found.items(), (points, 2 * points), strict=True):
         for output in outputs:
             shape = as_shape(output.get("shape"))
-            if "shape" in output and not (shape and len(shape) == 4 and (semantic == "heatmap" or shape[1] in channels)):
-                view.fail(rule + "5", f"the {semantic} output {output.get('name')!r} must have four axes, and axis 1 of keypoint_offsets is two for each point")
+            if "shape" in output and not (shape and len(shape) == 4 and shape[1] in (-1, channels)):
+                view.fail(rule + "5", f"the {semantic} output {output.get('name')!r} must have four axes, and axis 1 must be {channels} or -1")
+            if semantic == "heatmap" and output.get("keypoint_axis", 1) != 1:
+                view.fail(rule + "5", f"the heatmap output {output.get('name')!r} must have keypoint_axis: 1")
             if semantic == "keypoint_offsets" and ("keypoint_axis" in output or "keypoint_count" in output):
                 view.fail(rule + "5", f"the keypoint_offsets output {output.get('name')!r} must not have keypoint_axis or keypoint_count")
-    if view.keypoint.get("estimator_type") == "bottom_up" and (view.primaries or "object_detector" in view.roles):
-        view.fail(rule + "6", "a bottom_up heatmap model has no box: it must have no detection output and no role object_detector")
+    if "object_detector" in view.roles:
+        view.fail(rule + "6", "a heatmap model gives no box, so role must not include object_detector")
 
 
 def _check_crop_outputs(view: SidecarView) -> None:
