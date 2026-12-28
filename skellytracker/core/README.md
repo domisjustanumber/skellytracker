@@ -9,11 +9,12 @@ The package has two ways to track. The **pipelines** are the current way. The ol
 | `detectors/object_detectors/` | Finds boxes. One detector runs each ONNX object model from its sidecar. |
 | `detectors/keypoint_detectors/` | Finds named points. One detector runs each ONNX keypoint model from its sidecar. `mediapipe/` runs MediaPipe. |
 | `detectors/marker_detectors/` | ChArUco boards and ArUco markers, found with OpenCV. They are mainly for calibration, and they run beside a pipeline, not in it. |
-| `detectors/models/` | Finds, downloads and opens model files. |
+| `detectors/models/` | Finds, downloads and opens model files. It also keeps the list of online repositories. |
 | `detectors/processing/` | `pre/` prepares the image and `post/` reads the result of the model. |
 | `model_spec/` | Reads and checks a sidecar, the file that describes a model. |
 | `model_zoo/` | The sidecars and the pipelines of this package. |
 | `eps/` | Installs and chooses Execution Providers. |
+| `library/` | Lists each download with its size and licenses, and removes it. |
 | `io/`, `config/`, `data_primitives/`, `sessions/`, `annotation/` | Used by the current code and by `legacy/`. |
 | `legacy/` | The older `Tracker` and all the code that only it uses. |
 

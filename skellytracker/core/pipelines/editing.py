@@ -30,15 +30,14 @@ from skellytracker.core.detectors.models.catalog import (
     DEFAULT_CHANNELS,
     RESERVED_SOURCE,
     list_detectors,
-    resolve_user_root,
 )
 from skellytracker.core.errors import EpRequestError
 from skellytracker.core.pipelines._runtime.resolve import resolve
 from skellytracker.core.pipelines.catalog import (
-    PIPELINES_FOLDER,
     PipelineEntry,
     PipelineNotFoundError,
     scan_pipelines,
+    user_pipelines_folder,
 )
 from skellytracker.core.pipelines.config import PipelineConfig
 from skellytracker.core.pipelines.loading import (
@@ -256,7 +255,7 @@ class SavedPipeline:
 
 
 def _folder(user_root: Path | str | None) -> Path:
-    return resolve_user_root(user_root) / PIPELINES_FOLDER
+    return user_pipelines_folder(user_root)
 
 
 def _sha256(path: Path) -> str | None:

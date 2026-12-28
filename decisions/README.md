@@ -21,6 +21,7 @@ These entries are `accepted`.
 
 | # | Decision | Status |
 |---|----------|--------|
+| [7QKD](entries/7QKD-one-downloads-folder-with-a-list-and-removal.md) | One downloads folder for an application; MediaPipe task files with a hash; experimental and enabled sources of the user; one list with sizes and licenses; removal of only downloaded files | accepted |
 | [5CMF](entries/5CMF-core-ml-sessions-use-the-ml-program-format.md) | Each `coreml` session uses `ModelFormat=MLProgram`; a caller cannot change it | accepted |
 | [W3DM](entries/W3DM-directml-leaves-the-field-test.md) | `directml` is `ready` with no opt-in and no certify report; Auto never selects it | accepted |
 | [H2VD](entries/H2VD-offers-editing-and-ep-choice-for-an-application.md) | What an application needs: pipeline offers, a safe save for the user, all problems of a config, the facts of the format, the EP choice with its texts | accepted |

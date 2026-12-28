@@ -27,15 +27,21 @@ from skellytracker.core.detectors.models.model_download import (
     plan_model_download,
 )
 from skellytracker.core.detectors.models.source_refresh import (
+    SourceCheck,
     SourceRefreshResult,
     refresh_model_source,
+    refresh_model_sources,
 )
 from skellytracker.core.detectors.models.sources import (
     ModelSourceEntry,
     ModelSourceError,
+    add_model_repository,
     add_model_source,
     list_model_sources,
     remove_model_source,
+    set_online,
+    skipped_model_sources,
+    update_model_source,
 )
 from skellytracker.core.legacy.detectors.object_detectors.keypoint_bbox import (
     KeypointBoundingBoxDetector,
@@ -74,7 +80,9 @@ __all__ = [
     "ObjectDetector",
     "PrecomputedObjectDetector",
     "PrecomputedObjectDetectorConfig",
+    "SourceCheck",
     "SourceRefreshResult",
+    "add_model_repository",
     "add_model_source",
     "build_keypoint_detector",
     "build_object_detector",
@@ -87,5 +95,9 @@ __all__ = [
     "load_detector_sidecar",
     "plan_model_download",
     "refresh_model_source",
+    "refresh_model_sources",
     "remove_model_source",
+    "set_online",
+    "skipped_model_sources",
+    "update_model_source",
 ]

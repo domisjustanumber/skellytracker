@@ -209,3 +209,14 @@ def test_video_path(sync_videos_dir: pathlib.Path) -> pathlib.Path:
     if not mp4s:
         pytest.skip(f"No .mp4 files found in {sync_videos_dir}")
     return mp4s[0]
+
+
+@pytest.fixture
+def no_package_models(tmp_path, monkeypatch) -> None:
+    """Hide the model files beside the sidecars of the package. A developer can have real ones there, and a test must never write to them."""
+    from dataclasses import replace
+
+    from skellytracker.core.detectors.models import catalog
+    read = catalog._artifacts
+    monkeypatch.setattr(catalog, "_artifacts", lambda found, cache: read(
+        replace(found, path=tmp_path / "no-model-files" / found.path.name) if found.path.is_relative_to(catalog.PACKAGE_SIDECAR_ROOT) else found, cache))

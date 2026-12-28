@@ -36,6 +36,7 @@ import platformdirs
 from packaging.version import InvalidVersion, Version
 
 from skellytracker.core.detectors.models import sources
+from skellytracker.core.downloads_folder import MODELS, downloads_folder
 from skellytracker.core.model_spec import artifacts
 from skellytracker.core.model_spec.artifacts import HashCache, check_artifact_hash
 from skellytracker.core.model_spec.errors import SidecarError
@@ -212,13 +213,14 @@ def static_entries() -> list[DetectorEntry]:
 def resolve_user_root(user_root: Path | str | None = None) -> Path:
     """Return the user root: the argument, then `SKELLYTRACKER_USER_ROOT`, then the default.
 
-    The default is `platformdirs.user_data_dir("skellytracker", appauthor=False)` + `/models`.
+    The default is `models/` of the downloads folder of an application (`use_downloads_folder()`), else
+    `platformdirs.user_data_dir("skellytracker", appauthor=False)` + `/models`.
     """
     if user_root is not None:
         return lexical_path(user_root)
     if from_environment := os.environ.get(USER_ROOT_VARIABLE):
         return lexical_path(from_environment)
-    return Path(platformdirs.user_data_dir("skellytracker", appauthor=False)) / "models"
+    return downloads_folder(MODELS) or Path(platformdirs.user_data_dir("skellytracker", appauthor=False)) / "models"
 
 
 def discover_sidecars(sidecar_root: Path) -> list[tuple[Path, dict[Any, Any], bytes]]:
