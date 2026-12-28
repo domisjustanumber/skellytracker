@@ -35,6 +35,7 @@ def test_the_list_of_an_empty_folder_gives_the_size_of_each_download_and_the_lic
     assert all(known[file].place is None and known[file].downloadable for file in standard.files)
     rtmw = next(model for model in library.models if model.id == RTMW)
     assert (rtmw.point_count, len(rtmw.files), rtmw.used_by) == (133, 6, (STANDARD, HIGH_RES))
+    assert {model.id: model.takes_boxes for model in library.models if model.id in (YOLOX, RTMW)} == {YOLOX: False, RTMW: True}
     assert next(data for data in rtmw.license.datasets if data.name == "CrowdPose").note
     holistic = pipeline(library, HOLISTIC)
     assert (known[holistic.files[0]].bytes, holistic.commercial_use, holistic.training) == (13_683_609, "allowed", "unknown")

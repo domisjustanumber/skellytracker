@@ -17,6 +17,7 @@ from skellytracker.core.detectors.models import mediapipe_files, sources
 from skellytracker.core.detectors.models.catalog import (
     ArtifactEntry,
     DetectorEntry,
+    model_ports,
     scan_sidecar_roots,
     select_entry,
     sidecar_entry,
@@ -87,6 +88,8 @@ class LibraryModel:
     """The keys of the pipelines that use a file of this model."""
     own_file: Path | None = None
     """The sidecar of a model that the user put on the computer. Only the application moves it to the trash."""
+    takes_boxes: bool = False
+    """It looks at the inside of a box, which another model gives. Else it looks at the full image."""
 
 
 @dataclass(frozen=True)
@@ -207,7 +210,8 @@ def _onnx_models(user_root: Path | str | None, downloads: dict[Path, int]) -> tu
             len(spec.keypoint.point_names) if spec is not None and spec.keypoint is not None else None,
             entry.source, entry.channel, entry.channel == "user", source is not None and source.experimental,
             sidecar.reason, files, license, commercial_use([license]), training_terms([license]), (),
-            entry.sidecar_path if entry.source == sources.USER_SOURCE else None)
+            entry.sidecar_path if entry.source == sources.USER_SOURCE else None,
+            spec is not None and any(port.name == "boxes" and port.direction == "input" for port in model_ports(spec)))
         if entry.superseded or (source is not None and is_off(source, look_online)):
             quiet.add(key)
     cache.save()

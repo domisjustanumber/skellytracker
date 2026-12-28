@@ -52,8 +52,6 @@ class NodeType:
     timing_spans: ClassVar[tuple[str, ...]] = ("run",)
     # The param that names a model of the detector catalog, the param that names its size, and the params that belong to that one model.
     model_param: ClassVar[str | None] = None
-    # Output -> the name for people of the node when its model gives that output.
-    model_names: ClassVar[dict[str, str]] = {}
     model_size_param: ClassVar[str | None] = None
     model_dependent_params: ClassVar[tuple[str, ...]] = ()
 
@@ -61,7 +59,7 @@ class NodeType:
 class OnnxModel(NodeType):
     type = "onnx_model"
     family = "detectors"
-    name = "ONNX model"
+    name = "ONNX detector"
     section = "node.onnx_model"
     Params = OnnxModelParams
     # `boxes` is for a top-down keypoint model only; the role of the sidecar decides the ports that it uses.
@@ -71,7 +69,6 @@ class OnnxModel(NodeType):
     required_inputs = ("image",)
     timing_spans = ("preprocess", "inference", "postprocess")
     model_param = "key"
-    model_names = {"boxes": "ONNX object detector", "keypoints": "ONNX keypoint detector"}
     model_size_param = "size"
     model_dependent_params = ("sidecar_sha256", "size", "precision", "object_decode")
 
