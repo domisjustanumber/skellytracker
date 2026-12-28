@@ -167,13 +167,13 @@ def test_a_sidecar_with_its_files_is_available(root: Path, all_sections: None) -
 
 
 def test_a_sidecar_that_uses_a_section_that_the_package_does_not_run_is_unavailable(root: Path) -> None:
-    write_yaml(root / "landmark_schemas" / "Demo3.yaml", {"name": "Demo3", "source": "test", "groups": [{"name": "body", "points": ["a", "b", "c"]}]})
-    put(root, changed(BASES["simcc"](), {"keypoint.estimator_type": "bottom_up"}), "detectors/keypoint_detectors/demo/body/demo-body.yaml")
+    write_yaml(root / "landmark_schemas" / "Demo17.yaml", {"name": "Demo17", "source": "test", "groups": [{"name": "body", "points": [f"p{index}" for index in range(17)]}]})
+    put(root, BASES["instance"](), "detectors/keypoint_detectors/demo/body/demo-body.yaml")
     (entry,) = onnx_entries(root)
-    assert not entry.available and not entry.artifact("m", "fp32").available
-    assert "post.keypoint.bottom_up" in entry.unavailable_reason and "pre.resize.affine_crop" not in entry.unavailable_reason
+    assert not entry.available and not entry.artifact("n", "fp32").available
+    assert "post.keypoint.decode.coordinate" in entry.unavailable_reason and "pre.resize.affine_crop" not in entry.unavailable_reason
     assert "common.identity" not in entry.unavailable_reason
-    with pytest.raises(DetectorUnavailableError, match="post.keypoint.bottom_up"):
+    with pytest.raises(DetectorUnavailableError, match="post.keypoint.decode.coordinate"):
         load_detector_sidecar("demo-body@demo-exporter==0.1.0", root)
 
 
@@ -499,11 +499,11 @@ def test_get_detector_hashes_only_the_files_of_its_model(root: Path, monkeypatch
         ("nms", {}, ()),
         ("simcc", {}, ()),
         ("coordinate", {}, ()),
-        ("coordinate", {"keypoint.estimator_type": "bottom_up"}, ("post.keypoint.decode.coordinate", "post.keypoint.bottom_up")),
+        ("coordinate", {"keypoint.estimator_type": "bottom_up"}, ("post.keypoint.decode.coordinate",)),
         ("packed", {}, ()),
         ("packed", {"keypoint.geometry": "3d"}, ("post.keypoint.decode.coordinate",)),  # the decode gives no z
         ("instance", {}, ("post.keypoint.decode.coordinate", "post.keypoint.bottom_up")),
-        ("simcc", {"keypoint.estimator_type": "bottom_up"}, ("post.keypoint.bottom_up",)),
+        ("simcc", {"keypoint.estimator_type": "bottom_up"}, ()),
     ],
 )
 def test_the_capability_check_names_the_sections_that_the_package_does_not_run(base: str, changes: dict[str, Any], expected: tuple[str, ...]) -> None:

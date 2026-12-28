@@ -58,7 +58,7 @@ def load_sidecar(
     `sidecar_root` is the sidecar root that holds the file. Each `$ref` target must stay inside it.
     `user_root` is the user root of the catalog. The landmark schema registry reads the package root
     and this root. A caller that loads many sidecars reads the registry one time and gives it as
-    `landmark_schemas`.
+    `landmark_schemas`. The license of a model of the user root can be unknown (skellyspecs ADR-H9SM).
 
     Raise `SidecarParseError` or `SidecarRefError` when a file of the tree is not valid,
     `SidecarSchemaVersionError` when this release does not implement the `schema_version`, and
@@ -83,6 +83,7 @@ def load_sidecar(
         relative_path=path.relative_to(root).as_posix(),
         landmark_schemas=registry,
         in_examples=is_in_examples(path),
+        in_user_root=user_root is not None and root == lexical_path(user_root),
     )
     if failures:
         raise SidecarValidationError(failures, file_path=path)

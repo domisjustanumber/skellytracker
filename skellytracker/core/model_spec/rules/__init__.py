@@ -57,6 +57,7 @@ def check_sidecar(
     relative_path: str | None = None,
     landmark_schemas: Mapping[str, LandmarkSchema] | None = None,
     in_examples: bool = False,
+    in_user_root: bool = False,
 ) -> list[Failure]:
     """Return the failed rules of a resolved sidecar. An empty list means that the sidecar is valid.
 
@@ -83,6 +84,7 @@ def check_sidecar(
     Implements: post.object.selection.nms
     Implements: post.keypoint.schema
     Implements: post.keypoint.decode.simcc
+    Implements: post.keypoint.decode.heatmap
     Implements: post.keypoint.score_map
     Implements: post.keypoint.decode.coordinate
     Implements: post.keypoint.bottom_up
@@ -95,8 +97,9 @@ def check_sidecar(
     point names of -7, and -8.
     `in_examples` is True for a file under
     `model-sidecars/examples/`, where the placeholder `sha256` is valid.
+    `in_user_root` is True for a file under the user root, where the license of the model can be unknown.
     """
-    view = SidecarView(sidecar, relative_path, landmark_schemas, in_examples)
+    view = SidecarView(sidecar, relative_path, landmark_schemas, in_examples, in_user_root)
     check_nulls(view, view.sidecar, ())
     view.only(view.sidecar, field_names(SidecarSpec), "the sidecar")
     if failure := check_schema_version(view.sidecar.get("schema_version")):

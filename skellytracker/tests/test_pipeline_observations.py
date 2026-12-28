@@ -5,6 +5,7 @@ import numpy as np
 import pytest
 
 from skellytracker.core.io.pipeline_observations import (
+    model_point_names,
     observation_layout,
     stages_from_result,
 )
@@ -66,6 +67,17 @@ def test_a_hand_keeps_its_side_and_its_track():
     hand, = stages_from_result(result("mediapipe-hands-tasks", value), "mediapipe_hands", 0.5)["hands"].hands
     assert (hand.track_id, hand.handedness) == (7, "right")
     assert set(hand.sided_keypoints().names) < set(tracker_profile("mediapipe_hands").keypoint_names)
+
+
+def test_the_points_of_a_model_with_no_anatomy_keep_their_names():
+    layout = observation_layout({"keypoints": {"point_names": ("mouse/snout", "mouse/tail")}, "boxes": {}})
+    assert (layout.preset, layout.gives) == ("dlc", ("points",))
+    value = SimpleNamespace(point_names=("mouse/snout", "mouse/tail"), present=np.array([True]), xy=np.array([[[3.0, 4.0], [5.0, 6.0]]]),
+                            z=None, score=np.array([[0.9, 0.2]]))
+    points = stages_from_result({"keypoints": value}, "dlc", 0.4)["dlc_keypoints"].keypoints
+    assert points.names == ("snout", "tail")
+    np.testing.assert_array_equal(points.xyz, [[3, 4, 0], [np.nan] * 3])
+    assert model_point_names(("left/paw", "right/paw")) == ("left/paw", "right/paw")
 
 
 def test_a_body_only_pipeline_with_no_person_box_has_missing_hands_and_no_box():

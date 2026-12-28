@@ -1,8 +1,12 @@
 """Standalone tracker recipes; applications select settings without rebuilding stages."""
 from __future__ import annotations
 
+import hashlib
+import json
+from collections.abc import Mapping
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Any
 
 from skellytracker.core.data_primitives.observation import Observation
 from skellytracker.core.data_primitives.keypoints import Keypoints
@@ -11,11 +15,11 @@ from skellytracker.core.config.detection_stage_config import DetectionStageConfi
 from skellytracker.core.detectors.keypoint_detectors.rtmw.wholebody.rtmw_wholebody_detector import RTMWWholebodyDetectorConfig
 from skellytracker.core.detectors.keypoint_detectors.mediapipe.mediapipe_model_manager import MediapipePoseModelComplexity
 from skellytracker.core.data_primitives.tracked_hand import HandCount
+from skellytracker.core.io.pipeline_observations import DLC_STAGE_PATH, model_point_names
 from skellytracker.core.detectors.object_detectors.keypoint_bbox import KeypointBoundingBoxDetectorConfig
 from skellytracker.core.temporal_processing.temporal_processing_config import BBoxPolicyConfig, BBoxSmoothingConfig, KeypointResetPolicyConfig
 
 _REDETECT_SECONDS = 5.0
-_DLC_STAGE_PATH = ("dlc_keypoints",)
 
 
 @dataclass(frozen=True, slots=True)
@@ -24,8 +28,8 @@ class DlcTrackerMetadata:
 
     model_name: str
     model_sha256: str
-    input_size: tuple[int, int]
-    resize_method: str
+    input_size: tuple[int, int] | None  # None for a pipeline: its config has the input size
+    resize_method: str | None
     stage_path: tuple[str, ...]
     keypoint_names: tuple[str, ...]
     connections: tuple[tuple[str, str], ...]
@@ -48,10 +52,27 @@ def dlc_tracker_metadata(*, sidecar_path: str | Path) -> DlcTrackerMetadata:
     return DlcTrackerMetadata(
         model_name=model_name, model_sha256=descriptor.expected_sha256,
         input_size=tuple(descriptor.input_size), resize_method=resolved.input.resize.method,
-        stage_path=_DLC_STAGE_PATH, keypoint_names=tuple(sidecar.pose.tracked_points),
+        stage_path=DLC_STAGE_PATH, keypoint_names=tuple(sidecar.pose.tracked_points),
         connections=tuple(tuple(edge) for group in sidecar.pose.connections for edge in group.edges),
         connection_groups=tuple((group.name, tuple(tuple(edge) for edge in group.edges))
                                 for group in sidecar.pose.connections),
+    )
+
+
+def pipeline_point_metadata(contents: Mapping[str, Any], *, user_root: str | Path | None = None) -> DlcTrackerMetadata:
+    """Describe the points of a pipeline with the output `keypoints`. The hash is the one of its `contents`."""
+    from skellytracker.core.pipelines import check_pipeline, load_pipeline
+
+    config = load_pipeline(contents, user_root=user_root)
+    output = check_pipeline(config, user_root=user_root).output_schema["keypoints"]
+    pipeline_names = tuple(output["point_names"])
+    names = dict(zip(pipeline_names, model_point_names(pipeline_names), strict=True))
+    connections = tuple((names[a], names[b]) for a, b in output["edges"])
+    content = json.dumps(contents, sort_keys=True).encode()
+    return DlcTrackerMetadata(
+        model_name=f"{config.pipeline_id}@{config.source.name}", model_sha256=hashlib.sha256(content).hexdigest(),
+        input_size=None, resize_method=None, stage_path=DLC_STAGE_PATH, keypoint_names=tuple(names.values()),
+        connections=connections, connection_groups=(("skeleton", connections),),
     )
 
 

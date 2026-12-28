@@ -18,12 +18,6 @@ from skellytracker.core.pipelines.values import InstanceBoxes
 Timer = Callable[[str, int, int], None]
 
 
-def check_runs(node: ResolvedNode) -> None:
-    """Raise `ValueError` for a model that this release does not run in a pipeline."""
-    if node.model.kind == "bottom_up":
-        raise ValueError(f"{node.id}: this release does not run a bottom_up keypoint model in a pipeline")
-
-
 class OnnxModelRunner:
     """One `onnx_model` node of a run. `sessions` holds one session for each device of the run."""
 
@@ -35,7 +29,6 @@ class OnnxModelRunner:
             GenericObjectDetector,
         )
 
-        check_runs(node)
         model = node.model
         self.node_id = node.id
         self.kind = model.kind
@@ -59,15 +52,21 @@ class OnnxModelRunner:
         `boxes`, and a model with both roles also gives `keypoints`. `boxes` holds the `boxes`
         value of each image of a top-down model: the model runs once for each present row with a valid
         crop. A row with no valid crop stays a padding row (skellyspecs ADR-2P5T), and so does a row
-        whose instance is not present by its crop score (skellyspecs ADR-7HRC). `timer` gets the
+        whose instance is not present by its crop score (skellyspecs ADR-7HRC). A one-subject model
+        (`kind` `one_subject`) takes no `boxes`, and gives one present row for each image
+        (skellyspecs ADR-Z80X). `timer` gets the
         spans `preprocess`, `inference` and `postprocess`.
         """
         detector = self.detectors[device]
         if self.kind == "object":
             return [self._object_rows(found) for found in detector.detect(images, timer=timer)]
-        rois = {(index, int(row)): value.boxes[row].tolist() for index, value in enumerate(boxes or ()) for row in np.flatnonzero(value.present)}
-        pairs = [pair for pair, roi in rois.items() if detector.has_crop(roi)]
-        found = detector.detect([images[index] for index, _ in pairs], [rois[pair] for pair in pairs], timer=timer)
+        if self.kind == "one_subject":
+            pairs = [(index, 0) for index in range(len(images))]
+            found = detector.detect(images, timer=timer)
+        else:
+            rois = {(index, int(row)): value.boxes[row].tolist() for index, value in enumerate(boxes or ()) for row in np.flatnonzero(value.present)}
+            pairs = [pair for pair, roi in rois.items() if detector.has_crop(roi)]
+            found = detector.detect([images[index] for index, _ in pairs], [rois[pair] for pair in pairs], timer=timer)
         values = [self.outputs_info["keypoints"].empty() for _ in images]
         for position, (index, row) in enumerate(pairs):
             if found.present is not None and not found.present[position]:
@@ -80,7 +79,7 @@ class OnnxModelRunner:
                 value.side[row] = self.sides[found.classes[position]]
             value.score[row] = found.scores[position]
             value.raw_score[row] = found.raw_scores[position]
-            value.instance_score[row] = boxes[index].instance_score[row]
+            value.instance_score[row] = 1.0 if self.kind == "one_subject" else boxes[index].instance_score[row]
             value.present[row] = True
         return [{"keypoints": value} for value in values]
 

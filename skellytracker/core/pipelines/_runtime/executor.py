@@ -55,7 +55,11 @@ from skellytracker.core.pipelines._runtime.resolve import (
     ResolvedPipeline,
     resolve_changed_params,
 )
-from skellytracker.core.pipelines.canonical import to_canonical, to_hand_keypoints
+from skellytracker.core.pipelines.canonical import (
+    named_keypoints,
+    to_canonical,
+    to_hand_keypoints,
+)
 from skellytracker.core.pipelines.config import PipelineConfig, written_form
 from skellytracker.core.pipelines.node_types import BY_TYPE
 from skellytracker.core.pipelines.params import FRAME, RESERVED_NODE_ID
@@ -104,6 +108,8 @@ def deliver(
     """
     if name == "hands":  # the canonical form, with the side and the track id of each row
         return to_hand_keypoints(value, info.groups, user_root=user_root)
+    if name == "keypoints":  # the names of the model, with no canonical form
+        return named_keypoints(value, info.groups)
     if info.port_type == "keypoints":
         return to_canonical(value, info.groups, user_root=user_root)
     source = info.instance_source.partition("@")[0]
@@ -218,9 +224,6 @@ class Executor:
 
         # The start checks of the models, and the devices.
         models = [node for node in resolved.nodes.values() if node.type == "onnx_model"]
-        for node in models:
-            if node.id in self.runs:
-                onnx_model.check_runs(node)
         self.plans = {node.id: sessions.node_plan(node, execution_provider, ep_options, device) for node in models}
         sessions.check_dependencies(resolved, self.order, self.plans)
         running_plans = [self.plans[node_id] for node_id in self.order if node_id in self.plans]

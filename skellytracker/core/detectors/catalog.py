@@ -266,7 +266,7 @@ def text_or(value: Any, default: str) -> str:
     return value if isinstance(value, str) and value else default
 
 
-def _read_sidecar(path: Path, top: dict[Any, Any], data: bytes, root: Path, schemas: LandmarkSchemaRegistry, is_package_root: bool) -> _Sidecar:
+def _read_sidecar(path: Path, top: dict[Any, Any], data: bytes, root: Path, schemas: LandmarkSchemaRegistry, user_root: Path, is_package_root: bool) -> _Sidecar:
     source = top.get("source") if isinstance(top.get("source"), dict) else {}
     source_name = text_or(source.get("name"), "unknown")
     found = _Sidecar(
@@ -281,7 +281,7 @@ def _read_sidecar(path: Path, top: dict[Any, Any], data: bytes, root: Path, sche
         found.reason = f"the source name `{RESERVED_SOURCE}` is reserved for the package root; this sidecar is in {root}"
         return found
     try:
-        found.model = load_sidecar(path, root, landmark_schemas=schemas)
+        found.model = load_sidecar(path, root, user_root, landmark_schemas=schemas)
     except SidecarError as exc:
         found.reason = str(exc)
         return found
@@ -333,7 +333,7 @@ def scan_sidecar_roots(
         if not root.is_dir():
             continue
         for path, top, data in discover_sidecars(root):
-            found = _read_sidecar(path, top, data, root, schemas, is_package_root=root == lexical_path(package_root))
+            found = _read_sidecar(path, top, data, root, schemas, user, is_package_root=root == lexical_path(package_root))
             found.source, found.channel = source_name, channel
             by_version.setdefault((found.key, found.version), []).append(found)
 

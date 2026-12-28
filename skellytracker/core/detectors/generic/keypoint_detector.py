@@ -9,6 +9,9 @@ import numpy as np
 
 from skellytracker.core.detectors.generic.inference import GenericDetector
 from skellytracker.core.detectors.generic.overlay import OverlayGroup, overlay_groups
+from skellytracker.core.detectors.processing.post.keypoint_decode_heatmap import (
+    decode_heatmap,
+)
 from skellytracker.core.detectors.processing.post.keypoint_decode_simcc import (
     decode_simcc,
 )
@@ -89,8 +92,8 @@ class GenericKeypointDetector(GenericDetector):
         if keypoint.decode.method == "coordinate" and keypoint.estimator_type == "bottom_up":
             raise ValueError("this release has no decode for keypoint.decode.method: coordinate of a bottom_up model")
         self.sidecar.artifact(self.size, self.precision)  # an unknown size or precision is an error
-        if keypoint.decode.method == "coordinate":
-            return  # a keypoint has no score source, so a size has no score map (V-post.keypoint.score_map-6)
+        if keypoint.decode.method != "simcc":
+            return  # only a size of a simcc model has a score map (V-post.keypoint.score_map-6)
         score_map = self.sidecar.sizes[self.size].score_map
         if score_map is None:
             raise ValueError(f"the size {self.size!r} of {self.sidecar.model_id} has no score_map (V-post.keypoint.score_map-1)")
@@ -152,17 +155,21 @@ class GenericKeypointDetector(GenericDetector):
         if not geometries:
             source, decoded_scores = np.zeros((0, count, 2)), np.zeros((0, count), np.float32)
         else:
-            simcc = {
-                spec.semantic: np.moveaxis(outputs[spec.name], spec.keypoint_axis, 1)
-                for spec in self.sidecar.outputs if spec.semantic in ("simcc_x", "simcc_y")
+            raw = {
+                spec.semantic: outputs[spec.name] if spec.keypoint_axis is None else np.moveaxis(outputs[spec.name], spec.keypoint_axis, 1)
+                for spec in self.sidecar.outputs
             }
-            decoded = decode_simcc(simcc["simcc_x"], simcc["simcc_y"], geometries[0].input_size)
+            if keypoint.decode.method == "heatmap":
+                decoded = decode_heatmap(raw["heatmap"], raw.get("keypoint_offsets"), keypoint.decode)
+            else:
+                decoded = decode_simcc(raw["simcc_x"], raw["simcc_y"], geometries[0].input_size)
             source = np.stack([resize_inverse(decoded["keypoints"][index], geometry) for index, geometry in enumerate(geometries)])
             if keypoint.decode.clamp_keypoints:
                 source = np.stack([clamp(points, geometry.src_w, geometry.src_h) for points, geometry in zip(source, geometries, strict=True)])
             decoded_scores = decoded["scores"]
         points, raw_scores, present, classes = _instances(self.sidecar, outputs, source, decoded_scores)
-        scores = map_scores(raw_scores, self.sidecar.sizes[self.size].score_map, self.sidecar.point_groups)
+        score_map = self.sidecar.sizes[self.size].score_map
+        scores = raw_scores if score_map is None else map_scores(raw_scores, score_map, self.sidecar.point_groups)
         derived, derived_scores = derived_points(points, scores, keypoint.point_names, keypoint.derived_points, present=raw_scores > 0)
         return KeypointDetections(points, scores, derived, derived_scores, raw_scores, present=present, classes=classes)
 

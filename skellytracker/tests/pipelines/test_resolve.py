@@ -421,11 +421,6 @@ def test_a_key_that_the_catalog_does_not_have_is_an_error_that_names_the_node_an
 
 def test_a_model_that_the_generic_detectors_do_not_run_is_an_error_that_names_the_node(tmp_path: Path) -> None:
     root = write_models(tmp_path / "user")
-    bottom_up = keypoint_sidecar()
-    bottom_up["keypoint"]["estimator_type"] = "bottom_up"
-    write_sidecar(root, bottom_up)
-    with pytest.raises(ValueError, match="^body: this release does not run .*post.keypoint.bottom_up"):
-        resolve(config_of(detector_pipeline()), root)
     broken = keypoint_sidecar()
     del broken["keypoint"]["geometry"]
     write_sidecar(root, broken)

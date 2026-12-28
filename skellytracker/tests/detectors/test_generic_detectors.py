@@ -464,8 +464,9 @@ def test_the_overlay_groups_come_from_the_parts_and_the_skeleton(root: Path) -> 
 
 
 def test_a_sidecar_with_a_section_that_the_package_does_not_run_gives_no_detector(root: Path) -> None:
-    put(root, changed(keypoint_sidecar(), {"keypoint.estimator_type": "bottom_up"}), b"no graph")
-    with pytest.raises(DetectorUnavailableError, match="post.keypoint.bottom_up"):
+    write_yaml(root / "landmark_schemas" / "Demo17.yaml", {"name": "Demo17", "source": "test", "groups": [{"name": "body", "points": [f"p{index}" for index in range(17)]}]})
+    put(root, BASES["instance"](), b"no graph")
+    with pytest.raises(DetectorUnavailableError, match="post.keypoint.decode.coordinate"):
         create_onnx_detector(KEYPOINT_KEY, execution_provider="cpu", user_root=root)
 
 

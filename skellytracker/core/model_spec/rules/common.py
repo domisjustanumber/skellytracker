@@ -263,8 +263,8 @@ def check_license(view: SidecarView) -> None:
         view.fail(rule + "1", "license must have model and training_data, and training_data_unknown_reason only when training_data is unknown")
     if "model" in block:
         _check_license_object(view, block["model"], "license.model")
-        if as_dict(block["model"]).get("id") == "unknown":
-            view.fail(rule + "5", "license.model.id must not be unknown")
+        if as_dict(block["model"]).get("id") == "unknown" and not view.in_user_root:
+            view.fail(rule + "5", "license.model.id must not be unknown, except in a sidecar of the user root")
     if "training_data" not in block:
         return
     if unknown:

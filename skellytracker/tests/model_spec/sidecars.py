@@ -195,6 +195,22 @@ def coordinate_keypoint_detector() -> dict[str, Any]:
     return sidecar
 
 
+def heatmap_keypoint_detector() -> dict[str, Any]:
+    """A keypoint detector for the full image, with one subject and no boxes: the form of a DeepLabCut model."""
+    sidecar = simcc_keypoint_detector()
+    sidecar["input"]["resize"] = {"method": "letterbox", "pad_position": "top_left", "rounding": "half_up", "pad_value": 0}
+    sidecar["outputs"] = [
+        {"name": "heatmap", "dtype": {"fp32": "float32"}, "shape": [-1, 3, -1, -1], "semantic": "heatmap"},
+        {"name": "locref", "dtype": {"fp32": "float32"}, "shape": [-1, 6, -1, -1], "semantic": "keypoint_offsets"},
+    ]
+    sidecar["keypoint"].update(
+        estimator_type="bottom_up",
+        decode={"method": "heatmap", "score_activation": "sigmoid", "stride": 8, "cell_offset": 0.5, "refinement": "offsets", "offset_scale": 7.2801},
+    )
+    sidecar["sizes"] = {"m": _size("demo-body", "m", 32, 32, [[3, 3, 5, 5], [3, 6, 5, 5]])}
+    return sidecar
+
+
 def with_crop_outputs(sidecar: dict[str, Any], size: str) -> dict[str, Any]:
     """Add the outputs `crop_score` and `binary_class` to a top-down `sidecar`, with the field that each needs. Return `sidecar`."""
     sidecar["outputs"] += [
@@ -214,6 +230,7 @@ BASES = {
     "instance": instance_pose_detector,
     "simcc": simcc_keypoint_detector,
     "coordinate": coordinate_keypoint_detector,
+    "heatmap": heatmap_keypoint_detector,
 }
 MISSING = object()
 

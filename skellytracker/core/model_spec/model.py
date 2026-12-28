@@ -149,7 +149,7 @@ class PackedKeypointsSpec(SpecModel):
 class OutputSpec(SpecModel):
     """One ONNX output tensor.
 
-    `keypoint_axis` is 1 for `simcc_x`, `simcc_y` and `keypoint_coordinates` when the sidecar omits
+    `keypoint_axis` is 1 for `simcc_x`, `simcc_y`, `keypoint_coordinates` and `heatmap` when the sidecar omits
     it. `class_axis` is -1 for `class_logits` when the sidecar omits it. An absent `keypoint_count`
     means `len(keypoint.point_names)`.
     """
@@ -159,7 +159,7 @@ class OutputSpec(SpecModel):
     shape: list[int] | None = None
     semantic: Literal[
         "packed_detections", "boxes", "scores", "class_logits",
-        "simcc_x", "simcc_y", "keypoint_coordinates", "instance_keypoints", "crop_score", "binary_class",
+        "simcc_x", "simcc_y", "keypoint_coordinates", "instance_keypoints", "heatmap", "keypoint_offsets", "crop_score", "binary_class",
     ]
     fields: list[str] | None = None
     class_axis: int | None = None
@@ -173,7 +173,7 @@ class OutputSpec(SpecModel):
         if not isinstance(data, dict):
             return data
         data, semantic = dict(data), data.get("semantic")
-        if semantic in ("simcc_x", "simcc_y", "keypoint_coordinates"):
+        if semantic in ("simcc_x", "simcc_y", "keypoint_coordinates", "heatmap"):
             data.setdefault("keypoint_axis", 1)
         if semantic == "class_logits":
             data.setdefault("class_axis", -1)
@@ -249,13 +249,19 @@ class KeypointDecodeSpec(SpecModel):
     Packed keypoints use `object.decode.box_space`, and have no `coordinate_space`. With
     `clamp_keypoints`, the host clamps each unprojected keypoint to the source image.
     `min_crop_score` is the threshold of the output `crop_score`: a sidecar has the two or none.
+    The fields from `score_activation` are for `heatmap` only.
     """
 
-    method: Literal["simcc", "coordinate"]
+    method: Literal["simcc", "coordinate", "heatmap"]
     depth_unit: Literal["m", "mm", "pixel"] | None = None
     coordinate_space: CoordinateSpace | None = None
     clamp_keypoints: bool = False
     min_crop_score: float | None = None
+    score_activation: Literal["none", "sigmoid"] | None = None
+    stride: float | None = None
+    cell_offset: float | None = None
+    refinement: Literal["none", "offsets"] | None = None
+    offset_scale: float | None = None
 
 
 class BinaryClassSpec(SpecModel):

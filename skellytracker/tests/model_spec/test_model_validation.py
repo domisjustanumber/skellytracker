@@ -33,6 +33,7 @@ RELATIVE_PATHS = {
     "instance": "detectors/keypoint_detectors/demo/body/demo-body.yaml",
     "simcc": "detectors/keypoint_detectors/demo/body/demo-body.yaml",
     "coordinate": "detectors/keypoint_detectors/demo/body/demo-body.yaml",
+    "heatmap": "detectors/keypoint_detectors/demo/body/demo-body.yaml",
 }
 
 
@@ -221,7 +222,7 @@ CASES: list[tuple[str, str, dict[str, Any]]] = [
     ("V-post.keypoint.schema-1", "simcc", {"keypoint.geometry": MISSING}),
     ("V-post.keypoint.schema-1", "simcc", {"keypoint": MISSING}),
     ("V-post.keypoint.schema-3", "simcc", {"keypoint.estimator_type": "top_down_single_person"}),
-    ("V-post.keypoint.schema-3", "simcc", {"keypoint.decode.method": "heatmap"}),
+    ("V-post.keypoint.schema-3", "simcc", {"keypoint.decode.method": "peaks"}),
     ("V-post.keypoint.schema-4", "simcc", {"keypoint.point_names": ["a", "b", "a"]}),
     ("V-post.keypoint.schema-5", "simcc", {"keypoint.skeletons.0.edges": [["a", "z"]]}),
     ("V-post.keypoint.schema-5", "simcc", {"keypoint.skeletons": [{"name": "chain", "edges": []}, {"name": "chain", "edges": []}]}),
@@ -249,6 +250,18 @@ CASES: list[tuple[str, str, dict[str, Any]]] = [
     ("V-post.keypoint.schema-13", "packed", {"keypoint.decode.clamp_keypoints": True, "input.resize": {"method": "fit"}}),
     ("V-post.keypoint.decode.coordinate-1", "simcc", {"keypoint.decode.coordinate_space": "pixel"}),
     ("V-post.keypoint.decode.coordinate-1", "instance", {"keypoint.decode.coordinate_space": "source"}),
+    ("V-post.keypoint.decode.heatmap-1", "heatmap", {"keypoint.decode.stride": MISSING}),
+    ("V-post.keypoint.decode.heatmap-1", "simcc", {"keypoint.decode.stride": 8}),
+    ("V-post.keypoint.decode.heatmap-2", "heatmap", {"keypoint.decode.stride": True}),
+    ("V-post.keypoint.decode.heatmap-2", "heatmap", {"keypoint.decode.cell_offset": 1}),
+    ("V-post.keypoint.decode.heatmap-2", "heatmap", {"keypoint.decode.score_activation": "softmax"}),
+    ("V-post.keypoint.decode.heatmap-3", "heatmap", {"keypoint.decode.offset_scale": MISSING}),
+    ("V-post.keypoint.decode.heatmap-3", "heatmap", {"keypoint.decode.offset_scale": 0}),
+    ("V-post.keypoint.decode.heatmap-4", "heatmap", {"keypoint.decode.refinement": "none", "keypoint.decode.offset_scale": MISSING}),
+    ("V-post.keypoint.decode.heatmap-4", "heatmap", {"keypoint.geometry": "3d", "keypoint.decode.depth_unit": "mm"}),
+    ("V-post.keypoint.decode.heatmap-5", "heatmap", {"outputs.1.shape": [-1, 3, -1, -1]}),
+    ("V-post.keypoint.decode.heatmap-5", "heatmap", {"outputs.0.shape": [-1, 3, -1]}),
+    ("V-post.keypoint.decode.heatmap-6", "heatmap", {"role": ["object_detector", "keypoint_detector"]}),
     # post.keypoint.score_map
     ("V-post.keypoint.score_map-1", "simcc", {"sizes.m.score_map": MISSING}),
     ("V-post.keypoint.score_map-2", "simcc", {"sizes.m.score_map": "logistic"}),

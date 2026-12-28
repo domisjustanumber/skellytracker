@@ -10,6 +10,7 @@ import pytest
 from skellytracker.core.detectors.generic import create_onnx_detector
 from skellytracker.core.pipelines import (
     Frame,
+    check_pipeline,
     load_pipeline,
     start_pipeline,
 )
@@ -19,6 +20,7 @@ from skellytracker.core.pipelines._runtime.onnx_model import (
 from skellytracker.core.pipelines._runtime.resolve import resolve
 from skellytracker.core.pipelines.config import PipelineConfig
 from skellytracker.core.pipelines.values import InstanceBoxes
+from skellytracker.core.tracker.tracker_presets import pipeline_point_metadata
 from skellytracker.tests.detectors.onnx_models import (
     coordinate_model,
     keypoint_model,
@@ -127,6 +129,33 @@ def test_a_model_with_both_roles_gives_boxes_and_keypoints_with_the_same_rows_in
     _, points = one_pose_frame(max_instances=4, keypoint_decode={"clamp_keypoints": True})
     np.testing.assert_allclose(points.xy[1], [[60, 52], [64, 60], [0, 64]])
     np.testing.assert_allclose(points.score[1], [0.9, 0.4, 0.3], rtol=1e-6)
+
+
+def test_a_heatmap_model_with_one_subject_takes_the_full_image_and_gives_the_output_keypoints(root: Path) -> None:
+    """A DeepLabCut model: no box, one present row, and the point names of the model."""
+    heatmap, locref = np.full((1, 3, 5, 5), -9, np.float32), np.zeros((1, 6, 5, 5), np.float32)
+    heatmap[0, 0, 1, 2], heatmap[0, 1, 4, 4], heatmap[0, 2, 0, 0] = 3, 2, -1  # (row, column) of the points a, b and c
+    locref[0, 0, 1, 2] = 0.5
+    sidecar = BASES["heatmap"]()
+    sidecar["license"]["model"] = {"id": "unknown", "unknown_reason": "The user gave none."}  # a model of the user root
+    write_sidecar(root, sidecar, tiny_model([3, 3, 32, 32], {"heatmap": heatmap, "locref": locref}))
+    pipeline = pose_pipeline(size="m")
+    pipeline["outputs"] = {"keypoints": "body.keypoints"}
+    config = load_pipeline(pipeline, user_root=root)
+    schema = check_pipeline(config, user_root=root).output_schema["keypoints"]
+    assert schema["max_instances"] == 1 and schema["point_names"] == ["body/a", "body/b", "body/c"]
+    with start_pipeline(config, camera_ids=[0, 1], running_mode="video", user_root=root) as run:
+        found = run.process_batch({camera: Frame(image(1, 64, 64), 0, 0) for camera in (0, 1)})
+    for camera in (0, 1):
+        points = found[camera]["keypoints"]
+        assert points.present.tolist() == [True] and points.instance_score.tolist() == [1.0]
+        # The 64 x 64 image is two times the model input: (2.5 * 8 + 0.5 * 7.2801) * 2 = 47.2801.
+        np.testing.assert_allclose(points.xy, [[[47.2801, 24], [72, 72], [8, 8]]], rtol=1e-6)
+        np.testing.assert_allclose(points.score, [[1 / (1 + np.exp(-value)) for value in (3, 2, -1)]], rtol=1e-6)
+    metadata = pipeline_point_metadata(pipeline, user_root=root)
+    assert metadata.keypoint_names == ("a", "b", "c") and metadata.connections == (("a", "b"), ("b", "c"))
+    with pytest.raises(ValueError, match="^V-node.onnx_model-5: body: max_instances 2 .*limit 1"):
+        load_pipeline({**pipeline, "nodes": pose_pipeline(size="m", max_instances=2)["nodes"]}, user_root=root)
 
 
 def test_a_top_down_model_gives_row_i_from_box_row_i_with_the_instance_score_of_the_box_and_no_score_threshold(root: Path) -> None:

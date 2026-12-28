@@ -23,7 +23,6 @@ def unimplemented_sections(model: SidecarSpec) -> tuple[str, ...]:
     uses = {
         "post.keypoint.decode.coordinate": not single_person
         and ("keypoint_coordinates" in semantics or (coordinate and (not packed or keypoint.geometry == "3d"))),
-        "post.keypoint.bottom_up": "instance_keypoints" in semantics
-        or (keypoint is not None and keypoint.estimator_type == "bottom_up" and not packed),
+        "post.keypoint.bottom_up": "instance_keypoints" in semantics,
     }
     return tuple(section for section, used in uses.items() if used)

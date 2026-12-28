@@ -205,6 +205,16 @@ def to_canonical(
     )
 
 
+def named_keypoints(keypoints_value: InstanceKeypoints, groups: Sequence[Group]) -> CanonicalKeypoints:
+    """Return the delivered value of the output `keypoints`: each point with the name that the port gives it (skellyspecs ADR-Z80X)."""
+    value = keypoints_value
+    # Copies, as in `to_canonical`.
+    return CanonicalKeypoints(
+        value.point_names, value.xy.copy(), value.score.copy(), tuple(groups), value.present.copy(), value.instance_score.copy(),
+        None if value.z is None else value.z.copy(),
+    )
+
+
 def to_hand_keypoints(
     keypoints_value: InstanceKeypoints, groups: Sequence[Group | Mapping[str, Any]], *, user_root: Path | None = None
 ) -> HandKeypoints:

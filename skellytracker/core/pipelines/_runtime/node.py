@@ -213,7 +213,10 @@ class OnnxModelNode(NodeKind):
         if keypoint is not None:  # also a one-stage model: its keypoint rows are its own `boxes` rows
             if keypoint.landmark_schema not in registry:
                 raise ValueError(f"{node.id}: the landmark schema {keypoint.landmark_schema!r} is not in the registry")
-            boxes = outputs["boxes"] if "boxes" in outputs else inputs["boxes"]
+            if model.kind == "one_subject":  # the node makes the one row itself
+                boxes = PortInfo("boxes", max_instances=1, instance_source=node.id)
+            else:
+                boxes = outputs["boxes"] if "boxes" in outputs else inputs["boxes"]
             outputs["keypoints"] = keypoint_port_info(
                 node.id, keypoint, registry[keypoint.landmark_schema], boxes, sided=node.params.side_from_class is not None,
             )

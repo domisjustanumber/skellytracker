@@ -17,6 +17,8 @@ from skellytracker.core.data_primitives.tracked_hand import TrackedHand
 from skellytracker.core.io.tracker_profiles import tracker_profile
 
 HAND_SIDES = ("left", "right")
+DLC_STAGE_PATH = ("dlc_keypoints",)
+"""The stage of the preset `dlc`: the points of a model, with no anatomy."""
 
 
 @dataclass(frozen=True)
@@ -25,7 +27,7 @@ class ObservationLayout:
 
     preset: str
     gives: tuple[str, ...]
-    """Of `body`, `hands` and `face`. A point of the preset that the pipeline does not find is missing on each frame."""
+    """Of `body`, `hands` and `face`, or only `points` for the preset `dlc`. A point of the preset that the pipeline does not find is missing on each frame."""
 
 
 def observation_layout(output_schema: Mapping[str, Mapping[str, Any]]) -> ObservationLayout:
@@ -42,7 +44,17 @@ def observation_layout(output_schema: Mapping[str, Mapping[str, Any]]) -> Observ
         if not output_schema["hands"]["tracked"]:
             raise ValueError("The output hands has no track ids. Put an associate node before it.")
         return ObservationLayout("mediapipe_hands", ("hands",))
-    raise ValueError("The pipeline gives no points. Connect a wholebody, a holistic or a hands output.")
+    if "keypoints" in output_schema:
+        return ObservationLayout("dlc", ("points",))
+    raise ValueError("The pipeline gives no points. Connect a wholebody, a holistic, a hands or a keypoints output.")
+
+
+@cache
+def model_point_names(pipeline_names: tuple[str, ...]) -> tuple[str, ...]:
+    """The names of the output `keypoints` as the model gives them: without the group, unless two groups have the same name."""
+    names = tuple(name.split("/", 1)[1] for name in pipeline_names)
+    return names if len(set(names)) == len(names) else pipeline_names
+
 
 # RTMW numbers the joints of each finger from its base. MediaPipe names them.
 _RTMW_FINGERS = {
@@ -84,7 +96,7 @@ def _stage_keypoints(value: Any, names: tuple[str, ...], preset: str, min_score:
     """Row 0, the one person, in the legacy names. A missing point is NaN with visibility 0."""
     if not value.present[0]:
         return Keypoints(names=names, xyz=np.full((len(names), 3), np.nan), visibility=np.zeros(len(names)))
-    rows = _selection(names, tuple(value.point_names), preset)
+    rows = np.arange(len(names)) if preset == "dlc" else _selection(names, tuple(value.point_names), preset)
     depth = np.zeros(len(names)) if value.z is None else value.z[0][rows]
     xyz = np.column_stack([value.xy[0][rows], depth]).astype(np.float64)
     visibility = value.score[0][rows].astype(np.float64)
@@ -109,6 +121,10 @@ def stages_from_result(result: Mapping[str, Any], preset: str, min_score: float)
     """One camera's pipeline result as the stages that the `Tracker` preset gives."""
     if preset == "mediapipe_hands":
         return {"hands": _hands_stage(result["hands"])}
+    if preset == "dlc":
+        value = result["keypoints"]
+        points = _stage_keypoints(value, model_point_names(tuple(value.point_names)), preset, min_score)
+        return {DLC_STAGE_PATH[0]: StageObservation(name=DLC_STAGE_PATH[0], keypoints=points)}
     names = tracker_profile(preset).keypoint_names
     if preset == "mediapipe":
         return {"body": StageObservation(name="body", keypoints=_stage_keypoints(result["holistic"], names, preset, 0.0))}

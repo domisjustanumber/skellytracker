@@ -84,7 +84,8 @@ class ResolvedModel:
     `decode` is `object.decode` of the sidecar with the changes of `object_decode`. It is None for a
     keypoint model. `sidecar` has the changes of `keypoint_decode` in its `keypoint.decode`.
     `precisions` are the precisions of the size. `kind` is `object` for each model
-    with the role `object_detector`, also for a one-stage model with both roles.
+    with the role `object_detector`, also for a one-stage model with both roles. It is `one_subject`
+    for a `bottom_up` keypoint model with no boxes.
     """
 
     entry: DetectorEntry
@@ -93,7 +94,7 @@ class ResolvedModel:
     version: str | None
     sidecar_sha256: str
     size: str
-    kind: Literal["object", "top_down", "bottom_up"]
+    kind: Literal["object", "top_down", "one_subject"]
     decode: ObjectDecodeSpec | None
     precisions: tuple[str, ...]
 
@@ -260,8 +261,12 @@ class _Resolver:
                 limit = rows if rows > 0 else None
             if limit is not None and params.max_instances > limit:
                 raise ValueError(f"{rule}5: {node.id}: max_instances {params.max_instances} is more than the limit {limit} of {params.key}")
+        elif takes_boxes:
+            kind = "top_down"
         else:
-            kind = "bottom_up" if sidecar.keypoint.estimator_type == "bottom_up" else "top_down"
+            kind = "one_subject"
+            if params.max_instances > 1:
+                raise ValueError(f"{rule}5: {node.id}: max_instances {params.max_instances} is more than the limit 1 of {params.key}")
 
         cache = HashCache()
         entry = sidecar_entry(found, cache)
@@ -288,7 +293,7 @@ class _Resolver:
         # The changed block must pass the rules and the model of the sidecar spec, as the block of a sidecar does.
         resolved = copy.deepcopy(resolve_sidecar_composition(found.path, found.root))
         resolved["object"]["decode"] = _merge(resolved["object"]["decode"], changes)
-        if failures := check_sidecar(resolved, in_examples=is_in_examples(found.path)):
+        if failures := check_sidecar(resolved, in_examples=is_in_examples(found.path), in_user_root=found.root == self.user_root):
             raise ValueError(rule + "; ".join(str(failure) for failure in failures))
         try:
             return ObjectDecodeSpec.model_validate(resolved["object"]["decode"])
@@ -305,7 +310,7 @@ class _Resolver:
         # The changed block must pass the rules of the sidecar spec, as the block of a sidecar does (V-post.keypoint.schema-13).
         resolved = copy.deepcopy(resolve_sidecar_composition(found.path, found.root))
         resolved["keypoint"]["decode"] = {**resolved["keypoint"]["decode"], **changes}
-        if failures := check_sidecar(resolved, in_examples=is_in_examples(found.path)):
+        if failures := check_sidecar(resolved, in_examples=is_in_examples(found.path), in_user_root=found.root == self.user_root):
             raise ValueError(rule + "; ".join(str(failure) for failure in failures))
         keypoint = sidecar.keypoint.model_copy(update={"decode": sidecar.keypoint.decode.model_copy(update=changes)})
         return sidecar.model_copy(update={"keypoint": keypoint})
@@ -468,11 +473,16 @@ class _Resolver:
                         )
                         for group in info.groups if group.landmark_schema is None
                     ]
-                plan = canonical._plan(info.groups, info.point_names, self.user_root)
-                entry["point_names"] = list(plan.names)
+                if name == "keypoints":  # the names of the model, with no canonical form
+                    names, groups, edges = info.point_names, info.groups, info.edges
+                else:
+                    plan = canonical._plan(info.groups, info.point_names, self.user_root)
+                    names, groups = plan.names, plan.groups
+                    edges = canonical.canonical_edges(info.groups, info.point_names, info.edges, self.user_root)
+                entry["point_names"] = list(names)
                 entry["groups"] = [
                     {"name": group.name, "start": group.start, "count": group.count, "landmark_schema": group.landmark_schema}
-                    for group in plan.groups
+                    for group in groups
                 ]
                 entry["geometry"] = info.geometry
                 if info.geometry == "3d":
@@ -482,7 +492,7 @@ class _Resolver:
                 entry["class_names"] = None if info.class_names is None else list(info.class_names)
             entry.update(max_instances=info.max_instances, tracked=info.tracked, instance_source=info.instance_source)
             if info.port_type == "keypoints":
-                entry["edges"] = [list(edge) for edge in canonical.canonical_edges(info.groups, info.point_names, info.edges, self.user_root)]
+                entry["edges"] = [list(edge) for edge in edges]
             schema[name] = entry
         return schema
 

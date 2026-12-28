@@ -259,6 +259,17 @@ def simcc_runner(function: Any, case: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+def heatmap_runner(function: Any, case: dict[str, Any]) -> dict[str, Any]:
+    from skellytracker.core.model_spec.model import KeypointDecodeSpec
+
+    offsets = case["input"].get("keypoint_offsets")
+    result = function(
+        np.asarray(case["input"]["heatmap"], dtype=np.float32), None if offsets is None else np.asarray(offsets, dtype=np.float32),
+        KeypointDecodeSpec(method="heatmap", **case["params"]),
+    )
+    return {"cells": result["cells"].tolist(), "keypoints": result["keypoints"].tolist(), "scores": result["scores"].astype(np.float64).tolist()}
+
+
 def score_map_runner(function: Any, case: dict[str, Any]) -> dict[str, Any] | None:
     """Run `map_scores` on a numeric case of `post.keypoint.score_map`, with the block as a `ScoreMapSpec`."""
     from skellytracker.core.model_spec.model import ScoreMapSpec
@@ -998,6 +1009,9 @@ RUNNERS: dict[str, tuple[tuple[str, str, Runner], ...]] = {
     ),
     "post.keypoint.decode.simcc": (
         (f"{POST}.keypoint_decode_simcc", "decode_simcc", simcc_runner),
+    ),
+    "post.keypoint.decode.heatmap": (
+        (f"{POST}.keypoint_decode_heatmap", "decode_heatmap", heatmap_runner),
     ),
     "post.keypoint.decode.coordinate": (
         ("skellytracker.core.detectors.generic.keypoint_detector", "GenericKeypointDetector", coordinate_decode_runner),

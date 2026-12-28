@@ -42,11 +42,13 @@ class SidecarView:
         relative_path: str | None,
         landmark_schemas: Mapping[str, LandmarkSchema] | None,
         in_examples: bool,
+        in_user_root: bool = False,
     ) -> None:
         self.sidecar = sidecar
         self.relative_path = relative_path
         self.landmark_schemas = landmark_schemas
         self.in_examples = in_examples
+        self.in_user_root = in_user_root
         self.failures: list[Failure] = []
 
         self.roles = as_texts(sidecar.get("role")) or []

@@ -48,7 +48,7 @@ RESERVED_NODE_ID = "pipeline"
 FRAME = "frame"
 FRAME_PORTS = {"image": "image"}
 # The keys of the `outputs` block and the port type of each (pipeline.outputs, V-pipeline.outputs-1 and -4).
-OUTPUT_TYPES = {"wholebody": "keypoints", "holistic": "keypoints", "hands": "keypoints", "boxes": "boxes"}
+OUTPUT_TYPES = {"wholebody": "keypoints", "holistic": "keypoints", "hands": "keypoints", "keypoints": "keypoints", "boxes": "boxes"}
 # The input name of a variadic node in the reference model. Its `inputs` is a list.
 VARIADIC = "*"
 # The optional inputs of `merge`: each part joins `body` and gives the group of its name (ADR-9HTX item 11).
