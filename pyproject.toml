@@ -76,6 +76,7 @@ dependencies = [
     "psutil==7.2.2 ; sys_platform == 'win32'",
     "packaging==26.3",
     "filelock>=4.0.8",
+    "skellylogs==0.2.0",
 ]
 requires-python = "==3.13.18"
 
@@ -221,6 +222,7 @@ skellytracker_blendshapes = "skellytracker.scripts.blendshapes_to_csv:main"
 skellytracker-eps = "skellytracker.core.eps.cli:main"
 
 [tool.uv.sources]
+skellylogs = { git = "https://github.com/freemocap/skellylogs", rev = "1c6d899c3ba130a7f91e078b17268fefc16af9fb" }
 skellytracker-rust = { path = "skellytracker-rust" }
 onnxruntime-ep-cuda13 = { index = "ort-cuda-13" }
 onnxruntime-ep-migraphx = { index = "amd-ort" }

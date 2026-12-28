@@ -20,13 +20,17 @@ daemonic worker process: it starts a child process. A worker thread can call it.
 `eps` that loads an EP library.
 """
 
+import faulthandler
 import logging
 import multiprocessing
 import os
 import signal
 import sys
+import tempfile
 import time
 from collections.abc import Callable, Sequence
+
+from skellylogs import Scrubber, child_stderr_to, excerpt
 
 from skellytracker.core.eps import _verify_child, local_results, store
 from skellytracker.core.eps.catalog import load_catalog
@@ -68,6 +72,8 @@ def child_failure_reason(exit_code: int | None, timeout: float = TIMEOUT_SECONDS
 
 def _child_main(target, args: tuple, connection) -> None:
     """The entry of each child of `spawn_child()`. On POSIX the child leads its own process group, so a stop gets its children too."""
+    if sys.stderr is not None:  # None in a program with no console
+        faulthandler.enable()  # the stack of a crash goes to the file of `spawn_child()`
     if os.name == "posix":
         os.setpgrp()
     target(*args, connection)
@@ -106,11 +112,32 @@ def spawn_child(target, args: tuple, *, timeout: float, grace: float = EXIT_GRAC
     `grace` s after its result when it does not exit. `problem` is a fixed code: None, `timed-out`, `cancelled`,
     `crashed` (an exit code that is not 0), `no-result` (exit code 0 and no result) or, with a result,
     `hung-at-exit` or `crashed`. A child that gave its result keeps it.
+
+    The error output of the child, also of the C++ libraries, goes to a temporary file. When the child has a problem
+    or its result has `ok` False, an excerpt of the file is one warning in the log. The result holds none of it.
     """
+    # A process that the child left can hold the file open on Windows
+    with tempfile.TemporaryDirectory(prefix="skellytracker-", ignore_cleanup_errors=True) as folder:
+        output = os.path.join(folder, "child.log")
+        result, problem, exit_code = _run(target, args, output, timeout, grace, cancel, progress)
+        if problem != "cancelled" and (problem or result.get("ok") is False):
+            try:
+                lines = excerpt(output, Scrubber.for_this_system())
+                if lines:
+                    logger.warning("The child process %s failed (%s, exit code %s). Its error output:\n%s", target.__module__,
+                                   problem or result.get("reason"), exit_code, "\n".join(lines))
+            except Exception as error:  # noqa: BLE001 - the log must not change the result of a check
+                logger.warning("The error output of a failed child process cannot be read: %s", type(error).__name__)
+    return result, problem, exit_code
+
+
+def _run(target, args: tuple, output: str, timeout: float, grace: float, cancel, progress) -> tuple[dict | None, str | None, int | None]:
+    """`spawn_child()` with the error output of the child in the file `output`."""
     context = multiprocessing.get_context("spawn")
     receiver, sender = context.Pipe(duplex=False)
     process = context.Process(target=_child_main, args=(target, args, sender))
-    process.start()
+    with child_stderr_to(output):
+        process.start()
     sender.close()
     started, result, done_at, problem, closed = time.monotonic(), None, None, None, False
     try:

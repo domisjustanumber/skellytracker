@@ -1036,6 +1036,14 @@ wheels = [
 ]
 
 [[package]]
+name = "skellylogs"
+version = "0.2.0"
+source = { git = "https://github.com/freemocap/skellylogs?rev=1c6d899c3ba130a7f91e078b17268fefc16af9fb#1c6d899c3ba130a7f91e078b17268fefc16af9fb" }
+dependencies = [
+    { name = "tqdm" },
+]
+
+[[package]]
 name = "skellytracker"
 source = { editable = "." }
 dependencies = [
@@ -1056,6 +1064,7 @@ dependencies = [
     { name = "pyyaml" },
     { name = "requests" },
     { name = "scipy" },
+    { name = "skellylogs" },
     { name = "tqdm" },
     { name = "windowsml", extra = ["with-ort"], marker = "sys_platform == 'win32'" },
 ]
@@ -1129,6 +1138,7 @@ requires-dist = [
     { name = "pyyaml", specifier = "==6.0.3" },
     { name = "requests", specifier = "==2.34.2" },
     { name = "scipy", specifier = "==1.18.1" },
+    { name = "skellylogs", git = "https://github.com/freemocap/skellylogs?rev=1c6d899c3ba130a7f91e078b17268fefc16af9fb" },
     { name = "tqdm", specifier = "==4.70.1" },
     { name = "windowsml", extras = ["with-ort"], marker = "sys_platform == 'win32'", specifier = "==2.6.74rc0" },
 ]

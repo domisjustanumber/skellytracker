@@ -5,6 +5,7 @@ import hashlib
 import logging
 import os
 import pickle
+import threading
 import time
 import types
 from typing import ClassVar
@@ -475,6 +476,41 @@ def test_the_intra_op_threads_of_a_gpu_session(gpu_host):
     for count, expected in ((None, 1), (0, 0), (4, 4)):
         eps.build_session(b"model", execution_provider="cuda", intra_op_num_threads=count)
         assert FakeSession.created[-1][0].intra_op_num_threads == expected
+
+
+def child_log(caplog, monkeypatch, tmp_path, target, *args, **options):
+    monkeypatch.setattr(verification.tempfile, "tempdir", str(tmp_path))
+    found = verification.spawn_child(target, args, **{"timeout": 60.0, **options})
+    assert not list(tmp_path.iterdir())  # the file is deleted in each case
+    return found, [record.getMessage() for record in caplog.records if record.name == verification.__name__]
+
+
+@pytest.mark.parametrize(("end", "problem", "extra"), [
+    ("crash", "crashed", "child_fakes.py"),  # the stack of the crash
+    ("hang", "hung-at-exit", ""),
+    ("error", None, ""),
+])
+def test_a_child_that_fails_gives_its_error_output_to_the_log(caplog, monkeypatch, tmp_path, end, problem, extra):
+    (_, found, _), logged = child_log(caplog, monkeypatch, tmp_path, child_fakes.library_text, end, grace=0.5)
+    assert found == problem and len(logged) == 1
+    assert "[E:onnxruntime] cannot open <home>" in logged[0] and extra in logged[0]
+
+
+def test_a_child_that_passes_or_is_cancelled_logs_nothing(caplog, monkeypatch, tmp_path):
+    assert child_log(caplog, monkeypatch, tmp_path, child_fakes.library_text, "pass") == (({"ok": True}, None, 0), [])
+    cancel = threading.Event()
+    cancel.set()
+    (_, problem, _), logged = child_log(caplog, monkeypatch, tmp_path, child_fakes.hang, cancel=cancel)
+    assert (problem, logged) == ("cancelled", [])
+
+
+def test_an_error_output_that_cannot_be_read_does_not_change_the_result(caplog, monkeypatch, tmp_path):
+    def broken(*args):
+        raise RuntimeError("no home folder")
+
+    monkeypatch.setattr(verification, "excerpt", broken)
+    found, logged = child_log(caplog, monkeypatch, tmp_path, child_fakes.library_text, "error")
+    assert found == ({"ok": False}, None, 0) and "RuntimeError" in logged[0]
 
 
 def exit_with_127(job, connection):
