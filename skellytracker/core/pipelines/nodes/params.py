@@ -575,8 +575,28 @@ class MergeParams(Strict):
 class OneEuroKeypointFilter(Strict):
     method: Literal["one_euro"] = param(description="The filter method.", set_during_run=False, source="KeypointSmoothingConfig.kind; ADR-HB6X")
     min_cutoff: float = param(1.0, description="one_euro: the minimum cutoff frequency, in Hz.", set_during_run=True, source="KeypointSmoothingConfig", gt=0.0)
-    beta: float = param(0.0, description="one_euro: the speed coefficient, in Hz per px/s.", set_during_run=True, source="KeypointSmoothingConfig", ge=0.0)
+    beta: float = param(
+        0.0, description="one_euro: the speed coefficient, in Hz per px/s, or in Hz per box size per second with `speed_unit: box`.",
+        set_during_run=True, source="KeypointSmoothingConfig", ge=0.0,
+    )
     d_cutoff: float = param(1.0, description="one_euro: the cutoff frequency of the derivative, in Hz.", set_during_run=True, source="KeypointSmoothingConfig", gt=0.0)
+    derivative_from: Literal["estimate", "input"] = param(
+        "estimate", description="one_euro: the previous value of the speed. `estimate`: the filtered estimate. `input`: the input position of the last detection.",
+        set_during_run=False, source="ADR-Z1QA",
+    )
+    speed_unit: Literal["px", "box"] = param(
+        "px", description="one_euro: the unit of the speed. `px`: pixels per second. `box`: box sizes per second, with the size of the row of the input `boxes`.",
+        set_during_run=False, source="ADR-Z1QA",
+    )
+
+    @model_serializer(mode="wrap")
+    def _no_default_speed_params(self, handler: Callable[[Any], dict[str, Any]]) -> dict[str, Any]:
+        """Leave out `derivative_from` and `speed_unit` with their defaults, so that the hashes of a pipeline from before the params stay (pipeline.file, Behaviour item 8)."""
+        data = handler(self)
+        for name, default in (("derivative_from", "estimate"), ("speed_unit", "px")):
+            if getattr(self, name) == default:
+                data.pop(name, None)
+        return data
 
 
 class KalmanKeypointFilter(Strict):
@@ -609,6 +629,18 @@ class SmoothKeypointsParams(Strict):
         None, description="Clear the filter state of a row after this many milliseconds with no valid point. Empty: no reset.",
         set_during_run=False, source="KeypointResetPolicyConfig", gt=0.0,
     )
+    filter_z: StrictBool = param(
+        False, description="Filter the z of each point as a third axis. `false`: the node does not filter z.",
+        set_during_run=False, source="ADR-Z1QA",
+    )
+
+    @model_serializer(mode="wrap")
+    def _no_default_filter_z(self, handler: Callable[[Any], dict[str, Any]]) -> dict[str, Any]:
+        """Leave out `filter_z: false`, so that the hashes of a pipeline from before the param stay (pipeline.file, Behaviour item 8)."""
+        data = handler(self)
+        if not self.filter_z:
+            data.pop("filter_z", None)
+        return data
 
 
 class OneEuroBoxFilter(Strict):

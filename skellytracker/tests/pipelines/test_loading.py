@@ -206,7 +206,8 @@ def test_the_resolved_export_holds_each_param_with_its_default() -> None:
     assert "size" not in holistic["params"] and holistic["params"]["max_instances"] == 1  # only the variant `body` takes `size`
     assert smooth["params"]["filter"] == {"method": "one_euro", "min_cutoff": 1.0, "beta": 0.0, "d_cutoff": 1.0} and smooth["params"]["max_gap_ms"] is None
     for node, model in zip(resolved["nodes"], load_pipeline(BASE).nodes, strict=True):
-        assert set(node["params"]) == set(type(model.params).model_fields) - ({"size"} if node is holistic else set())
+        # The default `filter_z: false` is absent, as the two defaults in `filter` (skellyspecs ADR-Z1QA).
+        assert set(node["params"]) == set(type(model.params).model_fields) - ({"size"} if node is holistic else {"filter_z"})
 
 
 def test_the_resolved_export_of_a_default_size_loads_again() -> None:

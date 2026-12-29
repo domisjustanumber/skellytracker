@@ -324,6 +324,7 @@ def coordinate_decode_runner(function: Any, case: dict[str, Any]) -> dict[str, A
     names = params.get("binary_class")
     semantics = ["keypoint_coordinates", *(["crop_score"] if "crop_score" in inp else []), *(["binary_class"] if names else [])]
     outputs = [OutputSpec(name=semantic, dtype={"fp32": "float32"}, semantic=semantic) for semantic in semantics]
+    outputs[0] = outputs[0].model_copy(update={"components": params.get("components")})
     decode = KeypointDecodeSpec(
         method="coordinate", **{key: params[key] for key in ("coordinate_space", "clamp_keypoints", "depth_unit", "min_crop_score") if key in params}
     )
@@ -885,6 +886,8 @@ def smooth_boxes_runner(function: Any, case: dict[str, Any]) -> dict[str, Any]:
 
 
 def smooth_keypoints_runner(function: Any, case: dict[str, Any]) -> dict[str, Any]:
+    import dataclasses
+
     from skellytracker.core.pipelines.nodes.params import SmoothKeypointsParams
 
     inp = case["input"]
@@ -894,8 +897,11 @@ def smooth_keypoints_runner(function: Any, case: dict[str, Any]) -> dict[str, An
     point_keys = [key for key in ("score", "raw_score", "z") if key in inp]
     shaped = next(frame for frame in frames if frame is not None)
     info = keypoints_info([f"g/p{column}" for column in range(len(shaped[0]))], len(shaped), geometry="3d" if "z" in inp else "2d")
+    if "z" in inp:
+        info = dataclasses.replace(info, depth_units=frozenset(inp.get("depth_units", ["pixel"])))
+    ports = {"keypoints": info, **({"boxes": boxes_info(len(shaped))} if "boxes" in inp else {})}
     stamps = inp.get("timestamps_ms") or [index * 1000.0 / inp.get("fps", 30.0) for index in range(len(frames))]
-    sibling(function, "output_info")("node", params, {"keypoints": info})
+    sibling(function, "output_info")("node", params, ports)
     state = None
     out: dict[str, list[Any]] = {key: [] for key in ("keypoints", *row_keys, *point_keys)}
     for index, frame in enumerate(frames):
@@ -907,7 +913,8 @@ def smooth_keypoints_runner(function: Any, case: dict[str, Any]) -> dict[str, An
             value = xy_keypoints(frame, inp["present"][index] if with_rows else valid, info)
             for key in (*row_keys, *point_keys):
                 getattr(value, key)[:] = inp[key][index]
-        result, state = function(params, {"keypoints": value}, state, node_frame(index, stamps[index], mode))
+        boxes = {"boxes": boxes_value(inp["boxes"][index], len(shaped))} if "boxes" in inp else {}
+        result, state = function(params, {"keypoints": value, **boxes}, state, node_frame(index, stamps[index], mode))
         ran = not (frame is None and state is None)  # before its first input, the node does not run
         result = result["keypoints"]
         for key, items in out.items():

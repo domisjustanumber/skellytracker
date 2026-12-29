@@ -140,7 +140,7 @@ def output_info(
     out = PortInfo(
         "keypoints", max_instances=body.max_instances, instance_source=body.instance_source, point_names=tuple(names),
         groups=tuple(groups), geometry=body.geometry, depth_unit=body.depth_unit, edges=tuple(edges), tracked=body.tracked,
-        sided=body.sided,
+        sided=body.sided, depth_units=frozenset().union(*(info.depth_units for info in inputs.values())),
     )
     return {"keypoints": out}, warnings
 

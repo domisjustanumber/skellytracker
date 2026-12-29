@@ -151,7 +151,9 @@ class OutputSpec(SpecModel):
 
     `keypoint_axis` is 1 for `simcc_x`, `simcc_y` and `keypoint_coordinates` when the sidecar omits
     it. `class_axis` is -1 for `class_logits` when the sidecar omits it. An absent `keypoint_count`
-    means `len(keypoint.point_names)`.
+    means `len(keypoint.point_names)`. `components` is only for `keypoint_coordinates`. It stays None
+    when the sidecar omits it: the last axis then has no checked size, and the host reads `x, y`, or
+    `x, y, z` of a `3d` model, at its first indices (skellyspecs ADR-4DET).
     """
 
     name: str
@@ -166,6 +168,7 @@ class OutputSpec(SpecModel):
     packed_keypoints: PackedKeypointsSpec | None = None
     keypoint_axis: int | None = None
     keypoint_count: int | None = None
+    components: list[Literal["x", "y", "z", "score"]] | None = None
 
     @model_validator(mode="before")
     @classmethod

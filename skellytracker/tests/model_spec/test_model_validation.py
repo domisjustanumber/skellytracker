@@ -249,6 +249,11 @@ CASES: list[tuple[str, str, dict[str, Any]]] = [
     ("V-post.keypoint.schema-13", "packed", {"keypoint.decode.clamp_keypoints": True, "input.resize": {"method": "fit"}}),
     ("V-post.keypoint.decode.coordinate-1", "simcc", {"keypoint.decode.coordinate_space": "pixel"}),
     ("V-post.keypoint.decode.coordinate-1", "instance", {"keypoint.decode.coordinate_space": "source"}),
+    ("V-post.keypoint.decode.coordinate-2", "coordinate", {"outputs.0.components": ["x", "y", "score"]}),  # a `3d` model with no z
+    ("V-post.keypoint.decode.coordinate-2", "coordinate", {"outputs.0.components": ["x", "y", "z", "score"]}),  # the size has 3 values for each point
+    ("V-post.keypoint.decode.coordinate-2", "coordinate", {"outputs.0.components": ["x", "y", "z"], "outputs.0.shape": [-1, 3, 4]}),
+    ("V-post.keypoint.decode.coordinate-2", "coordinate", {"outputs.1.components": ["x", "y", "z"]}),  # a `crop_score` output
+    ("V-post.keypoint.decode.coordinate-2", "nms", {"outputs.0.components": ["x", "y"]}),  # a sidecar with no keypoint block
     # post.keypoint.score_map
     ("V-post.keypoint.score_map-1", "simcc", {"sizes.m.score_map": MISSING}),
     ("V-post.keypoint.score_map-2", "simcc", {"sizes.m.score_map": "logistic"}),
@@ -323,6 +328,10 @@ VALID_CASES: list[tuple[str, dict[str, Any]]] = [
     ("simcc", {"sizes.m.score_map.groups": {"body": {"a": 2, "b": -1.5}}, "sizes.m.score_map.fit.unannotated_points": ["a"]}),
     ("simcc", {"keypoint.decode.clamp_keypoints": False}),
     ("packed", {"keypoint.decode.clamp_keypoints": True}),  # no resize
+    ("coordinate", {"outputs.0.components": ["x", "y", "z", "score"], "sizes.m.onnx.output_shapes": [[3, 3, 4], [3, 1], [3, 1]]}),
+    ("coordinate", {"outputs.0.components": ["score", "z", "y", "x"], "outputs.0.shape": [-1, 3, 4], "sizes.m.onnx.output_shapes": [[3, -1, -1], [3, 1], [3, 1]]}),
+    # With no `components`, no rule gives the last dimension (skellyspecs ADR-4DET).
+    ("coordinate", {"outputs.0.shape": [-1, 3, 5], "sizes.m.onnx.output_shapes": [[3, 3, 5], [3, 1], [3, 1]]}),
 ]
 
 
@@ -331,6 +340,13 @@ def test_a_valid_change_passes(base: str, changes: dict[str, Any]) -> None:
     sidecar = changed(BASES[base](), changes)
     assert check_sidecar(sidecar, relative_path=RELATIVE_PATHS[base], landmark_schemas=SCHEMAS) == []
     SidecarSpec.model_validate(sidecar)
+
+
+def test_the_model_keeps_components_of_a_keypoint_coordinates_output_as_the_sidecar_gives_it() -> None:
+    """skellyspecs ADR-4DET: an absent key is not the list `[x, y, z]`, and the load writes no default."""
+    assert SidecarSpec.model_validate(BASES["coordinate"]()).outputs[0].components is None
+    scored = changed(BASES["coordinate"](), {"outputs.0.components": ["x", "y", "z", "score"], "sizes.m.onnx.output_shapes": [[3, 3, 4], [3, 1], [3, 1]]})
+    assert SidecarSpec.model_validate(scored).outputs[0].components == ["x", "y", "z", "score"]
 
 
 @pytest.mark.parametrize("unit", ["m", "mm", "pixel"])

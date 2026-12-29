@@ -90,7 +90,7 @@ class OnnxKeypointDetector(GenericDetector):
             raise ValueError("this release has no decode for keypoint.decode.method: coordinate of a bottom_up model")
         self.sidecar.artifact(self.size, self.precision)  # an unknown size or precision is an error
         if keypoint.decode.method == "coordinate":
-            return  # a keypoint has no score source, so a size has no score map (V-post.keypoint.score_map-6)
+            return  # the score of a keypoint is its `score` component or 1.0, so a size has no score map (V-post.keypoint.score_map-6)
         score_map = self.sidecar.sizes[self.size].score_map
         if score_map is None:
             raise ValueError(f"the size {self.size!r} of {self.sidecar.model_id} has no score_map (V-post.keypoint.score_map-1)")
@@ -171,22 +171,29 @@ class OnnxKeypointDetector(GenericDetector):
 
         Implements: post.keypoint.decode.coordinate
 
-        A keypoint has no score source: its score and its raw score are 1.0, or 0 for a missing keypoint.
+        The score and the raw score of a keypoint are the `score` component of the output, as the graph gives it. An
+        output with no such component has no score source: they are then 1.0. They are 0 for a missing keypoint.
         """
         keypoint, decode = self.sidecar.keypoint, self.sidecar.keypoint.decode
         axes = 3 if keypoint.geometry == "3d" else 2
         space = decode.coordinate_space or "pixel"
         coordinates = np.zeros((len(geometries), len(keypoint.point_names), axes))
+        decoded_scores = None
         if geometries:
             spec = next(spec for spec in self.sidecar.outputs if spec.semantic == "keypoint_coordinates")
             raw = np.moveaxis(outputs[spec.name], spec.keypoint_axis, 1)
+            # With no `components`, the first indices: the last axis can then hold more values, which the host does not read.
+            components = spec.components or ["x", "y", "z"][:axes]
+            xy = raw[..., [components.index("x"), components.index("y")]]
             for index, geometry in enumerate(geometries):
-                coordinates[index, :, :2] = unproject_points(raw[index, :, :2], space, geometry)
+                coordinates[index, :, :2] = unproject_points(xy[index], space, geometry)
                 if decode.clamp_keypoints:
                     coordinates[index, :, :2] = clamp(coordinates[index, :, :2], geometry.src_w, geometry.src_h)
                 if axes == 3:
-                    coordinates[index, :, 2] = raw[index, :, 2].astype(np.float64) * depth_scale(decode.depth_unit, space, geometry)
-        points, scores, present, classes = _instances(self.sidecar, outputs, coordinates)
+                    coordinates[index, :, 2] = raw[index, :, components.index("z")].astype(np.float64) * depth_scale(decode.depth_unit, space, geometry)
+            if "score" in components:
+                decoded_scores = raw[..., components.index("score")]
+        points, scores, present, classes = _instances(self.sidecar, outputs, coordinates, decoded_scores)
         derived, derived_scores = derived_points(points[..., :2], scores, keypoint.point_names, keypoint.derived_points, present=scores > 0)
         return KeypointDetections(
             points[..., :2], scores, derived, derived_scores, scores, z=points[..., 2] if axes == 3 else None, present=present, classes=classes,

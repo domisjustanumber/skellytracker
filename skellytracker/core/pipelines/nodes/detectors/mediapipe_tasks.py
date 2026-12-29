@@ -80,7 +80,7 @@ def output_info(
         edges += [(f"{group}/{a}", f"{group}/{b}") for a, b in connections]
     info = PortInfo(
         port_type="keypoints", max_instances=params.max_instances, instance_source=node_id,
-        point_names=tuple(names), groups=tuple(groups), geometry="3d", depth_unit="pixel", edges=tuple(edges),
+        point_names=tuple(names), groups=tuple(groups), geometry="3d", depth_unit="pixel", depth_units=frozenset({"pixel"}), edges=tuple(edges),
         sided=params.variant == "hand",
     )
     return {"keypoints": info}, []

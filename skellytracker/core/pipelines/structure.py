@@ -263,7 +263,7 @@ def _point_name_problems(config: Any) -> Iterator[PipelineProblem]:
 
 
 def _optional_input_problems(config: Any) -> Iterator[PipelineProblem]:
-    """Check the optional inputs that a param or a check needs (V-node.boxes_from_points-6 and -8, V-node.redetect_trigger-2)."""
+    """Check the optional inputs that a param or a check needs (V-node.boxes_from_points-6 and -8, V-node.smooth_keypoints-4, V-node.redetect_trigger-2)."""
     for node in config.nodes:
         if node.params is None:
             continue
@@ -273,6 +273,10 @@ def _optional_input_problems(config: Any) -> Iterator[PipelineProblem]:
                     yield PipelineProblem(f"{node.id}: {name} needs the input {port}", "V-node.boxes_from_points-6", node.id)
             if ("boxes" in node.inputs) != (node.params.size_rule == "box"):
                 yield PipelineProblem(f"{node.id}: the input boxes and the size rule box need each other", "V-node.boxes_from_points-8", node.id)
+        elif node.type == "smooth_keypoints":
+            # The method `kalman` has no `speed_unit`, so it takes no `boxes` input.
+            if ("boxes" in node.inputs) != (getattr(node.params.filter, "speed_unit", "px") == "box"):
+                yield PipelineProblem(f"{node.id}: the input boxes and the speed unit box need each other", "V-node.smooth_keypoints-4", node.id)
         elif node.type == "redetect_trigger":
             checks = {check.check for check in node.params.fitness_checks}
             if "box_missing" in checks and "previous_boxes" not in node.inputs:

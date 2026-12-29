@@ -169,6 +169,8 @@ class PortInfo:
     groups: tuple[Group, ...] = ()
     geometry: str | None = None
     depth_unit: str | None = None
+    depth_units: frozenset[str] = frozenset()
+    """The depth unit of each model whose z the port can hold. A node that joins ports joins their sets: ``depth_unit`` names only the unit of the first one (V-node.smooth_keypoints-6)."""
     class_names: tuple[str | None, ...] | None = None
     edges: tuple[tuple[str, str], ...] = ()
     tracked: bool = False

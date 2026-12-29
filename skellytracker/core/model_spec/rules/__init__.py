@@ -33,6 +33,7 @@ from skellytracker.core.model_spec.rules.common import (
     check_sizes,
 )
 from skellytracker.core.model_spec.rules.keypoint import (
+    check_coordinate_components,
     check_keypoint_outputs,
     check_keypoint_schema,
 )
@@ -109,6 +110,7 @@ def check_sidecar(
     check_resize(view)
     check_normalization(view)
     check_outputs(view)
+    check_coordinate_components(view)
     check_license(view)
     if "object_detector" in view.roles or "object" in view.sidecar:
         check_object_outputs(view)

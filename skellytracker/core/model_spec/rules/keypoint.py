@@ -19,6 +19,7 @@ from skellytracker.core.model_spec.rules.values import (
     ESTIMATOR_TYPES,
     PACKED_COMPONENTS,
     ROLES,
+    as_dict,
     as_edge,
     as_list,
     as_shape,
@@ -207,6 +208,35 @@ def _check_packed_keypoints(view: SidecarView, output: dict[Any, Any], points: l
         fail("packed_keypoints.components must contain z if and only if keypoint.geometry is 3d")
     if is_int(offset) and shape and shape[-1] != -1 and offset + len(points) * len(components) != shape[-1]:
         fail("offset + len(point_names) * len(components) must equal shape[-1]")
+
+
+def check_coordinate_components(view: SidecarView) -> None:
+    """V-post.keypoint.decode.coordinate-2: the key `components` of each output, also of a sidecar with no `keypoint` block."""
+    for index, output in enumerate(as_list(view.sidecar.get("outputs"))):
+        if isinstance(output, dict) and "components" in output:
+            _check_components(view, index, output)
+
+
+def _check_components(view: SidecarView, index: int, output: dict[Any, Any]) -> None:
+    fail = lambda message: view.fail("V-post.keypoint.decode.coordinate-2", f"output {output.get('name')!r}: {message}")
+    if output.get("semantic") != "keypoint_coordinates":
+        fail("components is valid only on a keypoint_coordinates output")
+        return
+    components = as_texts(output["components"])
+    good = components and set(components) <= set(PACKED_COMPONENTS) and len(set(components)) == len(components)
+    if not (good and {"x", "y"} <= set(components)):
+        fail(f"components must be a list of unique values from {list(PACKED_COMPONENTS)}, with x and y")
+        return
+    if ("z" in components) != (view.keypoint.get("geometry") == "3d"):
+        fail("components must contain z if and only if keypoint.geometry is 3d")
+    # An output can have no `shape`: the entry of each size is then the only place that gives the last dimension.
+    shapes = {"shape": output.get("shape")}
+    for size, entry in view.sizes.items():
+        listed = as_list(as_dict(entry.get("onnx")).get("output_shapes"))
+        shapes[f"sizes.{size}.onnx.output_shapes[{index}]"] = listed[index] if index < len(listed) else None
+    for where, shape in shapes.items():
+        if (shape := as_shape(shape)) and shape[-1] not in (-1, len(components)):
+            fail(f"the last dimension of {where} is {shape[-1]}, but components has {len(components)} values")
 
 
 def check_score_map(view: SidecarView, where: str, entry: dict[Any, Any]) -> None:

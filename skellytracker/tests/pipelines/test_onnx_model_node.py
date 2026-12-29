@@ -33,10 +33,12 @@ from skellytracker.tests.detectors.test_generic_detectors import (
 from skellytracker.tests.model_spec.sidecars import (
     BASES,
     _size,
+    changed,
     with_crop_outputs,
     write_yaml,
 )
 from skellytracker.tests.pipelines.pipeline_models import (
+    CROP_SCHEMA,
     KEYPOINT_KEY,
     KEYPOINT_RAW_SCORES,
     KEYPOINT_SCORES,
@@ -178,6 +180,33 @@ def test_a_top_down_model_with_a_crop_score_and_a_class_gives_a_padding_row_the_
         run.process(Frame(image(51), 0))
         low = port_values(run)["body.keypoints"]
     assert low.present.tolist() == [True, True] and low.side.tolist() == [0, 0]
+
+
+def test_the_score_component_of_a_coordinate_model_is_the_score_of_each_point_also_of_a_crop_only_point(root: Path) -> None:
+    """skellyspecs ADR-4DET: `components: [x, y, z, score]` of the output `keypoint_coordinates`, in the form of a pose landmark model."""
+    sidecar = changed(BASES["coordinate"](), {"outputs.0.components": ["x", "y", "z", "score"], "sizes.m.onnx.output_shapes": [[3, 3, 4], [3, 1], [3, 1]]})
+    # `a` and `b` are the points of `coordinate_model`, with the scores 0.75 and 0.25. `c` has coordinates and the score 0.
+    points = np.array([[[0.5, 0.5, 0.25, 0.75], [0, 0, -0.5, 0.25], [0.25, 0.75, 0.5, 0]]], np.float32)
+    write_sidecar(root, sidecar, coordinate_model(points=points))
+    write_yaml(root / "landmark_schemas" / "Demo3.yaml", CROP_SCHEMA)  # `b` and `c` are the points of a crop-only group
+    data = detector_pipeline(max_instances=2)
+    with start_pipeline(load_pipeline(data, user_root=root), camera_ids=[0], running_mode="image", user_root=root) as run:
+        frames = {}
+        for value in (255, 51):
+            delivered = run.process(Frame(image(value), 0))["wholebody"]
+            frames[value] = port_values(run)["body.keypoints"]
+            assert delivered.point_names == ("body/a",)  # the delivered output has the score of its point, and no crop point
+            assert delivered.score.tolist() == frames[value].score[:, :1].tolist()
+    bright, dark = frames[255], frames[51]
+    assert bright.point_names == ("body/a", "body_crop/b", "body_crop/c") and bright.present.tolist() == [True, True]
+    # The score of a point is its value of the output, with no activation and no score map: also for the crop point `b`.
+    assert bright.score.tolist() == bright.raw_score.tolist() == [[0.75, 0.25, 0.0]] * 2
+    # The score 0 makes `c` missing, with its coordinates. Each other value is that of the graph with no score.
+    np.testing.assert_allclose(bright.xy[:, 0], [[6, 6], [25, 25]])
+    np.testing.assert_allclose(bright.z, [[2.5, -5, np.nan], [3.125, -6.25, np.nan]])
+    assert np.isnan(bright.xy[:, 2]).all() and not np.isnan(bright.xy[:, :2]).any()
+    # The crop score is not the score of a point, and an instance that is not present has no point score.
+    assert dark.present.tolist() == [False, False] and not dark.score.any() and not dark.raw_score.any()
 
 
 @pytest.mark.parametrize(("crop_score", "class_value", "keypoint_decode", "present", "side"), [

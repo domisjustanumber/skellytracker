@@ -63,6 +63,7 @@ def keypoint_port_info(node_id: str, keypoint: KeypointSpec, schema: LandmarkSch
     names: list[str] = []
     groups: list[Group] = []
     group_of: dict[str, str] = {}
+    depth_unit = keypoint.decode.depth_unit if keypoint.geometry == "3d" else None
     for part in schema.groups:
         name = node_id if len(schema.groups) == 1 else part.name
         groups.append(Group(name, len(names), len(part.points), schema.name, crop_only=part.crop_only))
@@ -73,7 +74,7 @@ def keypoint_port_info(node_id: str, keypoint: KeypointSpec, schema: LandmarkSch
     )
     return PortInfo(
         "keypoints", max_instances=boxes.max_instances, instance_source=boxes.instance_source, point_names=tuple(names),
-        groups=tuple(groups), geometry=keypoint.geometry, depth_unit=keypoint.decode.depth_unit if keypoint.geometry == "3d" else None,
+        groups=tuple(groups), geometry=keypoint.geometry, depth_unit=depth_unit, depth_units=frozenset(filter(None, [depth_unit])),
         edges=edges, tracked=boxes.tracked, sided=sided,
     )
 

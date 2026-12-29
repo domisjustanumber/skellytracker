@@ -48,6 +48,7 @@ from skellytracker.tests.pipelines.pipeline_models import (
     keypoint_sidecar,
     object_sidecar,
     pose_pipeline,
+    tracking_pipeline,
     write_models,
     write_sidecar,
 )
@@ -417,6 +418,53 @@ def test_an_empty_keypoint_decode_is_absent_from_the_resolved_form() -> None:
     assert "keypoint_decode" not in params(empty) and params(used)["keypoint_decode"] == {"clamp_keypoints": False}
     assert pipeline_sha256(plain) == pipeline_sha256(empty) != pipeline_sha256(used)
     assert upstream_sha256(plain, "body") == upstream_sha256(empty, "body") != upstream_sha256(used, "body")
+
+
+def smooth_pipeline(inputs: dict[str, str] | None = None, **params: Any) -> dict[str, Any]:
+    """Return `detector_pipeline` with the node `smooth` on `body.keypoints`, and the second detector `other`."""
+    other = {"id": "other", "type": "onnx_model", "inputs": {"image": "frame.image"}, "params": {"key": OBJECT_KEY, "size": "n", "execution_provider": "cpu"}}
+    smooth = {"id": "smooth", "type": "smooth_keypoints", "inputs": {"keypoints": "body.keypoints", **(inputs or {})}, "params": params}
+    return with_nodes(other, smooth, outputs={"wholebody": "smooth.keypoints", "boxes": "other.boxes"})
+
+
+def test_the_three_defaults_of_smooth_keypoints_are_absent_from_the_resolved_form() -> None:
+    """skellyspecs ADR-Z1QA: a file from before the three params keeps its `pipeline_sha256`, so a recorded tap of it replays."""
+    plain = config_of(tracking_pipeline())
+    assert pipeline_sha256(plain) == "8d20fe379b0c0d022da453154991e3e5e59bd7f3a0c6c6f259ea12d2770ee269"  # the hash before the params
+    params = lambda config: config.model_dump(mode="json")["nodes"][-1]["params"]
+    assert params(plain) == {"filter": {"method": "one_euro", "min_cutoff": 1.0, "beta": 0.0, "d_cutoff": 1.0}, "max_gap_ms": None, "max_velocity": None, "reset_after_ms": None}
+    written = smooth_pipeline(filter={"method": "one_euro", "derivative_from": "estimate", "speed_unit": "px"}, filter_z=False)
+    assert params(config_of(written)) == params(plain)
+    assert pipeline_sha256(config_of(written)) == pipeline_sha256(config_of(smooth_pipeline()))
+    for used in ({"filter": {"method": "one_euro", "derivative_from": "input"}}, {"filter_z": True}):
+        assert pipeline_sha256(config_of(smooth_pipeline(**used))) != pipeline_sha256(config_of(smooth_pipeline()))
+    used = params(config_of(smooth_pipeline({"boxes": "person.boxes"}, filter={"method": "one_euro", "derivative_from": "input", "speed_unit": "box"}, filter_z=True)))
+    assert (used["filter"]["derivative_from"], used["filter"]["speed_unit"], used["filter_z"]) == ("input", "box", True)
+
+
+def test_v_node_smooth_keypoints_4_and_5_the_input_boxes_goes_with_the_speed_unit_box_and_has_the_source_of_keypoints(root: Path) -> None:
+    box_unit = {"method": "one_euro", "speed_unit": "box"}
+    resolved = resolve(config_of(smooth_pipeline({"boxes": "person.boxes"}, filter=box_unit)), root)
+    assert resolved.nodes["smooth"].inputs_info["boxes"] == resolved.port_info("person", "boxes")
+    for inputs, filter_params in (({}, box_unit), ({"boxes": "person.boxes"}, {"method": "one_euro"}), ({"boxes": "person.boxes"}, {"method": "kalman"})):
+        with pytest.raises(ValidationError, match="V-node.smooth_keypoints-4: smooth: the input boxes and the speed unit box need each other"):
+            config_of(smooth_pipeline(inputs, filter=filter_params))
+    with pytest.raises(ValueError, match="^V-node.smooth_keypoints-5: smooth: boxes does not have the instance source and the rows of keypoints"):
+        resolve(config_of(smooth_pipeline({"boxes": "other.boxes"}, filter=box_unit)), root)
+
+
+def test_v_node_smooth_keypoints_6_filter_z_needs_a_3d_model_with_the_depth_unit_pixel(root: Path, tmp_path: Path) -> None:
+    with pytest.raises(ValueError, match="^V-node.smooth_keypoints-6: smooth: filter_z needs a 3d input with the depth unit pixel in each group"):
+        resolve(config_of(smooth_pipeline(filter_z=True)), root)  # the model of `body` is `2d`
+    write_sidecar(root, BASES["coordinate"]())
+    assert resolve(config_of(smooth_pipeline(filter_z=True)), root).port_info("smooth", "keypoints").depth_units == {"pixel"}
+    write_sidecar(root, changed(BASES["coordinate"](), {"keypoint.decode.depth_unit": "mm"}))
+    with pytest.raises(ValueError, match="^V-node.smooth_keypoints-6: smooth"):
+        resolve(config_of(smooth_pipeline(filter_z=True)), root)
+    # The z of a MediaPipe task is in pixels.
+    smooth = {"id": "smooth", "type": "smooth_keypoints", "inputs": {"keypoints": "mp.keypoints"}, "params": {"filter_z": True}}
+    box = {"id": "mp_box", "type": "boxes_from_points", "inputs": {"keypoints": "smooth.keypoints"}}
+    resolve(config_of(mediapipe_pipeline(smooth, box, outputs={"boxes": "mp_box.boxes"})), tmp_path)
 
 
 def test_v_node_onnx_model_4_the_size_and_the_precision_must_be_in_the_sidecar(root: Path) -> None:

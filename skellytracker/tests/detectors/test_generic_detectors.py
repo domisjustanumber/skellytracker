@@ -388,6 +388,27 @@ def test_the_keypoint_detector_decodes_the_coordinates_the_depth_the_crop_score_
     assert plain.z is None and plain.keypoints.shape == (1, 3, 2)
 
 
+def test_the_keypoint_detector_reads_the_score_of_each_point_from_the_score_component(root: Path) -> None:
+    """skellyspecs ADR-4DET: `components` gives the column of each value, and the column `score` is the score and the raw score."""
+    scored = changed(BASES["coordinate"](), {
+        "outputs.0.components": ["score", "x", "y", "z"], "sizes.m.onnx.output_shapes": [[3, 3, 4], [3, 1], [3, 1]], "keypoint.derived_points": {"mid": ["a", "b"]},
+    })
+    # The points of `coordinate_model` with the score first. `c` has coordinates and the score 0.
+    points = np.array([[[0.75, 0.5, 0.5, 0.25], [0.25, 0, 0, -0.5], [0, 0.25, 0.75, 0.5]]], np.float32)
+    put(root, scored, coordinate_model(points=points))
+    detector = create_onnx_detector(KEYPOINT_KEY, execution_provider="cpu", user_root=root)
+    found = detector.detect([frame(value, 120, 100) for value in (255, 51)], [(50.0, 60.0, 30.0, 40.0, 0.0)] * 2)
+    assert found.present.tolist() == [True, False]
+    np.testing.assert_allclose(found.keypoints[0], [[50, 60], [31.25, 35], [np.nan] * 2], atol=1e-4)
+    np.testing.assert_allclose(found.z[0], [9.375, -18.75, np.nan])
+    # No activation and no score map: the values of the graph. The score 0 makes `c` missing.
+    assert found.scores.tolist() == found.raw_scores.tolist() == [[0.75, 0.25, 0], [0, 0, 0]]
+    # The derived point `mid` of `a` and `b` has the smaller score of the two.
+    assert found.derived_scores.tolist() == [[0.25], [0]]
+    empty = detector.detect([], [])
+    assert empty.scores.shape == (0, 3) and empty.scores.dtype == found.scores.dtype
+
+
 def test_the_keypoint_detector_checks_its_model_when_it_is_made(root: Path) -> None:
     put(root, keypoint_sidecar(), keypoint_model())
     put(root, object_sidecar(), object_model())

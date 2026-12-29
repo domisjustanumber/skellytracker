@@ -653,6 +653,22 @@ def test_the_output_wholebody_needs_a_group_body_and_holistic_the_four_holistic_
         load_pipeline(data, user_root=root)
 
 
+def test_an_empty_boxes_input_does_not_stop_smooth_keypoints_with_the_speed_unit_box(root: Path) -> None:
+    """node.smooth_keypoints, Behaviour step 7: an empty `boxes` value does not stop the node."""
+    data = prev_pipeline()
+    data["nodes"][-1]["inputs"]["boxes"] = "person.boxes"
+    data["nodes"][-1]["params"] = {"filter": {"method": "one_euro", "beta": 0.05, "speed_unit": "box"}, "max_gap_ms": 100.0}
+    with start(root, data) as run:
+        run.process(Frame(image(255), 0, 0.0))
+        seen = run.process(Frame(image(255), 1, 40.0))["wholebody"]
+        ports = port_values(run)
+        np.testing.assert_array_equal(seen.xy, ports["body.keypoints"].xy)  # a point that does not move
+        held = run.process(Frame(image(0), 2, 80.0))["wholebody"]  # no detection: no box and no keypoints
+    assert ports["person.boxes"].present.tolist() == [True] and seen.present.tolist() == [True]
+    assert held.present.tolist() == [True]
+    np.testing.assert_array_equal(held.xy, seen.xy)  # the gap hold, with no box row
+
+
 def test_a_run_delivers_no_point_of_a_crop_only_group_and_each_node_and_each_tap_reads_it(root: Path, tmp_path: Path) -> None:
     """pipeline.outputs, Behaviour item 12: the port holds `body/a` and the crop points `body_crop/b` and `body_crop/c`."""
     write_yaml(root / "landmark_schemas" / "Demo3.yaml", CROP_SCHEMA)

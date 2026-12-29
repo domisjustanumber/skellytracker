@@ -884,6 +884,165 @@ def test_smooth_keypoints_gives_the_facts_of_its_input_and_passes_z_and_the_scor
     assert 100 < out.xy[0, 0, 0] < 110 and out.xy[0, 0, 1] == 100
 
 
+MOVING = [[[100.0, 100.0], [200.0, 100.0], [150.0, 50.0]], [[103.5, 98.25], [207.0, 101.5], [float("nan"), 50.0]],
+          [[111.25, 97.0], [260.0, 140.0], [149.0, 52.5]], [[118.0, 99.5], [215.5, 104.0], [151.5, 51.0]]]
+"""Row 0 on four frames, 40 ms apart: a missing point on frame 1, and a jump of the second point on frame 2."""
+BEFORE_Z1QA = {
+    "one_euro": [
+        [[101.15647694864069, 99.58631565640148], [203.23917188757412, 100.33113699706733], [150.0, 50.0]],
+        [[107.09827917433623, 98.70169453013989], [203.23917188757412, 100.33113699706733], [149.81251039163536, 50.69935082815293]],
+        [[114.52824758328428, 98.8878469934537], [211.27752138988944, 101.72984357434692], [150.13146804110076, 50.77430419258065]],
+    ],
+    "kalman": [
+        [[103.22133757961784, 98.38933121019109], [206.44267515923568, 101.38057324840764], [150.0, 50.0]],
+        [[109.10859755467756, 97.33372795938062], [207.24522292993632, 101.55254777070064], [149.05876379773972, 52.35309050565073]],
+        [[116.38086408963426, 98.66156898357863], [214.54519788396266, 103.70845892653475], [150.72806133625602, 51.52577974057675]],
+    ],
+}
+"""The output of row 0 on the frames 1 to 3 of `MOVING`, from the node before the three params of skellyspecs ADR-Z1QA."""
+
+
+def smoothed(params: SmoothKeypointsParams, frames: list[dict[str, Any]], start: Any = None) -> tuple[list[InstanceKeypoints], list[Any]]:
+    """Run the node on `frames`, 40 ms apart, from the state `start`. Return the output and the state of each frame."""
+    state, outputs, states = start, [], []
+    for index, inputs in enumerate(frames):
+        result, state = node_smooth_keypoints.run(params, inputs, state, stamped(40.0 * (index + (0 if start is None else 100))))
+        outputs.append(result["keypoints"])
+        states.append(state)
+    return outputs, states
+
+
+@pytest.mark.parametrize("written", [{}, {"derivative_from": "estimate", "speed_unit": "px"}])
+@pytest.mark.parametrize("method", ["one_euro", "kalman"])
+def test_smooth_keypoints_with_the_three_defaults_gives_each_bit_of_the_node_before_them(method: str, written: dict[str, Any]) -> None:
+    filters = {"one_euro": {"min_cutoff": 0.5, "beta": 0.05, "d_cutoff": 2.0, **written}, "kalman": {}}
+    params = SmoothKeypointsParams(filter={"method": method, **filters[method]}, max_gap_ms=50.0, max_velocity=900.0, **({"filter_z": False} if written else {}))
+    outputs, _ = smoothed(params, [{"keypoints": kp(BODY, [points, None])} for points in MOVING])
+    assert [out.xy[0].tolist() for out in outputs[1:]] == BEFORE_Z1QA[method]
+
+
+def test_v_node_smooth_keypoints_4_the_input_boxes_and_the_speed_unit_box_need_each_other() -> None:
+    box_unit = SmoothKeypointsParams(filter={"method": "one_euro", "speed_unit": "box"})
+    refuses("V-node.smooth_keypoints-4", node_smooth_keypoints.output_info, "n", box_unit, {"keypoints": kp_info(BODY)})
+    for params in (SmoothKeypointsParams(), SmoothKeypointsParams(filter={"method": "kalman"})):
+        refuses("V-node.smooth_keypoints-4", node_smooth_keypoints.output_info, "n", params, {"keypoints": kp_info(BODY), "boxes": boxes_info()})
+    infos = {"keypoints": kp_info(BODY), "boxes": boxes_info()}
+    assert node_smooth_keypoints.output_info("n", box_unit, infos) == ({"keypoints": kp_info(BODY)}, [])
+    for name in ("speed_unit", "derivative_from"):  # the Kalman filter has no derivative
+        with pytest.raises(ValueError, match=name):
+            SmoothKeypointsParams(filter={"method": "kalman", name: "px"})
+
+
+@pytest.mark.parametrize("other", [boxes_info(rows=1), boxes_info(source="hands")])
+def test_v_node_smooth_keypoints_5_boxes_has_the_source_and_the_rows_of_keypoints(other: PortInfo) -> None:
+    params = SmoothKeypointsParams(filter={"method": "one_euro", "speed_unit": "box"})
+    refuses("V-node.smooth_keypoints-5", node_smooth_keypoints.output_info, "n", params, {"keypoints": kp_info(BODY), "boxes": other})
+
+
+def with_units(info: PortInfo, *units: str) -> PortInfo:
+    """Return `info` with the depth units `units`."""
+    return dataclasses.replace(info, depth_units=frozenset(units))
+
+
+def test_v_node_smooth_keypoints_6_filter_z_needs_a_3d_input_with_only_the_depth_unit_pixel() -> None:
+    params, names = SmoothKeypointsParams(filter_z=True), BODY + HAND
+    pixel = with_units(kp_info(names, geometry="3d", depth_unit="pixel"), "pixel")
+    assert node_smooth_keypoints.output_info("n", params, {"keypoints": pixel}) == ({"keypoints": pixel}, [])
+    for info in (
+        with_units(kp_info(names), "pixel"),  # `2d`
+        with_units(kp_info(names, geometry="3d", depth_unit="mm"), "mm"),
+        # `depth_unit` names only the unit of the first model: the rule reads the unit of each one.
+        with_units(kp_info(names, geometry="3d", depth_unit="pixel"), "pixel", "mm"),
+        kp_info(names, geometry="3d", depth_unit="pixel"),
+    ):
+        refuses("V-node.smooth_keypoints-6", node_smooth_keypoints.output_info, "n", params, {"keypoints": info})
+        assert node_smooth_keypoints.output_info("n", SmoothKeypointsParams(), {"keypoints": info}) == ({"keypoints": info}, [])
+
+
+def test_a_node_that_joins_ports_joins_their_depth_units_and_filter_z_refuses_a_part_in_another_unit() -> None:
+    """V-node.smooth_keypoints-6: a group that a part in `mm` replaces keeps its name, and holds a z in `mm`."""
+    three_d = lambda names, unit, **facts: with_units(kp_info(names, geometry="3d", depth_unit=unit, **facts), unit)
+    body_info = three_d(BODY + ("left_hand/root", "left_hand/tip"), "pixel")
+    merged, _ = node_merge.output_info("n", MergeParams(format="wholebody"), {"body": body_info, "left_hand": three_d(HAND, "mm")}, None, LAYOUT, {})
+    slots = AssignKeypointsParams(slots={"left_hand": "body/left_wrist"}, source_anchor="hand/root", max_distance=1.0)
+    assigned, _ = node_assign_keypoints.output_info("n", slots, {"target": body_info, "source": three_d(HAND, "mm", source="hands")})
+    # `first_of` takes inputs with the same groups: the unit is not a fact of a group (pipeline.graph, Behaviour item 7).
+    first, _ = node_first_of.output_info("n", NoParams(), [body_info, with_units(body_info, "mm")])
+    for info in (merged["keypoints"], assigned["keypoints"], first["value"]):
+        assert "left_hand" in [group.name for group in info.groups] and info.depth_unit == "pixel" and info.depth_units == {"pixel", "mm"}
+        refuses("V-node.smooth_keypoints-6", node_smooth_keypoints.output_info, "n", SmoothKeypointsParams(filter_z=True), {"keypoints": info})
+
+
+def test_smooth_keypoints_with_the_speed_unit_box_divides_the_speed_by_the_box_size_and_does_not_filter_a_row_with_no_box_size() -> None:
+    params = lambda unit: SmoothKeypointsParams(filter={"method": "one_euro", "beta": 0.05, "speed_unit": unit})
+    box = lambda size: boxes([None if size is None else [150, 75, size, size, 0.0], None])
+    moving = [{"keypoints": body(10.0 * index), "boxes": box(50.0)} for index in range(3)]
+    in_px, px_states = smoothed(params("px"), [{"keypoints": frame["keypoints"]} for frame in moving])
+    in_box, box_states = smoothed(params("box"), moving)
+    # The box size is the mean of the width and the height: 50 px. The speed is 50 times smaller, so the cutoff rises less.
+    np.testing.assert_allclose(box_states[1].d, px_states[1].d / 50.0)
+    assert 100 < in_box[2].xy[0, 0, 0] < in_px[2].xy[0, 0, 0] < 120
+    # No box row, a box below `MIN_BOX_SIZE`, and a present row with a NaN size, which the spec does not name.
+    for size in (None, 1e-7, float("nan")):
+        step = {"keypoints": body(40.0), "boxes": box(size)}
+        (out, again), (state, after) = smoothed(params("box"), [step, {"keypoints": body(50.0), "boxes": box(50.0)}], box_states[2])
+        # The output is the input, and the estimate and the derivative stay those of the frame before.
+        assert same(out.xy, step["keypoints"].xy) and same(state.est, box_states[2].est) and same(state.d, box_states[2].d)
+        assert same(state.input_detected[0], step["keypoints"].xy[0])
+        # The next frame with a box size filters from the estimate that stayed.
+        assert box_states[2].est[0, 0, 0] < again.xy[0, 0, 0] < 150 and not same(after.est, state.est)
+
+
+def test_smooth_keypoints_with_derivative_from_input_takes_the_speed_from_the_input_of_the_frame_before() -> None:
+    params = lambda source: SmoothKeypointsParams(filter={"method": "one_euro", "beta": 0.05, "derivative_from": source})
+    frames = [{"keypoints": body(dx)} for dx in (0.0, 10.0, 20.0)]
+    (_, from_est), (_, from_input) = smoothed(params("estimate"), frames), smoothed(params("input"), frames)
+    assert same(from_est[1], from_input[1])  # the first estimate is the first input
+    # The input moved 10 px in 40 ms. The estimate is behind the input, so the difference to it is larger.
+    alpha = 1.0 / (1.0 + 1.0 / (2.0 * math.pi * 0.04))
+    assert from_input[2].d[0, 0, 0] == pytest.approx(alpha * 250.0 + (1.0 - alpha) * from_input[1].d[0, 0, 0])
+    assert from_est[2].d[0, 0, 0] > from_input[2].d[0, 0, 0]
+
+
+def test_smooth_keypoints_with_filter_z_filters_z_and_holds_it_for_a_held_point() -> None:
+    info = with_units(kp_info(BODY, geometry="3d", depth_unit="pixel"), "pixel")
+    frames = [{"keypoints": with_z(body(10.0 * index), 1.0 + 2.0 * index)} for index in range(3)]
+    frames[2]["keypoints"].xy[0, 2] = np.nan  # the point `nose` is missing on the last frame
+    for filter_z in (False, True):
+        params = SmoothKeypointsParams(max_gap_ms=100.0, filter_z=filter_z)
+        assert node_smooth_keypoints.output_info("n", params, {"keypoints": info}) == ({"keypoints": info}, [])
+        outputs, states = smoothed(params, frames)
+        assert outputs[0].z[0].tolist() == [1.0] * 3 and states[2].est.shape == (2, 3, 3 if filter_z else 2)
+        if filter_z:
+            # z has the filter of x: the same share of the step from the first value to the second.
+            share = (outputs[1].xy[0, 0, 0] - 100.0) / 10.0
+            assert 0 < share < 1 and outputs[1].z[0].tolist() == pytest.approx([1.0 + 2.0 * share] * 3)
+            # A held point has the z of its estimate, as its x and y.
+            assert outputs[2].z[0, 2] == outputs[1].z[0, 2] and outputs[2].xy[0, 2].tolist() == outputs[1].xy[0, 2].tolist()
+        else:
+            # With no `filter_z`, z is that of the input, and a held point has no z.
+            assert outputs[1].z[0].tolist() == [3.0] * 3 and np.isnan(outputs[2].z[0, 2]) and not np.isnan(outputs[2].xy[0, 2]).any()
+        assert outputs[2].score[0, 2] == 0.9 and is_padding(outputs[2], 1)
+
+
+def test_smooth_keypoints_with_filter_z_gives_the_z_of_the_input_on_the_first_frame_of_a_row_after_a_reset() -> None:
+    """Step 5 and step 11: a held row that resets still holds the old estimate of z."""
+    params = SmoothKeypointsParams(max_gap_ms=1000.0, reset_after_ms=40.0, filter_z=True)  # the hold keeps the estimate until the reset
+    frames = [{"keypoints": with_z(body(), 1.0)}, {"keypoints": with_z(kp(BODY, [None, None]), 0.0)}, {"keypoints": with_z(body(50.0), 9.0)}]
+    outputs, states = smoothed(params, frames)
+    assert not states[1].has_state[0]  # the frame with no point resets the row
+    assert outputs[2].z[0].tolist() == [9.0] * 3 and same(outputs[2].xy, frames[2]["keypoints"].xy)
+
+
+def test_smooth_keypoints_with_filter_z_reads_only_x_and_y_for_the_speed_limit() -> None:
+    """Step 6.2 with step 6.6: a jump of z, and a z that is NaN, do not refuse a point."""
+    params = SmoothKeypointsParams(max_velocity=100.0, filter_z=True)  # 4 px in 40 ms
+    jump, no_z = with_z(body(1.0), 500.0), with_z(body(2.0), float("nan"))
+    outputs, states = smoothed(params, [{"keypoints": with_z(body(), 1.0)}, {"keypoints": jump}, {"keypoints": no_z}])
+    assert (states[1].t_detected[0] == 40.0).all() and (states[2].t_detected[0] == 80.0).all()  # each point is a detection
+    assert 1.0 < outputs[1].z[0, 0] < 500.0 and np.isnan(outputs[2].z[0]).all() and not np.isnan(outputs[2].xy[0]).any()
+
+
 def test_smooth_keypoints_does_not_run_before_its_first_input_and_holds_the_instance_score() -> None:
     params, empty = SmoothKeypointsParams(max_gap_ms=50.0), kp(BODY, [None, None])
     out, state = node_smooth_keypoints.run(params, {"keypoints": empty}, None, stamped(0.0))

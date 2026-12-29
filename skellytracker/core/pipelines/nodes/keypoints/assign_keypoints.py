@@ -88,7 +88,7 @@ def output_info(
     out = PortInfo(
         "keypoints", max_instances=target.max_instances, instance_source=target.instance_source, point_names=tuple(names),
         groups=tuple(groups), geometry=target.geometry, depth_unit=target.depth_unit, edges=tuple(edges), tracked=target.tracked,
-        sided=target.sided,
+        sided=target.sided, depth_units=target.depth_units | source.depth_units,
     )
     filled = _fills(params, target, source, canonical or {})
     unfilled = [

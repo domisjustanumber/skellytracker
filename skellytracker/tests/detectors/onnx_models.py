@@ -48,12 +48,14 @@ def keypoint_model(more: dict[str, np.ndarray] | None = None) -> bytes:
     return tiny_model([3, 3, 16, 12], {"simcc_x": simcc_x, "simcc_y": simcc_y, **(more or {})})  # point c: score -1, missing
 
 
-def coordinate_model(more: dict[str, np.ndarray] | None = None) -> bytes:
+def coordinate_model(more: dict[str, np.ndarray] | None = None, points: np.ndarray | None = None) -> bytes:
     """The graph of `sidecars.coordinate_keypoint_detector`: the crop score is the mean of the crop, and the class value is 0.6 times it.
 
     The points are in the space `normalized_01`: `a` at the centre of the crop with z 0.25, `b` at its top-left corner with z -0.5, and `c` with no x.
     `more` gives graph outputs that the sidecar does not list. They are the first outputs of the graph.
+    `points` gives other values of the output `points`, for example with a score for each point.
     """
-    points = np.array([[[0.5, 0.5, 0.25], [0, 0, -0.5], [np.nan, 0.5, 0]]], np.float32)
+    if points is None:
+        points = np.array([[[0.5, 0.5, 0.25], [0, 0, -0.5], [np.nan, 0.5, 0]]], np.float32)
     constants = {"points": points, "presence": np.ones((1, 1), np.float32), "side": np.full((1, 1), 0.6, np.float32)}
     return tiny_model([3, 3, 16, 12], {**(more or {}), **constants}, scaled=("presence", "side"))

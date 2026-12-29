@@ -208,7 +208,8 @@ class SmoothKeypoints(NodeType):
     name = "Smooth keypoints"
     section = "node.smooth_keypoints"
     Params = SmoothKeypointsParams
-    inputs = {"keypoints": ("keypoints",)}
+    # `boxes` gives the box size of the speed unit `box` (V-node.smooth_keypoints-4).
+    inputs = {"keypoints": ("keypoints",), "boxes": ("boxes",)}
     outputs = {"keypoints": ("keypoints",)}
     required_inputs = ("keypoints",)
 

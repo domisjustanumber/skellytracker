@@ -4,6 +4,7 @@ Implements: node.first_of
 """
 from __future__ import annotations
 
+from dataclasses import replace
 from typing import Any
 
 from skellytracker.core.pipelines._runtime.context import FrameContext
@@ -20,7 +21,7 @@ def output_info(node_id: str, params: NoParams, inputs: list[PortInfo]) -> tuple
     Implements: node.first_of
 
     It checks V-node.first_of-2. ``check_structure`` checks -1. The output has the facts of the
-    first input.
+    first input, and the depth units of each input.
     """
     first = inputs[0]
     sources = {info.instance_source for info in inputs}
@@ -28,7 +29,7 @@ def output_info(node_id: str, params: NoParams, inputs: list[PortInfo]) -> tuple
         raise ValueError(f"V-node.first_of-2: {node_id}: the inputs have more than one instance source: {sorted(map(str, sources))}")
     if any(info.groups != first.groups for info in inputs):
         raise ValueError(f"V-node.first_of-2: {node_id}: the inputs do not have the same groups")
-    return {"value": first}, []
+    return {"value": replace(first, depth_units=frozenset().union(*(info.depth_units for info in inputs)))}, []
 
 
 def prepare(node_id: str, params: NoParams, inputs_info: list[PortInfo], outputs_info: dict[str, PortInfo]) -> PortInfo:
