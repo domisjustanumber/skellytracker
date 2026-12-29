@@ -1,6 +1,7 @@
 """The edge groups of `keypoint.overlay` for drawing (section `post.keypoint.overlay`)."""
 from __future__ import annotations
 
+from collections.abc import Collection
 from dataclasses import dataclass
 
 from skellytracker.core.model_spec.model import KeypointSpec
@@ -22,13 +23,17 @@ class OverlayGroup:
     keypoint_color: tuple[float, ...] | None
 
 
-def overlay_edges(keypoint: KeypointSpec) -> tuple[Edge, ...]:
+def overlay_edges(keypoint: KeypointSpec, crop_only_points: Collection[str] = ()) -> tuple[Edge, ...]:
     """Return the edges of the skeleton to draw.
 
     Implements: post.keypoint.overlay
 
     The skeleton is the one that `keypoint.overlay.skeleton` names, or its inline edge list. With
-    no `overlay.skeleton`, it is the first entry of `keypoint.skeletons`.
+    no `overlay.skeleton`, it is the first entry of `keypoint.skeletons`: no edge when that list is
+    empty. `crop_only_points` are the points of the crop-only groups of the landmark schema
+    (`SidecarSpec.crop_only_points`). A drawing gives them: the result then has no edge with such a
+    point, or with a derived point that has such a point as a source. The port of a pipeline gives
+    none, because it keeps each edge.
     """
     selected = None if keypoint.overlay is None else keypoint.overlay.skeleton
     if isinstance(selected, list):
@@ -36,10 +41,15 @@ def overlay_edges(keypoint: KeypointSpec) -> tuple[Edge, ...]:
     else:
         skeletons = [skeleton for skeleton in keypoint.skeletons if selected in (None, skeleton.name)]
         edges = skeletons[0].edges if skeletons else []
-    return tuple((str(edge[0]), str(edge[1])) for edge in edges)
+    hidden = set(crop_only_points)
+    hidden |= {
+        name for name, derivation in keypoint.derived_points.items()
+        if hidden.intersection([derivation] if isinstance(derivation, str) else derivation)
+    }
+    return tuple((str(edge[0]), str(edge[1])) for edge in edges if not hidden.intersection(edge))
 
 
-def overlay_groups(keypoint: KeypointSpec) -> tuple[OverlayGroup, ...]:
+def overlay_groups(keypoint: KeypointSpec, crop_only_points: Collection[str]) -> tuple[OverlayGroup, ...]:
     """Return one group for each part of `keypoint.overlay.parts`, in declaration order.
 
     Implements: post.keypoint.overlay
@@ -47,7 +57,8 @@ def overlay_groups(keypoint: KeypointSpec) -> tuple[OverlayGroup, ...]:
     A part with `edges` gets these edges of the skeleton. An other edge goes to the first `prefix`
     part, in declaration order, whose prefix starts an endpoint of the edge. The default part, with
     no `edges` and no `prefix`, gets each edge that no other part selects. A sidecar with no
-    overlay parts gives no group.
+    overlay parts gives no group. No group has an edge that `overlay_edges` leaves out for
+    `crop_only_points`.
     """
     if keypoint.overlay is None:
         return ()
@@ -56,7 +67,7 @@ def overlay_groups(keypoint: KeypointSpec) -> tuple[OverlayGroup, ...]:
     prefixed = [(name, part.prefix) for name, part in parts.items() if part.prefix is not None]
     default = next((name for name, part in parts.items() if part.edges is None and part.prefix is None), None)
     grouped: dict[str, list[Edge]] = {name: [] for name in parts}
-    for edge in overlay_edges(keypoint):
+    for edge in overlay_edges(keypoint, crop_only_points):
         name = next((name for name, edges in explicit.items() if frozenset(edge) in edges), None)
         if name is None:
             name = next((name for name, prefix in prefixed if edge[0].startswith(prefix) or edge[1].startswith(prefix)), default)

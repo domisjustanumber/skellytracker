@@ -85,6 +85,8 @@ def output_info(
     for name, part in parts.items():
         if len(part.groups) != 1:
             raise ValueError(f"V-node.merge-6: {node_id}: the part {name} does not have exactly one group")
+        if part.groups[0].crop_only:
+            raise ValueError(f"V-node.merge-6: {node_id}: the group of the part {name} is crop-only")
     if len({info.instance_source for info in inputs.values()}) > 1 or len({info.geometry for info in inputs.values()}) > 1:
         raise ValueError(f"V-node.merge-7: {node_id}: the inputs must have one instance source and one geometry")
     warnings: list[dict[str, Any]] = []
@@ -104,13 +106,13 @@ def output_info(
     for wanted in layout_info.groups:
         if wanted.name in body_groups:
             given = body_groups[wanted.name]
-            points, schema = body.point_names[given.start:given.start + given.count], given.landmark_schema
+            points, schema, crop_only = body.point_names[given.start:given.start + given.count], given.landmark_schema, given.crop_only
         elif wanted.name in parts:
             part = parts[wanted.name]
-            points, schema = tuple(f"{wanted.name}/{_bare(point)}" for point in part.point_names), part.groups[0].landmark_schema
+            points, schema, crop_only = tuple(f"{wanted.name}/{_bare(point)}" for point in part.point_names), part.groups[0].landmark_schema, False
         else:
-            points, schema = layout_info.point_names[wanted.start:wanted.start + wanted.count], wanted.landmark_schema
-        groups.append(Group(wanted.name, len(names), len(points), schema))
+            points, schema, crop_only = layout_info.point_names[wanted.start:wanted.start + wanted.count], wanted.landmark_schema, False
+        groups.append(Group(wanted.name, len(names), len(points), schema, crop_only=crop_only))
         names += points
     kept = set(names)
     edges = [edge for edge in body.edges if edge[0] in kept and edge[1] in kept]

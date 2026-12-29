@@ -112,8 +112,8 @@ class OnnxKeypointDetector(GenericDetector):
 
     @property
     def overlay_groups(self) -> tuple[OverlayGroup, ...]:
-        """The edge groups for drawing, from `keypoint.overlay` and `keypoint.skeletons`."""
-        return overlay_groups(self.sidecar.keypoint)
+        """The edge groups for drawing, from `keypoint.overlay` and `keypoint.skeletons`, with no edge of a crop-only point."""
+        return overlay_groups(self.sidecar.keypoint, self.sidecar.crop_only_points)
 
     def has_crop(self, roi: Sequence[Any]) -> bool:
         """Return False for an ROI that `pre.resize.affine_crop` refuses: `detect` raises for it."""

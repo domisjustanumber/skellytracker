@@ -149,6 +149,8 @@ class Group:
     start: int
     count: int
     landmark_schema: str | None
+    crop_only: bool = False
+    """True for a crop-only group: each node and each tap reads its points, and no delivered output holds them (skellyspecs ADR-0PJT)."""
 
 
 @dataclass(frozen=True)

@@ -2,8 +2,12 @@
 import numpy as np
 
 from skellytracker.core.pipelines.annotate import annotate
-from skellytracker.core.pipelines.canonical import CanonicalKeypoints
-from skellytracker.core.pipelines.values import OutputBoxes
+from skellytracker.core.pipelines.canonical import (
+    CanonicalKeypoints,
+    canonical_edges,
+    to_canonical,
+)
+from skellytracker.core.pipelines.values import Group, InstanceKeypoints, OutputBoxes
 
 NAMES = ("body/a", "body/b", "body/c")
 SCHEMA = {
@@ -51,6 +55,18 @@ def test_min_score_hides_a_point_and_its_edges():
     assert high[10, 10].any() and not high[30, 40].any() and not high[20, 25].any()
     low = annotate(image(), {**FIXED, "wholebody": keypoints()}, SCHEMA)
     assert low[30, 40].any() and low[20, 25].any()  # (25, 20) is on the edge from a to b
+
+
+def test_a_point_of_a_crop_only_group_and_its_edges_are_not_drawn():
+    names = ("body/a", "body/b", "body_crop/c")
+    groups = [Group("body", 0, 2, None), Group("body_crop", 2, 1, None, crop_only=True)]
+    port = InstanceKeypoints.empty(names, 1)
+    port.xy[0], port.score[0], port.raw_score[0], port.present[0] = [[10.0, 10.0], [40.0, 10.0], [40.0, 40.0]], 0.9, 0.9, True
+    edges = canonical_edges(groups, names, [("body/a", "body/b"), ("body/b", "body_crop/c")])
+    schema = {"wholebody": {"port_type": "keypoints", "point_names": ["body/a", "body/b"], "edges": [list(edge) for edge in edges]}}
+    drawn = annotate(image(), {**FIXED, "wholebody": to_canonical(port, groups)}, schema)
+    assert drawn[10, 10].any() and drawn[10, 25].any()  # the points of `body` and their edge
+    assert not drawn[40, 40].any() and not drawn[25, 40].any()  # the crop point and the edge to it
 
 
 def test_empty_values_and_nan_points_draw_nothing():

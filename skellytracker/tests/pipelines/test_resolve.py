@@ -30,7 +30,7 @@ from skellytracker.core.pipelines.loading import (
 from skellytracker.core.pipelines.nodes.detectors import mediapipe_tasks
 from skellytracker.core.pipelines.nodes.registry import keypoint_port_info
 from skellytracker.core.pipelines.timing import pipeline_sha256, upstream_sha256
-from skellytracker.core.pipelines.values import PortInfo
+from skellytracker.core.pipelines.values import Group, PortInfo
 from skellytracker.tests.model_spec.sidecars import (
     BASES,
     MISSING,
@@ -39,6 +39,7 @@ from skellytracker.tests.model_spec.sidecars import (
     write_yaml,
 )
 from skellytracker.tests.pipelines.pipeline_models import (
+    CROP_SCHEMA,
     KEYPOINT_KEY,
     OBJECT_KEY,
     OBJECT_NAME,
@@ -180,6 +181,53 @@ def test_a_wholebody_group_with_no_landmark_schema_gives_one_load_warning(tmp_pa
     assert warning.node_ids == ("body",) and warning.details == {"output": "wholebody", "port": "body.keypoints", "group": "body"}
     assert "the output wholebody (body.keypoints): the group 'body'" in warning.message
     assert check.output_schema["wholebody"]["groups"] == [{"name": "body", "start": 0, "count": 33, "landmark_schema": None}]
+
+
+def test_a_crop_only_group_stays_at_each_port_and_no_output_holds_it(root: Path) -> None:
+    """pipeline.graph, Behaviour item 7, and pipeline.outputs, Behaviour item 12."""
+    write_yaml(root / "landmark_schemas" / "Demo3.yaml", CROP_SCHEMA)
+    nodes = [
+        # `boxes_from_points` reads the crop points by their names, at a port that a glue node made.
+        {"id": "kept", "type": "gate", "inputs": {"value": "body.keypoints", "condition": "person.boxes"}, "params": {"mode": "is_present"}},
+        {"id": "crop_box", "type": "boxes_from_points", "inputs": {"keypoints": "kept.value"}, "params": {"points": ["body_crop/b", "body_crop/c"]}},
+    ]
+    resolved = resolve(config_of(with_nodes(*nodes, outputs={"wholebody": "kept.value", "boxes": "crop_box.boxes"})), root)
+    for node, name in (("body", "keypoints"), ("kept", "value")):
+        port = resolved.port_info(node, name)
+        assert port.point_names == ("body/a", "body_crop/b", "body_crop/c")
+        assert port.groups == (Group("body", 0, 1, "Demo3"), Group("body_crop", 1, 2, "Demo3", crop_only=True))
+        assert port.edges == (("body/a", "body_crop/b"), ("body_crop/b", "body_crop/c"))  # the port keeps each edge
+    # The output passes the check of its groups, and its schema has no point, no group and no edge of the crop-only group.
+    schema = resolved.output_schema["wholebody"]
+    assert schema["point_names"] == ["body/a"] and schema["edges"] == []
+    assert schema["groups"] == [{"name": "body", "start": 0, "count": 1, "landmark_schema": "Demo3"}]
+
+
+def test_a_port_with_only_crop_only_groups_fails_the_group_check_of_each_output(root: Path) -> None:
+    """V-pipeline.outputs-4. A schema with one group gives its group the id of the node, and the group keeps its mark."""
+    sidecar = changed(keypoint_sidecar(), {"keypoint.skeletons": [], "keypoint.overlay.skeleton": MISSING})
+    write_sidecar(root, sidecar)
+    one_group = {"name": "Demo3", "source": "test", "groups": [{"name": "hand_crop", "crop_only": True, "points": ["a", "b", "c"]}]}
+    write_yaml(root / "landmark_schemas" / "Demo3.yaml", one_group)
+    crop_box = {"id": "crop_box", "type": "boxes_from_points", "inputs": {"keypoints": "body.keypoints"}, "params": {"points": ["body/a", "body/b"]}}
+    resolved = resolve(config_of(with_nodes(crop_box, outputs={"boxes": "crop_box.boxes"})), root)
+    port = resolved.port_info("body", "keypoints")
+    assert port.groups == (Group("body", 0, 3, "Demo3", crop_only=True),)
+    assert port.edges == ()  # `keypoint.skeletons` is empty: the port has no edge (pipeline.outputs, Behaviour item 2)
+    for name in ("wholebody", "holistic", "hands"):
+        with pytest.raises(ValueError, match=rf"^V-pipeline.outputs-4: the output {name} \(body.keypoints\) .* the groups \[\], and the crop-only groups \['body'\]"):
+            resolve(config_of(with_nodes(outputs={name: "body.keypoints"})), root)
+
+
+def test_the_output_hands_counts_one_group_at_a_sided_port_with_a_crop_only_group(root: Path) -> None:
+    write_sidecar(root, BASES["coordinate"]())
+    groups = [{"name": "hand", "points": ["a"]}, {"name": "hand_crop", "crop_only": True, "points": ["b", "c"]}]
+    write_yaml(root / "landmark_schemas" / "Demo3.yaml", {"name": "Demo3", "source": "test", "groups": groups})
+    data = detector_pipeline()
+    data["nodes"][1]["params"]["side_from_class"] = {"left": "left", "right": "right"}
+    data["outputs"] = {"hands": "body.keypoints"}
+    schema = resolve(config_of(data), root).output_schema["hands"]
+    assert schema["sided"] and schema["point_names"] == ["hand/a"] and [group["name"] for group in schema["groups"]] == ["hand"]
 
 
 def test_a_node_whose_facts_depend_only_on_prev_values_does_not_resolve(root: Path) -> None:

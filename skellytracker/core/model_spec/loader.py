@@ -97,4 +97,5 @@ def load_sidecar(
         # V-post.keypoint.schema-10 passed, so the schema exists and has the point names in order.
         schema = registry[model.keypoint.landmark_schema]
         model._point_groups = tuple(group.name for group in schema.groups for _ in group.points)
+        model._crop_only_points = frozenset(point for group in schema.groups if group.crop_only for point in group.points)
     return model

@@ -5,6 +5,7 @@ Implements: post.keypoint.canonical_mapping
 
 The canonical form maps the groups that one node or one `assign_keypoints` slot made together, with the
 canonical mapping of their landmark schema. A group with a null `landmark_schema` passes through.
+A crop-only group gives no canonical point, so no delivered value holds one.
 A `CanonicalKeypoints` value has the fields `xy`, `z`, `geometry`, `present` and `instance_score`
 of a `keypoints` value. It has no `raw_score` and no `track_ids`. The run converts each `wholebody`
 and `holistic` output with `to_canonical`.
@@ -79,7 +80,8 @@ class _Plan:
 
 def _groups(groups: Sequence[Group | Mapping[str, Any]]) -> tuple[Group, ...]:
     return tuple(
-        group if isinstance(group, Group) else Group(group["name"], group["start"], group["count"], group["landmark_schema"])
+        group if isinstance(group, Group)
+        else Group(group["name"], group["start"], group["count"], group["landmark_schema"], crop_only=group.get("crop_only", False))
         for group in groups
     )
 
@@ -93,6 +95,8 @@ def _plan(groups: tuple[Group, ...], point_names: tuple[str, ...], user_root: Pa
     derived: list[tuple[int, Any]] = []
     passthrough: list[Group] = []
     for group in groups:
+        if group.crop_only:
+            continue  # A crop-only group gives no canonical point (post.keypoint.canonical_mapping, Behaviour item 5).
         region, read, column = None, False, {}
         if group.landmark_schema is not None:
             if group.landmark_schema not in registry:
@@ -143,8 +147,8 @@ def canonical_names(
     """Return the `canonical_names` of an output with these `groups` and `point_names`.
 
     `groups` holds `Group` items or `{name, start, count, landmark_schema}` mappings, in column
-    order. `point_names` gives the names of a passthrough group. `user_root` is the user sidecar
-    root of the landmark schema registry.
+    order. A mapping can have `crop_only`. `point_names` gives the names of a passthrough group.
+    `user_root` is the user sidecar root of the landmark schema registry.
     """
     return _plan(_groups(groups), tuple(point_names), user_root).names
 

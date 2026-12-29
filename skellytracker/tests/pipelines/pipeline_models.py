@@ -39,6 +39,11 @@ KEYPOINT_RAW_SCORES = [3.0, 2.0, 0.0]
 """The raw scores of `a`, `b` and `c`: the decode scores before the map, and 0 for a missing point."""
 SCHEMA = {"name": "Demo3", "source": "test", "groups": [{"name": "body", "points": ["a", "b", "c"]}]}
 """The landmark schema of the keypoint model: one group, so its group in a pipeline has the id of the node."""
+CROP_SCHEMA = {
+    "name": "Demo3", "source": "test",
+    "groups": [{"name": "body", "points": ["a"]}, {"name": "body_crop", "crop_only": True, "points": ["b", "c"]}],
+}
+"""`Demo3` with a crop-only group: the node gives the groups `body` and `body_crop`. A test writes it over the file of `write_models`."""
 
 
 def isolate(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:

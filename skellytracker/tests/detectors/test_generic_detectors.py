@@ -450,13 +450,27 @@ def test_the_overlay_groups_come_from_the_parts_and_the_skeleton(root: Path) -> 
     put(root, sidecar, keypoint_model())
     keypoint = load_detector_sidecar(KEYPOINT_KEY, root).keypoint
     assert overlay_edges(keypoint) == (("a", "b"), ("b", "c"), ("a", "c"))
-    groups = {group.name: group for group in overlay_groups(keypoint)}
+    groups = {group.name: group for group in overlay_groups(keypoint, ())}
     assert list(groups) == ["rest", "picked", "c_side"]
     assert groups["picked"].edges == (("b", "c"),) and groups["c_side"].edges == (("a", "c"),) and groups["rest"].edges == (("a", "b"),)
     assert (groups["picked"].edge_thickness, groups["picked"].keypoint_color) == (3, (9.0, 9.0, 9.0))
     assert (groups["rest"].edge_thickness, groups["rest"].keypoint_color, groups["rest"].edge_color) == (2, (1.0, 2.0, 3.0), (0.0, 255.0, 0.0))
     no_overlay = keypoint.model_copy(update={"overlay": None})
-    assert overlay_edges(no_overlay) == (("a", "b"), ("b", "c")) and overlay_groups(no_overlay) == ()
+    assert overlay_edges(no_overlay) == (("a", "b"), ("b", "c")) and overlay_groups(no_overlay, ()) == ()
+
+
+def test_the_overlay_has_no_edge_of_a_crop_only_point_or_of_a_point_derived_from_one(root: Path) -> None:
+    sidecar = keypoint_sidecar()  # the derived point `mid` reads `a` and `b`
+    sidecar["keypoint"]["skeletons"][0]["edges"] += [["mid", "a"], ["a", "c"]]
+    put(root, sidecar, keypoint_model())
+    groups = [{"name": "body", "points": ["a"]}, {"name": "body_crop", "crop_only": True, "points": ["b"]}, {"name": "feet", "points": ["c"]}]
+    write_yaml(root / "landmark_schemas" / "Demo3.yaml", {"name": "Demo3", "source": "test", "groups": groups})
+    detector = create_onnx_detector(KEYPOINT_KEY, execution_provider="cpu", user_root=root)
+    assert detector.sidecar.crop_only_points == {"b"}
+    assert [group.edges for group in detector.overlay_groups] == [(("a", "c"),)]
+    # The edges of a pipeline port keep each edge: only a drawing leaves the crop points out.
+    assert overlay_edges(detector.sidecar.keypoint) == (("a", "b"), ("b", "c"), ("mid", "a"), ("a", "c"))
+    assert overlay_edges(detector.sidecar.keypoint, detector.sidecar.crop_only_points) == (("a", "c"),)
 
 
 # ---------------------------------------------------------------------------------------------

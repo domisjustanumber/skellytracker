@@ -55,7 +55,7 @@ def output_info(
 
     Implements: node.assign_keypoints
 
-    It checks V-node.assign_keypoints-2 (the names of the ports), -3, -4 and -5. The params model checks -1
+    It checks V-node.assign_keypoints-2 (the names of the ports), -3, -4, -5 and -6. The params model checks -1
     and the slot names of -2. It gives the load warning ``merge_unfilled_points``.
     """
     target, source = inputs["target"], inputs["source"]
@@ -73,10 +73,15 @@ def output_info(
         raise ValueError(f"V-node.assign_keypoints-5: {node_id}: the slot face replaces the group face and map fills no point of it")
     if target.geometry != source.geometry:
         raise ValueError(f"V-node.assign_keypoints-3: {node_id}: target and source have different geometries")
+    crop_groups = {group.name for group in target.groups if group.crop_only}
+    if source.groups[0].crop_only and (copied := [name for name in params.map if _group(name) not in crop_groups]):
+        raise ValueError(
+            f"V-node.assign_keypoints-6: {node_id}: the group of source is crop-only, and map copies its points to {copied!r}, which are not points of a crop-only group"
+        )
     adding = [slot for slot in params.slots if slot not in target_groups]
     names, groups, edges = list(target.point_names), list(target.groups), list(target.edges)
     for slot in adding:
-        groups.append(Group(slot, len(names), len(source.point_names), source.groups[0].landmark_schema))
+        groups.append(Group(slot, len(names), len(source.point_names), source.groups[0].landmark_schema, crop_only=source.groups[0].crop_only))
         names += [f"{slot}/{_bare(name)}" for name in source.point_names]
         edges += [(f"{slot}/{_bare(a)}", f"{slot}/{_bare(b)}") for a, b in source.edges]
         edges.append((params.slots[slot], f"{slot}/{_bare(params.source_anchor)}"))

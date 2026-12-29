@@ -32,6 +32,7 @@ _GROUP_NAME = re.compile(r"[a-z][a-z0-9_-]*")
 _BAD_POINT_CHARACTER = re.compile(r"[\s/]")
 _L = "V-post.keypoint.landmark_schema-"
 _C = "V-post.keypoint.canonical_mapping-1"
+_C2 = "V-post.keypoint.canonical_mapping-2"
 
 
 def _is_name(value: Any) -> bool:
@@ -74,6 +75,8 @@ class LandmarkGroup:
 
     name: str
     points: tuple[str, ...]
+    crop_only: bool = False
+    """True for a crop-only group: its points only place the box of a later model (skellyspecs ADR-3DQA)."""
 
 
 @dataclass(frozen=True)
@@ -98,7 +101,7 @@ def check_landmark_schema(data: Any, file_stem: str) -> list[Failure]:
     Implements: post.keypoint.landmark_schema
     Implements: post.keypoint.canonical_mapping
 
-    The rules are V-post.keypoint.landmark_schema-1 to -3 and V-post.keypoint.canonical_mapping-1.
+    The rules are V-post.keypoint.landmark_schema-1 to -4 and V-post.keypoint.canonical_mapping-1 and -2.
     The parser refuses a duplicate key before this check.
     """
     if not isinstance(data, dict):
@@ -117,14 +120,18 @@ def check_landmark_schema(data: Any, file_stem: str) -> list[Failure]:
     groups = data.get("groups")
     group_names: list[str] = []
     points: list[str] = []
+    crop_groups: set[str] = set()
+    crop_points: set[str] = set()
     if "groups" in data and not (isinstance(groups, list) and groups):
         found.append(Failure(_L + "2", "groups must be a non-empty list"))
     for index, group in enumerate(groups if isinstance(groups, list) else []):
         where = f"groups[{index}]"
-        if not (isinstance(group, dict) and set(group) == {"name", "points"}):
-            found.append(Failure(_L + "2", f"{where} must have exactly the keys name and points"))
+        if not (isinstance(group, dict) and set(group) - {"crop_only"} == {"name", "points"}):
+            found.append(Failure(_L + "2", f"{where} must have the keys name and points, can have crop_only, and must have no other key"))
             continue
-        group_name, group_points = group["name"], group["points"]
+        group_name, group_points, crop_only = group["name"], group["points"], group.get("crop_only", False)
+        if not isinstance(crop_only, bool):
+            found.append(Failure(_L + "4", f"{where}.crop_only must be a boolean"))
         if not (isinstance(group_name, str) and _GROUP_NAME.fullmatch(group_name)):
             found.append(Failure(_L + "2", f"{where}.name {group_name!r} must match ^[a-z][a-z0-9_-]*$"))
         elif group_name in group_names:
@@ -140,19 +147,26 @@ def check_landmark_schema(data: Any, file_stem: str) -> list[Failure]:
             if not point or has_bad_point_character(point):
                 found.append(Failure(_L + "3", f"the point name {point!r} is empty or contains `/` or whitespace"))
             points.append(point)
+        if crop_only is True:
+            crop_groups.add(str(group_name))
+            crop_points.update(group_points)
 
     if "canonical_mapping" in data:
-        found.extend(_check_canonical_mapping(data["canonical_mapping"], group_names, points))
+        found.extend(_check_canonical_mapping(data["canonical_mapping"], group_names, points, crop_groups, crop_points))
     return found
 
 
-def _check_canonical_mapping(mapping: Any, group_names: list[str], points: list[str]) -> list[Failure]:
+def _check_canonical_mapping(
+    mapping: Any, group_names: list[str], points: list[str], crop_groups: set[str], crop_points: set[str]
+) -> list[Failure]:
     if not isinstance(mapping, dict):
         return [Failure(_C, "canonical_mapping must be a mapping")]
     found: list[Failure] = []
     for region, entries in mapping.items():
         if region not in group_names or region == "face":
             found.append(Failure(_C, f"the region {region!r} must be a group name of the file, and not `face`"))
+        if region in crop_groups:
+            found.append(Failure(_C2, f"the region {region!r} must not be a crop-only group"))
         if not isinstance(entries, dict):
             found.append(Failure(_C, f"the region {region!r} must be a mapping"))
             continue
@@ -165,6 +179,8 @@ def _check_canonical_mapping(mapping: Any, group_names: list[str], points: list[
                 found.append(Failure(_C, f"the source of {where} must be a name, a list of names or a name-to-number map that sums to 1"))
             elif unknown := [n for n in names if n not in points]:
                 found.append(Failure(_C, f"the source of {where} names {unknown}, which are not point names of the file"))
+            elif crop := [n for n in names if n in crop_points]:
+                found.append(Failure(_C2, f"the source of {where} names {crop}, which are points of a crop-only group"))
     return found
 
 
@@ -180,7 +196,7 @@ def load_landmark_schema(path: Path) -> LandmarkSchema:
     return LandmarkSchema(
         name=data["name"],
         source=data["source"],
-        groups=tuple(LandmarkGroup(group["name"], tuple(group["points"])) for group in data["groups"]),
+        groups=tuple(LandmarkGroup(group["name"], tuple(group["points"]), crop_only=group.get("crop_only", False)) for group in data["groups"]),
         canonical_mapping=data.get("canonical_mapping", {}),
         path=path,
     )

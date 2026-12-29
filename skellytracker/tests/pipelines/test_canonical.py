@@ -114,6 +114,25 @@ def test_a_group_with_a_null_schema_passes_through():
     np.testing.assert_array_equal(result.score, value.score)
 
 
+def test_a_crop_only_group_gives_no_canonical_point_and_no_edge():
+    """A port with `body` (33 points) and a crop-only group (2 points) delivers the 33 points (pipeline.outputs, Behaviour item 12)."""
+    names = (*(f"body/p{index}" for index in range(33)), "body_crop/crop_center", "body_crop/crop_scale")
+    groups = [Group("body", 0, 33, None), Group("body_crop", 33, 2, None, crop_only=True)]
+    xy = np.arange(35 * 2, dtype=np.float64).reshape(1, 35, 2)
+    score = np.linspace(0.1, 1.0, 35).reshape(1, 35)
+    value = InstanceKeypoints(names, xy, score, score.copy(), np.ones(1), np.ones(1, dtype=bool), np.full(1, -1, dtype=np.int64))
+    result = to_canonical(value, groups)
+    assert result.point_names == names[:33] and result.groups == (Group("body", 0, 33, None),)
+    np.testing.assert_array_equal(result.xy, xy[:, :33])
+    np.testing.assert_array_equal(result.score, score[:, :33])
+    assert value.xy.shape == (1, 35, 2)  # the value of the port keeps the crop points
+    edges = [("body/p0", "body/p1"), ("body/p1", "body_crop/crop_center"), ("body_crop/crop_center", "body_crop/crop_scale")]
+    assert canonical_edges(groups, names, edges) == (("body/p0", "body/p1"),)
+    # A port with only crop-only groups has no canonical point. The mapping form of a group can hold the mark.
+    only = [{"name": "hand_crop", "start": 0, "count": 2, "landmark_schema": None, "crop_only": True}]
+    assert canonical_names(only, names[33:]) == () and to_canonical(InstanceKeypoints.empty(names[33:], 1), only).xy.shape == (1, 0, 2)
+
+
 def test_the_group_name_gives_the_side_of_a_one_hand_schema(tmp_path):
     (tmp_path / "landmark_schemas").mkdir()
     (tmp_path / "landmark_schemas" / "Test_Hand.yaml").write_bytes(HAND_SCHEMA.encode())  # LF line endings

@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import dataclasses
+import json
 import logging
 from pathlib import Path
 from typing import Any
@@ -29,7 +30,9 @@ from skellytracker.core.pipelines.nodes.keypoints import (
     smooth_keypoints as node_smooth_keypoints,
 )
 from skellytracker.core.pipelines.values import InstanceBoxes, is_empty
+from skellytracker.tests.model_spec.sidecars import write_yaml
 from skellytracker.tests.pipelines.pipeline_models import (
+    CROP_SCHEMA,
     detector_pipeline,
     image,
     isolate,
@@ -648,6 +651,30 @@ def test_the_output_wholebody_needs_a_group_body_and_holistic_the_four_holistic_
     data["outputs"] = {"wholebody": "torso.keypoints"}
     with pytest.raises(ValueError, match=r"V-pipeline.outputs-4: the output wholebody \(torso.keypoints\) must have a group body; it has the groups \['torso'\]"):
         load_pipeline(data, user_root=root)
+
+
+def test_a_run_delivers_no_point_of_a_crop_only_group_and_each_node_and_each_tap_reads_it(root: Path, tmp_path: Path) -> None:
+    """pipeline.outputs, Behaviour item 12: the port holds `body/a` and the crop points `body_crop/b` and `body_crop/c`."""
+    write_yaml(root / "landmark_schemas" / "Demo3.yaml", CROP_SCHEMA)
+    data = detector_pipeline()
+    data["nodes"].append({"id": "crop_box", "type": "boxes_from_points", "inputs": {"keypoints": "body.keypoints"}, "params": {"points": ["body/a", "body_crop/b"]}})
+    data["outputs"] = {"wholebody": "body.keypoints", "boxes": "crop_box.boxes"}
+    data["instrumentation"] = {"taps": [{"action": "record", "port": "body.keypoints", "name": "points"}]}
+    with start(root, data, tap_dir=tmp_path / "taps") as run:
+        result = run.process(Frame(image(1), 0))
+        port = port_values(run)["body.keypoints"]
+    assert port.point_names == ("body/a", "body_crop/b", "body_crop/c") and port.present[0]
+    delivered = result["wholebody"]
+    assert delivered.point_names == ("body/a",) and delivered.xy.shape == (1, 1, 2)
+    np.testing.assert_array_equal(delivered.xy[0, 0], port.xy[0, 0])
+    np.testing.assert_array_equal(delivered.score[0, 0], port.score[0, 0])
+    # `boxes_from_points` read the crop point `body_crop/b` at the port: the box goes around `a` and `b`.
+    np.testing.assert_allclose(result["boxes"].xyxy[0], [*port.xy[0, :2].min(axis=0), *port.xy[0, :2].max(axis=0)])
+    assert not np.array_equal(port.xy[0, 0], port.xy[0, 1])
+    # The tap is a record of the port: it holds the crop points.
+    assert json.loads((tmp_path / "taps" / "points" / "tap.json").read_text(encoding="utf-8"))["point_names"] == list(port.point_names)
+    line = json.loads((tmp_path / "taps" / "points" / "keypoints.jsonl").read_text(encoding="utf-8").splitlines()[0])
+    assert len(line["keypoints"]) == 9 and line["keypoints"][3:5] == pytest.approx(port.xy[0, 1].tolist())
 
 
 def test_flag_when_on_the_previous_keypoints_runs_the_detector_only_when_the_person_is_lost(root: Path) -> None:

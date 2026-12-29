@@ -149,6 +149,13 @@ def is_padding(value: Any, row: int) -> bool:
     )
 
 
+def crop_only(info: PortInfo, *names: str) -> PortInfo:
+    """Return `info` with the groups `names` crop-only: each group for no name."""
+    return dataclasses.replace(info, groups=tuple(
+        dataclasses.replace(group, crop_only=not names or group.name in names) for group in info.groups
+    ))
+
+
 def refuses(rule: str, call: Any, *args: Any, **kwargs: Any) -> None:
     with pytest.raises(ValueError, match=rf"^{rule}:"):
         call(*args, **kwargs)
@@ -561,6 +568,9 @@ def test_unique_keypoints_makes_a_duplicate_row_of_a_3d_value_a_padding_row_at_i
 def test_v_node_first_of_2_instance_inputs_have_one_instance_source_and_the_same_groups() -> None:
     refuses("V-node.first_of-2", node_first_of.output_info, "n", NoParams(), [boxes_info(), boxes_info(source="hands")])
     refuses("V-node.first_of-2", node_first_of.output_info, "n", NoParams(), [kp_info(BODY), kp_info(HAND)])
+    # Two groups are the same only when they have the same mark: one input is crop-only.
+    refuses("V-node.first_of-2", node_first_of.output_info, "n", NoParams(), [kp_info(HAND), crop_only(kp_info(HAND))])
+    assert node_first_of.output_info("n", NoParams(), [crop_only(kp_info(HAND))] * 2)[0]["value"].groups[0].crop_only
     outputs, _ = node_first_of.output_info("n", NoParams(), [kp_info(BODY), kp_info(BODY)])
     assert outputs["value"] == kp_info(BODY)
 
@@ -655,6 +665,8 @@ def test_v_node_merge_6_7_8_and_9_refuse_a_part_that_does_not_fit() -> None:
     refuses("V-node.merge-6", node_merge.output_info, "n", params, {"body": kp_info(BODY), "face": kp_info(("hand/root", "arm/tip"))}, None, LAYOUT, {})
     refuses("V-node.merge-7", node_merge.output_info, "n", params, {"body": kp_info(BODY), "left_hand": kp_info(HAND, source="hands")}, None, LAYOUT, {})
     refuses("V-node.merge-7", node_merge.output_info, "n", params, {"body": kp_info(BODY), "left_hand": kp_info(HAND, geometry="3d")}, None, LAYOUT, {})
+    with pytest.raises(ValueError, match="^V-node.merge-6: n: the group of the part left_hand is crop-only"):
+        node_merge.output_info("n", params, {"body": kp_info(BODY), "left_hand": crop_only(hand)}, None, LAYOUT, {})
     faced = dataclasses.replace(hand, groups=(Group("hand", 0, 2, "Test_Hand"),))
     refuses("V-node.merge-8", node_merge.output_info, "n", params, {"body": kp_info(BODY), "face": faced}, None, LAYOUT, {"Test_Hand": ("hand",)})
     _, warnings = node_merge.output_info("n", params, {"body": kp_info(BODY), "left_hand": faced}, None, LAYOUT, {"Test_Hand": ("hand",)})
@@ -716,6 +728,56 @@ def test_v_node_assign_keypoints_5_a_face_replace_needs_a_map_key_in_the_group_f
     refuses("V-node.assign_keypoints-5", node_assign_keypoints.output_info, "n", assign_params(**params), infos)
     refuses("V-node.assign_keypoints-5", node_assign_keypoints.output_info, "n", assign_params(**params, map={"body/nose": "face/p1"}), infos)
     node_assign_keypoints.output_info("n", assign_params(**params, map={"face/chin": "face/p1"}), infos)
+
+
+def test_v_node_assign_keypoints_6_map_copies_no_point_of_a_crop_only_source_into_a_group_of_landmarks() -> None:
+    target = kp_info((*BODY, "body_crop/crop_center"))
+    infos = {"target": crop_only(target, "body_crop"), "source": crop_only(kp_info(HAND, source="hands", rows=3))}
+    refuses("V-node.assign_keypoints-6", node_assign_keypoints.output_info, "n", assign_params(map={"body/nose": "left_hand/tip"}), infos)
+    # A key in a crop-only group of `target` is good, and so is each key when the group of `source` is not crop-only.
+    crop_map = assign_params(map={"body_crop/crop_center": "left_hand/tip"})
+    outputs, _ = node_assign_keypoints.output_info("n", crop_map, infos)
+    node_assign_keypoints.output_info("n", assign_params(map={"body/nose": "left_hand/tip"}), {**infos, "source": ASSIGN_INFOS["source"]})
+    # Each group keeps its mark, also the group of the adding slot under the name of the slot.
+    assert [(group.name, group.crop_only) for group in outputs["keypoints"].groups] == [("body", False), ("body_crop", True), ("left_hand", True)]
+
+
+def test_a_replacing_slot_fills_no_landmark_from_a_crop_only_source() -> None:
+    """A crop point has no canonical name (V-post.keypoint.canonical_mapping-2), so it fills no point of a replaced group."""
+    from pathlib import Path
+
+    from skellytracker.core.model_spec.landmark_schemas import (
+        LandmarkGroup,
+        LandmarkSchema,
+    )
+    from skellytracker.core.pipelines.nodes.registry import canonical_point_names
+
+    registry = {
+        "Hand2": LandmarkSchema("Hand2", "test", (LandmarkGroup("hand", ("root", "tip")),), {"hand": {"wrist": "root", "end": "tip"}}, Path("Hand2.yaml")),
+        # The crop points have the names of the hand points: only the mark keeps them out.
+        "HandCrop": LandmarkSchema("HandCrop", "test", (LandmarkGroup("hand_crop", ("root", "tip"), crop_only=True),), {}, Path("HandCrop.yaml")),
+    }
+    target = PortInfo(
+        "keypoints", max_instances=2, instance_source="person", point_names=(*BODY, "left_hand/root", "left_hand/tip"),
+        groups=(Group("body", 0, 3, None), Group("left_hand", 3, 2, "Hand2")), geometry="2d",
+    )
+    source = PortInfo(
+        "keypoints", max_instances=3, instance_source="hands", point_names=("crop/root", "crop/tip"),
+        groups=(Group("crop", 0, 2, "HandCrop", crop_only=True),), geometry="2d",
+    )
+    infos, params = {"target": target, "source": source}, assign_params(source_anchor="crop/root")
+    canonical = canonical_point_names([target, source], registry)
+    assert canonical == {"left_hand/root": "wrist", "left_hand/tip": "end"}  # no point of `source`
+    outputs, warnings = node_assign_keypoints.output_info("n", params, infos, canonical)
+    assert outputs["keypoints"].groups == target.groups  # the replaced group stays a group of landmarks
+    assert [warning["code"] for warning in warnings] == ["merge_unfilled_points"]
+    assert node_assign_keypoints.prepare("n", params, infos, outputs, canonical).fills == ()
+
+
+def test_merge_keeps_the_mark_of_a_group_of_body() -> None:
+    info = crop_only(kp_info((*BODY, "left_hand/wrist")), "left_hand")
+    outputs, _ = node_merge.output_info("n", MergeParams(format="wholebody"), {"body": info}, None, LAYOUT, {})
+    assert [(group.name, group.crop_only) for group in outputs["keypoints"].groups] == [("body", False), ("left_hand", True), ("face", False)]
 
 
 def test_assign_keypoints_keeps_the_facts_of_target_and_adds_the_group_and_the_edges_of_an_adding_slot() -> None:

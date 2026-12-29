@@ -17,6 +17,7 @@ from skellytracker.core.model_spec import (
 from skellytracker.core.model_spec.landmark_schemas import check_landmark_schema
 from skellytracker.core.model_spec.loader import FIELD_TYPE
 from skellytracker.core.model_spec.rules.values import PLACEHOLDER_SHA256
+from skellytracker.core.model_spec.skeleton_lines import overlay_edges, overlay_groups
 from skellytracker.core.model_spec.spdx import (
     has_license_ref,
     is_spdx_expression,
@@ -164,16 +165,32 @@ def test_a_valid_schema_passes() -> None:
         ("V-post.keypoint.landmark_schema-3", {"groups.1.points": ["hip", "tip"]}),
         ("V-post.keypoint.landmark_schema-3", {"groups.1.points": ["wrist", "the tip"]}),
         ("V-post.keypoint.landmark_schema-3", {"groups.1.points": ["wrist", "hand/tip"]}),
+        ("V-post.keypoint.landmark_schema-4", {"groups.1.crop_only": "yes"}),
+        ("V-post.keypoint.landmark_schema-4", {"groups.1.crop_only": 1}),
         ("V-post.keypoint.canonical_mapping-1", {"canonical_mapping": {"feet": {"toe": "hip"}}}),
         ("V-post.keypoint.canonical_mapping-1", {"groups.1.name": "face", "canonical_mapping": {"face": {"nose": "wrist"}}}),
         ("V-post.keypoint.canonical_mapping-1", {"canonical_mapping.body.the hip": "hip"}),
         ("V-post.keypoint.canonical_mapping-1", {"canonical_mapping.body.mid": {"hip": 0.5, "knee": 0.4}}),
         ("V-post.keypoint.canonical_mapping-1", {"canonical_mapping.body.leg": []}),
         ("V-post.keypoint.canonical_mapping-1", {"canonical_mapping.body.leg": ["hip", "ankle"]}),
+        ("V-post.keypoint.canonical_mapping-2", {"groups.1.crop_only": True}),  # `body/hand` reads `wrist`, a crop point
+        ("V-post.keypoint.canonical_mapping-2", {"groups.1.crop_only": True, "canonical_mapping": {"left_hand": {"root": "hip"}}}),
     ],
 )
 def test_a_changed_schema_fails_its_rule(rule: str, changes: dict[str, Any]) -> None:
     assert rule in {failure.rule for failure in check_landmark_schema(changed(SCHEMA, changes), "Demo")}
+
+
+def test_a_group_can_be_crop_only_and_the_registry_keeps_the_mark(tmp_path: Path) -> None:
+    schema = changed(SCHEMA, {"groups.1.crop_only": True, "canonical_mapping.body.hand": MISSING})
+    assert check_landmark_schema(schema, "Demo") == []
+    assert check_landmark_schema(changed(SCHEMA, {"groups.1.crop_only": False}), "Demo") == []
+    # Each group of a schema can be crop-only: such a schema has no canonical mapping.
+    only = {"name": "Demo", "source": "test", "groups": [{"name": "hand_crop", "crop_only": True, "points": ["crop_center", "crop_scale"]}]}
+    assert check_landmark_schema(only, "Demo") == []
+    write_yaml(tmp_path / "landmark_schemas" / "Demo.yaml", schema)
+    groups = load_landmark_schema_registry(None, tmp_path)["Demo"].groups
+    assert [(group.name, group.crop_only) for group in groups] == [("body", False), ("left_hand", True)]
 
 
 def test_the_registry_reads_the_user_root_and_a_user_file_wins_over_the_package_file(tmp_path: Path) -> None:
@@ -208,6 +225,17 @@ def test_a_keypoint_sidecar_names_a_schema_of_the_registry(tmp_path: Path) -> No
     sidecar = load(tmp_path, BASES["simcc"](), path, user_root=tmp_path / "user")
     assert sidecar.keypoint.landmark_schema == "Demo3" and sidecar.outputs[0].keypoint_axis == 1
     assert sidecar.input.resize.crop_policy.expand_ratio == 1.25
+
+
+def test_a_sidecar_of_a_schema_with_only_a_crop_only_group_loads_with_no_skeleton(tmp_path: Path) -> None:
+    """`keypoint.skeletons` can be `[]` (V-post.keypoint.schema-5): the overlay then has no edge."""
+    schema = {"name": "Demo3", "source": "test", "groups": [{"name": "hand_crop", "crop_only": True, "points": ["a", "b", "c"]}]}
+    write_yaml(tmp_path / "user" / "landmark_schemas" / "Demo3.yaml", schema)
+    sidecar = changed(BASES["simcc"](), {"keypoint.skeletons": [], "keypoint.overlay.skeleton": MISSING})
+    model = load(tmp_path, sidecar, "detectors/keypoint_detectors/demo/body/demo-body.yaml", user_root=tmp_path / "user")
+    assert model.keypoint.skeletons == [] and overlay_edges(model.keypoint) == ()
+    assert [(group.name, group.edges) for group in overlay_groups(model.keypoint, model.crop_only_points)] == [("body", ())]
+    assert model.crop_only_points == {"a", "b", "c"}
 
 
 # ---------------------------------------------------------------------------------------------

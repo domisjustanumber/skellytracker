@@ -65,7 +65,7 @@ def keypoint_port_info(node_id: str, keypoint: KeypointSpec, schema: LandmarkSch
     group_of: dict[str, str] = {}
     for part in schema.groups:
         name = node_id if len(schema.groups) == 1 else part.name
-        groups.append(Group(name, len(names), len(part.points), schema.name))
+        groups.append(Group(name, len(names), len(part.points), schema.name, crop_only=part.crop_only))
         names += [f"{name}/{point}" for point in part.points]
         group_of.update(dict.fromkeys(part.points, name))
     edges = tuple(

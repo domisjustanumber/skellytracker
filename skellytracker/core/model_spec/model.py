@@ -379,6 +379,7 @@ class SidecarSpec(SpecModel):
     sizes: dict[str, SizeSpec]
     # Not a sidecar key: `load_sidecar` sets it from the landmark schema registry.
     _point_groups: tuple[str, ...] | None = PrivateAttr(default=None)
+    _crop_only_points: frozenset[str] = PrivateAttr(default=frozenset())
 
     @property
     def point_groups(self) -> tuple[str, ...] | None:
@@ -388,6 +389,15 @@ class SidecarSpec(SpecModel):
         `load_sidecar` has None.
         """
         return self._point_groups
+
+    @property
+    def crop_only_points(self) -> frozenset[str]:
+        """The names of the keypoints of the crop-only groups of the landmark schema: a drawing shows none of them.
+
+        `load_sidecar` sets it for a keypoint detector. A model that does not come from
+        `load_sidecar` has none.
+        """
+        return self._crop_only_points
 
     @property
     def default_size(self) -> str:

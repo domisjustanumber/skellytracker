@@ -440,6 +440,7 @@ class _Resolver:
         `output_group_without_landmark_schema`.
 
         For `wholebody` and `holistic`, `point_names`, `groups` and `edges` are those of the canonical form.
+        The checks of the groups count no crop-only group, and no delivered value holds one (Behaviour item 12).
         """
         schema: dict[str, dict[str, Any]] = {}
         for name, ref in self.config.outputs.items():
@@ -450,14 +451,16 @@ class _Resolver:
                 repeated = sorted({point for point in info.point_names if info.point_names.count(point) > 1})
                 if repeated:
                     raise ValueError(f"V-pipeline.outputs-2: the output {name!r} has the point names {repeated} more than one time")
-                names = [group.name for group in info.groups]
+                names = [group.name for group in info.groups if not group.crop_only]
+                crop = [group.name for group in info.groups if group.crop_only]
+                left_out = f", and the crop-only groups {crop}, which do not count" if crop else ""
                 if (name == "wholebody" and "body" not in names) or (name == "holistic" and names != list(HOLISTIC_GROUPS)):
                     wanted = "a group body" if name == "wholebody" else f"exactly the groups {list(HOLISTIC_GROUPS)}"
-                    raise ValueError(f"V-pipeline.outputs-4: the output {name} ({ref}) must have {wanted}; it has the groups {names}")
+                    raise ValueError(f"V-pipeline.outputs-4: the output {name} ({ref}) must have {wanted}; it has the groups {names}{left_out}")
                 if name == "hands" and not (info.sided and len(names) == 1):
                     raise ValueError(
                         f"V-pipeline.outputs-4: the output hands ({ref}) must be a sided port with exactly one group; "
-                        f"it is {'a sided' if info.sided else 'not a sided'} port with the groups {names}"
+                        f"it is {'a sided' if info.sided else 'not a sided'} port with the groups {names}{left_out}"
                     )
                 if name == "wholebody":  # `holistic` is the home of the MediaPipe groups, which have no schema yet
                     self.warnings += [
