@@ -885,6 +885,39 @@ def smooth_boxes_runner(function: Any, case: dict[str, Any]) -> dict[str, Any]:
     return {"boxes": output}
 
 
+def smooth_keypoint_scores_runner(function: Any, case: dict[str, Any]) -> dict[str, Any]:
+    from pydantic import ValidationError
+
+    from skellytracker.core.pipelines.nodes.params import SmoothKeypointScoresParams
+
+    def checked(values: dict[str, Any]) -> Any:
+        try:
+            return SmoothKeypointScoresParams(**values)
+        except ValidationError as error:  # the params model is the check of V-pipeline.graph-7, and its error names no rule
+            raise ValueError(f"V-pipeline.graph-7: {error}") from error
+
+    inp = case["input"]
+    params, frames = checked(case["params"]), inp["frames"]
+    shaped = next(frame for frame in frames if frame is not None and any(row is not None for row in frame))
+    info = keypoints_info([f"g/p{column}" for column in range(len(next(row for row in shaped if row is not None)))], len(shaped))
+    assert sibling(function, "output_info")("node", params, {"keypoints": info})[0]["keypoints"] == info
+    state, output = None, []
+    for index, (frame, period) in enumerate(zip(frames, inp.get("set_period_frames") or [None] * len(frames), strict=True)):
+        if period is not None:  # `set_params` gives the node new params and keeps its state
+            params = checked({"period_frames": period})
+        value = info.empty()
+        if frame is not None:
+            scores = [None if row is None else [point[2] for point in row] for row in frame]
+            value = xy_keypoints(frame, [row is not None for row in frame], info, scores)
+        if executor_stops(function, {"keypoints": value}):
+            output.append(None)
+            continue
+        result, state = function(params, {"keypoints": value}, state, node_frame(index, index * 1000.0 / 30.0, inp["running_mode"]))
+        result = result["keypoints"]
+        output.append([result.score[row].tolist() if result.present[row] else None for row in range(len(shaped))])
+    return {"scores": output}
+
+
 def smooth_keypoints_runner(function: Any, case: dict[str, Any]) -> dict[str, Any]:
     import dataclasses
 
@@ -1064,6 +1097,9 @@ RUNNERS: dict[str, tuple[tuple[str, str, Runner], ...]] = {
     ),
     "node.flag_when": (
         (f"{NODES}.flow.flag_when", "run", flag_when_runner),
+    ),
+    "node.smooth_keypoint_scores": (
+        (f"{NODES}.keypoints.smooth_keypoint_scores", "run", smooth_keypoint_scores_runner),
     ),
     "node.smooth_keypoints": (
         (f"{NODES}.keypoints.smooth_keypoints", "run", smooth_keypoints_runner),

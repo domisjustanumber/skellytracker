@@ -29,6 +29,7 @@ from skellytracker.core.pipelines.nodes.params import (
     OnnxModelParams,
     RedetectTriggerParams,
     SmoothBoxesParams,
+    SmoothKeypointScoresParams,
     SmoothKeypointsParams,
     Strict,
     UnionBoxesParams,
@@ -202,6 +203,17 @@ class FlagWhen(NodeType):
     required_inputs = ("value",)
 
 
+class SmoothKeypointScores(NodeType):
+    type = "smooth_keypoint_scores"
+    family = "keypoints"
+    name = "Smooth keypoint scores"
+    section = "node.smooth_keypoint_scores"
+    Params = SmoothKeypointScoresParams
+    inputs = {"keypoints": ("keypoints",)}
+    outputs = {"keypoints": ("keypoints",)}
+    required_inputs = ("keypoints",)
+
+
 class SmoothKeypoints(NodeType):
     type = "smooth_keypoints"
     family = "keypoints"
@@ -238,7 +250,7 @@ class RedetectTrigger(NodeType):
 
 NODE_TYPES: tuple[type[NodeType], ...] = (
     OnnxModel, MediapipeTasks, BoxesFromPoints, HoldBoxes, Gate, FirstOf, UnionBoxes, UniqueKeypoints, AssignKeypoints, Associate, Merge, FlagWhen,
-    SmoothKeypoints, SmoothBoxes, RedetectTrigger,
+    SmoothKeypointScores, SmoothKeypoints, SmoothBoxes, RedetectTrigger,
 )
 BY_TYPE: dict[str, type[NodeType]] = {node.type: node for node in NODE_TYPES}
 
@@ -319,6 +331,11 @@ class FlagWhenNode(NodeBase):
     params: FlagWhenParams
 
 
+class SmoothKeypointScoresNode(NodeBase):
+    type: Literal["smooth_keypoint_scores"]
+    params: SmoothKeypointScoresParams
+
+
 class SmoothKeypointsNode(NodeBase):
     type: Literal["smooth_keypoints"]
     params: SmoothKeypointsParams = Field(default_factory=SmoothKeypointsParams)
@@ -336,7 +353,8 @@ class RedetectTriggerNode(NodeBase):
 
 NodeConfig = Annotated[
     OnnxModelNode | MediapipeTasksNode | BoxesFromPointsNode | HoldBoxesNode | GateNode | FirstOfNode | UnionBoxesNode
-    | UniqueKeypointsNode | AssignKeypointsNode | AssociateNode | MergeNode | FlagWhenNode | SmoothKeypointsNode | SmoothBoxesNode | RedetectTriggerNode,
+    | UniqueKeypointsNode | AssignKeypointsNode | AssociateNode | MergeNode | FlagWhenNode
+    | SmoothKeypointScoresNode | SmoothKeypointsNode | SmoothBoxesNode | RedetectTriggerNode,
     Field(discriminator="type"),
 ]
 

@@ -30,6 +30,7 @@ The package has two ways to track. The **pipelines** are the current way. The ol
 | Keypoints | `assign_keypoints` | Gives hands or a face to the correct person. |
 | | `associate` | Gives each person or hand a track ID that stays. |
 | | `merge` | Joins body, hands and face into one set. |
+| | `smooth_keypoint_scores` | Makes the score of each keypoint change slowly. |
 | | `smooth_keypoints` | Makes the movement of keypoints steady. |
 | Flow | `redetect_trigger` | Says when the detector must run again. |
 | | `flag_when` | Makes a yes or a no from a value. |

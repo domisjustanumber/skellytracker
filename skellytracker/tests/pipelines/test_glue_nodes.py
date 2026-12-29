@@ -46,6 +46,9 @@ from skellytracker.core.pipelines.nodes.keypoints import (
     merge as node_merge,
 )
 from skellytracker.core.pipelines.nodes.keypoints import (
+    smooth_keypoint_scores as node_smooth_keypoint_scores,
+)
+from skellytracker.core.pipelines.nodes.keypoints import (
     smooth_keypoints as node_smooth_keypoints,
 )
 from skellytracker.core.pipelines.nodes.keypoints import (
@@ -61,6 +64,7 @@ from skellytracker.core.pipelines.nodes.params import (
     NoParams,
     RedetectTriggerParams,
     SmoothBoxesParams,
+    SmoothKeypointScoresParams,
     SmoothKeypointsParams,
     UnionBoxesParams,
     UniqueKeypointsParams,
@@ -237,6 +241,10 @@ def scenarios() -> dict[str, Scenario]:
             node_smooth_keypoints, SmoothKeypointsParams(max_gap_ms=100.0), {"keypoints": kp_info(BODY)},
             [{"keypoints": body()}, {"keypoints": body(5)}, {"keypoints": kp(BODY, [None, None])}], "keypoints",
         ),
+        "smooth_keypoint_scores": Scenario(
+            node_smooth_keypoint_scores, SmoothKeypointScoresParams(period_frames=9), {"keypoints": kp_info(BODY)},
+            [{"keypoints": body()}, {"keypoints": dataclasses.replace(body(5), score=body(5).score / 2)}], "keypoints",
+        ),
         "unique_keypoints": Scenario(
             node_unique_keypoints, UniqueKeypointsParams(base_points=list(BODY), distance_ratio=0.2, min_points=3, iou_threshold=0.2),
             {"keypoints": kp_info(BODY)}, [{"keypoints": body()}, {"keypoints": body(5)}], "keypoints",
@@ -279,7 +287,7 @@ def test_a_call_changes_no_input_and_no_state_in_place(name: str) -> None:
         state = new_state
 
 
-@pytest.mark.parametrize("name", ["smooth_keypoints", "smooth_boxes"])
+@pytest.mark.parametrize("name", ["smooth_keypoints", "smooth_keypoint_scores", "smooth_boxes"])
 def test_a_temporal_node_keeps_a_state_and_none_in_the_running_mode_image(name: str) -> None:
     scenario = scenarios()[name]
     result, state = scenario.module.run(scenario.params, scenario.frames[0], None, frame(), None)
@@ -1053,6 +1061,61 @@ def test_smooth_keypoints_does_not_run_before_its_first_input_and_holds_the_inst
     assert held["keypoints"].xy[0].tolist() == [[100, 100], [200, 100], [150, 50]] and is_padding(held["keypoints"], 1)
     gone, _ = node_smooth_keypoints.run(params, {"keypoints": empty}, state, stamped(120.0))
     assert same(gone["keypoints"], empty)
+
+
+def scored(scores: list[Any], xy: list[Any] | None = None) -> InstanceKeypoints:
+    """Two rows of `BODY` with the score of each point. A row of None is a padding row. `xy` gives other positions."""
+    out = kp(BODY, [None if row is None else [[100, 100], [200, 100], [150, 50]] for row in scores])
+    for i, row in enumerate(scores):
+        if row is not None:
+            out.score[i] = row
+            if xy is not None:
+                out.xy[i] = xy[i]
+    return out
+
+
+def test_smooth_keypoint_scores_keeps_a_float64_state_for_each_row_and_point_and_blends_only_a_point_with_a_measurement() -> None:
+    params, nan = SmoothKeypointScoresParams(period_frames=1), float("nan")
+    out, state = node_smooth_keypoint_scores.run(params, {"keypoints": scored([[1.0, 0.5, 0.25], [0.0, 1.0, 0.5]])}, None, frame(0))
+    assert out["keypoints"].score.tolist() == [[1.0, 0.5, 0.25], [0.0, 1.0, 0.5]]  # each first score passes
+    assert state.dtype == np.float64 and state.tolist() == [[1.0, 0.5, 0.25], [0.0, 1.0, 0.5]]
+    # Row 1 is not present, and point 1 of row 0 has no y: their state stays, and the score of the input passes.
+    second = scored([[0.0, 0.0, 0.75], None], [[[7, 8], [9, nan], [1, 2]], None])
+    out, after = node_smooth_keypoint_scores.run(params, {"keypoints": second}, state, frame(1))
+    assert out["keypoints"].score.tolist() == [[0.5, 0.0, 0.5], [0.0, 0.0, 0.0]] and is_padding(out["keypoints"], 1)
+    assert after.tolist() == [[0.5, 0.5, 0.5], [0.0, 1.0, 0.5]] and state.tolist() == [[1.0, 0.5, 0.25], [0.0, 1.0, 0.5]]
+    out, _ = node_smooth_keypoint_scores.run(params, {"keypoints": scored([[0.0, 0.0, 0.0], [1.0, 0.0, 0.0]])}, after, frame(2))
+    assert out["keypoints"].score.tolist() == [[0.25, 0.25, 0.25], [0.5, 0.5, 0.25]]  # the score 0 of a measurement is blended
+    # The row decides, not its positions: a row that is not present keeps its state, also when it has positions (step 7).
+    stale = scored([[0.0, 0.0, 0.0], [0.0, 0.0, 0.0]])
+    stale.present[1] = False
+    assert node_smooth_keypoint_scores.run(params, {"keypoints": stale}, after, frame(2))[1][1].tolist() == after[1].tolist()
+    # A point with no measurement on its first frame keeps an empty state, so its first score passes later.
+    _, state = node_smooth_keypoint_scores.run(params, {"keypoints": scored([[0.0, 1.0, 1.0], None], [[[nan, nan], [9, 9], [1, 2]], None])}, None, frame(0))
+    assert np.isnan(state[0, 0]) and np.isnan(state[1]).all() and state[0, 1:].tolist() == [1.0, 1.0]
+    out, _ = node_smooth_keypoint_scores.run(params, {"keypoints": scored([[0.6, 0.0, 0.0], [0.3, 0.2, 0.1]])}, state, frame(1))
+    assert out["keypoints"].score.tolist() == [[0.6, 0.5, 0.5], [0.3, 0.2, 0.1]]
+
+
+def test_smooth_keypoint_scores_changes_only_the_score_and_takes_a_new_period_with_the_state_of_before() -> None:
+    info = kp_info(BODY, geometry="3d", depth_unit="mm", tracked=True, sided=True)
+    assert node_smooth_keypoint_scores.output_info("n", SmoothKeypointScoresParams(period_frames=9), {"keypoints": info}) == ({"keypoints": info}, [])
+    assert node_smooth_keypoint_scores.READS_EMPTY == frozenset()  # an empty input stops the node, so its state stays (step 2)
+    first, second = with_z(body(), 1.0), with_z(body(10), 2.0)
+    first.score[0], second.score[0], second.raw_score[0] = 1.0, 0.0, [1.5, 2.5, 3.5]
+    second.track_ids[0], second.side[0] = 7, 1
+    _, state = node_smooth_keypoint_scores.run(SmoothKeypointScoresParams(period_frames=9), {"keypoints": first}, None, frame(0))
+    out = node_smooth_keypoint_scores.run(SmoothKeypointScoresParams(period_frames=9), {"keypoints": second}, state, frame(1))[0]["keypoints"]
+    np.testing.assert_allclose(out.score, [[0.9, 0.9, 0.9], [0.0, 0.0, 0.0]], rtol=0, atol=1e-12)
+    assert same(dataclasses.replace(out, score=second.score), second)
+    # `set_params` gives the node other params and the same state (step 9).
+    out = node_smooth_keypoint_scores.run(SmoothKeypointScoresParams(period_frames=1), {"keypoints": second}, state, frame(1))[0]["keypoints"]
+    assert out.score[0].tolist() == [0.5, 0.5, 0.5]
+    for period in (0, 2.5, None):
+        with pytest.raises(ValueError, match="period_frames"):
+            SmoothKeypointScoresParams(period_frames=period)
+    with pytest.raises(ValueError, match="period_frames"):
+        SmoothKeypointScoresParams()
 
 
 def test_smooth_boxes_passes_the_instance_score_and_clears_its_state_on_an_empty_input() -> None:

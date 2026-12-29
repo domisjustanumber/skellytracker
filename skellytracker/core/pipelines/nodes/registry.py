@@ -32,6 +32,7 @@ from skellytracker.core.pipelines.nodes.keypoints import (
     assign_keypoints,
     associate,
     merge,
+    smooth_keypoint_scores,
     smooth_keypoints,
     unique_keypoints,
 )
@@ -239,6 +240,7 @@ NODE_KINDS: dict[str, NodeKind] = {
     "assign_keypoints": AssignKeypointsNode(assign_keypoints),
     "merge": MergeNode(merge),
     "flag_when": PreparedNode(flag_when),
+    "smooth_keypoint_scores": NodeKind(smooth_keypoint_scores, temporal_in=RUNNING_MODES, one_row=True),
     "smooth_keypoints": NodeKind(smooth_keypoints, temporal_in=RUNNING_MODES, one_row=True),
     "smooth_boxes": NodeKind(smooth_boxes, temporal_in=RUNNING_MODES, one_row=True),
     "redetect_trigger": NodeKind(redetect_trigger, temporal_in=RUNNING_MODES, one_row=True),

@@ -572,6 +572,14 @@ class MergeParams(Strict):
         return self
 
 
+class SmoothKeypointScoresParams(Strict):
+    period_frames: int = param(
+        description="The blending period, in frames on which the point has a measurement. "
+        "The weight of the new score is `1 / (1 + period_frames)`.",
+        set_during_run=True, source="ADR-PZ7S", ge=1,
+    )
+
+
 class OneEuroKeypointFilter(Strict):
     method: Literal["one_euro"] = param(description="The filter method.", set_during_run=False, source="KeypointSmoothingConfig.kind; ADR-HB6X")
     min_cutoff: float = param(1.0, description="one_euro: the minimum cutoff frequency, in Hz.", set_during_run=True, source="KeypointSmoothingConfig", gt=0.0)

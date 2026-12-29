@@ -590,6 +590,7 @@ def test_v_pipeline_graph_10_the_groups_that_the_nodes_make_must_have_unique_nam
     [
         {"id": "temporal", "type": "smooth_boxes", "inputs": {"boxes": "person.boxes"}},
         {"id": "temporal", "type": "smooth_keypoints", "inputs": {"keypoints": "body.keypoints"}},
+        {"id": "temporal", "type": "smooth_keypoint_scores", "inputs": {"keypoints": "body.keypoints"}, "params": {"period_frames": 9}},
         {"id": "temporal", "type": "redetect_trigger", "inputs": {"previous_boxes": "person.boxes@prev"},
          "params": {"max_frames_without_redetect": 150}},
     ],
@@ -647,6 +648,22 @@ def test_a_smooth_keypoints_node_after_the_last_model_does_not_make_a_pipeline_s
     assert resolve(config_of(data), root).stateful_nodes("video") == ("crop",)
     hold = {"id": "hold", "type": "hold_boxes", "inputs": {"previous": "hold.boxes@prev", "current": "person.boxes"}}
     assert resolve(config_of(with_nodes(hold)), root).stateful_nodes("image") == ("hold",)
+
+
+def test_a_smooth_keypoint_scores_node_makes_a_pipeline_stateful_only_upstream_of_a_model(root: Path) -> None:
+    calm = {"id": "calm", "type": "smooth_keypoint_scores", "inputs": {"keypoints": "body.keypoints"}, "params": {"period_frames": 9}}
+    resolved = resolve(config_of(with_nodes(calm, outputs={"wholebody": "calm.keypoints"})), root)
+    assert [resolved.stateful_nodes(mode) for mode in MODES] == [(), (), ()]
+    assert resolved.output_schema["wholebody"] == resolve(config_of(with_nodes()), root).output_schema["wholebody"]  # the facts of its input
+    box = {"id": "box", "type": "boxes_from_points", "inputs": {"keypoints": "calm.keypoints"}}
+    hand = {"id": "hand", "type": "onnx_model", "inputs": {"image": "frame.image", "boxes": "box.boxes"},
+            "params": {"key": KEYPOINT_KEY, "size": "m", "execution_provider": "cpu"}}
+    assert resolve(config_of(with_nodes(calm, box, hand)), root).stateful_nodes("video") == ("calm",)
+    for params in ({}, {"period_frames": 0}, {"period_frames": 2.5}, {"period_frames": 9, "period_ms": 300}):
+        with pytest.raises(ValidationError, match="period_"):
+            config_of(with_nodes({**calm, "params": params}))
+    with pytest.raises(ValidationError, match="V-pipeline.graph-6: calm"):  # the input `keypoints` is required
+        config_of(with_nodes({**calm, "inputs": {}}))
 
 
 def test_a_mediapipe_tasks_node_upstream_of_a_model_is_temporal_only_in_video_and_live(root: Path) -> None:

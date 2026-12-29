@@ -342,6 +342,52 @@ def test_in_live_a_camera_that_a_call_does_not_hold_keeps_its_prev_value_and_its
     assert not np.allclose(points_box(first["b"]["body.keypoints"]), points_box(only_a_ports["a"]["body.keypoints"]))
 
 
+def scores_pipeline() -> dict[str, Any]:
+    """`detector_pipeline` with the node `calm` (`smooth_keypoint_scores`) on the points of `body`. The output `wholebody` is its port."""
+    data = detector_pipeline()
+    data["nodes"].append({"id": "calm", "type": "smooth_keypoint_scores", "inputs": {"keypoints": "body.keypoints"}, "params": {"period_frames": 9}})
+    data["outputs"]["wholebody"] = "calm.keypoints"
+    return data
+
+
+def test_smooth_keypoint_scores_blends_with_the_state_of_each_camera_and_keeps_it_over_an_empty_input_and_a_new_period(root: Path) -> None:
+    """The test model gives the same scores on each frame, so the test gives each camera a state of its own after the first call."""
+    sizes = {"a": 32, "b": 64}
+    with start(root, scores_pipeline(), camera_ids=["a", "b"], running_mode="live") as run:
+        states = run._executor.states
+        _, first = batch(run, frames_of(0, sizes, timestamp_ms=0.0))
+        score = first["a"]["body.keypoints"].score
+        measured = ~np.isnan(first["a"]["body.keypoints"].xy).any(axis=2)
+        assert measured.tolist() == [[True, True, False]] and (score[measured] > 0).all()
+        for camera in sizes:  # the first score of each point passes, and a missing point keeps an empty state
+            np.testing.assert_array_equal(first[camera]["calm.keypoints"].score, score)
+            assert states[(camera, "calm")].dtype == np.float64 and np.isnan(states[(camera, "calm")]).tolist() == (~measured).tolist()
+        states[("a", "calm")], states[("b", "calm")] = np.zeros((1, 3)), np.ones((1, 3))
+        _, second = batch(run, frames_of(1, sizes, timestamp_ms=10.0))
+        np.testing.assert_allclose(second["a"]["calm.keypoints"].score, np.where(measured, 0.1 * score, score), rtol=0, atol=1e-12)
+        np.testing.assert_allclose(second["b"]["calm.keypoints"].score, np.where(measured, 0.1 * score + 0.9, score), rtol=0, atol=1e-12)
+        for name in ("xy", "raw_score", "instance_score", "present", "track_ids", "side"):
+            np.testing.assert_array_equal(getattr(second["a"]["calm.keypoints"], name), getattr(second["a"]["body.keypoints"], name))
+        # The delivered output has the blended score.
+        delivered = run.process_batch(frames_of(2, {"b": 64}, timestamp_ms=20.0))["b"]["wholebody"]
+        np.testing.assert_array_equal(delivered.score[measured], states[("b", "calm")][measured])
+        # The detector finds nothing in a black frame, so `calm` does not run for `a`: its output is empty, and its state stays.
+        state = states[("a", "calm")]
+        _, empty = batch(run, {"a": Frame(image(0), 3, 30.0)})
+        assert is_empty(empty["a"]["calm.keypoints"]) and states[("a", "calm")] is state
+        run.set_params("calm", {"period_frames": 1})
+        assert states[("a", "calm")] is state
+        _, last = batch(run, frames_of(4, {"a": 32}, timestamp_ms=40.0))
+    np.testing.assert_allclose(last["a"]["calm.keypoints"].score, np.where(measured, (score + state) / 2, score), rtol=0, atol=1e-12)
+
+
+def test_smooth_keypoint_scores_passes_its_input_and_keeps_no_state_in_the_running_mode_image(root: Path) -> None:
+    with start(root, scores_pipeline(), running_mode="image") as run:
+        for index in range(2):
+            run.process(Frame(image(1), index))
+            assert port_values(run)["calm.keypoints"] is port_values(run)["body.keypoints"] and run._executor.states[(0, "calm")] is None
+
+
 # ---------------------------------------------------------------------------------------------
 # Stateful pipelines
 # ---------------------------------------------------------------------------------------------
