@@ -5,7 +5,7 @@ import pytest
 
 from skellytracker.core.data_primitives.bounding_box import BoundingBox
 from skellytracker.core.data_primitives.keypoints import Keypoints
-from skellytracker.core.temporal_processing.bbox_policy import (
+from skellytracker.core.legacy.temporal_processing.bbox_policy import (
     BBoxAreaCollapseCheck,
     BBoxPolicy,
     KeypointsWithinBBoxRatioCheck,
@@ -13,8 +13,11 @@ from skellytracker.core.temporal_processing.bbox_policy import (
     MinKeypointVisibilityCheck,
     predict_bbox_from_keypoints,
 )
-from skellytracker.core.temporal_processing.bbox_smoothing import apply_bbox_ema
-from skellytracker.core.tracker.tracker_state import BBoxSmoothingState, StageState
+from skellytracker.core.legacy.temporal_processing.bbox_smoothing import apply_bbox_ema
+from skellytracker.core.legacy.tracker.tracker_state import (
+    BBoxSmoothingState,
+    StageState,
+)
 
 
 def _stage(

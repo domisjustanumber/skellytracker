@@ -1,14 +1,14 @@
 import numpy as np
 import pytest
 
-from skellytracker.core.detectors.object_detectors.yolox.yolox_decode import (
+from skellytracker.core.legacy.detectors.object_detectors.yolox.yolox_decode import (
     yolox_detection_decode,
 )
-from skellytracker.core.detectors.processing.object_detection_decode import (
+from skellytracker.core.legacy.detectors.processing.object_detection_decode import (
     decode_nms_baked_in,
 )
-from skellytracker.core.sidecar.model import DetectionDecodeSpec, SidecarModel
-from skellytracker.core.sidecar.runtime import sidecar_model_spec
+from skellytracker.core.legacy.sidecar.model import DetectionDecodeSpec, SidecarModel
+from skellytracker.core.legacy.sidecar.runtime import sidecar_model_spec
 from skellytracker.tests.sidecar.test_runtime import _detector_sidecar_dict
 
 

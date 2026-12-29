@@ -11,7 +11,7 @@ The decisions about the format of a sidecar or of a pipeline file are in the log
 [spec log](https://github.com/domisjustanumber/skellyspecs/blob/1e971bf9a5eb1920d55557f20016cc67285690be/model-sidecars/decisions/README.md) and the
 [pipeline spec log](https://github.com/domisjustanumber/skellyspecs/blob/1e971bf9a5eb1920d55557f20016cc67285690be/tracker-pipelines/decisions/README.md). Code that
 cites one of them names it `skellyspecs ADR-XXXX`. The one exception is ADR-HB6X in
-`core/pipelines/params.py`: that text is also in the pipeline schema of skellyspecs.
+`core/pipelines/nodes/params.py`: that text is also in the pipeline schema of skellyspecs.
 
 ## Index
 
@@ -23,6 +23,7 @@ These entries are `accepted`.
 |---|----------|--------|
 | [F5K4](entries/F5K4-directml-takes-no-intel-integrated-gpu-by-default.md) | `directml` takes no Intel integrated GPU unless a caller names its device key (`default_exclusions`) | accepted |
 | [FZ7Y](entries/FZ7Y-fp32-default-on-directml.md) | fp32 is the default precision on `directml`; the published fp16 files stay | accepted |
+| [7QKD](entries/7QKD-one-downloads-folder-with-a-list-and-removal.md) | One downloads folder for an application; MediaPipe task files with a hash; experimental and enabled sources of the user; one list with sizes and licenses; removal of only downloaded files | accepted |
 | [5CMF](entries/5CMF-core-ml-sessions-use-the-ml-program-format.md) | Each `coreml` session uses `ModelFormat=MLProgram`; a caller cannot change it | accepted |
 | [W3DM](entries/W3DM-directml-leaves-the-field-test.md) | `directml` is `ready` with no opt-in and no certify report; Auto never selects it | accepted |
 | [H2VD](entries/H2VD-offers-editing-and-ep-choice-for-an-application.md) | What an application needs: pipeline offers, a safe save for the user, all problems of a config, the facts of the format, the EP choice with its texts | accepted |

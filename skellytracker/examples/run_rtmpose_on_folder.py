@@ -16,13 +16,13 @@ from __future__ import annotations
 import sys
 from pathlib import Path
 
-import skellytracker.core.detectors.keypoint_detectors.rtmpose  # noqa: F401
-import skellytracker.core.detectors.object_detectors.yolox  # noqa: F401
+import skellytracker.core.legacy.detectors.keypoint_detectors.rtmpose  # noqa: F401
+import skellytracker.core.legacy.detectors.object_detectors.yolox  # noqa: F401
 from skellytracker.core import DetectionStageConfig, Tracker, TrackerConfig, process_folder
-from skellytracker.core.detectors.keypoint_detectors.rtmpose import RTMPoseDetectorConfig, RTMPoseKeypointDetector
-from skellytracker.core.detectors.object_detectors.yolox import YoloxPersonDetector, YoloxPersonDetectorConfig
-from skellytracker.core.sessions.onnx_session import OnnxSession, OnnxSessionConfig
-from skellytracker.core.temporal_processing.temporal_processing_config import (
+from skellytracker.core.legacy.detectors.keypoint_detectors.rtmpose import RTMPoseDetectorConfig, RTMPoseKeypointDetector
+from skellytracker.core.legacy.detectors.object_detectors.yolox import YoloxPersonDetector, YoloxPersonDetectorConfig
+from skellytracker.core.legacy.sessions.onnx_session import OnnxSession, OnnxSessionConfig
+from skellytracker.core.legacy.temporal_processing.temporal_processing_config import (
     BBoxPolicyConfig,
     KeypointsWithinBBoxRatioConfig,
 )

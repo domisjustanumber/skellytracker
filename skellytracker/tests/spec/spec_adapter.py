@@ -279,7 +279,7 @@ def packed_row_runner(function: Any, case: dict[str, Any]) -> dict[str, Any] | N
     """
     if "function" in case:
         return None
-    from skellytracker.core.detectors.generic.object_detector import (
+    from skellytracker.core.detectors.object_detectors.onnx_object_detector import (
         read_packed_keypoints,
     )
     from skellytracker.core.detectors.processing.pre.preprocess import ResizeGeometry
@@ -310,7 +310,7 @@ def packed_row_runner(function: Any, case: dict[str, Any]) -> dict[str, Any] | N
 
 
 def coordinate_decode_runner(function: Any, case: dict[str, Any]) -> dict[str, Any]:
-    """Run `GenericKeypointDetector._decode_coordinates` on the output values of one crop."""
+    """Run `OnnxKeypointDetector._decode_coordinates` on the output values of one crop."""
     from types import SimpleNamespace
 
     from skellytracker.core.model_spec.model import (
@@ -449,10 +449,10 @@ def unproject_boxes_runner(function: Any, case: dict[str, Any]) -> dict[str, Any
 
 
 # ---------------------------------------------------------------------------
-# The glue nodes of the pipeline spec (`core/pipelines/_runtime/`)
+# The glue nodes of the pipeline spec (`core/pipelines/nodes/`)
 # ---------------------------------------------------------------------------
 
-NODES = "skellytracker.core.pipelines._runtime"
+NODES = "skellytracker.core.pipelines.nodes"
 
 
 def node_frame(index: int = 0, timestamp_ms: float | int | None = 0.0, running_mode: str = "video") -> Any:  # beartype refuses an int for float
@@ -467,7 +467,7 @@ def executor_stops(function: Any, inputs: dict[str, Any] | list[Any]) -> bool:
     from skellytracker.core.pipelines._runtime.executor import Executor
     from skellytracker.core.pipelines._runtime.resolve import ResolvedNode
 
-    node_type = function.__module__.rpartition(".node_")[2]
+    node_type = function.__module__.rpartition(".")[2]
     return Executor._stops(ResolvedNode("node", node_type, None, (), {}, {}, None, None), inputs)
 
 
@@ -604,11 +604,11 @@ def load_runner(function: Any, case: dict[str, Any]) -> dict[str, Any] | None:
     return {"loads": True}
 
 
-LOAD = (f"{NODES}.resolve", "_Resolver", load_runner)
+LOAD = ("skellytracker.core.pipelines._runtime.resolve", "_Resolver", load_runner)
 
 
 def first_of_runner(function: Any, case: dict[str, Any]) -> dict[str, Any]:
-    from skellytracker.core.pipelines.params import NoParams
+    from skellytracker.core.pipelines.nodes.params import NoParams
 
     given = case["input"]["values"]
     infos, values = [], []
@@ -633,7 +633,7 @@ def union_boxes_runner(function: Any, case: dict[str, Any]) -> dict[str, Any]:
 
     from pydantic import ValidationError
 
-    from skellytracker.core.pipelines.params import UnionBoxesParams
+    from skellytracker.core.pipelines.nodes.params import UnionBoxesParams
     from skellytracker.core.pipelines.values import InstanceBoxes
 
     try:
@@ -669,7 +669,7 @@ def union_boxes_runner(function: Any, case: dict[str, Any]) -> dict[str, Any]:
 
 
 def unique_keypoints_runner(function: Any, case: dict[str, Any]) -> dict[str, Any]:
-    from skellytracker.core.pipelines.params import UniqueKeypointsParams
+    from skellytracker.core.pipelines.nodes.params import UniqueKeypointsParams
 
     params = UniqueKeypointsParams(**case["params"])
     rows = case["input"]["keypoints"] or [None]
@@ -687,7 +687,7 @@ def unique_keypoints_runner(function: Any, case: dict[str, Any]) -> dict[str, An
 
 
 def assign_keypoints_runner(function: Any, case: dict[str, Any]) -> dict[str, Any]:
-    from skellytracker.core.pipelines.params import AssignKeypointsParams
+    from skellytracker.core.pipelines.nodes.params import AssignKeypointsParams
 
     inp = case["input"]
     infos, values = {}, {}
@@ -709,7 +709,7 @@ def merge_runner(function: Any, case: dict[str, Any]) -> dict[str, Any]:
     """The node `merge`: the layout, the canonical names, the schemas and the regions of a case are the facts that the load gives."""
     import dataclasses
 
-    from skellytracker.core.pipelines.params import MERGE_PARTS, MergeParams
+    from skellytracker.core.pipelines.nodes.params import MERGE_PARTS, MergeParams
     from skellytracker.core.pipelines.values import Group, PortInfo
 
     inp = case["input"]
@@ -742,7 +742,7 @@ def merge_runner(function: Any, case: dict[str, Any]) -> dict[str, Any]:
 
 def flag_when_runner(function: Any, case: dict[str, Any]) -> dict[str, Any]:
     """The node `flag_when`: the rows of `value` in the form of node.gate."""
-    from skellytracker.core.pipelines.params import FlagWhenParams
+    from skellytracker.core.pipelines.nodes.params import FlagWhenParams
     from skellytracker.core.pipelines.values import InstanceBoxes, PortInfo
 
     inp = case["input"]
@@ -766,7 +766,7 @@ def flag_when_runner(function: Any, case: dict[str, Any]) -> dict[str, Any]:
 
 
 def gate_runner(function: Any, case: dict[str, Any]) -> dict[str, Any]:
-    from skellytracker.core.pipelines.params import GateParams
+    from skellytracker.core.pipelines.nodes.params import GateParams
     from skellytracker.core.pipelines.values import InstanceBoxes, PortInfo
 
     instance = ("boxes", "keypoints")
@@ -811,7 +811,7 @@ def gate_runner(function: Any, case: dict[str, Any]) -> dict[str, Any]:
 
 
 def boxes_from_points_runner(function: Any, case: dict[str, Any]) -> dict[str, Any]:
-    from skellytracker.core.pipelines.params import BoxesFromPointsParams
+    from skellytracker.core.pipelines.nodes.params import BoxesFromPointsParams
 
     inp = case["input"]
     keypoints = inp["keypoints"]
@@ -842,7 +842,7 @@ def boxes_from_points_runner(function: Any, case: dict[str, Any]) -> dict[str, A
 
 
 def hold_boxes_runner(function: Any, case: dict[str, Any]) -> dict[str, Any]:
-    from skellytracker.core.pipelines.params import HoldBoxesParams
+    from skellytracker.core.pipelines.nodes.params import HoldBoxesParams
 
     inp = case["input"]
     previous, current, keypoints = inp["previous"], inp["current"], inp.get("previous_keypoints")
@@ -868,7 +868,7 @@ def hold_boxes_runner(function: Any, case: dict[str, Any]) -> dict[str, Any]:
 
 
 def smooth_boxes_runner(function: Any, case: dict[str, Any]) -> dict[str, Any]:
-    from skellytracker.core.pipelines.params import SmoothBoxesParams
+    from skellytracker.core.pipelines.nodes.params import SmoothBoxesParams
 
     inp = case["input"]
     params = SmoothBoxesParams(**case["params"])
@@ -885,7 +885,7 @@ def smooth_boxes_runner(function: Any, case: dict[str, Any]) -> dict[str, Any]:
 
 
 def smooth_keypoints_runner(function: Any, case: dict[str, Any]) -> dict[str, Any]:
-    from skellytracker.core.pipelines.params import SmoothKeypointsParams
+    from skellytracker.core.pipelines.nodes.params import SmoothKeypointsParams
 
     inp = case["input"]
     params = SmoothKeypointsParams(**case["params"])
@@ -918,7 +918,7 @@ def smooth_keypoints_runner(function: Any, case: dict[str, Any]) -> dict[str, An
 def associate_runner(function: Any, case: dict[str, Any]) -> dict[str, Any]:
     import dataclasses
 
-    from skellytracker.core.pipelines.params import AssociateParams
+    from skellytracker.core.pipelines.nodes.params import AssociateParams
 
     inp = case["input"]
     params = AssociateParams(**case["params"])
@@ -944,7 +944,7 @@ def associate_runner(function: Any, case: dict[str, Any]) -> dict[str, Any]:
 
 
 def redetect_trigger_runner(function: Any, case: dict[str, Any]) -> dict[str, Any]:
-    from skellytracker.core.pipelines.params import RedetectTriggerParams
+    from skellytracker.core.pipelines.nodes.params import RedetectTriggerParams
 
     inp = case["input"]
     params = RedetectTriggerParams(**case["params"])
@@ -1000,10 +1000,10 @@ RUNNERS: dict[str, tuple[tuple[str, str, Runner], ...]] = {
         (f"{POST}.keypoint_decode_simcc", "decode_simcc", simcc_runner),
     ),
     "post.keypoint.decode.coordinate": (
-        ("skellytracker.core.detectors.generic.keypoint_detector", "GenericKeypointDetector", coordinate_decode_runner),
+        ("skellytracker.core.detectors.keypoint_detectors.onnx_keypoint_detector", "OnnxKeypointDetector", coordinate_decode_runner),
     ),
     "post.keypoint.schema": (
-        ("skellytracker.core.detectors.generic.object_detector", "decode_row_keypoints", packed_row_runner),
+        ("skellytracker.core.detectors.object_detectors.onnx_object_detector", "decode_row_keypoints", packed_row_runner),
         (f"{POST}.keypoint_schema", "crop_instances", crop_instance_runner),
         (f"{POST}.keypoint_schema", "depth_scale", depth_runner),
     ),
@@ -1024,48 +1024,48 @@ RUNNERS: dict[str, tuple[tuple[str, str, Runner], ...]] = {
         (f"{POST}.unprojection", "unproject_boxes", unproject_boxes_runner),
     ),
     "node.boxes_from_points": (
-        (f"{NODES}.node_boxes_from_points", "run", boxes_from_points_runner),
+        (f"{NODES}.boxes.boxes_from_points", "run", boxes_from_points_runner),
     ),
     "node.hold_boxes": (
         LOAD,
-        (f"{NODES}.node_hold_boxes", "run", hold_boxes_runner),
+        (f"{NODES}.boxes.hold_boxes", "run", hold_boxes_runner),
     ),
     "node.gate": (
         LOAD,
-        (f"{NODES}.node_gate", "run", gate_runner),
+        (f"{NODES}.flow.gate", "run", gate_runner),
     ),
     "node.onnx_model": (
         LOAD,
     ),
     "node.first_of": (
-        (f"{NODES}.node_first_of", "run", first_of_runner),
+        (f"{NODES}.flow.first_of", "run", first_of_runner),
     ),
     "node.union_boxes": (
-        (f"{NODES}.node_union_boxes", "run", union_boxes_runner),
+        (f"{NODES}.boxes.union_boxes", "run", union_boxes_runner),
     ),
     "node.unique_keypoints": (
-        (f"{NODES}.node_unique_keypoints", "run", unique_keypoints_runner),
+        (f"{NODES}.keypoints.unique_keypoints", "run", unique_keypoints_runner),
     ),
     "node.assign_keypoints": (
-        (f"{NODES}.node_assign_keypoints", "run", assign_keypoints_runner),
+        (f"{NODES}.keypoints.assign_keypoints", "run", assign_keypoints_runner),
     ),
     "node.associate": (
-        (f"{NODES}.node_associate", "run", associate_runner),
+        (f"{NODES}.keypoints.associate", "run", associate_runner),
     ),
     "node.merge": (
-        (f"{NODES}.node_merge", "run", merge_runner),
+        (f"{NODES}.keypoints.merge", "run", merge_runner),
     ),
     "node.flag_when": (
-        (f"{NODES}.node_flag_when", "run", flag_when_runner),
+        (f"{NODES}.flow.flag_when", "run", flag_when_runner),
     ),
     "node.smooth_keypoints": (
-        (f"{NODES}.node_smooth_keypoints", "run", smooth_keypoints_runner),
+        (f"{NODES}.keypoints.smooth_keypoints", "run", smooth_keypoints_runner),
     ),
     "node.smooth_boxes": (
-        (f"{NODES}.node_smooth_boxes", "run", smooth_boxes_runner),
+        (f"{NODES}.boxes.smooth_boxes", "run", smooth_boxes_runner),
     ),
     "node.redetect_trigger": (
-        (f"{NODES}.node_redetect_trigger", "run", redetect_trigger_runner),
+        (f"{NODES}.flow.redetect_trigger", "run", redetect_trigger_runner),
     ),
 }
 

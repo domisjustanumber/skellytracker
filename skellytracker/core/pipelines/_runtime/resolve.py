@@ -26,7 +26,7 @@ from typing import Any, Literal
 
 from pydantic import ValidationError
 
-from skellytracker.core.detectors.catalog import (
+from skellytracker.core.detectors.models.catalog import (
     DetectorEntry,
     DetectorNotFoundError,
     model_ports,
@@ -48,11 +48,11 @@ from skellytracker.core.model_spec.model import (
 from skellytracker.core.model_spec.resolution import resolve_sidecar_composition
 from skellytracker.core.model_spec.rules import check_sidecar
 from skellytracker.core.pipelines import canonical
-from skellytracker.core.pipelines._runtime import mediapipe_tasks
-from skellytracker.core.pipelines._runtime.node import NODE_KINDS
 from skellytracker.core.pipelines.config import PipelineConfig, written_form
-from skellytracker.core.pipelines.node_types import input_items
-from skellytracker.core.pipelines.params import FRAME, PORT_REF, VARIADIC
+from skellytracker.core.pipelines.nodes.detectors import mediapipe_tasks
+from skellytracker.core.pipelines.nodes.params import FRAME, PORT_REF, VARIADIC
+from skellytracker.core.pipelines.nodes.registry import NODE_KINDS
+from skellytracker.core.pipelines.nodes.types import input_items
 from skellytracker.core.pipelines.structure import ref_type
 from skellytracker.core.pipelines.values import PortInfo
 from skellytracker.core.pipelines.warnings import PipelineWarning

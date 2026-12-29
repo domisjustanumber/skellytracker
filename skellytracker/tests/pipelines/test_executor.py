@@ -19,13 +19,15 @@ from skellytracker.core.pipelines import (
     start_pipeline,
     timing,
 )
-from skellytracker.core.pipelines._runtime import node_smooth_keypoints
 from skellytracker.core.pipelines._runtime.context import (
     TimestampOrderError,
 )
 from skellytracker.core.pipelines._runtime.executor import Executor
 from skellytracker.core.pipelines._runtime.resolve import resolve
 from skellytracker.core.pipelines.config import PipelineConfig
+from skellytracker.core.pipelines.nodes.keypoints import (
+    smooth_keypoints as node_smooth_keypoints,
+)
 from skellytracker.core.pipelines.values import InstanceBoxes, is_empty
 from skellytracker.tests.pipelines.pipeline_models import (
     detector_pipeline,

@@ -35,9 +35,9 @@ cameras are inferred in one call.
 :::
 
 {/* TODO(prose):
-    - process_batch full signature & semantics (SOURCE: core/tracker/tracker.py — validated).
+    - process_batch full signature & semantics (SOURCE: core/legacy/tracker/tracker.py — validated).
     - DetectionStage.run_batch preprocess/infer/postprocess split; OnnxSession.run_batched
-      (SOURCE: core/tracker/detection_stage.py, core/sessions/onnx_session.py).
+      (SOURCE: core/legacy/tracker/detection_stage.py, core/legacy/sessions/onnx_session.py).
     - Note: this is single-Tracker batched inference across cameras; cross-camera
       correspondence/triangulation is out of scope (lives in freemocap).
     SOURCE: rearchitecture-docs/skellytracker-architecture/10-multi-camera-batching.md. */}

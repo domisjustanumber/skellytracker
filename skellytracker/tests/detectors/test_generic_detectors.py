@@ -10,23 +10,23 @@ import numpy as np
 import onnx
 import pytest
 
-from skellytracker.core.detectors import catalog
-from skellytracker.core.detectors.catalog import (
+from skellytracker.core.detectors.factory import create_onnx_detector
+from skellytracker.core.detectors.keypoint_detectors.onnx_keypoint_detector import (
+    OnnxKeypointDetector,
+)
+from skellytracker.core.detectors.models import artifact_download as download
+from skellytracker.core.detectors.models import catalog
+from skellytracker.core.detectors.models.catalog import (
     DetectorUnavailableError,
     get_detector,
     load_detector_sidecar,
 )
-from skellytracker.core.detectors.generic import (
-    GenericKeypointDetector,
-    GenericObjectDetector,
-    create_onnx_detector,
-    download,
-    open_session,
-    overlay_edges,
-    overlay_groups,
+from skellytracker.core.detectors.models.inference import session_batch
+from skellytracker.core.detectors.models.session import open_session
+from skellytracker.core.detectors.object_detectors.onnx_object_detector import (
+    OnnxObjectDetector,
+    decode_objects,
 )
-from skellytracker.core.detectors.generic.inference import session_batch
-from skellytracker.core.detectors.generic.object_detector import decode_objects
 from skellytracker.core.detectors.processing.pre.preprocess import resize_geometry
 from skellytracker.core.errors import VRAMExhaustionError
 from skellytracker.core.model_spec import artifacts
@@ -36,6 +36,7 @@ from skellytracker.core.model_spec.model import (
     ResizeSpec,
     SidecarSpec,
 )
+from skellytracker.core.model_spec.skeleton_lines import overlay_edges, overlay_groups
 from skellytracker.tests.detectors.onnx_models import (
     BOXES,
     coordinate_model,
@@ -115,7 +116,7 @@ def test_the_object_detector_runs_a_catalog_entry_on_a_batch_of_images(root: Pat
     put(root, object_sidecar(), object_model())
     assert get_detector(OBJECT_KEY, root).available
     detector = create_onnx_detector(OBJECT_KEY, execution_provider="cpu", user_root=root)
-    assert isinstance(detector, GenericObjectDetector) and detector.size == "n" and session_batch(detector.session) == 3
+    assert isinstance(detector, OnnxObjectDetector) and detector.size == "n" and session_batch(detector.session) == 3
     # Four images through a batch-3 session: two groups, and zero tensors fill the second group.
     ones, twos, large, dark = detector.detect([frame(1), frame(2), frame(1, 64, 64), frame(0)])
     np.testing.assert_allclose(ones.boxes, [[2, 2, 10, 10], [20, 20, 30, 30]])
@@ -131,13 +132,13 @@ def test_the_decode_fields_of_the_sidecar_and_the_caller_control_the_decode(root
     put(root, object_sidecar(), object_model())
     sidecar = load_detector_sidecar(OBJECT_KEY, root)
     session = create_onnx_detector(OBJECT_KEY, execution_provider="cpu", user_root=root).session
-    (strict,) = GenericObjectDetector(sidecar, "n", "fp32", session).detect([frame(1)], min_score=0.8)
+    (strict,) = OnnxObjectDetector(sidecar, "n", "fp32", session).detect([frame(1)], min_score=0.8)
     np.testing.assert_allclose(strict.scores, [0.9], rtol=1e-6)
     no_nms = sidecar.object.decode.model_copy(update={"nms": sidecar.object.decode.nms.model_copy(update={"iou_threshold": 0.9})})
-    (loose,) = GenericObjectDetector(sidecar, "n", "fp32", session, no_nms).detect([frame(1)])
+    (loose,) = OnnxObjectDetector(sidecar, "n", "fp32", session, no_nms).detect([frame(1)])
     np.testing.assert_allclose(loose.scores, [0.9, 0.8, 0.75], rtol=1e-6)
     with pytest.raises(ValueError, match="no size 'xl'"):
-        GenericObjectDetector(sidecar, "xl", "fp32", session)
+        OnnxObjectDetector(sidecar, "xl", "fp32", session)
 
 
 PACKED_ROWS = np.array([[[2, 2, 10, 10, 0.5, 0], [3, 3, 11, 11, 0.9, 1], [20, 20, 30, 30, 0.25, 0], [20, 20, 40, 32, 0.75, 0]]], np.float32)
@@ -169,7 +170,7 @@ def test_a_selection_none_sidecar_runs_from_the_catalog_and_keeps_the_row_order(
     np.testing.assert_allclose(found.scores, [0.5, 0.9, 0.75], rtol=1e-6)
     assert found.class_indices.tolist() == [0, 1, 0] and found.keypoints is None
     people = detector.decode.model_copy(update={"keep_classes": ["person"], "clamp_boxes": False, "min_box_size": 20})
-    (found,) = GenericObjectDetector(detector.sidecar, "n", "fp32", detector.session, people).detect([frame(1, 64, 64)], min_score=0.2)
+    (found,) = OnnxObjectDetector(detector.sidecar, "n", "fp32", detector.session, people).detect([frame(1, 64, 64)], min_score=0.2)
     np.testing.assert_allclose(found.boxes, [[40, 40, 80, 64]])  # row 2 passes the score of the caller, and the size filter drops its 20 x 20 box
     assert found.class_indices.tolist() == [0]
 
@@ -216,7 +217,7 @@ def pose_sidecar() -> dict[str, Any]:
 def test_a_model_with_both_roles_gives_the_boxes_and_the_keypoints_of_each_kept_row_in_one_pass(root: Path) -> None:
     put(root, pose_sidecar(), tiny_model([3, 3, 32, 32], {"output0": POSE_ROWS}))
     detector = create_onnx_detector(KEYPOINT_KEY, execution_provider="cpu", user_root=root)
-    assert isinstance(detector, GenericObjectDetector)
+    assert isinstance(detector, OnnxObjectDetector)
     (found,) = detector.detect([frame(1, 64, 64)])
     np.testing.assert_allclose(found.scores, [0.5, 0.9, 0.75], rtol=1e-6)  # the rows 0, 1 and 3, as `none_sidecar`
     np.testing.assert_allclose(found.boxes, [[4, 4, 20, 20], [6, 6, 22, 22], [40, 40, 64, 64]])
@@ -230,7 +231,7 @@ def test_a_model_with_both_roles_gives_the_boxes_and_the_keypoints_of_each_kept_
 
     def changed_decode(**fields: Any) -> Any:
         decode = detector.decode.model_copy(update=fields)
-        (result,) = GenericObjectDetector(detector.sidecar, "n", "fp32", detector.session, decode).detect([frame(1, 64, 64)])
+        (result,) = OnnxObjectDetector(detector.sidecar, "n", "fp32", detector.session, decode).detect([frame(1, 64, 64)])
         return result
 
     # A keypoint row stays or goes with its detection row, in each selection mode.
@@ -300,10 +301,10 @@ def test_clamp_keypoints_clamps_each_unprojected_keypoint_to_the_source_image_be
 
 def test_a_model_with_both_roles_that_uses_a_section_with_no_decode_gives_no_detector(root: Path) -> None:
     pose = SidecarSpec.model_validate(pose_sidecar())
-    with pytest.raises(ValueError, match="demo-body has both roles: GenericObjectDetector runs it"):
-        GenericKeypointDetector(pose, "n", "fp32", None)
+    with pytest.raises(ValueError, match="demo-body has both roles: OnnxObjectDetector runs it"):
+        OnnxKeypointDetector(pose, "n", "fp32", None)
     with pytest.raises(ValueError, match="demo-body: .*post.keypoint.bottom_up"):
-        GenericObjectDetector(SidecarSpec.model_validate(BASES["instance"]()), "n", "fp32", None)
+        OnnxObjectDetector(SidecarSpec.model_validate(BASES["instance"]()), "n", "fp32", None)
 
 
 @pytest.mark.parametrize("batch", [1, 2, 5])
@@ -334,7 +335,7 @@ def test_the_session_report_names_the_execution_provider_and_the_artifact(root: 
 def test_the_keypoint_detector_runs_a_top_down_model_on_a_batch_of_crops(root: Path) -> None:
     put(root, keypoint_sidecar(), keypoint_model())
     detector = create_onnx_detector(KEYPOINT_KEY, execution_provider="cpu", user_root=root)
-    assert isinstance(detector, GenericKeypointDetector) and detector.takes_crops
+    assert isinstance(detector, OnnxKeypointDetector) and detector.takes_crops
     assert (detector.point_names, detector.derived_names) == (["a", "b", "c"], ["mid"])
     image = np.random.default_rng(0).integers(0, 256, (120, 100, 3), dtype=np.uint8)
     # The ROI 30 x 40 with expand_ratio 1.25 is a crop of 37.5 x 50, which has the aspect of the 12 x 16 input.
@@ -370,7 +371,7 @@ def test_a_graph_output_that_the_sidecar_does_not_list_refuses_no_file_and_is_no
 def test_the_keypoint_detector_decodes_the_coordinates_the_depth_the_crop_score_and_the_class_of_a_top_down_model(root: Path) -> None:
     put(root, BASES["coordinate"](), coordinate_model())
     detector = create_onnx_detector(KEYPOINT_KEY, execution_provider="cpu", user_root=root)
-    assert isinstance(detector, GenericKeypointDetector) and detector.takes_crops
+    assert isinstance(detector, OnnxKeypointDetector) and detector.takes_crops
     # The crop score is the value of the image / 255, and the class value is 0.6 times it. The ROI is that of the SimCC test.
     found = detector.detect([frame(value, 120, 100) for value in (255, 204, 51)], [(50.0, 60.0, 30.0, 40.0, 0.0)] * 3)
     assert found.present.tolist() == [True, True, False] and found.classes.tolist() == [1, 0, -1]
@@ -383,7 +384,7 @@ def test_the_keypoint_detector_decodes_the_coordinates_the_depth_the_crop_score_
     empty = detector.detect([], [])
     assert (empty.keypoints.shape, empty.z.shape, empty.present.shape, empty.classes.shape) == ((0, 3, 2), (0, 3), (0,), (0,))
     two_d = changed(BASES["coordinate"](), {"keypoint.geometry": "2d", "keypoint.decode.depth_unit": MISSING})
-    plain = GenericKeypointDetector(SidecarSpec.model_validate(two_d), "m", "fp32", detector.session).detect([frame(255, 120, 100)], [(50.0, 60.0, 30.0, 40.0, 0.0)])
+    plain = OnnxKeypointDetector(SidecarSpec.model_validate(two_d), "m", "fp32", detector.session).detect([frame(255, 120, 100)], [(50.0, 60.0, 30.0, 40.0, 0.0)])
     assert plain.z is None and plain.keypoints.shape == (1, 3, 2)
 
 
@@ -392,12 +393,12 @@ def test_the_keypoint_detector_checks_its_model_when_it_is_made(root: Path) -> N
     put(root, object_sidecar(), object_model())
     sidecar = load_detector_sidecar(KEYPOINT_KEY, root)
     with pytest.raises(ValueError, match="no size 'xl'"):
-        GenericKeypointDetector(sidecar, "xl", "fp32", None)
+        OnnxKeypointDetector(sidecar, "xl", "fp32", None)
     with pytest.raises(ValueError, match="demo is not a keypoint detector"):
-        GenericKeypointDetector(load_detector_sidecar(OBJECT_KEY, root), "n", "fp32", None)
+        OnnxKeypointDetector(load_detector_sidecar(OBJECT_KEY, root), "n", "fp32", None)
     no_map = sidecar.model_copy(update={"sizes": {"m": sidecar.sizes["m"].model_copy(update={"score_map": None})}})
     with pytest.raises(ValueError, match="has no score_map"):
-        GenericKeypointDetector(no_map, "m", "fp32", None)
+        OnnxKeypointDetector(no_map, "m", "fp32", None)
 
 
 def test_a_bottom_up_model_takes_the_full_image(root: Path) -> None:
@@ -408,7 +409,7 @@ def test_a_bottom_up_model_takes_the_full_image(root: Path) -> None:
         "keypoint": top_down.keypoint.model_copy(update={"estimator_type": "bottom_up"}),
         "input": top_down.input.model_copy(update={"resize": ResizeSpec(method="stretch")}),
     })
-    detector = GenericKeypointDetector(model, "m", "fp32", session)
+    detector = OnnxKeypointDetector(model, "m", "fp32", session)
     assert not detector.takes_crops
     found = detector.detect([frame(7, 160, 120)])
     np.testing.assert_allclose(found.keypoints[0, :2], [[60, 80], [0, 0]])  # the stretch 12 x 16 to 120 x 160
@@ -427,7 +428,7 @@ def test_clamp_keypoints_also_clamps_the_keypoints_of_a_simcc_model(root: Path) 
             "keypoint": top_down.keypoint.model_copy(update={"estimator_type": "bottom_up", "decode": decode}),
             "input": top_down.input.model_copy(update={"resize": ResizeSpec(method="letterbox", pad_position="top_left", rounding="half_up")}),
         })
-        return GenericKeypointDetector(model, "m", "fp32", session).detect([frame(7, 40, 120)]).keypoints[0, :2]
+        return OnnxKeypointDetector(model, "m", "fp32", session).detect([frame(7, 40, 120)]).keypoints[0, :2]
 
     # The letterbox pads below the 12 x 4 image: the first point is in the pad, below the source image of the height 40.
     np.testing.assert_allclose(first_points(False), [[60, 80], [0, 0]])
@@ -523,7 +524,7 @@ def echo_model() -> bytes:
 
 def test_an_output_of_the_batch_loop_does_not_change_when_the_next_call_writes_the_batch() -> None:
     """The batch of `BatchPreprocessor` is the array of its next call: no output of `run_batches` can share its memory."""
-    from skellytracker.core.detectors.generic.inference import run_batches
+    from skellytracker.core.detectors.models.inference import run_batches
     from skellytracker.core.detectors.processing.pre.preprocess import BatchPreprocessor
     from skellytracker.core.eps import build_session
     from skellytracker.core.model_spec.model import SidecarSpec

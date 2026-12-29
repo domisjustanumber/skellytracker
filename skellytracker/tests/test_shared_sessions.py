@@ -5,11 +5,11 @@ from typing import ClassVar
 from unittest.mock import Mock, patch
 
 from skellytracker.core.config.session_config import SessionConfig
-from skellytracker.core.config.tracker_config import TrackerConfig
+from skellytracker.core.legacy.config.tracker_config import TrackerConfig
 from skellytracker.core.sessions.session import Session
-from skellytracker.core.sessions.shared_sessions import SessionRequest, SharedSessionPool
-from skellytracker.core.tracker.tracker import Tracker
-from skellytracker.core.tracker.detection_stage import DetectionStage
+from skellytracker.core.legacy.sessions.shared_sessions import SessionRequest, SharedSessionPool
+from skellytracker.core.legacy.tracker.tracker import Tracker
+from skellytracker.core.legacy.tracker.detection_stage import DetectionStage
 
 
 class TestSessionConfig(SessionConfig):
@@ -81,7 +81,7 @@ class SharedSessionTests(unittest.TestCase):
         config = Mock(spec=TrackerConfig)
         config.stages = [Mock()]
         config.keypoint_assembly = None
-        with patch("skellytracker.core.tracker.tracker.DetectionStage.create", side_effect=stages):
+        with patch("skellytracker.core.legacy.tracker.tracker.DetectionStage.create", side_effect=stages):
             first = self.pool.create_tracker(config=config, requests=(self.request,))
             second = self.pool.create_tracker(config=config, requests=(self.request,))
         first.close()

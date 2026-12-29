@@ -5,7 +5,7 @@ import pytest
 
 from skellytracker.core.data_primitives.keypoints import Keypoints
 from skellytracker.core.detectors.detector_base_classes import OBJECT_DETECTOR_REGISTRY
-from skellytracker.core.detectors.object_detectors.keypoint_bbox import (
+from skellytracker.core.legacy.detectors.object_detectors.keypoint_bbox import (
     KeypointBoundingBoxDetector,
     KeypointBoundingBoxDetectorConfig,
 )
@@ -41,7 +41,7 @@ def _keypoints(named_xy: dict[str, tuple[float, float] | None], visibility: floa
 
 
 def test_mediapipe_face_crop_uses_body_keypoints(image):
-    from skellytracker.core.tracker.tracker_presets import build_mediapipe_tracker_config
+    from skellytracker.core.legacy.tracker.tracker_presets import build_mediapipe_tracker_config
     from skellytracker.core.io.tracker_profiles import tracker_profile
 
     body, = build_mediapipe_tracker_config().stages

@@ -23,7 +23,7 @@ from typing import Any
 
 import pytest
 
-from skellytracker.core.detectors import catalog
+from skellytracker.core.detectors.models import catalog
 from skellytracker.core.model_spec import artifacts
 from skellytracker.core.pipelines.loading import IMPLEMENTED_VERSIONS
 from skellytracker.tests.model_spec.sidecars import BASES, SCORE_MAP, _size, write_yaml

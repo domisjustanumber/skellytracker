@@ -4,7 +4,7 @@ from collections.abc import Iterator
 import numpy as np
 from numpy.typing import NDArray
 
-from skellytracker.core.detectors.keypoint_detectors.charuco.charuco_board_selection import CharucoBoardSelector, StandardCharucoBoard
+from skellytracker.core.detectors.marker_detectors.charuco.charuco_board_selection import CharucoBoardSelector, StandardCharucoBoard
 
 
 class CharucoSearchScheduleTests(unittest.TestCase):

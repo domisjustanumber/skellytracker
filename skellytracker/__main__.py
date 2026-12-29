@@ -3,11 +3,11 @@ from __future__ import annotations
 import argparse
 import sys
 
-from skellytracker.core.detectors.keypoint_detectors.aruco.run_demo import build_aruco_demo
-from skellytracker.core.detectors.keypoint_detectors.charuco.run_demo import build_charuco_demo
-from skellytracker.core.detectors.keypoint_detectors.dlc.run_demo import build_dlc_demo
-from skellytracker.core.detectors.keypoint_detectors.mediapipe.run_demo import build_mediapipe_demo
-from skellytracker.core.detectors.keypoint_detectors.rtmpose.run_demo import build_rtmpose_demo
+from skellytracker.core.legacy.detectors.marker_detectors.aruco.run_demo import build_aruco_demo
+from skellytracker.core.legacy.detectors.marker_detectors.charuco.run_demo import build_charuco_demo
+from skellytracker.core.legacy.detectors.keypoint_detectors.dlc.run_demo import build_dlc_demo
+from skellytracker.core.legacy.detectors.keypoint_detectors.mediapipe.run_demo import build_mediapipe_demo
+from skellytracker.core.legacy.detectors.keypoint_detectors.rtmpose.run_demo import build_rtmpose_demo
 
 _BUILDERS = {
     "mediapipe": build_mediapipe_demo,
@@ -43,7 +43,7 @@ def cli_main() -> None:
             "  skellytracker nodes\n"
             "\n"
             "for tracker-specific options (model, provider, etc.) use the tracker's module directly:\n"
-            "  python -m skellytracker.core.detectors.keypoint_detectors.rtmpose.run_demo --help"
+            "  python -m skellytracker.core.legacy.detectors.keypoint_detectors.rtmpose.run_demo --help"
         ),
     )
     parser.add_argument(

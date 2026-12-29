@@ -11,14 +11,15 @@ from typing import Any
 import numpy as np
 import pytest
 
-from skellytracker.core.detectors.catalog import (
+from skellytracker.core.detectors.models import artifact_download as download
+from skellytracker.core.detectors.models import (
+    session as generic_session,
+)
+from skellytracker.core.detectors.models.catalog import (
     get_detector,
     load_detector_sidecar,
 )
-from skellytracker.core.detectors.generic import download, ensure_artifact
-from skellytracker.core.detectors.generic import (
-    session as generic_session,
-)
+from skellytracker.core.detectors.models.session import ensure_artifact
 from skellytracker.core.eps import session as eps_session
 from skellytracker.core.eps.records import RunDevice
 from skellytracker.core.errors import (
@@ -33,13 +34,11 @@ from skellytracker.core.pipelines import (
     load_pipeline,
     start_pipeline,
 )
-from skellytracker.core.pipelines._runtime import (
-    mediapipe_tasks,
-    sessions,
-)
+from skellytracker.core.pipelines._runtime import sessions
 from skellytracker.core.pipelines._runtime.resolve import resolve
 from skellytracker.core.pipelines.config import PipelineConfig
 from skellytracker.core.pipelines.loading import IMPLEMENTED_VERSIONS
+from skellytracker.core.pipelines.nodes.detectors import mediapipe_tasks
 from skellytracker.tests.detectors.onnx_models import object_model
 from skellytracker.tests.detectors.test_generic_download import fake_fetch
 from skellytracker.tests.pipelines.pipeline_models import (

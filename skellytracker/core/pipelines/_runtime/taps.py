@@ -28,7 +28,7 @@ import numpy as np
 
 from skellytracker.core.pipelines import timing
 from skellytracker.core.pipelines.config import PipelineConfig, Tap
-from skellytracker.core.pipelines.params import FRAME
+from skellytracker.core.pipelines.nodes.params import FRAME
 from skellytracker.core.pipelines.values import PortInfo
 
 TAP_SCHEMA = "skellytracker.tap/1"

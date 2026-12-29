@@ -405,7 +405,7 @@ def batch_check(
     os.environ.setdefault("ORT_DISABLE_TELEMETRY", "1")  # ADR-BZ7X
     import onnxruntime
 
-    from skellytracker.core.detectors.generic.batch_conversion import (
+    from skellytracker.core.detectors.models.batch_conversion import (
         model_batch_convert,
     )
 

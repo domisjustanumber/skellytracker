@@ -4,8 +4,8 @@ from unittest.mock import Mock
 
 import pytest
 
-from skellytracker.core.detectors.keypoint_detectors.rtmpose import run_demo
-from skellytracker.core.detectors.keypoint_detectors.rtmpose.wholebody import run_demo as wholebody_demo
+from skellytracker.core.legacy.detectors.keypoint_detectors.rtmpose import run_demo
+from skellytracker.core.legacy.detectors.keypoint_detectors.rtmpose.wholebody import run_demo as wholebody_demo
 
 
 @pytest.mark.parametrize("entrypoint", [run_demo.main, wholebody_demo.main])

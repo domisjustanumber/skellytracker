@@ -3,8 +3,8 @@ import numpy as np
 import pytest
 from pydantic import ValidationError
 
-from skellytracker.core.sidecar.model import DetectionDecodeSpec, InputSpec, ResizeSpec
-from skellytracker.core.detectors.processing.image_preprocessing import (
+from skellytracker.core.legacy.sidecar.model import DetectionDecodeSpec, InputSpec, ResizeSpec
+from skellytracker.core.legacy.detectors.processing.image_preprocessing import (
     build_normalization_fn,
     preprocess_image,
 )
@@ -31,7 +31,7 @@ def test_affine_interpolation_is_honored():
         resize={"method": "affine_person_crop", "interpolation": "nearest"},
     )
     actual, (center, scale) = preprocess_image(image, (20, 16), spec)
-    from skellytracker.core.detectors.processing.affine_crop import get_warp_matrix
+    from skellytracker.core.legacy.detectors.processing.affine_crop import get_warp_matrix
 
     transform = get_warp_matrix(center, scale, 0.0, output_size=(16, 20))
     expected = cv2.warpAffine(image, transform, (16, 20), flags=cv2.INTER_NEAREST)

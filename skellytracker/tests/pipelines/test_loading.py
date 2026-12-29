@@ -16,7 +16,7 @@ from skellytracker.core.pipelines.loading import (
     export_pipeline,
     load_pipeline,
 )
-from skellytracker.core.pipelines.params import SmoothBoxesParams
+from skellytracker.core.pipelines.nodes.params import SmoothBoxesParams
 
 BASE: dict[str, Any] = {
     "schema_version": IMPLEMENTED_VERSIONS[-1],

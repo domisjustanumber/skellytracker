@@ -43,7 +43,7 @@ Keypoints can be smoothed with filters (e.g. one-euro / Kalman) to reduce
 frame-to-frame noise.
 
 {/* TODO(prose): document keypoint filtering config and options.
-    SOURCE: core/temporal_processing/keypoint_filtering.py; arch 09 (keypoint-smoothing sections). */}
+    SOURCE: core/legacy/temporal_processing/keypoint_filtering.py; arch 09 (keypoint-smoothing sections). */}
 
 ## Keypoint reset policy
 
@@ -51,7 +51,7 @@ A reset policy determines when a keypoint detector's temporal state is cleared
 (for example when a subject is lost) so tracking recovers cleanly.
 
 {/* TODO(prose): document the reset policy and how to enable it.
-    SOURCE: core/temporal_processing/keypoint_reset_policy.py;
+    SOURCE: core/legacy/temporal_processing/keypoint_reset_policy.py;
     rearchitecture-docs/skellytracker-architecture/KEYPOINT_RESET_POLICY_GUIDE.md. */}
 
 ## See also

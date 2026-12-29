@@ -7,14 +7,14 @@ from __future__ import annotations
 import numpy as np
 import pytest
 
-from skellytracker.core.detectors.processing.object_detection_decode import (
+from skellytracker.core.legacy.detectors.processing.object_detection_decode import (
     boxes_to_xyxy,
     decode_nms_baked_in,
     decode_prenms,
     multiclass_nms,
     nms,
 )
-from skellytracker.core.sidecar.model import DetectionDecodeSpec
+from skellytracker.core.legacy.sidecar.model import DetectionDecodeSpec
 
 _DEFAULT_DECODE_SPEC = DetectionDecodeSpec()
 

@@ -13,7 +13,7 @@ from typing import Any
 import cv2
 import numpy as np
 
-from skellytracker.core.detectors.processing.image_preprocessing import (
+from skellytracker.core.legacy.detectors.processing.image_preprocessing import (
     fit_preprocess,
     letterbox_preprocess,
 )

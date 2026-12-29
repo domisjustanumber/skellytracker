@@ -3,11 +3,11 @@ import unittest
 import numpy as np
 from numpy.typing import NDArray
 
-from skellytracker.core.annotation.keypoint_annotator import KeypointAnnotator, KeypointAnnotatorConfig
+from skellytracker.core.legacy.annotation.keypoint_annotator import KeypointAnnotator, KeypointAnnotatorConfig
 from skellytracker.core.data_primitives.keypoints import Keypoints
 from skellytracker.core.data_primitives.observation import Observation, StageObservation
-from skellytracker.core.detectors.keypoint_detectors.charuco.charuco_annotator import CharucoAnnotator, CharucoAnnotatorConfig
-from skellytracker.core.detectors.keypoint_detectors.charuco.charuco_board_definition import CharucoBoardDefinition
+from skellytracker.core.detectors.marker_detectors.charuco.charuco_annotator import CharucoAnnotator, CharucoAnnotatorConfig
+from skellytracker.core.detectors.marker_detectors.charuco.charuco_board_definition import CharucoBoardDefinition
 
 
 def stage_points(*, name: str, x: float, y: float) -> Keypoints:

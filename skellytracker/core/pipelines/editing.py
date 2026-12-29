@@ -25,20 +25,20 @@ import yaml
 from packaging.version import InvalidVersion, Version
 from pydantic import ValidationError
 
-from skellytracker.core.detectors import sources
-from skellytracker.core.detectors.catalog import (
+from skellytracker.core.detectors.models import sources
+from skellytracker.core.detectors.models.catalog import (
     DEFAULT_CHANNELS,
     RESERVED_SOURCE,
-    list_detectors,
-    resolve_user_root,
+    model_ports,
+    scan_sidecar_roots,
 )
 from skellytracker.core.errors import EpRequestError
 from skellytracker.core.pipelines._runtime.resolve import resolve
 from skellytracker.core.pipelines.catalog import (
-    PIPELINES_FOLDER,
     PipelineEntry,
     PipelineNotFoundError,
     scan_pipelines,
+    user_pipelines_folder,
 )
 from skellytracker.core.pipelines.config import PipelineConfig
 from skellytracker.core.pipelines.loading import (
@@ -48,8 +48,7 @@ from skellytracker.core.pipelines.loading import (
     read_pipeline_file,
     version_problem,
 )
-from skellytracker.core.pipelines.node_types import BY_TYPE
-from skellytracker.core.pipelines.params import (
+from skellytracker.core.pipelines.nodes.params import (
     FRAME,
     FRAME_PORTS,
     INSTANCE_TYPES,
@@ -59,6 +58,7 @@ from skellytracker.core.pipelines.params import (
     SOURCE_NAME,
     VARIADIC,
 )
+from skellytracker.core.pipelines.nodes.types import BY_TYPE, OnnxModel
 from skellytracker.core.pipelines.structure import PipelineProblem, structure_problems
 
 FIRST_VERSION = "0.1.0"
@@ -96,20 +96,35 @@ def pipeline_format() -> PipelineFormat:
 
 @dataclass(frozen=True)
 class PipelineModel:
-    """A model that a node can use. `key` has a version pin when a key with no pin does not select the model."""
+    """A model that a node can use. `key` has a version pin when a key with no pin does not select the model.
+
+    `inputs` and `outputs` are the ports that an `onnx_model` node of this model has. It needs each of `required_inputs`:
+    a top-down keypoint model needs `boxes`, and no other model takes them.
+    """
 
     key: str
     name: str
+    version: str
     sizes: tuple[str, ...]
+    inputs: tuple[str, ...]
+    required_inputs: tuple[str, ...]
+    outputs: tuple[str, ...]
 
 
 def list_pipeline_models(user_root: Path | str | None = None) -> list[PipelineModel]:
     """Return the models for the `model_param` of a node type (`NodeTypeInfo`), also those that a run must download first."""
-    return [
-        PipelineModel(entry.key if entry.channel in DEFAULT_CHANNELS else f"{entry.key}=={entry.version}", entry.display_name,
-                      tuple(dict.fromkeys(artifact.size for artifact in entry.artifacts)))
-        for entry in list_detectors(user_root) if entry.artifacts and not entry.superseded
-    ]
+    models = []
+    for found in scan_sidecar_roots(user_root):
+        if found.model is None or found.superseded:
+            continue
+        ports = model_ports(found.model)
+        takes = tuple(port.name for port in ports if port.direction == "input")
+        # `run_if` is an input of the node, so each model has it.
+        inputs = tuple(name for name, types in OnnxModel.inputs.items() if name in takes or types == ("flag",))
+        models.append(PipelineModel(
+            found.key if found.channel in DEFAULT_CHANNELS else f"{found.key}=={found.version}", found.display_name,
+            found.version, tuple(found.model.sizes), inputs, takes, tuple(port.name for port in ports if port.direction == "output")))
+    return models
 
 
 # ---------------------------------------------------------------------------------------------
@@ -251,7 +266,7 @@ class SavedPipeline:
 
 
 def _folder(user_root: Path | str | None) -> Path:
-    return resolve_user_root(user_root) / PIPELINES_FOLDER
+    return user_pipelines_folder(user_root)
 
 
 def _sha256(path: Path) -> str | None:

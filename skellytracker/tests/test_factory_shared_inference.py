@@ -2,17 +2,17 @@ from unittest.mock import patch
 
 import numpy as np
 
-from skellytracker.core.config.detection_stage_config import DetectionStageConfig
-from skellytracker.core.config.tracker_config import TrackerConfig
-from skellytracker.core.detectors.keypoint_detectors.rtmpose import (
+from skellytracker.core.legacy.config.detection_stage_config import DetectionStageConfig
+from skellytracker.core.legacy.config.tracker_config import TrackerConfig
+from skellytracker.core.legacy.detectors.keypoint_detectors.rtmpose import (
     RTMPoseDetectorConfig,
 )
-from skellytracker.core.detectors.object_detectors.yolox import (
+from skellytracker.core.legacy.detectors.object_detectors.yolox import (
     YoloxPersonDetectorConfig,
 )
-from skellytracker.core.sessions.onnx_session import OnnxSession
-from skellytracker.core.sessions.shared_sessions import SharedSessionPool
-from skellytracker.core.tracker import tracker_session_requests, TrackerState
+from skellytracker.core.legacy.sessions.onnx_session import OnnxSession
+from skellytracker.core.legacy.sessions.shared_sessions import SharedSessionPool
+from skellytracker.core.legacy.tracker import tracker_session_requests, TrackerState
 
 
 def test_two_trackers_share_real_models_until_last_owner_closes(test_image):

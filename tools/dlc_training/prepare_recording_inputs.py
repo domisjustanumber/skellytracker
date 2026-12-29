@@ -5,7 +5,7 @@ from pathlib import Path
 import cv2
 import numpy as np
 from project_store import TrainingProject, atomic_json, file_digest
-from skellytracker.core.detectors.processing.image_preprocessing import fit_preprocess
+from skellytracker.core.legacy.detectors.processing.image_preprocessing import fit_preprocess
 
 
 def main(project_root, output):
@@ -38,7 +38,7 @@ def main(project_root, output):
     atomic_json(output/'input-manifest.json',{'images':rows,'image_size':[640,480],
                 'geometry_manifest_sha256':file_digest(folder/'manifest.json'),'review':decisions,
                 'coordinate_convention':'integer pixel centres; xy_model=xy_native*scale+[left,top]',
-                'preprocessing':'skellytracker.core.detectors.processing.image_preprocessing.fit_preprocess'})
+                'preprocessing':'skellytracker.core.legacy.detectors.processing.image_preprocessing.fit_preprocess'})
     print(json.dumps({g:sum(r['split']==g and r['valid_points']>0 for r in rows) for g in ['training','development','challenge']}))
 
 

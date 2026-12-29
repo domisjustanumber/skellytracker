@@ -9,7 +9,7 @@ from typing import Any
 import pytest
 from packaging.version import Version
 
-from skellytracker.core.detectors.sources import add_model_source
+from skellytracker.core.detectors.models.sources import add_model_source
 from skellytracker.core.pipelines import (
     PipelineExistsError,
     PipelineInvalidError,
@@ -138,5 +138,9 @@ def test_the_format_and_the_models_are_what_an_editor_needs(tmp_path: Path) -> N
     fields = set(node.params_schema["properties"])
     assert {node.model_param, node.model_size_param, *node.model_dependent_params} <= fields
     data = open_pipeline_for_edit(BUILT_IN, user_root=tmp_path).config
-    keys = {model.key for model in list_pipeline_models(tmp_path)}
+    models = list_pipeline_models(tmp_path)
+    keys = {model.key for model in models}
+    ports = {model.key.split("==")[0].split("-")[0]: (model.inputs, model.required_inputs, model.outputs) for model in models}
+    assert ports["yolox"] == (("image", "run_if"), ("image",), ("boxes",))
+    assert ports["rtmw"] == (("image", "boxes", "run_if"), ("image", "boxes"), ("keypoints",))
     assert {item["params"][node.model_param] for item in load_pipeline(data).model_dump()["nodes"] if item["type"] == node.type} <= keys

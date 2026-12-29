@@ -13,18 +13,18 @@ from unittest.mock import Mock
 
 import numpy as np
 
-from skellytracker.core.config.detection_stage_config import DetectionStageConfig
-from skellytracker.core.config.tracker_config import TrackerConfig
 from skellytracker.core.data_primitives.bounding_box import BoundingBox
 from skellytracker.core.detectors.detector_base_classes import ObjectDetector
-from skellytracker.core.detectors.keypoint_detectors.dlc import (
+from skellytracker.core.legacy.config.detection_stage_config import DetectionStageConfig
+from skellytracker.core.legacy.config.tracker_config import TrackerConfig
+from skellytracker.core.legacy.detectors.keypoint_detectors.dlc import (
     DlcDetector,
     DlcDetectorConfig,
 )
-from skellytracker.core.sessions.shared_sessions import SharedSessionPool
-from skellytracker.core.tracker.detection_stage import DetectionStage
-from skellytracker.core.tracker.tracker_factory import tracker_session_requests
-from skellytracker.core.tracker.tracker_state import StageState, TrackerState
+from skellytracker.core.legacy.sessions.shared_sessions import SharedSessionPool
+from skellytracker.core.legacy.tracker.detection_stage import DetectionStage
+from skellytracker.core.legacy.tracker.tracker_factory import tracker_session_requests
+from skellytracker.core.legacy.tracker.tracker_state import StageState, TrackerState
 
 
 def compare(actual, expected):

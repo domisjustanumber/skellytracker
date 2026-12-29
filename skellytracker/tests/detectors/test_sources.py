@@ -8,15 +8,18 @@ import pytest
 
 from skellytracker.core.detectors import (
     ModelSourceError,
+    add_model_repository,
     add_model_source,
-    catalog,
     list_detectors,
     list_model_sources,
     refresh_model_source,
+    refresh_model_sources,
     remove_model_source,
-    source_refresh,
-    sources,
+    set_online,
+    skipped_model_sources,
+    update_model_source,
 )
+from skellytracker.core.detectors.models import catalog, source_refresh, sources
 from skellytracker.core.pipelines import list_pipelines
 from skellytracker.tests.detectors.test_catalog import (  # noqa: F401 - fixtures
     BASES,
@@ -84,6 +87,35 @@ def test_a_sources_file_with_a_fault_is_an_error_that_names_the_file(root: Path,
     (tmp_path / sources.USER_SOURCES_FILE).write_text("sources: [lab]\n", encoding="utf-8")
     with pytest.raises(ModelSourceError, match="sources.yaml"):
         list_model_sources(root)
+
+
+def test_a_repository_gets_a_name_and_the_user_changes_its_two_switches(root: Path, tmp_path: Path) -> None:
+    first = add_model_repository(" https://huggingface.co/My-Lab/Mocap.Models/ ", experimental=True, user_root=root)
+    second = add_model_repository("my-lab/mocap-models", user_root=root)  # the same name in lower case with `-`
+    assert [(source.name, source.repository, source.experimental, source.enabled, source.channel) for source in (first, second)] == [
+        ("my-lab-mocap-models", "My-Lab/Mocap.Models", True, True, "user"),
+        ("my-lab-mocap-models-2", "my-lab/mocap-models", False, True, "user"),
+    ]
+    changed = update_model_source(first.name, experimental=False, enabled=False, user_root=root)
+    assert (changed.experimental, changed.enabled) == (False, False) and changed in list_model_sources(root)
+    assert update_model_source(first.name, enabled=True, user_root=root).enabled
+    assert "enabled" not in (tmp_path / sources.USER_SOURCES_FILE).read_text(encoding="utf-8")
+    for address in ("https://example.org/a/b", "https://example.org/a", "https://huggingface.co/owner", "", "https://huggingface.co/a/b/tree/main"):
+        with pytest.raises(ModelSourceError, match="must look like"):
+            add_model_repository(address, user_root=root)
+    for address in ("MY-LAB/mocap.models", "https://huggingface.co/domscott/freemocap"):
+        with pytest.raises(ModelSourceError, match="in the list already"):
+            add_model_repository(address, user_root=root)
+    with pytest.raises(ModelSourceError, match="no source"):
+        update_model_source("prod", enabled=False, user_root=root)  # the user does not change a source of the project
+
+
+def test_a_name_that_a_new_release_takes_skips_only_the_source_of_the_user(root: Path, tmp_path: Path) -> None:
+    (tmp_path / sources.USER_SOURCES_FILE).write_text("sources: {prod: {repository: a/b}, lab: {repository: c/d}}\n", encoding="utf-8")
+    assert [(source.name, source.channel) for source in list_model_sources(root)] == [("prod", "prod"), ("experimental", "experimental"), ("lab", "user")]
+    assert skipped_model_sources(root) == ["prod"]
+    remove_model_source("prod", root)
+    assert skipped_model_sources(root) == []
 
 
 def test_each_entry_gives_the_source_and_the_channel_of_its_root(root: Path, tmp_path: Path, all_sections: None) -> None:  # noqa: F811
@@ -183,6 +215,29 @@ def test_a_refresh_with_a_wrong_file_or_a_wrong_source_changes_nothing(root: Pat
         source_refresh.http_get("https://example.org/api/models/owner/name/revision/main")
 
 
+def test_one_check_reads_each_enabled_repository_one_time_each_day_and_a_failure_does_not_stop_the_others(root: Path) -> None:
+    add_model_source("lab", repository="owner/name", user_root=root)
+    add_model_source("off", repository="owner/off", user_root=root)
+    update_model_source("off", enabled=False, user_root=root)
+    repository = FakeRepository({"a.yaml": b"a: 1\n"})
+
+    def get(url: str) -> tuple[bytes, str | None]:
+        if "/owner/name/" not in url:
+            raise OSError("no network")
+        return repository(url)
+
+    checks = refresh_model_sources(root, get=get)
+    assert [(check.source, check.error) for check in checks] == [("prod", "no network"), ("experimental", "no network"), ("lab", None)]
+    assert [check.source for check in refresh_model_sources(root, get=get)] == ["prod", "experimental"]  # `lab` is up to date
+    assert len(refresh_model_sources(root, force=True, get=get)) == 3
+    set_online(False, root)
+    assert refresh_model_sources(root, force=True, get=get) == [] and not sources.online(root)
+    update_model_source("lab", experimental=True, user_root=root)
+    assert not sources.online(root)  # a change of a source keeps the choice
+    set_online(True, root)
+    assert sources.online(root) and len(list_model_sources(root)) == 4
+
+
 def test_the_pin_of_prod_names_the_onnx_files_of_the_package_sidecars() -> None:
     """ADR-T0C1 item 9, ADR-6NEN: each ONNX file of a package sidecar has its size in `files` of `prod`."""
     from skellytracker.core.model_spec import load_sidecar
@@ -207,7 +262,7 @@ def test_the_plan_names_the_files_of_a_fetched_source_and_the_download_makes_the
     root: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, all_sections: None  # noqa: F811
 ) -> None:
     from skellytracker.core.detectors import download_models, plan_model_download
-    from skellytracker.core.detectors.generic import download
+    from skellytracker.core.detectors.models import artifact_download as download
     from skellytracker.core.model_spec import artifacts
     from skellytracker.tests.detectors.test_catalog import KEY, ONNX, PIN
     from skellytracker.tests.detectors.test_generic_download import fake_fetch
@@ -247,7 +302,7 @@ def test_download_models_raises_the_public_errors_for_a_cancel_and_for_a_full_di
         ModelDownloadPlan,
         download_models,
     )
-    from skellytracker.core.detectors.generic import download
+    from skellytracker.core.detectors.models import artifact_download as download
     from skellytracker.core.eps import _download
     from skellytracker.core.model_spec import artifacts
 
@@ -271,7 +326,8 @@ def test_download_models_raises_the_public_errors_for_a_cancel_and_for_a_full_di
 
 
 def test_the_plan_gives_no_address_for_a_folder_and_the_pinned_commit_of_prod_for_the_package(root: Path, all_sections: None) -> None:  # noqa: F811
-    from skellytracker.core.detectors import model_download, plan_model_download
+    from skellytracker.core.detectors import plan_model_download
+    from skellytracker.core.detectors.models import model_download
     from skellytracker.tests.detectors.test_catalog import KEY, PIN
 
     put(root, BASES["nms"](), files=False)

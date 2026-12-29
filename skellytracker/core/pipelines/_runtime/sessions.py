@@ -23,8 +23,8 @@ from skellytracker.core.errors import (
     MissingDependencyError,
 )
 from skellytracker.core.metrics import free_vram
-from skellytracker.core.pipelines._runtime import mediapipe_tasks
 from skellytracker.core.pipelines._runtime.resolve import ResolvedNode, ResolvedPipeline
+from skellytracker.core.pipelines.nodes.detectors import mediapipe_tasks
 from skellytracker.core.pipelines.warnings import PipelineWarning
 
 CPU_EP_NAME = "CPUExecutionProvider"
@@ -181,7 +181,7 @@ class RunSessions:
         sidecar has no conversion profile, the session runs the artifact at its own batch, and
         `run_batches` pads each group.
         """
-        from skellytracker.core.detectors.generic.session import open_session
+        from skellytracker.core.detectors.models.session import open_session
 
         model = node.model
         batching = model.sidecar.batching

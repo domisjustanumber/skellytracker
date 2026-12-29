@@ -8,16 +8,16 @@ import pytest
 from skellytracker.core.eps import registration
 from skellytracker.core.eps.records import RegisteredEp
 from skellytracker.core.errors import EpUnavailableError
-from skellytracker.core.sessions import ort_session_utils
-from skellytracker.core.sessions.model_registry import ModelSource
-from skellytracker.core.sessions.onnx_session import (
+from skellytracker.core.legacy.sessions import ort_session_utils
+from skellytracker.core.legacy.sessions.model_registry import ModelSource
+from skellytracker.core.legacy.sessions.onnx_session import (
     OnnxModelSpec,
     OnnxSession,
     OnnxSessionConfig,
     SessionCreationError,
 )
 
-MODULE = "skellytracker.core.sessions.onnx_session"
+MODULE = "skellytracker.core.legacy.sessions.onnx_session"
 
 
 @pytest.fixture(autouse=True, params=["not registered", "registered"])

@@ -1,4 +1,13 @@
-from skellytracker.core.detectors.catalog import (
+from skellytracker.core.detectors.detector_base_classes import (
+    KEYPOINT_DETECTOR_REGISTRY,
+    OBJECT_DETECTOR_REGISTRY,
+    KeypointDetector,
+    ObjectDetector,
+    build_keypoint_detector,
+    build_object_detector,
+)
+from skellytracker.core.detectors.factory import create_detector
+from skellytracker.core.detectors.models.catalog import (
     ArtifactEntry,
     DetectorDescription,
     DetectorEntry,
@@ -9,16 +18,7 @@ from skellytracker.core.detectors.catalog import (
     list_detectors,
     load_detector_sidecar,
 )
-from skellytracker.core.detectors.detector_base_classes import (
-    KEYPOINT_DETECTOR_REGISTRY,
-    OBJECT_DETECTOR_REGISTRY,
-    KeypointDetector,
-    ObjectDetector,
-    build_keypoint_detector,
-    build_object_detector,
-)
-from skellytracker.core.detectors.factory import create_detector
-from skellytracker.core.detectors.model_download import (
+from skellytracker.core.detectors.models.model_download import (
     ArtifactDownloadError,
     DownloadCancelledError,
     ModelDownloadItem,
@@ -26,32 +26,38 @@ from skellytracker.core.detectors.model_download import (
     download_models,
     plan_model_download,
 )
-from skellytracker.core.detectors.object_detectors.keypoint_bbox import (
-    KeypointBoundingBoxDetector,
-    KeypointBoundingBoxDetectorConfig,
-)
-from skellytracker.core.detectors.object_detectors.precomputed import (
-    PrecomputedObjectDetector,
-    PrecomputedObjectDetectorConfig,
-)
-from skellytracker.core.detectors.source_refresh import (
+from skellytracker.core.detectors.models.source_refresh import (
+    SourceCheck,
     SourceRefreshResult,
     refresh_model_source,
+    refresh_model_sources,
 )
-from skellytracker.core.detectors.sources import (
+from skellytracker.core.detectors.models.sources import (
     ModelSourceEntry,
     ModelSourceError,
+    add_model_repository,
     add_model_source,
     list_model_sources,
     remove_model_source,
+    set_online,
+    skipped_model_sources,
+    update_model_source,
+)
+from skellytracker.core.legacy.detectors.object_detectors.keypoint_bbox import (
+    KeypointBoundingBoxDetector,
+    KeypointBoundingBoxDetectorConfig,
+)
+from skellytracker.core.legacy.detectors.object_detectors.precomputed import (
+    PrecomputedObjectDetector,
+    PrecomputedObjectDetectorConfig,
 )
 
 # Register concrete detector implementations here:
 #
-#   from skellytracker.core.detectors.object_detectors.yolox import YoloxPersonDetector
+#   from skellytracker.core.legacy.detectors.object_detectors.yolox import YoloxPersonDetector
 #   OBJECT_DETECTOR_REGISTRY["yolox_person"] = YoloxPersonDetector
 #
-#   from skellytracker.core.detectors.keypoint_detectors.rtmpose import RTMPoseKeypointDetector
+#   from skellytracker.core.legacy.detectors.keypoint_detectors.rtmpose import RTMPoseKeypointDetector
 #   KEYPOINT_DETECTOR_REGISTRY["rtmpose"] = RTMPoseKeypointDetector
 
 __all__ = [
@@ -74,7 +80,9 @@ __all__ = [
     "ObjectDetector",
     "PrecomputedObjectDetector",
     "PrecomputedObjectDetectorConfig",
+    "SourceCheck",
     "SourceRefreshResult",
+    "add_model_repository",
     "add_model_source",
     "build_keypoint_detector",
     "build_object_detector",
@@ -87,5 +95,9 @@ __all__ = [
     "load_detector_sidecar",
     "plan_model_download",
     "refresh_model_source",
+    "refresh_model_sources",
     "remove_model_source",
+    "set_online",
+    "skipped_model_sources",
+    "update_model_source",
 ]

@@ -14,17 +14,17 @@ from __future__ import annotations
 
 import numpy as np
 import pytest
-from skellytracker.core.detectors.object_detectors.yolox.yolox_decode import _decode_yolox_raw_anchor_grid, yolox_detection_decode
+from skellytracker.core.legacy.detectors.object_detectors.yolox.yolox_decode import _decode_yolox_raw_anchor_grid, yolox_detection_decode
 
 from skellytracker.tests.onnx_provider_checks import requested_providers, verify_session_provider
 
-from skellytracker.core.detectors.object_detectors.yolox.yolox_person_detector import (
+from skellytracker.core.legacy.detectors.object_detectors.yolox.yolox_person_detector import (
     YoloxPersonDetector,
     YoloxPersonDetectorConfig,
 )
 from skellytracker.core.sessions.cpu_session import CpuSession, CpuSessionConfig
-from skellytracker.core.sessions.onnx_session import OnnxModelSpec
-from skellytracker.core.sidecar.model import DetectionDecodeSpec
+from skellytracker.core.legacy.sessions.onnx_session import OnnxModelSpec
+from skellytracker.core.legacy.sidecar.model import DetectionDecodeSpec
 
 _DEFAULT_DECODE_SPEC = DetectionDecodeSpec()
 
@@ -194,10 +194,10 @@ class TestYoloxPersonDetectorCreate:
 
     def test_wrong_config_type_raises_type_error(self):
         pytest.importorskip("onnxruntime", reason="onnxruntime not installed")
-        from skellytracker.core.detectors.keypoint_detectors.rtmpose import (
+        from skellytracker.core.legacy.detectors.keypoint_detectors.rtmpose import (
             RTMPoseKeypointDetector,
         )
-        from skellytracker.core.sessions.onnx_session import (
+        from skellytracker.core.legacy.sessions.onnx_session import (
             OnnxSession,
             OnnxSessionConfig,
         )
@@ -222,8 +222,8 @@ class TestYoloxPersonDetectorCreate:
 @pytest.fixture(scope="module", params=requested_providers(), ids=lambda p: p or "auto")
 def yolox_onnx_session(request):
     pytest.importorskip("onnxruntime", reason="onnxruntime not installed")
-    import skellytracker.core.detectors.object_detectors.yolox  # noqa: F401
-    from skellytracker.core.sessions.onnx_session import OnnxSession, OnnxSessionConfig
+    import skellytracker.core.legacy.detectors.object_detectors.yolox  # noqa: F401
+    from skellytracker.core.legacy.sessions.onnx_session import OnnxSession, OnnxSessionConfig
 
     config = OnnxSessionConfig(
         execution_provider=request.param,

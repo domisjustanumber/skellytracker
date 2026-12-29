@@ -2,34 +2,34 @@ from types import SimpleNamespace
 from unittest.mock import MagicMock, patch
 import pytest
 
-from skellytracker.core.config.tracker_config import TrackerConfig
-from skellytracker.core.config.detection_stage_config import DetectionStageConfig
+from skellytracker.core.legacy.config.tracker_config import TrackerConfig
+from skellytracker.core.legacy.config.detection_stage_config import DetectionStageConfig
 from skellytracker.core.config.detector_configs import KeypointDetectorConfig
 from skellytracker.core.detectors.detector_base_classes import (
     KEYPOINT_DETECTOR_REGISTRY,
 )
-from skellytracker.core.detectors.keypoint_detectors.charuco import (
+from skellytracker.core.detectors.marker_detectors.charuco import (
     CharucoDetectorConfig,
 )
-from skellytracker.core.detectors.keypoint_detectors.rtmpose import (
+from skellytracker.core.legacy.detectors.keypoint_detectors.rtmpose import (
     RTMPoseDetectorConfig,
 )
-from skellytracker.core.detectors.keypoint_detectors.mediapipe.hands.mediapipe_hand_detector import (
+from skellytracker.core.legacy.detectors.keypoint_detectors.mediapipe.hands.mediapipe_hand_detector import (
     MediapipeHandDetectorConfig,
 )
-from skellytracker.core.detectors.object_detectors.yolox import (
+from skellytracker.core.legacy.detectors.object_detectors.yolox import (
     YoloxPersonDetectorConfig,
 )
 from skellytracker.core.sessions.cpu_session import CpuSession
-from skellytracker.core.sessions.mediapipe_session import MediaPipeSession
-from skellytracker.core.sessions.onnx_model_spec import OnnxModelSpec
-from skellytracker.core.sessions.onnx_session import OnnxSession
-from skellytracker.core.sessions.model_registry import ModelSource
-from skellytracker.core.sessions.shared_sessions import SharedSessionPool
-from skellytracker.core.tracker.tracker import Tracker
-from skellytracker.core.tracker.detection_stage import DetectionStage
-from skellytracker.core.tracker.multi_person_tracker import MultiPersonTracker
-from skellytracker.core.tracker.tracker_factory import (
+from skellytracker.core.legacy.sessions.mediapipe_session import MediaPipeSession
+from skellytracker.core.legacy.sessions.onnx_model_spec import OnnxModelSpec
+from skellytracker.core.legacy.sessions.onnx_session import OnnxSession
+from skellytracker.core.legacy.sessions.model_registry import ModelSource
+from skellytracker.core.legacy.sessions.shared_sessions import SharedSessionPool
+from skellytracker.core.legacy.tracker.tracker import Tracker
+from skellytracker.core.legacy.tracker.detection_stage import DetectionStage
+from skellytracker.core.legacy.tracker.multi_person_tracker import MultiPersonTracker
+from skellytracker.core.legacy.tracker.tracker_factory import (
     build_sessions,
     build_tracker,
     collect_required_sessions,
@@ -218,7 +218,7 @@ def test_partial_detector_construction_closes_earlier_detectors():
         keypoint_detectors=[CharucoDetectorConfig(), CharucoDetectorConfig()],
     )
     with patch(
-        "skellytracker.core.tracker.detection_stage.build_keypoint_detector",
+        "skellytracker.core.legacy.tracker.detection_stage.build_keypoint_detector",
         side_effect=[first, RuntimeError("failed detector")],
     ):
         with pytest.raises(RuntimeError, match="failed detector"):

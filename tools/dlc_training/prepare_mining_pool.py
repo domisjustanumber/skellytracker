@@ -5,7 +5,7 @@ from pathlib import Path
 import cv2
 import numpy as np
 from project_store import TrainingProject,atomic_json
-from skellytracker.core.detectors.processing.image_preprocessing import fit_preprocess
+from skellytracker.core.legacy.detectors.processing.image_preprocessing import fit_preprocess
 
 
 def candidate_frames(policy,existing):

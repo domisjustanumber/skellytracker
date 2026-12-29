@@ -2,7 +2,7 @@
 import pytest
 
 from skellytracker.core.eps import registration
-from skellytracker.core.sessions import ort_session_utils as utils
+from skellytracker.core.legacy.sessions import ort_session_utils as utils
 
 LISTED = ["TensorrtExecutionProvider", "CUDAExecutionProvider", "CPUExecutionProvider"]
 
@@ -54,7 +54,7 @@ def test_real_cpu_probe_builds_a_session():
 
 def test_cuda_probe_prepares_windows_dlls_like_onnx_session(monkeypatch):
     """The CUDA probe uses OnnxSession's Windows DLL setup, then ORT's preload."""
-    from skellytracker.core.sessions import onnx_session
+    from skellytracker.core.legacy.sessions import onnx_session
 
     calls = []
     monkeypatch.setattr(utils.sys, "platform", "win32")

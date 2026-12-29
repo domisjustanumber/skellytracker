@@ -14,22 +14,44 @@ from typing import Any
 import numpy as np
 import pytest
 
-from skellytracker.core.pipelines._runtime import (
-    node_assign_keypoints,
-    node_boxes_from_points,
-    node_first_of,
-    node_flag_when,
-    node_gate,
-    node_hold_boxes,
-    node_merge,
-    node_redetect_trigger,
-    node_smooth_boxes,
-    node_smooth_keypoints,
-    node_union_boxes,
-    node_unique_keypoints,
-)
 from skellytracker.core.pipelines._runtime.context import FrameContext
-from skellytracker.core.pipelines.params import (
+from skellytracker.core.pipelines.nodes.boxes import (
+    boxes_from_points as node_boxes_from_points,
+)
+from skellytracker.core.pipelines.nodes.boxes import (
+    hold_boxes as node_hold_boxes,
+)
+from skellytracker.core.pipelines.nodes.boxes import (
+    smooth_boxes as node_smooth_boxes,
+)
+from skellytracker.core.pipelines.nodes.boxes import (
+    union_boxes as node_union_boxes,
+)
+from skellytracker.core.pipelines.nodes.flow import (
+    first_of as node_first_of,
+)
+from skellytracker.core.pipelines.nodes.flow import (
+    flag_when as node_flag_when,
+)
+from skellytracker.core.pipelines.nodes.flow import (
+    gate as node_gate,
+)
+from skellytracker.core.pipelines.nodes.flow import (
+    redetect_trigger as node_redetect_trigger,
+)
+from skellytracker.core.pipelines.nodes.keypoints import (
+    assign_keypoints as node_assign_keypoints,
+)
+from skellytracker.core.pipelines.nodes.keypoints import (
+    merge as node_merge,
+)
+from skellytracker.core.pipelines.nodes.keypoints import (
+    smooth_keypoints as node_smooth_keypoints,
+)
+from skellytracker.core.pipelines.nodes.keypoints import (
+    unique_keypoints as node_unique_keypoints,
+)
+from skellytracker.core.pipelines.nodes.params import (
     AssignKeypointsParams,
     BoxesFromPointsParams,
     FlagWhenParams,

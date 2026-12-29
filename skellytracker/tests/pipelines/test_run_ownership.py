@@ -139,8 +139,8 @@ def test_set_params_refuses_a_node_whose_data_comes_from_a_replay_tap(root: Path
 
 def on_two_gpus(monkeypatch: pytest.MonkeyPatch, model_run: Any) -> None:
     """Give the run two GPUs. The test models run on the CPU EP, and `model_run(session, *arguments)` is their session call."""
-    from skellytracker.core.detectors.generic import inference
-    from skellytracker.core.detectors.generic import session as generic_session
+    from skellytracker.core.detectors.models import inference
+    from skellytracker.core.detectors.models import session as generic_session
 
     gpus = (RunDevice("gpu:0", "0000:01:00.0"), RunDevice("gpu:1", "0000:02:00.0"))
     monkeypatch.setattr(sessions, "check_start", lambda ep, options, device: gpus)

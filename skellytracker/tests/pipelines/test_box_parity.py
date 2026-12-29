@@ -18,12 +18,12 @@ from typing import Any
 import numpy as np
 import pytest
 
-from skellytracker.core.detectors import catalog
+from skellytracker.core.detectors.models import catalog
 from skellytracker.core.model_spec import artifacts
 from skellytracker.core.pipelines import Frame, load_pipeline, start_pipeline
 from skellytracker.core.pipelines._runtime import sessions
 from skellytracker.core.pipelines._runtime.executor import Executor
-from skellytracker.core.pipelines._runtime.onnx_model import OnnxModelRunner
+from skellytracker.core.pipelines.nodes.detectors.onnx_model import OnnxModelRunner
 
 FIXTURE = Path(__file__).parent / "data" / "sfn26_box_parity.npz"
 BUILT_IN = "yolox-rtmw-wholebody@skellytracker"

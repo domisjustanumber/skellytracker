@@ -7,27 +7,27 @@ import numpy as np
 import pytest
 
 from skellytracker.core.config.detector_configs import KeypointDetectorConfig
-from skellytracker.core.config.detection_stage_config import DetectionStageConfig
-from skellytracker.core.config.tracker_config import TrackerConfig
+from skellytracker.core.legacy.config.detection_stage_config import DetectionStageConfig
+from skellytracker.core.legacy.config.tracker_config import TrackerConfig
 from skellytracker.core.data_primitives import Keypoints
 from skellytracker.core.detectors.detector_base_classes import (
     KEYPOINT_DETECTOR_REGISTRY,
     KeypointDetector,
 )
 from skellytracker.core.detectors.detection_context import DetectionContext
-from skellytracker.core.detectors.object_detectors.keypoint_bbox import (
+from skellytracker.core.legacy.detectors.object_detectors.keypoint_bbox import (
     KeypointBoundingBoxDetectorConfig,
 )
 from skellytracker.core.sessions.cpu_session import CpuSession
-from skellytracker.core.sessions.onnx_model_spec import OnnxModelSpec
-from skellytracker.core.sessions.onnx_session import OnnxSession
-from skellytracker.core.sessions.model_registry import ModelSource
-from skellytracker.core.tracker.tracker_factory import (
+from skellytracker.core.legacy.sessions.onnx_model_spec import OnnxModelSpec
+from skellytracker.core.legacy.sessions.onnx_session import OnnxSession
+from skellytracker.core.legacy.sessions.model_registry import ModelSource
+from skellytracker.core.legacy.tracker.tracker_factory import (
     collect_required_sessions,
     tracker_session_requests,
 )
-from skellytracker.core.tracker.detection_stage import DetectionStage
-from skellytracker.core.tracker.tracker_state import StageState
+from skellytracker.core.legacy.tracker.detection_stage import DetectionStage
+from skellytracker.core.legacy.tracker.tracker_state import StageState
 
 
 class DependentConfig(KeypointDetectorConfig):

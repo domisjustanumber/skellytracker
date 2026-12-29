@@ -1,7 +1,7 @@
 from pathlib import Path
 import skellytracker.core.detectors.keypoint_detectors.mediapipe  # noqa: F401 — registers detectors
 from skellytracker.core import DetectionStageConfig, Tracker, TrackerConfig, process_folder
-from skellytracker.core.detectors.keypoint_detectors.mediapipe import (
+from skellytracker.core.legacy.detectors.keypoint_detectors.mediapipe import (
     MediapipePoseDetectorConfig, MediaPipeSession, MediaPipeSessionConfig
 )
 

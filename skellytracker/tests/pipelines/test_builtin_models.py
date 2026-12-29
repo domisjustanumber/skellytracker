@@ -13,7 +13,7 @@ import cv2
 import numpy as np
 import pytest
 
-from skellytracker.core.detectors import catalog
+from skellytracker.core.detectors.models import catalog
 from skellytracker.core.errors import MissingDependencyError
 from skellytracker.core.model_spec import artifacts
 from skellytracker.core.pipelines import (

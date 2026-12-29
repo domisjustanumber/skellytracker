@@ -1,13 +1,10 @@
 from skellytracker.core.annotation.annotator import Annotator
-from skellytracker.core.io import process_folder, process_video, process_video_list, ProcessingTimer, TrackerMapping
-from skellytracker.core.config import (
-    DetectionStageConfig,
-    KeypointDetectorConfig,
-    ObjectDetectorConfig,
-    SessionConfig,
-    TrackerConfig,
-)
-from skellytracker.core.data_primitives import BoundingBox, DataStore, Keypoints, Observation, StageObservation
+from skellytracker.core.legacy.io import process_folder, process_video, process_video_list
+from skellytracker.core.io import ProcessingTimer, TrackerMapping
+from skellytracker.core.legacy.config import DetectionStageConfig, TrackerConfig
+from skellytracker.core.config import KeypointDetectorConfig, ObjectDetectorConfig, SessionConfig
+from skellytracker.core.data_primitives import BoundingBox, Keypoints, Observation, StageObservation
+from skellytracker.core.legacy.data_primitives import DataStore
 from skellytracker.core.detectors import (
     KEYPOINT_DETECTOR_REGISTRY,
     OBJECT_DETECTOR_REGISTRY,
@@ -19,14 +16,14 @@ from skellytracker.core.detectors import (
     build_object_detector,
 )
 from skellytracker.core.sessions.session import Session
-from skellytracker.core.sessions.session_errors import (
+from skellytracker.core.legacy.sessions.session_errors import (
     InferenceError,
     InferencePipelineError,
     SessionCreationError,
     SkellytrackerSessionError,
     VRAMExhaustionError,
 )
-from skellytracker.core.tracker import (
+from skellytracker.core.legacy.tracker import (
     BBoxSmoothingState,
     DetectionStage,
     KeypointSmoothingState,

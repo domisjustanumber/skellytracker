@@ -13,11 +13,7 @@ from collections.abc import Iterator
 from dataclasses import dataclass
 from typing import Any
 
-from skellytracker.core.pipelines.node_types import (
-    BY_TYPE,
-    input_items,
-)
-from skellytracker.core.pipelines.params import (
+from skellytracker.core.pipelines.nodes.params import (
     FRAME,
     FRAME_PORTS,
     INSTANCE_TYPES,
@@ -28,6 +24,10 @@ from skellytracker.core.pipelines.params import (
     RESERVED_NODE_ID,
     VARIADIC,
     derivation_sources,
+)
+from skellytracker.core.pipelines.nodes.types import (
+    BY_TYPE,
+    input_items,
 )
 
 _MISSING_INPUT = "V-pipeline.graph-6"

@@ -3,7 +3,7 @@
     list_pipelines()      # each pipeline file of the two roots
     get_pipeline(key)    # the entry of `<key>` or of the pin `<key>==<version>`
 
-The roots are the package root `core/model_zoo/pipelines/`, `<user root>/pipelines/` and the folder
+The roots are the package root `core/model_zoo/pipelines/`, `user_pipelines_folder()` and the folder
 `pipelines/` of the root of each model source (`list_model_sources` of the detector catalog). The user
 root is the user root of the detector catalog. The catalog takes each file `*.pipeline.yaml`
 directly in a root. It does not read a sub-folder.
@@ -20,21 +20,24 @@ version, the list shows both files, and `get_pipeline` raises an error that name
 from __future__ import annotations
 
 import logging
+import os
 from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Any
 
 from packaging.version import InvalidVersion, Version
 
-from skellytracker.core.detectors import sources
-from skellytracker.core.detectors.catalog import (
+from skellytracker.core.detectors.models import sources
+from skellytracker.core.detectors.models.catalog import (
     DEFAULT_CHANNELS,
     RESERVED_SOURCE,
+    USER_ROOT_VARIABLE,
     DetectorNotFoundError,
     resolve_user_root,
     select_entry,
     text_or,
 )
+from skellytracker.core.downloads_folder import PIPELINES, downloads_folder
 from skellytracker.core.model_spec.errors import SidecarParseError
 from skellytracker.core.model_spec.landmark_schemas import PACKAGE_SIDECAR_ROOT
 from skellytracker.core.model_spec.resolution import lexical_path, read_yaml
@@ -47,6 +50,15 @@ logger = logging.getLogger(__name__)
 PIPELINES_FOLDER = "pipelines"
 PACKAGE_PIPELINE_ROOT = PACKAGE_SIDECAR_ROOT / PIPELINES_FOLDER
 PATTERN = "*.pipeline.yaml"
+
+
+def user_pipelines_folder(user_root: Path | str | None = None) -> Path:
+    """The folder of the pipeline files of the user: `pipelines/` of the user root.
+
+    With the downloads folder of an application and no other user root, it is `pipelines/` of that folder, beside `models/`.
+    """
+    own_root = user_root is not None or os.environ.get(USER_ROOT_VARIABLE)
+    return (None if own_root else downloads_folder(PIPELINES)) or resolve_user_root(user_root) / PIPELINES_FOLDER
 
 
 class PipelineNotFoundError(KeyError):
@@ -145,8 +157,8 @@ def list_pipelines(user_root: Path | str | None = None) -> list[PipelineEntry]:
 
 def scan_pipelines(user_root: Path | str | None) -> list[PipelineEntry]:
     """Return the entries of `list_pipelines` before the load checks of the files."""
-    package_root, user = lexical_path(PACKAGE_PIPELINE_ROOT), resolve_user_root(user_root)
-    places = {package_root: (sources.BUILTIN_SOURCE, "builtin"), user / PIPELINES_FOLDER: (sources.USER_SOURCE, "user")}
+    package_root = lexical_path(PACKAGE_PIPELINE_ROOT)
+    places = {package_root: (sources.BUILTIN_SOURCE, "builtin"), user_pipelines_folder(user_root): (sources.USER_SOURCE, "user")}
     for source in sources.list_model_sources(user_root):
         places.setdefault(source.root / PIPELINES_FOLDER, (source.name, source.channel))
     by_key: dict[str, list[PipelineEntry]] = {}

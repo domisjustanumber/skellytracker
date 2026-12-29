@@ -113,7 +113,7 @@ def test_the_batch_equals_the_stacked_tensors_of_preprocess_image(method: str, i
 
 
 def test_the_package_sidecars_give_the_batch_of_the_reference() -> None:
-    from skellytracker.core.detectors.catalog import load_detector_sidecar
+    from skellytracker.core.detectors.models.catalog import load_detector_sidecar
 
     yolox, rtmw = load_detector_sidecar("yolox-person@openmmlab-exporter"), load_detector_sidecar("rtmw-wholebody133@openmmlab-exporter")
     images = frames((180, 320), (180, 320), (240, 200))

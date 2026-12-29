@@ -5,7 +5,7 @@ import sys
 
 def test_fiducial_recipes_restore_without_consumer_imports():
     subprocess.run([sys.executable, '-B', '-c', """
-from skellytracker.core.config.detection_stage_config import DetectionStageConfig
+from skellytracker.core.legacy.config.detection_stage_config import DetectionStageConfig
 stage = DetectionStageConfig.model_validate({'name': 'board', 'keypoint_detectors': [
     {'detector_type': 'charuco', 'session_backend': 'cpu'},
     {'detector_type': 'aruco', 'session_backend': 'cpu', 'aruco_ids': [2, 5, 9]}]})

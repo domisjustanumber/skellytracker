@@ -5,11 +5,11 @@ import numpy as np
 import pytest
 
 from skellytracker.core.pipelines import Frame, load_pipeline, start_pipeline
-from skellytracker.core.pipelines._runtime import node_associate as node
 from skellytracker.core.pipelines._runtime.context import FrameContext
 from skellytracker.core.pipelines.canonical import HandKeypoints
 from skellytracker.core.pipelines.loading import IMPLEMENTED_VERSIONS
-from skellytracker.core.pipelines.params import AssociateParams
+from skellytracker.core.pipelines.nodes.keypoints import associate as node
+from skellytracker.core.pipelines.nodes.params import AssociateParams
 from skellytracker.core.pipelines.values import InstanceKeypoints, PortInfo
 
 NAMES = tuple(f"hands/p{i}" for i in range(4))
