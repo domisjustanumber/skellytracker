@@ -21,6 +21,7 @@ These entries are `accepted`.
 
 | # | Decision | Status |
 |---|----------|--------|
+| [T6XK](entries/T6XK-import-of-files-that-another-program-made.md) | The import of files that another program made: a sidecar from outside, one check, all or nothing, no replace without the word of the user; one Python environment for such programs | accepted |
 | [5M3Z](entries/5M3Z-import-of-a-deeplabcut-project-of-the-user.md) | The import of a DeepLabCut project of the user: a converter in its own environment, a model and a pipeline as files of the user, an unknown license | accepted |
 | [7QKD](entries/7QKD-one-downloads-folder-with-a-list-and-removal.md) | One downloads folder for an application; MediaPipe task files with a hash; experimental and enabled sources of the user; one list with sizes and licenses; removal of only downloaded files | accepted |
 | [F5K4](entries/F5K4-directml-takes-no-intel-integrated-gpu-by-default.md) | `directml` takes no Intel integrated GPU unless a caller names its device key (`default_exclusions`) | accepted |

@@ -8,12 +8,9 @@ The project folder is only read.
 """
 from __future__ import annotations
 
-import contextlib
 import json
 import re
-import shutil
-import tempfile
-from collections.abc import Iterator, Mapping
+from collections.abc import Mapping
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -23,6 +20,7 @@ import yaml
 from skellytracker.core.detectors.catalog import resolve_user_root
 from skellytracker.core.eps._download import CancelledError, file_lock
 from skellytracker.core.library.deeplabcut_converter import run_converter
+from skellytracker.core.library.imports import OLD, STAGE, moved, stage_folder
 from skellytracker.core.library.inventory import read_library
 from skellytracker.core.library.results import LibraryError
 from skellytracker.core.model_spec import IMPLEMENTED_SCHEMA_VERSIONS
@@ -36,7 +34,6 @@ VERSION = "1.0.0"
 """A new import with the same name replaces the old one, so there is no second version."""
 
 MAX_NAME = 50
-STAGE, OLD = ".dlc-import", "old"
 
 LICENSE_REASON = "The user imported this model and gave no license."
 _UNKNOWN_LICENSE = {
@@ -111,7 +108,7 @@ def import_project(
     pipeline_file, model_folder = _places(model_id, user_root)
     root.mkdir(parents=True, exist_ok=True)
     # Beside the user root: a rename to its place needs the same disk, and the catalog must not read it before.
-    with file_lock(root.parent / f"{STAGE}.lock", cancel), _stage(root.parent) as temporary:
+    with file_lock(root.parent / f"{STAGE}.lock", cancel), stage_folder(root.parent) as temporary:
         stage = Path(temporary)
         converted = stage / SOURCE / model_id
         options = ["--model-id", model_id]
@@ -132,37 +129,11 @@ def import_project(
         if not replace:
             check_new_name(name, user_root)  # again: the conversion took minutes
         try:
-            _move_all([(converted, model_folder), (stage / schema_file, root / schema_file), (saved.path, pipeline_file)], stage / OLD)
+            with moved([(converted, model_folder), (stage / schema_file, root / schema_file), (saved.path, pipeline_file)], stage / OLD):
+                pass
         except OSError as error:
             raise LibraryError(f"The files of {name} could not be replaced. Stop tracking first, then import it again.") from error
         return saved.key
-
-
-@contextlib.contextmanager
-def _stage(parent: Path) -> Iterator[str]:
-    """A temporary folder for one import. It first deletes what a killed import left, but never a folder that can hold the old files of the user."""
-    for left in parent.glob(f"{STAGE}-*"):
-        if not (left / OLD).exists():
-            shutil.rmtree(left, ignore_errors=True)
-    with tempfile.TemporaryDirectory(dir=parent, prefix=f"{STAGE}-", ignore_cleanup_errors=True) as temporary:
-        yield temporary
-
-
-def _move_all(moves: list[tuple[Path, Path]], old: Path) -> None:
-    """Move each new file or folder to its place, and what was there to `old`. An error moves everything back."""
-    old.mkdir()
-    done: list[tuple[Path, Path]] = []
-    try:
-        for index, (new, place) in enumerate(moves):
-            place.parent.mkdir(parents=True, exist_ok=True)
-            for source, target in ((place, old / str(index)), (new, place)):
-                if source.exists():
-                    source.rename(target)
-                    done.append((source, target))
-    except OSError:
-        for source, target in reversed(done):
-            target.rename(source)
-        raise
 
 
 def _write_yaml(path: Path, data: Mapping[str, Any]) -> None:

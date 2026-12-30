@@ -5,20 +5,21 @@ environment, so skellytracker never imports them. `uv` makes that environment fr
 """
 from __future__ import annotations
 
-import contextlib
 import os
-import shutil
-import subprocess
-import sys
-import tempfile
-from collections.abc import Callable, Iterator, Mapping
+from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
 from skellytracker.core.downloads_folder import downloads_folder
-from skellytracker.core.eps._download import CancelledError, fetch, file_lock
+from skellytracker.core.eps._download import fetch, file_lock
 from skellytracker.core.eps.catalog import platform_tag
+from skellytracker.core.library.environment import (
+    UV_ARCHIVES,
+    delete_folder,
+    make_environment,
+    run,
+)
 from skellytracker.core.library.results import IN_USE, LibraryError, RemovalResult
 from skellytracker.core.model_spec import artifacts
 
@@ -32,13 +33,6 @@ _CONVERTER_FILES = {
     "pyproject.toml": "68e1318351ab83251632e35f1c9feb0cecdda2a1266e000f35970a7494eb65aa",
     "uv.lock": "f8bed71b7c5cd3b28145e0c2a749b00229d3d8e692e6d941f86e2826aeff0e7c",
 }
-_UV_URL = "https://github.com/astral-sh/uv/releases/download/0.13.7/"
-_UV_ARCHIVES = {
-    "win_amd64": ("uv-x86_64-pc-windows-msvc.zip", "0cdc5b38fe5a8168ed6a25814f5ba43c21d313dd3187314fccb37b7cec46e021"),
-    "macosx_arm64": ("uv-aarch64-apple-darwin.tar.gz", "81b811b57e4624df7ed3aac148e0359100d9962f3d9dce00aec533dc2e086731"),
-    "manylinux_x86_64": ("uv-x86_64-unknown-linux-gnu.tar.gz", "c5221ff41b7892bfc223543883600125f6a47fe845093e0f5bdff4f359196d83"),
-}
-"""For each platform that PyTorch supports: the archive of uv 0.13.7, which gets Python and the locked packages."""
 DOWNLOAD_BYTES, DISK_BYTES = 350_000_000, 1_400_000_000
 """About. The packages differ between the platforms."""
 
@@ -76,7 +70,7 @@ def _is_installed() -> bool:
 
 
 def converter_status() -> ConverterStatus:
-    reason = None if platform_tag() in _UV_ARCHIVES else "The DeepLabCut converter does not run on this type of computer."
+    reason = None if platform_tag() in UV_ARCHIVES else "The DeepLabCut converter does not run on this type of computer."
     return ConverterStatus(_is_installed(), reason, DOWNLOAD_BYTES, DISK_BYTES)
 
 
@@ -90,34 +84,17 @@ def install_converter(*, progress: Callable[[str], None] = lambda phase: None, c
         if _is_installed():
             return
         progress("download")
-        _delete_folder(folder)  # an older converter, or an install that stopped
+        delete_folder(folder)  # an older converter, or an install that stopped
         folder.mkdir()
-        setup = folder / "setup"
-        setup.mkdir()
-        try:
-            for name, sha256 in _CONVERTER_FILES.items():
-                fetch(_CONVERTER_URL + name, sha256, folder / name, cancel=cancel)
-            archive_name, sha256 = _UV_ARCHIVES[platform_tag()]
-            shutil.unpack_archive(fetch(_UV_URL + archive_name, sha256, setup / archive_name, cancel=cancel), setup)
-            uv = next(path for path in setup.rglob("uv*") if path.name in ("uv", "uv.exe"))
-            progress("install")
-            _run([str(uv), "sync", "--frozen", "--no-dev"], cancel, {
-                "UV_CACHE_DIR": str(setup / "cache"), "UV_PYTHON_INSTALL_DIR": str(folder / "python"), "UV_PYTHON_PREFERENCE": "only-managed",
-                "UV_PYTHON_INSTALL_BIN": "0", "UV_PYTHON_INSTALL_REGISTRY": "0", "UV_NO_CONFIG": "1"})
-        finally:
-            with contextlib.suppress(OSError):
-                _delete_folder(setup)
+        for name, sha256 in _CONVERTER_FILES.items():
+            fetch(_CONVERTER_URL + name, sha256, folder / name, cancel=cancel)
+        progress("install")
+        make_environment(folder, cancel=cancel)
         _marker().write_text(_installed_text(), encoding="utf-8")
 
 
 def _lock_path() -> Path:
     return converter_folder().with_name(CONVERTER_FOLDER + ".lock")
-
-
-def _delete_folder(folder: Path) -> None:
-    if folder.exists():
-        # The packages have long paths, and this prefix lifts the limit of Windows.
-        shutil.rmtree(f"\\\\?\\{folder.absolute()}" if os.name == "nt" else folder)
 
 
 def remove_converter() -> RemovalResult:
@@ -128,7 +105,7 @@ def remove_converter() -> RemovalResult:
             raise LibraryError("The DeepLabCut converter is not on this computer.")
         _marker().unlink(missing_ok=True)  # a remove that stops leaves no converter that looks complete
         try:
-            _delete_folder(folder)
+            delete_folder(folder)
         except OSError:
             return RemovalResult((), 0, (("DeepLabCut converter", IN_USE),))
     return RemovalResult((CONVERTER_FOLDER,), DISK_BYTES)
@@ -139,62 +116,7 @@ def run_converter(script: str, *arguments: str, cancel: Any = None) -> str:
     if not _is_installed():
         raise LibraryError("Download the DeepLabCut converter first.")
     with file_lock(_lock_path(), cancel):  # no removal during the run
-        return _run([str(_python()), script, *arguments], cancel)
-
-
-@contextlib.contextmanager
-def _system_dll_search() -> Iterator[None]:
-    """On Windows, a program that a frozen application starts also searches the DLL folder of the application. Not in this block."""
-    folder = getattr(sys, "_MEIPASS", None) if sys.platform == "win32" else None
-    if folder is None:
-        yield
-        return
-    import ctypes
-
-    ctypes.windll.kernel32.SetDllDirectoryW(None)
-    try:
-        yield
-    finally:
-        ctypes.windll.kernel32.SetDllDirectoryW(str(folder))
-
-
-def _run(command: list[str], cancel: Any, environment: Mapping[str, str] | None = None) -> str:
-    """Run a program of the converter and return its output. An error of the converter is a `LibraryError` with its sentence."""
-    # A setting of the user for another program can break this one: with UV_PROJECT_ENVIRONMENT, `uv sync` changes that environment.
-    clean = {name: value for name, value in os.environ.items()
-             if not name.upper().startswith(("UV_", "PYTHON")) and name.upper() not in ("VIRTUAL_ENV", "MPLBACKEND")}
-    clean |= {"PYTHONUTF8": "1", "PYTHONIOENCODING": "utf-8", "PYTHONNOUSERSITE": "1", **(environment or {})}
-    if sys.platform == "linux":  # a frozen application puts its own libraries first
-        original = clean.pop("LD_LIBRARY_PATH_ORIG", None)
-        if original is not None:
-            clean["LD_LIBRARY_PATH"] = original
-        elif getattr(sys, "frozen", False):
-            clean.pop("LD_LIBRARY_PATH", None)
-    # Files, not pipes: a full pipe stops the program, and this loop reads nothing until the end.
-    with tempfile.TemporaryFile() as output, tempfile.TemporaryFile() as errors:
-        with _system_dll_search():
-            process = subprocess.Popen(  # noqa: S603 - the program of the converter, with no shell
-                command, cwd=converter_folder(), env=clean, stdin=subprocess.DEVNULL, stdout=output, stderr=errors,
-                creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
-        try:
-            while process.poll() is None:
-                if cancel is not None and cancel.is_set():
-                    raise CancelledError(CONVERTER_FOLDER)
-                with contextlib.suppress(subprocess.TimeoutExpired):
-                    process.wait(0.2)
-        finally:
-            if process.poll() is None:
-                process.kill()
-                process.wait()
-        output.seek(0)
-        errors.seek(0)
-        text, problems = (stream.read().decode("utf-8", "replace").strip() for stream in (output, errors))
-    if process.returncode:
-        lines = problems.splitlines()
-        if lines and lines[-1].startswith("error: "):
-            raise LibraryError(lines[-1].removeprefix("error: "))
-        raise RuntimeError(f"The DeepLabCut converter failed: {problems[-2000:]}")
-    return text
+        return run([str(_python()), script, *arguments], converter_folder(), cancel)
 
 
 __all__ = ["CONVERTER_FOLDER", "ConverterStatus", "converter_folder", "converter_status", "install_converter", "remove_converter", "run_converter"]

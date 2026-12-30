@@ -20,6 +20,7 @@ from skellytracker.core.library import (
     deeplabcut,
     deeplabcut_converter,
     delete_all_downloads,
+    environment,
     import_project,
     inspect_project,
     install_converter,
@@ -81,7 +82,7 @@ def test_a_project_becomes_a_model_and_a_ready_pipeline(downloads, converter, tm
     assert (model.point_count, model.license.model.id, {file.place for file in model.files}) == (3, "unknown", {"own"})
     metadata = pipeline_point_metadata(load_offered_pipeline(key).model_dump(mode="json"))
     assert metadata.keypoint_names == ("nose", "left_ear", "tail_base")
-    assert not list(downloads.glob(".dlc-import-*"))
+    assert not list(downloads.glob(".import-*"))
 
 
 def test_an_import_with_the_same_name_asks_first_and_then_replaces_everything(downloads, converter, tmp_path):
@@ -106,7 +107,7 @@ def test_a_replace_that_fails_moves_the_old_files_back(downloads, converter, tmp
     before, rename = files_of(downloads), Path.rename
 
     def locked(path, target):
-        if Path(target).name == last and ".dlc-import-" in str(path) and path.parent.name != "old":
+        if Path(target).name == last and ".import-" in str(path) and path.parent.name != "old":
             raise PermissionError("another program holds the file")
         return rename(path, target)
 
@@ -150,10 +151,10 @@ def test_a_name_that_cannot_be_a_file_is_refused_before_the_conversion(downloads
 
 def test_an_import_deletes_the_folder_that_a_killed_import_left(downloads, converter, tmp_path):
     for name in ("killed", "with-old-files"):
-        (downloads / f".dlc-import-{name}").mkdir(parents=True)
-    (downloads / ".dlc-import-with-old-files" / "old").mkdir()
+        (downloads / f".import-{name}").mkdir(parents=True)
+    (downloads / ".import-with-old-files" / "old").mkdir()
     import_project(tmp_path, "Mouse")
-    assert [path.name for path in downloads.glob(".dlc-import-*")] == [".dlc-import-with-old-files"]
+    assert [path.name for path in downloads.glob(".import-*")] == [".import-with-old-files"]
 
 
 def test_a_problem_changes_nothing(downloads, converter, tmp_path):
@@ -188,7 +189,7 @@ def test_an_install_is_complete_only_after_its_last_step(downloads, monkeypatch,
             target.write_bytes(b"")
         return target
 
-    def sync(command, cancel, environment):
+    def sync(command, folder, cancel, given):
         assert Path(command[0]).read_bytes() == b"uv" and command[1:] == ["sync", "--frozen", "--no-dev"]
         python = deeplabcut_converter._python()
         python.parent.mkdir(parents=True, exist_ok=True)
@@ -196,10 +197,11 @@ def test_an_install_is_complete_only_after_its_last_step(downloads, monkeypatch,
         if fails:
             raise RuntimeError("no network")
 
-    monkeypatch.setattr(deeplabcut_converter, "platform_tag", lambda: "this")
-    monkeypatch.setitem(deeplabcut_converter._UV_ARCHIVES, "this", (archive, "0" * 64))
-    monkeypatch.setattr(deeplabcut_converter, "fetch", fetch)
-    monkeypatch.setattr(deeplabcut_converter, "_run", sync)
+    for module in (deeplabcut_converter, environment):
+        monkeypatch.setattr(module, "platform_tag", lambda: "this")
+        monkeypatch.setattr(module, "fetch", fetch)
+    monkeypatch.setitem(environment.UV_ARCHIVES, "this", (archive, "0" * 64))
+    monkeypatch.setattr(environment, "run", sync)
     phases, fails = [], True
     with pytest.raises(LibraryError, match="Download the DeepLabCut converter first"):
         inspect_project(downloads)
@@ -210,7 +212,7 @@ def test_an_install_is_complete_only_after_its_last_step(downloads, monkeypatch,
     install_converter(progress=phases.append)
     folder = downloads / "deeplabcut_converter"
     assert converter_status().installed and phases == ["download", "install"]
-    assert not (folder / "setup").exists()
+    assert not (folder / environment.SETUP).exists()
     moved = downloads.with_name("moved")
     monkeypatch.setattr(deeplabcut_converter, "converter_folder", lambda: moved / "deeplabcut_converter")
     shutil.copytree(downloads, moved)
@@ -237,7 +239,7 @@ def test_the_converter_gives_its_sentence_and_stops_at_a_cancel(downloads, monke
         monkeypatch.setenv(name, "of the user")
 
     def python(code, cancel=None):
-        return deeplabcut_converter._run([sys.executable, "-c", code], cancel)
+        return environment.run([sys.executable, "-c", code], downloads, cancel)
 
     assert python("import os; print([name for name, value in os.environ.items() if value == 'of the user'], 'é')") == "[] é"
     with pytest.raises(LibraryError, match="^No model here.$"):
