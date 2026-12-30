@@ -13,11 +13,15 @@ from skellytracker.core.library.results import LibraryError
 WINDOWS = os.name == "nt"
 
 
-def test_a_folder_that_moved_gets_the_new_path_of_its_python(tmp_path):
+@pytest.mark.parametrize("launcher_name", ["venvlauncher.exe", "python.exe"])
+def test_a_folder_that_moved_gets_the_new_path_of_its_python(tmp_path, launcher_name):
     old = tmp_path / "old"
     base = old / ".python" / "cpython" / ("python.exe" if WINDOWS else "bin/python3")
     base.parent.mkdir(parents=True)
     base.write_bytes(b"")
+    launcher = base.parent / "Lib/venv/scripts/nt" / launcher_name
+    launcher.parent.mkdir(parents=True)
+    launcher.write_bytes(b"reads pyvenv.cfg")
     assert environment_python(old) is None
     venv.create(old / ".venv", with_pip=False, symlinks=not WINDOWS)
     new = tmp_path / "a new place"
@@ -27,7 +31,7 @@ def test_a_folder_that_moved_gets_the_new_path_of_its_python(tmp_path):
     moved = new / base.relative_to(old)
     assert f"home = {moved.parent}\n" in settings and "version = " in settings
     assert python == new / ".venv" / ("Scripts/python.exe" if WINDOWS else "bin/python")
-    assert WINDOWS or python.readlink() == moved
+    assert python.read_bytes() == b"reads pyvenv.cfg" if WINDOWS else python.readlink() == moved
     before = (new / ".venv/pyvenv.cfg").stat().st_mtime_ns
     assert environment_python(new) == python and (new / ".venv/pyvenv.cfg").stat().st_mtime_ns == before
 

@@ -73,6 +73,13 @@ def environment_python(folder: Path) -> Path | None:
     text = settings.read_text(encoding="utf-8")
     home = re.search(r"(?m)^home = (.*)$", text)
     if home is None or Path(home[1]) != base.parent.absolute():
+        if windows:
+            # The `python.exe` of uv holds the old path. The one that Python has for its own environments reads `pyvenv.cfg`.
+            launchers = base.parent / "Lib/venv/scripts/nt"
+            launcher = next((path for name in ("venvlauncher.exe", "python.exe") if (path := launchers / name).is_file()), None)  # Python 3.13, 3.12
+            if launcher is None:
+                return None
+            shutil.copyfile(launcher, python)
         settings.write_text(re.sub(r"(?m)^home = .*$", lambda _: f"home = {base.parent.absolute()}", text), encoding="utf-8")
         if not windows:
             python.unlink()
