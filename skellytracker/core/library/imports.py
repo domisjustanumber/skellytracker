@@ -23,7 +23,8 @@ from skellytracker.core.detectors.catalog import list_detectors, resolve_user_ro
 from skellytracker.core.eps._download import CancelledError, file_lock
 from skellytracker.core.library.inventory import read_library
 from skellytracker.core.library.results import LibraryError
-from skellytracker.core.pipelines.catalog import list_pipelines, user_pipelines_folder
+from skellytracker.core.pipelines.catalog import scan_pipelines, user_pipelines_folder
+from skellytracker.core.pipelines.offers import list_pipeline_offers
 
 STAGE, OLD = ".import", "old"
 SCHEMAS = "landmark_schemas"
@@ -188,9 +189,12 @@ def _model_problems(stage: Path, count: int) -> list[str]:
 
 def _pipeline_problems(places: list[Path], user_root: Path | str | None) -> list[str]:
     files = {place for place in places if place.name.endswith(PIPELINE_SUFFIX)}
-    entries = [entry for entry in list_pipelines(user_root) if entry.path in files] if files else []
-    problems = [f"{entry.key}: {entry.unavailable_reason}" for entry in entries if not entry.available]
-    return problems or ([] if len(entries) == len(files) else ["One of the files of the pipelines is not a pipeline."])
+    if not files:
+        return []
+    keys = {entry.key for entry in scan_pipelines(user_root) if entry.path in files}
+    # An offer, and not the catalog entry: a pipeline can use a model of a source that the user must still download.
+    problems = [f"{offer.key}: {offer.problem}" for offer in list_pipeline_offers(user_root) if offer.key in keys and offer.problem]
+    return problems or ([] if len(keys) == len(files) else ["One of the files of the pipelines is not a pipeline."])
 
 
 @contextlib.contextmanager

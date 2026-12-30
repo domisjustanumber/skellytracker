@@ -100,6 +100,16 @@ def test_one_problem_refuses_the_whole_import_and_changes_nothing(downloads, wor
     assert state(downloads) == before
 
 
+def test_a_pipeline_can_use_a_model_that_is_not_downloaded_yet(downloads, work):
+    person = {"id": "person", "type": "onnx_model", "inputs": {"image": "frame.image"}, "params": {"key": "yolox-person@openmmlab-exporter", "size": "m"}}
+    file = work / "pipelines/mouse.pipeline.yaml"
+    (mouse,) = yaml.safe_load(file.read_text(encoding="utf-8"))["nodes"]
+    change(file, nodes=[person, mouse])
+    import_files(work, "lab", **FILES)
+    (pipeline,) = [item for item in read_library().pipelines if item.key == "mouse@lab"]
+    assert (pipeline.ready, pipeline.problem) == (False, None)  # the window offers its download
+
+
 def test_a_wrong_or_an_absent_onnx_file_is_refused(downloads, work):
     (work / "lab/mouse/mouse.onnx").write_bytes(b"changed")
     with pytest.raises(ImportRefusedError, match=r"mouse\.onnx"):
