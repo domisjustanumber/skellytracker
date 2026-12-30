@@ -12,7 +12,7 @@
 
 The import loads no `onnxruntime` and no `mediapipe`.
 """
-from skellytracker.core.eps._download import CancelledError, fetch
+from skellytracker.core.eps._download import CancelledError, fetch, https_opener
 from skellytracker.core.library.deeplabcut import (
     DeepLabCutProject,
     ProjectExistsError,
@@ -95,6 +95,7 @@ __all__ = [
     "environment_python",
     "fetch",
     "file_id",
+    "https_opener",
     "import_files",
     "import_project",
     "inspect_project",
