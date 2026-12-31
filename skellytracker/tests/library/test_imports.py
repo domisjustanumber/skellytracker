@@ -10,14 +10,16 @@ from skellytracker.core.detectors import catalog
 from skellytracker.core.library import (
     CancelledError,
     ImportRefusedError,
+    LibraryError,
     import_files,
     read_library,
     replace_question,
 )
-from skellytracker.core.library.deeplabcut import _describe
+from skellytracker.core.model_spec import IMPLEMENTED_SCHEMA_VERSIONS
 from skellytracker.core.model_spec.artifacts import check_artifact_hash
 from skellytracker.core.pipelines import load_offered_pipeline
 from skellytracker.core.pipelines.editing import save_pipeline
+from skellytracker.core.pipelines.loading import IMPLEMENTED_VERSIONS
 
 FILES = {"models": ["lab/mouse/mouse.yaml"], "pipelines": ["pipelines/mouse.pipeline.yaml"], "landmark_schemas": ["landmark_schemas/lab_mouse.yaml"]}
 
@@ -39,14 +41,29 @@ def work(tmp_path, downloads, monkeypatch) -> Path:
 
 
 def make(folder: Path, data: bytes = b"model") -> Path:
-    schema, sidecar, pipeline = _describe({
-        "model_id": "mouse", "keypoints": ["nose", "left ear", "tail"], "skeleton": [],
-        "input": {"size_wh": [640, 480], "color_order": "rgb", "normalization": "imagenet"},
-        "decode": {"method": "heatmap", "score_activation": "sigmoid", "stride": 8, "cell_offset": 0.5, "refinement": "none"},
-        "outputs": {"heatmap": [3, 60, 80]}, "files": {"mouse.onnx": {"precision": "fp32", "sha256": hashlib.sha256(data).hexdigest()}}}, "Mouse")
-    schema["name"] = sidecar["keypoint"]["landmark_schema"] = "lab_mouse"
-    sidecar["source"] = pipeline["source"] = {"name": "lab", "version": "1.0.0"}
-    pipeline["nodes"][0]["params"]["key"] = "mouse@lab==1.0.0"
+    points, source, float32 = ["nose", "left_ear", "tail"], {"name": "lab", "version": "1.0.0"}, {"fp32": "float32"}
+    schema = {"name": "lab_mouse", "source": "A project of the user", "groups": [{"name": "points", "points": points}]}
+    sidecar = {
+        "schema_version": IMPLEMENTED_SCHEMA_VERSIONS[-1], "source": source, "model_id": "mouse", "display_name": "Mouse", "role": ["keypoint_detector"],
+        "license": {"model": {"id": "unknown", "unknown_reason": "The user gave no license."}, "training_data": "unknown",
+                    "training_data_unknown_reason": "The user did not name the training images."},
+        "input": {"name": "image", "dtype": float32, "color_format": "rgb", "normalization": "imagenet",
+                  "resize": {"method": "fit", "pad_value": 0, "interpolation": "linear"}},
+        "batching": {"batch": 3, "batch_conversion": {"profile_id": "static-batch-v1"}},
+        "outputs": [{"name": "heatmap", "dtype": float32, "shape": [-1, 3, -1, -1], "semantic": "heatmap"}],
+        "keypoint": {
+            "estimator_type": "bottom_up", "geometry": "2d", "landmark_schema": "lab_mouse", "point_names": points,
+            "skeletons": [{"name": "project", "edges": []}],
+            "decode": {"method": "heatmap", "score_activation": "sigmoid", "stride": 8, "cell_offset": 0.5, "refinement": "none"}},
+        "sizes": {"640x480": {
+            "input": {"shape": [-1, 3, 480, 640], "resize": {"target_size": [480, 640]}},
+            "onnx": {"precision_artifacts": {"fp32": {"filename": "mouse.onnx", "sha256": hashlib.sha256(data).hexdigest()}}, "output_shapes": [[3, 3, 60, 80]]}}},
+    }
+    pipeline = {
+        "schema_version": IMPLEMENTED_VERSIONS[-1], "pipeline_id": "mouse", "name": "Mouse", "description": "3 points.", "source": source,
+        "nodes": [{"id": "subject", "type": "onnx_model", "inputs": {"image": "frame.image"}, "params": {"key": "mouse@lab==1.0.0", "size": "640x480"}}],
+        "outputs": {"keypoints": "subject.keypoints"},
+    }
     write(folder / "landmark_schemas/lab_mouse.yaml", schema)
     write(folder / "lab/mouse/mouse.yaml", sidecar)
     write(folder / "pipelines/mouse.pipeline.yaml", pipeline)
@@ -153,3 +170,29 @@ def test_the_name_of_a_source_of_skellytracker_and_a_cancel(downloads, work):
     with pytest.raises(CancelledError):
         import_files(work, "lab", **FILES, cancel=cancel)
     assert state(downloads) == []
+
+
+@pytest.mark.parametrize("last", ["mouse", "lab_mouse.yaml", "mouse.pipeline.yaml"])
+def test_a_replace_that_fails_moves_the_old_files_back(downloads, work, tmp_path, monkeypatch, last):
+    import_files(work, "lab", **FILES)
+    before, rename = state(downloads), Path.rename
+
+    def locked(path, target):
+        if Path(target).name == last and ".import-" in str(path) and path.parent.name != "old":
+            raise PermissionError("another program holds the file")
+        return rename(path, target)
+
+    newer = make(tmp_path / "newer", b"other")
+    change(newer / FILES["landmark_schemas"][0], source="The same points, trained again")
+    with monkeypatch.context() as patch, pytest.raises(LibraryError):
+        patch.setattr(Path, "rename", locked)
+        import_files(newer, "lab", **FILES, replace=["mouse"])
+    assert state(downloads) == before
+    assert next(item for item in read_library().pipelines if item.key == "mouse@lab").ready
+
+
+def test_an_import_deletes_the_folder_that_a_killed_import_left(downloads, work):
+    for name in ("killed", "with-old-files/old"):
+        (downloads / f".import-{name}").mkdir(parents=True)
+    import_files(work, "lab", **FILES)
+    assert [path.name for path in downloads.glob(".import-*")] == [".import-with-old-files"]

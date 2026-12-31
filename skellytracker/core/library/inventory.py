@@ -23,10 +23,6 @@ from skellytracker.core.detectors.catalog import (
 )
 from skellytracker.core.detectors.download_record import downloaded_files
 from skellytracker.core.detectors.model_download import _place, download_item
-from skellytracker.core.library.deeplabcut_converter import (
-    ConverterStatus,
-    converter_status,
-)
 from skellytracker.core.library.licenses import (
     LicenseInfo,
     LicensePart,
@@ -155,7 +151,6 @@ class Library:
     pipelines: tuple[LibraryPipeline, ...]
     models: tuple[LibraryModel, ...]
     execution_providers: tuple[LibraryProvider, ...]
-    deeplabcut_converter: ConverterStatus
     sources: tuple[LibrarySource, ...]
     skipped_sources: tuple[str, ...]
     """The names in the file of the user that the project now uses itself."""
@@ -344,7 +339,7 @@ def read_library(user_root: Path | str | None = None) -> Library:
     shown = [replace(model, used_by=used[key]) for key, model in models.items() if is_shown(key, model)]
     repositories = [LibrarySource(source.name, f"{sources.HUGGING_FACE}{source.repository}", source.experimental, source.enabled, source.fetched_at)
                     for source in sources.list_model_sources(user_root) if source.channel == "user" and source.repository is not None]
-    return Library(tuple(pipelines), (*shown, *_other_downloads(models.values(), downloads)), tuple(_providers()), converter_status(), tuple(repositories),
+    return Library(tuple(pipelines), (*shown, *_other_downloads(models.values(), downloads)), tuple(_providers()), tuple(repositories),
                    tuple(sources.skipped_model_sources(user_root)), sources.online(user_root))
 
 

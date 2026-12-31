@@ -8,24 +8,10 @@
     delete_all_downloads()            # each download of skellytracker, and no file of the user
     import_files(folder, source, ...) # models and pipelines that another program made for the user (decision T6XK)
     make_environment(folder)          # a Python of its own for a program outside the process, such as a converter (decision T6XK)
-    import_project(folder, name)      # a DeepLabCut project of the user as a model and a pipeline (decision 5M3Z)
 
 The import loads no `onnxruntime` and no `mediapipe`.
 """
 from skellytracker.core.eps._download import CancelledError, fetch, https_opener
-from skellytracker.core.library.deeplabcut import (
-    DeepLabCutProject,
-    ProjectExistsError,
-    check_new_name,
-    import_project,
-    inspect_project,
-)
-from skellytracker.core.library.deeplabcut_converter import (
-    ConverterStatus,
-    converter_status,
-    install_converter,
-    remove_converter,
-)
 from skellytracker.core.library.environment import (
     ENVIRONMENT_FOLDERS,
     delete_folder,
@@ -70,9 +56,7 @@ from skellytracker.core.library.results import LibraryError, RemovalResult
 __all__ = [
     "ENVIRONMENT_FOLDERS",
     "CancelledError",
-    "ConverterStatus",
     "DatasetInfo",
-    "DeepLabCutProject",
     "ImportRefusedError",
     "ImportedFiles",
     "Library",
@@ -85,11 +69,8 @@ __all__ = [
     "LicenseInfo",
     "LicensePart",
     "ModelLicense",
-    "ProjectExistsError",
     "RemovalResult",
-    "check_new_name",
     "commercial_use",
-    "converter_status",
     "delete_all_downloads",
     "delete_folder",
     "environment_python",
@@ -97,15 +78,11 @@ __all__ = [
     "file_id",
     "https_opener",
     "import_files",
-    "import_project",
-    "inspect_project",
-    "install_converter",
     "license_info",
     "make_environment",
     "model_license",
     "plan_file_download",
     "read_library",
-    "remove_converter",
     "remove_files",
     "remove_pipeline",
     "remove_provider",

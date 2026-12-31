@@ -20,10 +20,6 @@ from skellytracker.core.detectors.model_download import (
     plan_model_download,
 )
 from skellytracker.core.eps import installer
-from skellytracker.core.library.deeplabcut_converter import (
-    converter_folder,
-    remove_converter,
-)
 from skellytracker.core.library.inventory import LibraryProvider, read_library
 from skellytracker.core.library.results import (
     IN_USE,
@@ -87,7 +83,7 @@ def _delete_provider(provider: LibraryProvider) -> RemovalResult:
 
 
 def delete_all_downloads(user_root: Path | str | None = None) -> RemovalResult:
-    """Delete each model file, each EP and the DeepLabCut converter that skellytracker downloaded, and each partial download.
+    """Delete each model file and each EP that skellytracker downloaded, and each partial download.
 
     The files of the user, the saved pipelines, `sources.yaml` and the bundled files stay.
     """
@@ -101,11 +97,6 @@ def delete_all_downloads(user_root: Path | str | None = None) -> RemovalResult:
         if provider.place != "downloaded":
             continue
         one = _delete_provider(provider)
-        removed += one.removed
-        failed += one.failed
-        freed += one.freed_bytes
-    if converter_folder().exists():
-        one = remove_converter()
         removed += one.removed
         failed += one.failed
         freed += one.freed_bytes

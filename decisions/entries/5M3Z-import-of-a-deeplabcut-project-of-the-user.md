@@ -1,6 +1,6 @@
 # 5M3Z — The import of a DeepLabCut project of the user
 
-**Status:** accepted, 2026-12-28 (user).
+**Status:** superseded by [T6XK](T6XK-import-of-files-that-another-program-made.md), 2026-12-30 (user). Accepted 2026-12-28 (user).
 
 ## Decision
 
