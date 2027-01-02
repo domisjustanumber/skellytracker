@@ -48,6 +48,7 @@ class TrainingDataset(SpecModel):
     url: str | None = None
     use: Literal["pretraining", "training"]
     license: LicenseObject
+    unconfirmed_reason: str | None = None
 
 
 class LicenseSpec(SpecModel):

@@ -279,10 +279,11 @@ def check_license(view: SidecarView) -> None:
             and is_text(entry.get("name"))
             and is_one_of(entry.get("use"), ("pretraining", "training"))
             and "license" in entry
-            and not set(entry) - {"name", "url", "use", "license"}
+            and not set(entry) - {"name", "url", "use", "license", "unconfirmed_reason"}
+            and ("unconfirmed_reason" not in entry or is_text(entry["unconfirmed_reason"]))
         )
         if not good:
-            view.fail(rule + "7", f"{where} must have name, use (pretraining or training) and license; its only other key can be url")
+            view.fail(rule + "7", f"{where} must have name, use (pretraining or training) and license; its only other keys can be url and a non-empty unconfirmed_reason")
         if "license" in as_dict(entry):
             _check_license_object(view, entry["license"], f"{where}.license")
 

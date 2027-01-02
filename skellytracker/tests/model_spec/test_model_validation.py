@@ -136,6 +136,7 @@ CASES: list[tuple[str, str, dict[str, Any]]] = [
     ("V-common.license-5", "nms", {"license.model": {"id": "unknown", "unknown_reason": "No file (checked 2026-11-16)."}}),
     ("V-common.license-6", "nms", {"license.training_data": "unknown"}),
     ("V-common.license-7", "nms", {"license.training_data.0.use": "finetuning"}),
+    ("V-common.license-7", "nms", {"license.training_data.0.unconfirmed_reason": ""}),
     # pre.resize.* and pre.normalize
     ("V-pre.resize.letterbox-1", "nms", {"input.resize.rounding": MISSING}),
     ("V-pre.resize.letterbox-1", "nms", {"input.resize.pad_position": "bottom"}),
@@ -317,6 +318,7 @@ VALID_CASES: list[tuple[str, dict[str, Any]]] = [
     ("nms", {"input.dtype": {"fp32": "uint8"}}),
     ("nms", {"object.decode.keep_classes": ["person"], "object.decode.min_box_size": 0, "object.decode.min_score": 1}),
     ("nms", {"license.training_data": "unknown", "license.training_data_unknown_reason": "Not public (checked 2026-11-16)."}),
+    ("nms", {"license.training_data.0.unconfirmed_reason": "Only the paper names it. Checked 2027-01-01."}),
     ("nms", {"license.model": {"id": "CC-BY-4.0 AND LicenseRef-Demo", "url": "https://example.org/terms"}}),
     ("top_k", {"object.classes": ["person", None], "object.decode.keep_classes": ["person"]}),
     ("top_k", {"input.resize": {"method": "fit", "pad_value": [114, 114, 114]}}),

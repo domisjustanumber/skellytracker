@@ -39,12 +39,13 @@ class LicenseInfo:
 
 @dataclass(frozen=True)
 class DatasetInfo:
-    """One set of training data. `note` tells why its license is not known."""
+    """One set of training data. `note` tells why its license is not known, or why nobody can confirm that the data made the weights."""
 
     name: str
     use: str
     license: LicenseInfo
     note: str | None = None
+    confirmed: bool = True
 
 
 @dataclass(frozen=True)
@@ -85,8 +86,10 @@ def model_license(spec: LicenseSpec) -> ModelLicense:
 
     if isinstance(spec.training_data, str):
         return ModelLicense(info(spec.model), (), spec.training_data_unknown_reason)
-    return ModelLicense(info(spec.model), tuple(
-        DatasetInfo(data.name, data.use, info(data.license), data.license.unknown_reason) for data in spec.training_data))
+    return ModelLicense(info(spec.model), tuple(DatasetInfo(
+        data.name, data.use, info(data.license),
+        " ".join(filter(None, (data.unconfirmed_reason and f"Not confirmed, and the list can be incomplete. {data.unconfirmed_reason}", data.license.unknown_reason))) or None,
+        confirmed=data.unconfirmed_reason is None) for data in spec.training_data))
 
 
 def commercial_use(licenses: Iterable[ModelLicense | None]) -> Terms:
@@ -95,10 +98,15 @@ def commercial_use(licenses: Iterable[ModelLicense | None]) -> Terms:
 
 
 def training_terms(licenses: Iterable[ModelLicense | None]) -> TrainingTerms:
-    """The kind of the training data of all these models: `non-commercial` when one set of data is for non-commercial use only."""
+    """The kind of the training data of all these models: `non-commercial` when one set of data is for non-commercial use only.
+
+    Data that nobody can confirm is never `open`: the list can be incomplete. A limit of such data still counts.
+    """
     found: set[Terms] = set()
     for item in licenses:
         found |= {data.license.terms for data in item.datasets} if item is not None and item.datasets else {"unknown"}
+        if item is not None and not all(data.confirmed for data in item.datasets):
+            found.add("unknown")
     for terms, name in (("not-allowed", "non-commercial"), ("unknown", "unknown"), ("check", "custom")):
         if terms in found:
             return name
